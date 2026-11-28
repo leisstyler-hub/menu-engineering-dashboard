@@ -1,6 +1,6 @@
 import { GLOBAL_ORDERING_PROGRAM } from "./globalCycleCatalog.js";
 
-export const DAILY_GLOBAL_ORDER_VERSION = 5;
+export const DAILY_GLOBAL_ORDER_VERSION = 6;
 export const SELECTABLE_DAILY_GLOBAL_CAFES = Object.freeze(["Sonic", "Blueshift", "Grace", "Bingo", "Astra", "Everest"]);
 export const TWO_DAY_GLOBAL_BUILDER_CAFES = Object.freeze(["Sonic", "Blueshift", "Grace", "Bingo"]);
 export const PRESCRIBED_DAILY_GLOBAL_CAFES = Object.freeze(["Gemini", "Eclipse", "Odyssey"]);
@@ -129,27 +129,41 @@ const continuousBlocks = Object.freeze([tacoTotal, balti, teriyaki, porto, cypre
 const weekdayLabels = Object.freeze(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]);
 const legacyWeekdayLabels = Object.freeze(weekdayLabels.slice(0, 5));
 const legacyContinuousCycleWeeks = Object.freeze(Array.from({ length: 12 }, (_, weekIndex) => Object.freeze({ week: weekIndex + 1, days: Object.freeze(legacyWeekdayLabels.map((label, dayIndex) => day(label.toLowerCase(), label, continuousBlocks[Math.floor((weekIndex * 5 + dayIndex) / 2) % continuousBlocks.length]))) })));
-const buildContinuousCycleWeeks = (everest = false) => Object.freeze(Array.from({ length: 12 }, (_, weekIndex) => Object.freeze({
-  week: weekIndex + 1,
-  // 2026-12-07 begins the Teriyaki block (sequence index 2). Every later
-  // calendar day advances the same continuous two-day production cadence.
-  days: Object.freeze(weekdayLabels.map((label, dayIndex) => {
-    const absoluteDay = weekIndex * 7 + dayIndex;
-    const pairIndex = Math.floor(absoluteDay / 2);
-    return selectableDay(label.toLowerCase(), label, continuousBlocks[(2 + pairIndex) % continuousBlocks.length], `pair-${pairIndex}`, everest);
-  })),
-})));
-const continuousCycleWeeks = buildContinuousCycleWeeks(false);
-const everestContinuousCycleWeeks = buildContinuousCycleWeeks(true);
+const buildContinuousCycleWeeks = ({ everest = false, includeWeekends = false } = {}) => {
+  const serviceDayLabels = includeWeekends ? weekdayLabels : legacyWeekdayLabels;
+  const daysPerWeek = serviceDayLabels.length;
+  return Object.freeze(Array.from({ length: 12 }, (_, weekIndex) => Object.freeze({
+    week: weekIndex + 1,
+    // 2026-12-07 begins the Teriyaki block (sequence index 2). Weekday-only
+    // programs advance by business service day, so a Friday block continues
+    // on the following Monday. Prescribed Leo sites advance by calendar day.
+    days: Object.freeze(serviceDayLabels.map((label, dayIndex) => {
+      const absoluteDay = weekIndex * daysPerWeek + dayIndex;
+      const pairIndex = Math.floor(absoluteDay / 2);
+      return selectableDay(label.toLowerCase(), label, continuousBlocks[(2 + pairIndex) % continuousBlocks.length], `pair-${pairIndex}`, everest);
+    })),
+  })));
+};
+const weekdayContinuousCycleWeeks = buildContinuousCycleWeeks();
+const prescribedContinuousCycleWeeks = buildContinuousCycleWeeks({ includeWeekends: true });
+const everestContinuousCycleWeeks = buildContinuousCycleWeeks({ everest: true });
 
 export const TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM = Object.freeze({
   anchorWeekStart: "2026-12-07",
   cycleLengthWeeks: 12,
-  eligibleCafes: Object.freeze(["Gemini", "Eclipse", "Odyssey", "Sonic", "Bingo", "Grace", "Blueshift", "Astra"]),
+  eligibleCafes: Object.freeze(["Sonic", "Bingo", "Grace", "Blueshift", "Astra"]),
   orderUnit: "plate",
   rotationModel: "continuous-two-service-day-blocks",
   menuSequence: Object.freeze(["AMZ: Taco Total", "AMZ: Balti", "AMZ: House of Teriyaki", "AMZ: Porto", "AMZ: Cypress", "AMZ: Bibimbowl"]),
-  cycleWeeks: continuousCycleWeeks,
+  serviceDays: Object.freeze(legacyWeekdayLabels),
+  cycleWeeks: weekdayContinuousCycleWeeks,
+});
+export const PRESCRIBED_TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM = Object.freeze({
+  ...TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM,
+  eligibleCafes: PRESCRIBED_DAILY_GLOBAL_CAFES,
+  serviceDays: weekdayLabels,
+  cycleWeeks: prescribedContinuousCycleWeeks,
+  selectionMode: "prescribed-lunch-and-dinner-plates",
 });
 export const EVEREST_DAILY_GLOBAL_PROGRAM = Object.freeze({
   ...TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM,
@@ -162,9 +176,10 @@ export const LEGACY_TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM = Object.freeze({ anchorWee
 
 // Kept as the compatibility/default program for existing Gemini orders.
 export const DAILY_GLOBAL_PROGRAM = GEMINI_DAILY_GLOBAL_PROGRAM;
-export const DAILY_GLOBAL_PROGRAMS = Object.freeze({ gemini: GEMINI_DAILY_GLOBAL_PROGRAM, twoTwoTwo: TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM, everest: EVEREST_DAILY_GLOBAL_PROGRAM });
+export const DAILY_GLOBAL_PROGRAMS = Object.freeze({ gemini: GEMINI_DAILY_GLOBAL_PROGRAM, twoTwoTwo: TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM, prescribedTwoTwoTwo: PRESCRIBED_TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM, everest: EVEREST_DAILY_GLOBAL_PROGRAM });
 export function dailyGlobalProgramForCafe(cafe = "") {
   if (cafe === "Everest") return EVEREST_DAILY_GLOBAL_PROGRAM;
+  if (PRESCRIBED_DAILY_GLOBAL_CAFES.includes(cafe)) return PRESCRIBED_TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM;
   return TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM.eligibleCafes.includes(cafe) ? TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM : GEMINI_DAILY_GLOBAL_PROGRAM;
 }
 

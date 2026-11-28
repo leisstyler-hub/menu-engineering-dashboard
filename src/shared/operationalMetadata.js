@@ -19,7 +19,7 @@ import { DELI_ORDERING_PROGRAM } from "../features/commissary-ordering/deliCycle
 import { GLOBAL_ORDERING_PROGRAM } from "../features/commissary-ordering/globalCycleCatalog.js";
 import { GLOBAL_COMMISSARY_PRODUCTION } from "../features/commissary-ordering/globalProductionCatalog.js";
 import { BREAKFAST_ORDERING_PROGRAM } from "../features/commissary-ordering/breakfastCatalog.js";
-import { DAILY_GLOBAL_ORDER_VERSION, DAILY_GLOBAL_PROGRAM, EVEREST_DAILY_GLOBAL_PROGRAM, EVEREST_HOT_TOPPER_SIDES, PRESCRIBED_DAILY_GLOBAL_CAFES, SELECTABLE_DAILY_GLOBAL_CAFES, TWO_DAY_GLOBAL_BUILDER_CAFES, TWO_DAY_GLOBAL_BUILD_SLOTS, TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM } from "../features/commissary-ordering/dailyGlobalCatalog.js";
+import { DAILY_GLOBAL_ORDER_VERSION, DAILY_GLOBAL_PROGRAM, EVEREST_DAILY_GLOBAL_PROGRAM, EVEREST_HOT_TOPPER_SIDES, PRESCRIBED_DAILY_GLOBAL_CAFES, PRESCRIBED_TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM, SELECTABLE_DAILY_GLOBAL_CAFES, TWO_DAY_GLOBAL_BUILDER_CAFES, TWO_DAY_GLOBAL_BUILD_SLOTS, TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM } from "../features/commissary-ordering/dailyGlobalCatalog.js";
 import { GLOBAL_PREP_DISPLAY_POLICY } from "../features/commissary-ordering/globalPrepDisplayPolicy.js";
 import { COMMISSARY_CAFE_STATION_ACCESS, COMMISSARY_HIDDEN_CAFE_STATION_ACCESS, COMMISSARY_HIDDEN_HUB_ROUTING, COMMISSARY_HUB_ROUTING, COMMISSARY_HUBS, COMMISSARY_PACKOUT_HUB_ROUTING } from "../features/commissary-ordering/commissaryRouting.js";
 import { COMMISSARY_PREP_BOARD_START_WEEK, GLOBAL_UNIT_PREPARATION_NOTES, LEO_HAND_FRUIT, LEO_SITE_CAFES } from "../features/commissary-ordering/commissaryModel.js";
@@ -28,7 +28,7 @@ import { FRESH_FIVE_EFFECTIVE_WEEK, FRESH_FIVE_ITEMS, FRESH_FIVE_ORDER_VERSION, 
 import { EVEREST_COMPOSED_SALAD_ITEMS, EVEREST_COMPOSED_SALAD_ORDER_VERSION, EVEREST_COMPOSED_SALAD_PROGRAM } from "../features/commissary-ordering/everestComposedSaladCatalog.js";
 
 export const OPERATIONAL_METADATA_RECORD_ID = "platformMetadata|operations|current";
-export const OPERATIONAL_METADATA_VERSION = 42;
+export const OPERATIONAL_METADATA_VERSION = 43;
 
 const transferUnits = CAFE_UNITS.map(({ district, cafe }) => ({
   district,
@@ -174,9 +174,25 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
       prepHub: "Blueshift",
       deliHub: "Sonic",
       transferValuation: "finished-plate-item-plus-waste",
-      serviceDays: Object.freeze(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]),
+      weekdayProgram: TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM,
+      prescribedWeekendProgram: PRESCRIBED_TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM,
+      weekdayServiceCafes: Object.freeze(["Sonic", "Blueshift", "Grace", "Bingo", "Astra", "Everest"]),
+      weekendServiceCafes: PRESCRIBED_DAILY_GLOBAL_CAFES,
+      weekdayRotationContinuity: "Friday block continues on the following Monday",
+      serviceDays: Object.freeze(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]),
       mealHandling: Object.freeze({ prepAndTransfer: "consolidated", packout: "separate-lunch-dinner-pastel-coded", weekendDelivery: "friday-for-saturday-and-sunday" }),
       everest: Object.freeze({ program: EVEREST_DAILY_GLOBAL_PROGRAM, prescribedSides: EVEREST_HOT_TOPPER_SIDES, sideQuantityModel: "independent-whole-portions-per-service-day", prepHub: "Blueshift" }),
+    }),
+    prepBoardProductionUnits: Object.freeze({
+      version: 2,
+      effectiveWeek: "2026-11-30",
+      displayIncrementGallons: 0.25,
+      rounding: "always-up",
+      scope: "tabbed-production-phase",
+      volumeRows: "vegetable-production; sauces; Salad Bar proteins",
+      nativeWeightExceptions: "non-Salad-Bar meat and seafood production",
+      packageAndFinishedItemPolicy: "preserve established package and whole-item units",
+      transferReconciliation: "preserve recipe-native units and charge rounded-up production equivalent",
     }),
     leoSites: Object.freeze({
       cafes: LEO_SITE_CAFES,
@@ -263,13 +279,13 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
       sectionLayout: "single-section-lto-before-core",
     }),
     componentProductionPolicy: Object.freeze({
-      version: 4,
+      version: 5,
       effectiveDate: "2026-11-16",
       stations: Object.freeze(["Grill", "Global"]),
       rawAnimalProteins: "unit-supplied-excluded-from-prep-and-transfer",
       explicitlyPrecookedProteins: "commissary-generated-included",
       grillUnitSuppliedComponents: Object.freeze(["170538", "144591.1", "7411"]),
-      transferValuation: "recipe-native-priced-retained-components; prep-display-volume-and-rounding-never-change-accounting",
+      transferValuation: "recipe-native-priced-retained-components; quarter-gallon production rounding increases equivalent transferred portions from 2026-11-30",
       unresolvedComponentCost: "excluded-no-invented-allocation",
       globalRecipeResolution: "reviewed-nested-recipe-output-plus-required-direct-components",
       globalInUnitRice: "all-jasmine-rice-excluded-from-prep-and-transfer",
@@ -283,11 +299,13 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
       familyAdjacency: true,
       sauceVolumeDisplay: "all-sauces-in-gallons; weight-derived-at-8-ounces-per-cup-except-pico-de-gallo-at-7",
       productionVolumeRounding: Object.freeze({
-        incrementGallons: 0.5,
+        incrementGallons: 0.25,
+        effectiveWeek: "2026-11-30",
         direction: "up",
-        scope: "each-cafe-each-delivery",
-        appliesTo: "explicit-volume-units; approved-count-conversions; sauce-weight-conversions; approved-global-prep-display-conversions",
-        transferCosting: "prep-display-only; Grill and Global transfer quantities remain recipe-native",
+        scope: "tabbed-production-board; each-cafe-each-delivery",
+        appliesTo: "vegetable-production; sauces; Salad Bar proteins; established explicit/count/global conversions",
+        exceptions: "non-Salad-Bar meat and seafood; package units; finished item counts",
+        transferCosting: "recipe-native component cost multiplied by rounded production equivalent",
         unpricedRecipeComponents: "display-rounded-without-invented-component-cost",
       }),
       grillVolumeDisplay: Object.freeze({
@@ -300,7 +318,7 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
         preparedVegetableOuncesPerCup: 4,
         preparedVegetableMrns: Object.freeze(["78123.7", "62183.1", "77960.2", "81315", "19294.11", "76326", "1247", "53124", "4123", "4253", "8065", "77960.1", "55272", "7462"]),
         displayScope: "prep-list-only",
-        transferAndGlQuantities: "recipe-native-unchanged",
+        transferAndGlQuantities: "recipe-native-units-rounded-to-production-yield-from-2026-11-30",
       }),
       massDisplay: "kilograms-converted-to-pounds; deli-protein-ounces-converted-to-pounds",
       avocadoMashDisplay: "number-16-scoops-converted-to-gallons",
@@ -330,14 +348,14 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
         phases: Object.freeze(["Production", "Assembly", "Pack Out"]),
         completionStorage: "commissary-prep-progress",
         currentAndFutureWeeks: true,
-        productionDisplay: "prep-list-rounded-volume-and-weight-conversions",
+        productionDisplay: "quarter-gallon-volume-for-vegetables-sauces-and-salad-bar-proteins; native-weight-non-salad-meat",
         nativeQuantitiesPreserved: true,
         roundedCostingPreserved: true,
         productionExactMatchRollup: "mrn-and-display-unit-with-dish-breakdown",
         assemblyRule: "two-or-more-distinct-production-inputs",
         singleComponentFlow: "production-direct-to-packout",
         hiddenMinorIngredients: Object.freeze(["pan grilling spray", "kosher salt", "lemon juice", "lime juice"]),
-        hiddenIngredientScope: "prep-board-only; transfer recipe quantities unchanged",
+        hiddenIngredientScope: "prep-board-only; hidden ingredients retain recipe-native transfer costing",
       }),
     }),
     packoutPacket: Object.freeze({

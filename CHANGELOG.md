@@ -1,5 +1,7 @@
 ## 2026-11-28
 
+- [Nov 28, 12:35 PM] Keep 2–2–2 Global weekday-only except Leo sites and convert Prep Board production to rounded quarter gallons.
+
 - [Nov 28, 7:54 AM] Align 2–2–2 Global delivery dates with service days and make Everest sides independently orderable.
 
 - [Nov 28, 7:23 AM] Show exact delivery and service dates on every Commissary Ordering station beginning with the 12/7 service week.

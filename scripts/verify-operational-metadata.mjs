@@ -11,7 +11,7 @@ assert.equal(isApprovedOperationalMetadataRecord(record), true);
 assert.equal(resolveOperationalMetadata([record]).source, "supabase");
 assert.equal(resolveOperationalMetadata([]).source, "fallback");
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.orderItems.length, 41);
-assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 42);
+assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 43);
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.deliveryLabeling, {
   version: 2,
   effectiveWeek: "2026-12-07",
@@ -87,7 +87,7 @@ assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalInterface
   subrecipes: "automatic-from-recipe",
   deliveryQuantities: "whole-portions",
 });
-assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 42);
+assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 43);
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalProductionPolicy.version, 1);
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalProductionPolicy.rules["global|amz-porto|121026|1-piece"].outputs[0].mrn, "120715");
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalProductionPolicy.rules["global|amz-smokehouse-bbq|5365.6|5-ounce"].mode, "in-unit");
@@ -100,14 +100,16 @@ assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.workb
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.productionGrouping, ["Vegetable Production", "Sauces", "Meat Production", "Stocking"]);
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.visibleWorkbookColumns, ["Ingredient / item", "Total quantity", "Order unit", "Production section", "Finished dish"]);
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.finishedItemTabletCounts, { stations: ["Deli", "Breakfast"], placement: "before-component-prep", completion: "shared-touch-check" });
-assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.tabbedBoard, { activeFromServiceWeek: "2026-11-30", status: "live", phases: ["Production", "Assembly", "Pack Out"], completionStorage: "commissary-prep-progress", currentAndFutureWeeks: true, productionDisplay: "prep-list-rounded-volume-and-weight-conversions", nativeQuantitiesPreserved: true, roundedCostingPreserved: true, productionExactMatchRollup: "mrn-and-display-unit-with-dish-breakdown", assemblyRule: "two-or-more-distinct-production-inputs", singleComponentFlow: "production-direct-to-packout", hiddenMinorIngredients: ["pan grilling spray", "kosher salt", "lemon juice", "lime juice"], hiddenIngredientScope: "prep-board-only; transfer recipe quantities unchanged" });
+assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.tabbedBoard, { activeFromServiceWeek: "2026-11-30", status: "live", phases: ["Production", "Assembly", "Pack Out"], completionStorage: "commissary-prep-progress", currentAndFutureWeeks: true, productionDisplay: "quarter-gallon-volume-for-vegetables-sauces-and-salad-bar-proteins; native-weight-non-salad-meat", nativeQuantitiesPreserved: true, roundedCostingPreserved: true, productionExactMatchRollup: "mrn-and-display-unit-with-dish-breakdown", assemblyRule: "two-or-more-distinct-production-inputs", singleComponentFlow: "production-direct-to-packout", hiddenMinorIngredients: ["pan grilling spray", "kosher salt", "lemon juice", "lime juice"], hiddenIngredientScope: "prep-board-only; hidden ingredients retain recipe-native transfer costing" });
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.orderPersistence, { mode: "autosave", debounceMs: 500, trigger: "every-selection-and-quantity-edit", partialDrafts: true, standingOrderReductionConfirmation: true, manualSaveRequired: false });
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.productionVolumeRounding, {
-  incrementGallons: 0.5,
+  incrementGallons: 0.25,
+  effectiveWeek: "2026-11-30",
   direction: "up",
-  scope: "each-cafe-each-delivery",
-  appliesTo: "explicit-volume-units; approved-count-conversions; sauce-weight-conversions; approved-global-prep-display-conversions",
-  transferCosting: "prep-display-only; Grill and Global transfer quantities remain recipe-native",
+  scope: "tabbed-production-board; each-cafe-each-delivery",
+  appliesTo: "vegetable-production; sauces; Salad Bar proteins; established explicit/count/global conversions",
+  exceptions: "non-Salad-Bar meat and seafood; package units; finished item counts",
+  transferCosting: "recipe-native component cost multiplied by rounded production equivalent",
   unpricedRecipeComponents: "display-rounded-without-invented-component-cost",
 });
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.grillVolumeDisplay.handScoopedAvocado, "4-number-16-scoops-per-cup");
@@ -116,17 +118,17 @@ assert.ok(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.grillVol
 assert.ok(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.grillVolumeDisplay.preparedVegetableMrns.includes("81315"));
 assert.ok(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.grillVolumeDisplay.preparedVegetableMrns.includes("19294.11"));
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.grillVolumeDisplay.displayScope, "prep-list-only");
-assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.grillVolumeDisplay.transferAndGlQuantities, "recipe-native-unchanged");
-assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.globalPrepDisplayPolicy.version, 1);
-assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.globalPrepDisplayPolicy.scope, "prep-list-only");
-assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.globalPrepDisplayPolicy.transferAndGlQuantities, "recipe-native-unchanged");
+assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.grillVolumeDisplay.transferAndGlQuantities, "recipe-native-units-rounded-to-production-yield-from-2026-11-30");
+assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.globalPrepDisplayPolicy.version, 2);
+assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.globalPrepDisplayPolicy.scope, "prep-list-and-tabbed-production-board");
+assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.globalPrepDisplayPolicy.transferAndGlQuantities, "recipe-native-units-rounded-to-production-yield-from-2026-11-30");
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.globalPrepDisplayPolicy.packageRules.find(({ mrn }) => mrn === "8061").trueCostEach, 6);
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.globalPrepDisplayPolicy.packageRules.find(({ mrn }) => mrn === "8061").poundsPerPackage, 2.5);
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.globalPrepDisplayPolicy.cutProduceCupsPerEach["96597"], 2);
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.globalPrepDisplayPolicy.cutProduceCupsPerEach["50595"], 4);
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.autoReload.intervalSeconds, 15);
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.autoReload.pendingWriteProtection, "newer-local-progress-until-supabase-readback");
-assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.componentProductionPolicy.version, 4);
+assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.componentProductionPolicy.version, 5);
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.componentProductionPolicy.globalInUnitRice, "all-jasmine-rice-excluded-from-prep-and-transfer");
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.generatedCompletionIds, "validated dynamic prep identifiers persisted for all hubs");
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.roxanneDawsonIntegration.effectiveWeek, "2026-11-30");
@@ -174,11 +176,15 @@ assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.twoTwoTwoGlobal
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalInterface.productionScope, "complete-commissary-hot-and-cold-plate-including-garnish-except-unit-prepared-jasmine-rice");
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalInterface.plateContentsVisibility, "shown-beneath-each-protein-option");
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalInterface.weeklyOrderPlacement, "before-all-stations");
-assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalInterface.version, 5);
+assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalInterface.version, 6);
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalInterface.twoDayBuilderCafes, ["Sonic", "Blueshift", "Grace", "Bingo"]);
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalInterface.twoDayBuilderSlots, { entrees: 3, sides: 4, sauces: 2 });
 assert.ok(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalInterface.selectableCafes.includes("Everest"));
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalInterface.everest.prescribedSides.map(({ mrn }) => mrn), ["5354.11", "17425.2"]);
+assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalInterface.weekdayServiceCafes, ["Sonic", "Blueshift", "Grace", "Bingo", "Astra", "Everest"]);
+assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalInterface.weekendServiceCafes, ["Gemini", "Eclipse", "Odyssey"]);
+assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalInterface.weekdayRotationContinuity, "Friday block continues on the following Monday");
+assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepBoardProductionUnits, { version: 2, effectiveWeek: "2026-11-30", displayIncrementGallons: 0.25, rounding: "always-up", scope: "tabbed-production-phase", volumeRows: "vegetable-production; sauces; Salad Bar proteins", nativeWeightExceptions: "non-Salad-Bar meat and seafood production", packageAndFinishedItemPolicy: "preserve established package and whole-item units", transferReconciliation: "preserve recipe-native units and charge rounded-up production equivalent" });
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.breakfastProgram.items.length, 28);
 assert.ok(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.breakfastProgram.items.some(({ mrn }) => mrn === "17350.24"));
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.breakfastProgram.eligibleCafes, ["Brazil Coffee", "Roxanne Coffee", "Arizona Coffee", "Zoka Coffee"]);

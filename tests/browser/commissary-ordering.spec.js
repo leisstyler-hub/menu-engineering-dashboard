@@ -199,7 +199,7 @@ test("Commissary Ordering Tool autosaves separate delivery quantities without a 
   expect(transferFile.suggestedFilename()).toMatch(/Commissary Order Cricket.*Expense Transfer\.xlsx/);
   const transferWorkbook = XLSX.readFile(await transferFile.path());
   const transferRows = XLSX.utils.sheet_to_json(transferWorkbook.Sheets[transferWorkbook.SheetNames[0]], { header: 1, defval: "" });
-  expect(transferRows).toContainEqual(expect.arrayContaining(["4111009", "22472", "4111009", expect.stringContaining("Green Peas"), 14.18]));
+  expect(transferRows).toContainEqual(expect.arrayContaining(["4111009", "22472", "4111009", expect.stringContaining("Green Peas"), 11.82]));
   const bomDownload = page.waitForEvent("download");
   await page.getByRole("button", { name: /^prep list$/i }).click();
   const prepListFile = await bomDownload;
@@ -530,7 +530,7 @@ test("each cafe sees only its assigned commissary stations", async ({ page }) =>
   expectNoUnexpectedPageErrors(pageErrors);
 });
 
-test("Gemini, Eclipse and selectable sites use the seven-day continuous 2,2,2 Global rotation", async ({ page }) => {
+test("Only Gemini, Eclipse and Odyssey keep weekend Global while selectable sites continue Friday menus on Monday", async ({ page }) => {
   const pageErrors = collectUnexpectedPageErrors(page);
   await page.clock.install({ time: new Date("2026-11-10T20:00:00Z") });
   const writes = await mockOrders(page);
@@ -571,6 +571,8 @@ test("Gemini, Eclipse and selectable sites use the seven-day continuous 2,2,2 Gl
   await expect(page.getByText("Porto", { exact: true }).first()).toBeVisible();
   await page.getByLabel("Your cafe").selectOption("Sonic");
   await expect(page.getByTestId("commissary-two-day-global-builder")).toBeVisible();
+  await expect(page.getByTestId("daily-global-block-pair-3")).toHaveCount(0);
+  await expect(page.getByTestId("commissary-two-day-global-builder").getByText(/Saturday|Sunday/)).toHaveCount(0);
   await expect(page.getByTestId("commissary-daily-global-order")).toHaveCount(0);
   await expect(page.getByTestId("commissary-global-order")).toHaveCount(0);
   const firstBlock = page.getByTestId("daily-global-block-pair-0");
@@ -588,6 +590,8 @@ test("Gemini, Eclipse and selectable sites use the seven-day continuous 2,2,2 Gl
   await expect(firstBlock.getByText("Tuesday 12/8 service", { exact: true }).first()).toBeVisible();
   await page.getByLabel(`pair-0 ${selectedEntreeName} Monday quantity`).fill("8");
   await expect.poll(() => writes.at(-1)?.records?.[0]?.dailyGlobal?.builds?.["pair-0"]?.quantities?.[selectedEntreeId]?.monday).toBe(8);
+  await page.getByLabel("Service week").selectOption("2026-12-14");
+  await expect(page.getByTestId("daily-global-block-pair-2").getByRole("heading", { name: "Cypress" })).toBeVisible();
   await page.getByLabel("Your cafe").selectOption("Everest");
   const everestSide = page.getByLabel(/Seasonal Roasted Root Vegetables side quantity/).first();
   await expect(everestSide).toBeEnabled();
@@ -810,7 +814,7 @@ test("January 4 opens the live tabbed Production, Assembly, and Pack Out board w
   await expect(phaseNav.getByRole("button", { name: /Production/ })).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByText("Tabbed Prep Board ready", { exact: true })).toBeVisible();
   const roundedCucumber = board.getByText("English Cucumbers, Fresh, Sliced, Half", { exact: true }).locator("xpath=ancestor::article");
-  await expect(roundedCucumber).toContainText("0.5 gallon");
+  await expect(roundedCucumber).toContainText("0.25 gallon");
   await expect(roundedCucumber).toContainText("Rounded prep volume");
   const productionRow = board.locator('[data-testid^="prep-board-row-prep-board|production|"]').first();
   await expect(productionRow).toBeVisible();

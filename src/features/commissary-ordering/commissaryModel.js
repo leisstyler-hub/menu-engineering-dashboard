@@ -778,7 +778,7 @@ export function togglePrepCompleted(completed, delivery, itemId) {
 
 export function orderValue(quantities = {}, grill = {}, deli = {}, global = {}, cafe = "", breakfast = {}, weekStart, dailyGlobal = {}, roxanneDawson = {}, roxanneSoup = {}, roxanneFlatbreads = {}, freshFive = {}, everestComposedSalads = {}) {
   const saladValue = cafe && !isCafeStationEnabled(cafe, COMMISSARY_STATIONS.SALAD_BAR) ? 0 : orderLinesForCafe({ cafe, weekStart, quantities })
-    .reduce((sum, line) => sum + roundedProductionEquivalentQuantity(line) * line.orderUnitCost, 0);
+    .reduce((sum, line) => sum + roundedProductionEquivalentQuantity(line, null, "Salad Bar", weekStart) * line.orderUnitCost, 0);
   const grillRecord = { cafe, weekStart, grill };
   const grillValue = cafe && !isCafeStationEnabled(cafe, COMMISSARY_STATIONS.GRILL) ? 0 : grillTransferLinesForCafe(grillRecord).reduce((sum, line) => sum + line.itemWasteCost * line.quantity, 0);
   const deliValue = cafe && !isCafeStationEnabled(cafe, COMMISSARY_STATIONS.DELI) ? 0 : Object.entries(deli?.quantities || {}).reduce((sum, [mrn, values]) => {
@@ -989,9 +989,11 @@ function componentTransferLines(orderLines, componentMap, weekStart, station) {
       finishedDish: line.name,
       finishedMrn: line.mrn,
       mrn: component.mrn,
-      // S4 transfers follow the recipe-native cost per finished portion. Prep
-      // display conversions and production rounding never change accounting.
-      quantity: Number(line.total || 0),
+      // S4 keeps recipe-native component costing while charging the equivalent
+      // finished portions required by the rounded production yield.
+      quantity: String(weekStart || "") >= PREP_BOARD_PRODUCTION_VOLUME_EFFECTIVE_WEEK
+        ? roundedProductionEquivalentQuantity(line, component, station, weekStart)
+        : Number(line.total || 0),
       itemWasteCost: Number(component.costPerPortion),
       glCode: component.glCode || "4111011",
       station,
@@ -1012,9 +1014,11 @@ export function globalTransferLinesForCafe(record = {}) {
       finishedDish: line.name,
       finishedMrn: line.mrn,
       mrn: component.mrn,
-      // Global transfers remain recipe-native; Prep List volume projection is
-      // an operational display layer only.
-      quantity: Number(line.total || 0),
+      // Preserve recipe-native component cost while charging the rounded-up
+      // production equivalent shown to the commissary team.
+      quantity: String(record.weekStart || "") >= PREP_BOARD_PRODUCTION_VOLUME_EFFECTIVE_WEEK
+        ? roundedProductionEquivalentQuantity(line, component, "Global", record.weekStart)
+        : Number(line.total || 0),
       itemWasteCost: Number(component.costPerPortion),
       glCode: component.glCode || "4111011",
       station: "Global",
@@ -1190,7 +1194,9 @@ export function dailyGlobalTransferLinesForCafe(record = {}) {
         .forEach((component) => {
           const componentKey = `${line.blockKey}|${line.serviceDay}|${line.optionId}|${component.id}|${component.costPerPortion}`;
           const componentRow = rows.get(componentKey) || { id: `daily-global-build|${componentKey}`, menu: line.menu, name: component.name, finishedDish: line.finishedDish, finishedMrn: line.mrn, mrn: component.mrn, quantity: 0, itemWasteCost: Number(component.costPerPortion), glCode: component.glCode || "4111011", station: "Daily Global" };
-          componentRow.quantity += line.total;
+          componentRow.quantity += String(record.weekStart || "") >= PREP_BOARD_PRODUCTION_VOLUME_EFFECTIVE_WEEK
+            ? roundedProductionEquivalentQuantity(line, component, "Daily Global", record.weekStart)
+            : line.total;
           rows.set(componentKey, componentRow);
         });
       return;
@@ -1219,7 +1225,9 @@ export function dailyGlobalTransferLinesForCafe(record = {}) {
         transferComponents.forEach((component) => {
           const componentKey = `${dayKey}|${option.id}|${component.id}|${component.costPerPortion}`;
           const componentRow = rows.get(componentKey) || { id: `daily-global|${dayKey}|${option.id}|${component.id}`, menu: line.menu, name: component.name, finishedDish: line.finishedDish, finishedMrn: line.mrn, mrn: component.mrn, quantity: 0, itemWasteCost: Number(component.costPerPortion), glCode: component.glCode || "4111011", station: "Daily Global" };
-          componentRow.quantity += line.total;
+          componentRow.quantity += String(record.weekStart || "") >= PREP_BOARD_PRODUCTION_VOLUME_EFFECTIVE_WEEK
+            ? roundedProductionEquivalentQuantity(line, component, "Daily Global", record.weekStart)
+            : line.total;
           rows.set(componentKey, componentRow);
         });
         return;
@@ -1384,6 +1392,8 @@ export function rolledUpFinishedPrepItems(records = [], options = {}) {
 }
 
 export function rolledUpPrepItems(records = [], options = {}) {
+  const quarterGallonProduction = Boolean(options.productionBoard)
+    && records.some(({ weekStart }) => String(weekStart || "") >= PREP_BOARD_PRODUCTION_VOLUME_EFFECTIVE_WEEK);
   const salad = rolledUpItems(records, options);
   const grillMap = new Map();
   records.flatMap((record) => [
@@ -1424,7 +1434,7 @@ export function rolledUpPrepItems(records = [], options = {}) {
     total: PREP_DELIVERY_KEYS.reduce((sum, delivery) => sum + Number(row[delivery] || 0), 0),
   }));
   const prepRows = [...salad, ...grill].filter((row) => row.total > 0);
-  if (!options.consolidateAcrossStations) return prepRows.map(prepDisplayQuantity);
+  if (!options.consolidateAcrossStations) return prepRows.map((row) => prepDisplayQuantity(row, { quarterGallonProduction }));
   const consolidated = new Map();
   prepRows.forEach((row) => {
     const mrn = String(row.mrn || "").trim();
@@ -1443,7 +1453,7 @@ export function rolledUpPrepItems(records = [], options = {}) {
   });
   const displayed = [...consolidated.values()]
     .map((row) => ({ ...row, station: [...row.stations].sort().join("; "), stations: undefined, finishedDish: [...row.finishedDishes].sort().join("; "), finishedDishes: undefined }))
-    .map(prepDisplayQuantity);
+    .map((row) => prepDisplayQuantity(row, { quarterGallonProduction }));
   const displayConsolidated = new Map();
   displayed.forEach((row) => {
     const mrn = String(row.mrn || "").trim();
@@ -1495,7 +1505,7 @@ function prepBoardOrderLinesForRecord(record, hub) {
 const PREP_BOARD_NUISANCE = /\b(?:pan (?:grilling|coating) spray|grill(?:ing)? spray|kosher salt|salt,? kosher|lemon juice|lime juice|juice,? lemon|juice,? lime)\b/i;
 
 export function buildTabbedPrepBoard(records = [], options = {}) {
-  const production = rolledUpPrepItems(records, { hub: options.hub, consolidateAcrossStations: true }).filter((row) => !PREP_BOARD_NUISANCE.test(String(row.name || ""))).map(prepDisplayQuantity).map((row) => {
+  const production = rolledUpPrepItems(records, { hub: options.hub, consolidateAcrossStations: true, productionBoard: true }).filter((row) => !PREP_BOARD_NUISANCE.test(String(row.name || ""))).map((row) => {
     const productionKey = `${prepBoardIdentity(row)}|${String(row.orderUnit || "").toLowerCase()}`;
     return {
       ...row,
@@ -1507,7 +1517,7 @@ export function buildTabbedPrepBoard(records = [], options = {}) {
   });
   const productionIdByKey = new Map(production.map((row) => [row.productionKey, row.id]));
   const dependencyIdsByDish = new Map();
-  rolledUpPrepItems(records, { hub: options.hub }).forEach((row) => {
+  rolledUpPrepItems(records, { hub: options.hub, productionBoard: true }).forEach((row) => {
     const productionId = productionIdByKey.get(`${prepBoardIdentity(row)}|${String(row.orderUnit || "").toLowerCase()}`);
     if (!productionId) return;
     String(row.finishedDish || row.name || "").split(";").map((value) => value.trim()).filter(Boolean).forEach((dish) => {
@@ -1609,7 +1619,9 @@ const VOLUME_TO_CUPS = Object.freeze({
   teaspoons: 1 / 48,
 });
 
+export const PREP_BOARD_PRODUCTION_VOLUME_EFFECTIVE_WEEK = "2026-11-30";
 const HALF_GALLON_CUPS = 8;
+const QUARTER_GALLON_CUPS = 4;
 const DELI_PROTEIN_NAME = /\b(?:beef|brisket|chicken|turkey|ham|bacon|pork|salami|pepperoni|mortadella|prosciutto|tuna|shrimp|prawn|crab|lobster|salmon|cod|steelhead|fish|seafood)\b/i;
 const GRILL_PREP_OUNCE_TO_VOLUME = Object.freeze({
   "78123.7": 4, // Pickled habanero peppers
@@ -1632,8 +1644,32 @@ const GRILL_PREP_OUNCE_TO_VOLUME = Object.freeze({
 const roundUpHalfGallonCups = (cups) => Number(cups) > 0
   ? Math.ceil((Number(cups) / HALF_GALLON_CUPS) - 1e-9) * HALF_GALLON_CUPS
   : 0;
+const roundUpQuarterGallonCups = (cups) => Number(cups) > 0
+  ? Math.ceil((Number(cups) / QUARTER_GALLON_CUPS) - 1e-9) * QUARTER_GALLON_CUPS
+  : 0;
 
-export function prepVolumeCupsPerUnit(row = {}, { displayOnly = false } = {}) {
+function productionBoardFallbackCupsPerUnit(row = {}) {
+  const unit = String(row.orderUnit || row.unit || "").trim().toLowerCase();
+  const station = String(row.station || "");
+  const name = String(row.name || "");
+  const category = String(row.category || "");
+  const productionType = prepProductionType(row);
+  const saladBar = station.split(";").some((value) => value.trim() === "Salad Bar");
+  const meat = MEAT_PRODUCTION_NAME.test(name);
+  const finishedOrPackaged = /\b(?:finished|composed item|stocking)\b/i.test(category)
+    || /^(?:sandwich|salad|bain|bag|package|tray|pan)$/i.test(unit);
+  if (finishedOrPackaged || (meat && !saladBar)) return 0;
+  if (!["Vegetable Production", "Sauces"].includes(productionType) && !(saladBar && meat)) return 0;
+  const ouncesPerCup = productionType === "Vegetable Production" ? 4 : 8;
+  if (["ounce", "ounces", "oz"].includes(unit)) return 1 / ouncesPerCup;
+  if (["pound", "pounds", "lb", "lbs"].includes(unit)) return 16 / ouncesPerCup;
+  if (["gram", "grams", "g"].includes(unit)) return 1 / (28.349523125 * ouncesPerCup);
+  if (["kilogram", "kilograms", "kg"].includes(unit)) return 1000 / (28.349523125 * ouncesPerCup);
+  if (["each", "ea", "slice", "slices", "leaf", "leaves", "scoop"].includes(unit)) return 1 / 4;
+  return 0;
+}
+
+export function prepVolumeCupsPerUnit(row = {}, { displayOnly = false, forceProductionVolume = false } = {}) {
   const unit = String(row.orderUnit || row.unit || "").trim().toLowerCase();
   const name = String(row.name || "");
   const grillCountPerQuart = row.station !== "Grill" ? 0
@@ -1652,6 +1688,10 @@ export function prepVolumeCupsPerUnit(row = {}, { displayOnly = false } = {}) {
   if (grillPrepOuncesPerCup && ["ounce", "ounces", "oz"].includes(unit)) return 1 / grillPrepOuncesPerCup;
   const globalPrepCups = displayOnly ? globalPrepCupsPerUnit(row) : 0;
   if (globalPrepCups) return globalPrepCups;
+  if (forceProductionVolume) {
+    const productionCups = productionBoardFallbackCupsPerUnit(row);
+    if (productionCups) return productionCups;
+  }
   if (!SAUCE_NAME.test(name)) return 0;
   const ouncesPerCup = /pico de gallo/i.test(name) ? 7 : 8;
   if (["ounce", "ounces", "oz"].includes(unit)) return 1 / ouncesPerCup;
@@ -1661,21 +1701,24 @@ export function prepVolumeCupsPerUnit(row = {}, { displayOnly = false } = {}) {
   return 0;
 }
 
-export function roundedProductionEquivalentQuantity(line = {}, component = null, station = "") {
+export function roundedProductionEquivalentQuantity(line = {}, component = null, station = "", weekStart = "") {
   const quantityPerPortion = Number(component?.quantity ?? 1);
+  const quarterGallonProduction = String(weekStart || line.weekStart || "") >= PREP_BOARD_PRODUCTION_VOLUME_EFFECTIVE_WEEK;
   const cupsPerUnit = prepVolumeCupsPerUnit({
     station,
     name: component?.name || line.name,
     finishedDish: line.name,
     mrn: component?.mrn || line.mrn,
     orderUnit: component?.unit || line.orderUnit,
-  });
+    category: component?.category || component?.type || line.category,
+  }, { displayOnly: quarterGallonProduction, forceProductionVolume: quarterGallonProduction });
   if (!cupsPerUnit || quantityPerPortion <= 0) return Number(line.total || 0);
   return Number(PREP_DELIVERY_KEYS.reduce((sum, delivery) => {
     const portions = Number(line[delivery] || 0);
     if (portions <= 0) return sum;
     const rawCups = portions * quantityPerPortion * cupsPerUnit;
-    return sum + (portions * (roundUpHalfGallonCups(rawCups) / rawCups));
+    const roundedCups = quarterGallonProduction ? roundUpQuarterGallonCups(rawCups) : roundUpHalfGallonCups(rawCups);
+    return sum + (portions * (roundedCups / rawCups));
   }, 0).toFixed(4));
 }
 
@@ -1700,7 +1743,7 @@ function prepProductionTypeOrder(type) {
   return index < 0 ? PRODUCTION_SECTION_ORDER.length : index;
 }
 
-export function prepDisplayQuantity(row = {}) {
+export function prepDisplayQuantity(row = {}, { quarterGallonProduction = false } = {}) {
   if (row.productionVolumeRounded || row.productionPackageRounded) return row;
   const unit = String(row.orderUnit || "").trim().toLowerCase();
   const nativeQuantities = {
@@ -1732,18 +1775,19 @@ export function prepDisplayQuantity(row = {}) {
       productionPackageRounded: true,
     };
   }
-  const cupsPerUnit = prepVolumeCupsPerUnit(row, { displayOnly: true });
+  const cupsPerUnit = prepVolumeCupsPerUnit(row, { displayOnly: true, forceProductionVolume: quarterGallonProduction });
   if (cupsPerUnit) {
+    const roundCups = quarterGallonProduction ? roundUpQuarterGallonCups : roundUpHalfGallonCups;
     const cafeEntries = Object.entries(row.cafes || {});
     const roundedCafes = Object.fromEntries(cafeEntries.map(([cafe, values]) => [cafe, Object.fromEntries(PREP_DELIVERY_KEYS.map((delivery) => [
       delivery,
-      Number((roundUpHalfGallonCups(Number(values?.[delivery] || 0) * cupsPerUnit) / 16).toFixed(4)),
+      Number((roundCups(Number(values?.[delivery] || 0) * cupsPerUnit) / 16).toFixed(4)),
     ]))]));
     const deliveryGallons = Object.fromEntries(PREP_DELIVERY_KEYS.map((delivery) => {
       const cafeTotal = Object.values(roundedCafes).reduce((sum, values) => sum + Number(values?.[delivery] || 0), 0);
       const gallons = cafeEntries.length
         ? cafeTotal
-        : roundUpHalfGallonCups(Number(row[delivery] || 0) * cupsPerUnit) / 16;
+        : roundCups(Number(row[delivery] || 0) * cupsPerUnit) / 16;
       return [delivery, Number(gallons.toFixed(4))];
     }));
     return {

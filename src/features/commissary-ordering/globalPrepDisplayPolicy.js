@@ -53,9 +53,9 @@ const CUT_PRODUCE_CUPS_PER_EACH = Object.freeze({
 });
 
 export const GLOBAL_PREP_DISPLAY_POLICY = Object.freeze({
-  version: 1,
-  scope: "prep-list-only",
-  transferAndGlQuantities: "recipe-native-unchanged",
+  version: 2,
+  scope: "prep-list-and-tabbed-production-board",
+  transferAndGlQuantities: "recipe-native-units-rounded-to-production-yield-from-2026-11-30",
   preparedVolumeMrns: PREPARED_VOLUME_MRNS,
   liquidOrPasteOuncesPerCup: LIQUID_OR_PASTE_OUNCES_PER_CUP,
   nameOuncesPerCup: NAME_OUNCES_PER_CUP,

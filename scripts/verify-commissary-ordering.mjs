@@ -21,6 +21,7 @@ import { GLOBAL_PREP_DISPLAY_POLICY } from "../src/features/commissary-ordering/
 import { BREAKFAST_ORDERING_ITEM_IDS, BREAKFAST_ORDERING_PREP_ITEM_IDS, BREAKFAST_ORDERING_PROGRAM } from "../src/features/commissary-ordering/breakfastCatalog.js";
 import { COMMISSARY_SPANISH } from "../src/features/commissary-ordering/commissaryTranslations.js";
 import { COMMISSARY_STATIONS, cafeRoutesToHub, cafeRoutesToPackoutHub, commissaryHubFor, isCafeStationEnabled, isCommissaryHub } from "../src/features/commissary-ordering/commissaryRouting.js";
+import { OPERATIONAL_METADATA_VERSION } from "../src/shared/operationalMetadata.js";
 import { filterCommissaryComponents, isRawAnimalProteinComponent } from "../src/features/commissary-ordering/commissaryPrepPolicy.js";
 import { buildRoxanneDawsonProjection, normalizeRoxanneDawsonOrder, resolveRoxannePopUpLegacyFriday, roxanneDawsonDeliveryKeysForItem, roxanneDawsonOrderLines, roxannePopUpLegacyFridayQuantities } from "../src/features/commissary-ordering/roxanneDawsonProjection.js";
 import { buildRoxanneCricketSoupProjection, normalizeRoxanneFlatbreadOrder, normalizeRoxanneSoupOrder, roxanneFlatbreadCycleForWeek, roxanneFlatbreadOrderLines, roxanneSoupOrderLines } from "../src/features/commissary-ordering/roxanneCricketPrograms.js";
@@ -494,7 +495,7 @@ souvlaki.items[souvlakiOption.id] = { ...souvlakiOption, item: souvlakiOption.na
 souvlaki.quantities[souvlakiOption.id] = { friday: 1, monday: 0, wednesday: 0 };
 const souvlakiRecord = buildOrderRecord({ cafe: "Cricket", weekStart: cypressWeek, global: souvlaki, now: new Date("2026-11-24T12:00:00Z") });
 const souvlakiTransferCost = globalTransferLinesForCafe(souvlakiRecord).reduce((sum, line) => sum + (line.quantity * line.itemWasteCost), 0);
-assert.equal(Number(souvlakiTransferCost.toFixed(2)), 1.73, "Global S4 accounting must use recipe-native commissary components, not rounded Prep List volume.");
+assert.equal(Number(souvlakiTransferCost.toFixed(2)), 28, "Global S4 accounting must preserve the higher cost of quarter-gallon rounded production while retaining recipe-native component costs.");
 const cricketScopedWorkbook = buildCommissaryBomWorkbook([record, globalRecord], "2026-11-16", DEFAULT_COMMISSARY_METADATA, { hub: "Cricket" });
 const cricketScopedMonday = XLSX.utils.sheet_to_json(cricketScopedWorkbook.Sheets["Monday Delivery Map"], { header: 1, defval: "" });
 assert.ok(cricketScopedMonday.some((row) => row[0] === "Nessie"), "Cricket prep must include a Cricket-routed cafe.");
@@ -663,6 +664,19 @@ assert.equal(deliProteinOunces.total, 9.12);
 assert.equal(deliProteinOunces.cafes.Nessie.friday, 9.12);
 const deliVegetableOunces = prepDisplayQuantity({ station: "Deli", name: "Cucumbers, Fresh, Sliced", orderUnit: "ounce", total: 145.92, friday: 145.92, monday: 0, wednesday: 0, cafes: {} });
 assert.equal(deliVegetableOunces.orderUnit, "ounce", "Only Deli protein ounces should convert to pounds.");
+const quarterGallonCelery = prepDisplayQuantity({ station: "Deli", name: "Celery, Fresh, Minced", orderUnit: "ounce", total: 37.59, friday: 37.59, monday: 0, wednesday: 0, cafes: {} }, { quarterGallonProduction: true });
+assert.equal(quarterGallonCelery.orderUnit, "gallon", "Tabbed production vegetables must display in gallons.");
+assert.equal(quarterGallonCelery.friday, 0.75, "Tabbed production vegetables must round up to the next quarter gallon.");
+const quarterGallonCilantro = prepDisplayQuantity({ station: "Deli", name: "Cilantro, Fresh, Chopped", orderUnit: "ounce", total: 16.67, friday: 16.67, monday: 0, wednesday: 0, cafes: {} }, { quarterGallonProduction: true });
+assert.equal(quarterGallonCilantro.friday, 0.5);
+const quarterGallonEggplant = prepDisplayQuantity({ station: "Global", name: "Eggplant, Fresh, Sliced", orderUnit: "ounce", total: 12, friday: 12, monday: 0, wednesday: 0, cafes: {} }, { quarterGallonProduction: true });
+assert.equal(quarterGallonEggplant.friday, 0.25);
+const quarterGallonSaladProtein = prepDisplayQuantity({ station: "Salad Bar", name: "Ham, Diced", orderUnit: "ounce", total: 16, friday: 16, monday: 0, wednesday: 0, cafes: {} }, { quarterGallonProduction: true });
+assert.equal(quarterGallonSaladProtein.orderUnit, "gallon", "Salad Bar proteins remain volume production.");
+assert.equal(quarterGallonSaladProtein.friday, 0.25);
+const deliMeatException = prepDisplayQuantity({ station: "Deli", name: "Shrimp, Cooked", orderUnit: "ounce", total: 32, friday: 32, monday: 0, wednesday: 0, cafes: {} }, { quarterGallonProduction: true });
+assert.equal(deliMeatException.orderUnit, "pound", "Non-Salad-Bar meat and seafood remain weight based.");
+assert.equal(roundedProductionEquivalentQuantity({ name: "Celery Test", weekStart: "2026-11-30", friday: 1, monday: 0, wednesday: 0, total: 1 }, { name: "Celery, Fresh, Minced", quantity: 1, unit: "ounce", type: "ingredient" }, "Deli", "2026-11-30"), 16, "Recipe-native transfer cost must scale to the rounded quarter-gallon production yield.");
 const avocadoScoops = prepDisplayQuantity({ name: "Avocado Mash", orderUnit: "#16 scoop", total: 64, friday: 64, monday: 0, wednesday: 0, cafes: {} });
 assert.equal(avocadoScoops.orderUnit, "gallon");
 assert.equal(avocadoScoops.total, 1);
@@ -716,8 +730,8 @@ for (const [mrn, name] of [["84052", "Murga Tikka"], ["49473", "Peppers, Chili, 
   assert.equal(prepDisplayQuantity({ station: "Global", mrn, name, orderUnit: "ounce", total: 16, friday: 16, monday: 0, wednesday: 0, cafes: {} }).orderUnit, "ounce", `${name} must remain weight-based for in-hub production.`);
 }
 assert.equal(roundedProductionEquivalentQuantity({ name: "Beef Barbacoa", friday: 12, monday: 0, wednesday: 0, total: 12 }, { mrn: "96597", name: "Onions, White, Fresh, Diced, Medium", quantity: 1, unit: "pound" }, "Global"), 12, "Global Prep List volume display must not alter transfer portions.");
-assert.equal(GLOBAL_PREP_DISPLAY_POLICY.scope, "prep-list-only");
-assert.equal(GLOBAL_PREP_DISPLAY_POLICY.transferAndGlQuantities, "recipe-native-unchanged");
+assert.equal(GLOBAL_PREP_DISPLAY_POLICY.scope, "prep-list-and-tabbed-production-board");
+assert.equal(GLOBAL_PREP_DISPLAY_POLICY.transferAndGlQuantities, "recipe-native-units-rounded-to-production-yield-from-2026-11-30");
 const cafeRoundedSauce = prepDisplayQuantity({ name: "Sriracha Mayo", orderUnit: "cup", total: 2, friday: 2, monday: 0, wednesday: 0, cafes: { Nessie: { friday: 1, monday: 0, wednesday: 0 }, Dawson: { friday: 1, monday: 0, wednesday: 0 } } });
 assert.equal(cafeRoundedSauce.friday, 1, "Each cafe allocation must round to a shippable half gallon before hub rollup.");
 assert.deepEqual(Object.values(cafeRoundedSauce.cafes).map(({ friday }) => friday), [0.5, 0.5]);
@@ -732,9 +746,17 @@ assert.deepEqual(dailyGlobalCycleForWeek("2026-11-30", "Eclipse").days.map(({ me
 assert.deepEqual(dailyGlobalCycleForWeek("2026-12-07", "Eclipse").days.map(({ menu }) => menu), ["AMZ: House of Teriyaki", "AMZ: House of Teriyaki", "AMZ: Porto", "AMZ: Porto", "AMZ: Cypress", "AMZ: Cypress", "AMZ: Bibimbowl"]);
 const sonicSelectableCycle = dailyGlobalCycleForWeek("2026-12-07", "Sonic");
 assert.equal(sonicSelectableCycle.days[0].pairKey, sonicSelectableCycle.days[1].pairKey, "The 2-2-2 calendar must bind each two-day menu pair.");
+assert.deepEqual(sonicSelectableCycle.days.map(({ label }) => label), ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "Sonic must be weekday-only.");
 assert.ok(sonicSelectableCycle.days[0].proteinOptions.length > 2 && sonicSelectableCycle.days[0].componentOptions.some(({ type }) => type === "side"), "Regular Global sites must receive menu-wide protein and side choices.");
 const sonicBlocks = dailyGlobalBuilderBlocksForWeek("2026-12-07", "Sonic");
-assert.equal(sonicBlocks.length, 4, "A seven-day week must render four fixed two-day-cycle Global builder blocks.");
+assert.equal(sonicBlocks.length, 3, "A weekday service week must render two full menu blocks plus the Friday continuation block.");
+assert.equal(sonicSelectableCycle.days.at(-1).menu, dailyGlobalCycleForWeek("2026-12-14", "Sonic").days[0].menu, "A Friday-started two-day menu must continue on the following Monday.");
+for (const cafe of ["Sonic", "Blueshift", "Grace", "Bingo", "Astra", "Everest"]) {
+  assert.equal(dailyGlobalCycleForWeek("2026-12-07", cafe).days.length, 5, `${cafe} must not expose weekend Global service.`);
+}
+for (const cafe of ["Gemini", "Odyssey", "Eclipse"]) {
+  assert.deepEqual(dailyGlobalCycleForWeek("2026-12-07", cafe).days.slice(-2).map(({ label }) => label), ["Saturday", "Sunday"], `${cafe} must retain weekend Global service.`);
+}
 const sonicOrder = emptyDailyGlobalOrder("2026-12-07", "Sonic");
 const sonicFirstBlock = sonicBlocks[0];
 const sonicFirstDay = sonicFirstBlock.days[0];
@@ -825,7 +847,7 @@ const sonicHubPacket = buildPackoutPacket([globalRecord], "2026-11-16", DEFAULT_
 assert.equal(sonicHubPacket.pages.length, 3, "Sonic hub packout must include routed Everest Global work.");
 const cricketHubPacket = buildPackoutPacket([globalRecord], "2026-11-16", DEFAULT_COMMISSARY_METADATA, { selectedCafe: "Cricket" });
 assert.equal(cricketHubPacket.pages.length, 0, "Cricket hub packout must not include Everest Global work.");
-const packetRecord = { ...buildPackoutPacketRecord({ weekStart: "2026-11-16", records: [globalRecord], packet, metadataVersion: 42, now: new Date("2026-11-12T01:00:00Z") }), packet };
+const packetRecord = { ...buildPackoutPacketRecord({ weekStart: "2026-11-16", records: [globalRecord], packet, metadataVersion: OPERATIONAL_METADATA_VERSION, now: new Date("2026-11-12T01:00:00Z") }), packet };
 assert.equal(commissaryWriteValidation([packetRecord], { tool: "commissaryOrders" }), "");
 assert.match(commissaryWriteValidation([{ ...packetRecord, packet: { ...packet, pages: [{ ...packet.pages[0], cafe: "Unknown Cafe" }] } }], { tool: "commissaryOrders" }), /scope|invalid cafe/i);
 assert.match(commissaryWriteValidation([{ ...packetRecord, orderRecordIds: [`commissaryOrder|nessie|${packetRecord.weekStart}`] }], { tool: "commissaryOrders" }), /order-reference scope/i);

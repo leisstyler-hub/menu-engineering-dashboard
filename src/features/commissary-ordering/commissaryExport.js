@@ -270,7 +270,7 @@ export function buildCommissaryTransfer(record, metadata = DEFAULT_COMMISSARY_ME
     s4ExportVersion: 1,
     items: [
       ...orderLinesForCafe(record).map((line) => {
-        const transferQuantity = roundedProductionEquivalentQuantity(line);
+        const transferQuantity = roundedProductionEquivalentQuantity(line, null, "Salad Bar", record.weekStart);
         return {
           catalogId: line.id,
           menu: "Commissary Salad Bar",
