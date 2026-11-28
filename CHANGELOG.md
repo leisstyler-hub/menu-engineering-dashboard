@@ -1,5 +1,8 @@
 ## 2026-11-28
 
+- [Nov 28, 1:11 PM] Fix Prep Board categories, pack Grill mise by component and keep Fresh Five under Deli or Salad Bar.
+- [Nov 28, 1:11 PM] Preserve Cricket's legacy 11/30 board and assemble Flatbreads from categorized components.
+
 - [Nov 28, 12:49 PM] Record live verification for weekday Global service and quarter-gallon Prep Board production.
 
 - [Nov 28, 12:35 PM] Keep 2–2–2 Global weekday-only except Leo sites and convert Prep Board production to rounded quarter gallons.

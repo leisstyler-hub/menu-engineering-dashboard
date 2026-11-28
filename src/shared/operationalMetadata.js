@@ -28,7 +28,7 @@ import { FRESH_FIVE_EFFECTIVE_WEEK, FRESH_FIVE_ITEMS, FRESH_FIVE_ORDER_VERSION, 
 import { EVEREST_COMPOSED_SALAD_ITEMS, EVEREST_COMPOSED_SALAD_ORDER_VERSION, EVEREST_COMPOSED_SALAD_PROGRAM } from "../features/commissary-ordering/everestComposedSaladCatalog.js";
 
 export const OPERATIONAL_METADATA_RECORD_ID = "platformMetadata|operations|current";
-export const OPERATIONAL_METADATA_VERSION = 43;
+export const OPERATIONAL_METADATA_VERSION = 44;
 
 const transferUnits = CAFE_UNITS.map(({ district, cafe }) => ({
   district,
@@ -230,7 +230,7 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
         deliveryMapping: Object.freeze({ monday: "friday", tuesday: "monday", wednesday: "monday", thursday: "wednesday", friday: "wednesday" }),
       }),
       flatbread: ROXANNE_FLATBREAD_PROGRAM,
-      prepProjection: "finished-item-counts-routed-to-cricket",
+      prepProjection: "reviewed-recipe-components-by-production-category; finished-flatbread-assembly-and-each-packout-routed-to-cricket",
       transferValuation: "authoritative-item-plus-waste",
     }),
     freshFiveProgram: Object.freeze({
@@ -241,6 +241,7 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
       inactiveSourceRule: "Hibernate and Do Not Use rows remain protected metadata references and are excluded from every user-facing picker and order surface",
       sandwichesRouteTo: "Deli",
       saladsRouteTo: "Salad Bar",
+      tabbedPrepBoardProjection: "sandwiches-as-deli; salads-as-salad-bar; never-a-standalone-fresh-five-station",
       programs: FRESH_FIVE_PROGRAMS,
       items: FRESH_FIVE_ITEMS,
     }),
@@ -263,7 +264,7 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
         sourceEvidence: Object.freeze({ file: "EastSide Commissary Recipes.pdf", reportSha256: "c3b16e5424c01dcbd6f5a770589897a3d93bdb2707c05bc032f6301be92acc3f" }),
       }))),
     }),
-    prepBoard: Object.freeze({ version: 2, activeFromServiceWeek: COMMISSARY_PREP_BOARD_START_WEEK, hubs: Object.freeze(["Cricket", "Sonic", "Blueshift"]), completionPersistence: "supabase-shared" }),
+    prepBoard: Object.freeze({ version: 3, activeFromServiceWeek: COMMISSARY_PREP_BOARD_START_WEEK, hubs: Object.freeze(["Cricket", "Sonic", "Blueshift"]), cricketLegacyExceptionWeek: "2026-11-30", completionPersistence: "supabase-shared" }),
     stationAccess: COMMISSARY_CAFE_STATION_ACCESS,
     hiddenStationAccess: COMMISSARY_HIDDEN_CAFE_STATION_ACCESS,
     prepHubs: COMMISSARY_HUBS,
@@ -293,7 +294,7 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
       globalExcludedSubrecipes: Object.freeze(["60487"]),
     }),
     prepInterface: Object.freeze({
-      stationOrder: Object.freeze(["Salad Bar", "Everest Composed Salads", "Fresh Five", "Soups", "Flatbreads", "Breakfast", "Deli", "Grill", "Daily Global", "Global"]),
+      stationOrder: Object.freeze(["Salad Bar", "Everest Composed Salads", "Soups", "Flatbreads", "Breakfast", "Deli", "Grill", "Daily Global", "Global"]),
       stationTabletFilter: Object.freeze({ enabled: true, includesAllStationsView: true }),
       productionGrouping: Object.freeze(["Vegetable Production", "Sauces", "Meat Production", "Stocking"]),
       familyAdjacency: true,
@@ -345,6 +346,7 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
       tabbedBoard: Object.freeze({
         activeFromServiceWeek: COMMISSARY_PREP_BOARD_START_WEEK,
         status: "live",
+        legacyException: "Cricket keeps the legacy board for service week 2026-11-30; Sonic and Blueshift use the tabbed board",
         phases: Object.freeze(["Production", "Assembly", "Pack Out"]),
         completionStorage: "commissary-prep-progress",
         currentAndFutureWeeks: true,
@@ -354,6 +356,10 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
         productionExactMatchRollup: "mrn-and-display-unit-with-dish-breakdown",
         assemblyRule: "two-or-more-distinct-production-inputs",
         singleComponentFlow: "production-direct-to-packout",
+        classificationSource: "component-name-and-category-only; finished-dish names never reclassify components",
+        flatbreadFlow: "recipe-components-by-production-category-to-flatbread-assembly-to-finished-each-packout",
+        grillPackout: "individually-checkable-mise-components-per-cafe-with-supported-sandwiches-in-subtext",
+        freshFiveStationProjection: "sandwiches-Deli; salads-Salad-Bar; no-standalone-Fresh-Five-station",
         hiddenMinorIngredients: Object.freeze(["pan grilling spray", "kosher salt", "lemon juice", "lime juice"]),
         hiddenIngredientScope: "prep-board-only; hidden ingredients retain recipe-native transfer costing",
       }),

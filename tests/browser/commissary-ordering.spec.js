@@ -838,6 +838,32 @@ test("January 4 opens the live tabbed Production, Assembly, and Pack Out board w
   expectNoUnexpectedPageErrors(pageErrors);
 });
 
+test("Cricket preserves the legacy 11/30 board while Sonic and Blueshift use the tabbed board", async ({ page }) => {
+  const pageErrors = collectUnexpectedPageErrors(page);
+  await mockOrders(page);
+  await openTool(page, /open commissary ordering/i, /^Commissary Ordering Tool$/);
+  await page.getByLabel("Service week").selectOption("2026-11-30");
+
+  await page.getByLabel("Your cafe").selectOption("Cricket");
+  await expect(page.getByRole("button", { name: "Prep List View" })).toBeVisible();
+  await page.getByRole("button", { name: "Prep List View" }).click();
+  await expect(page.getByTestId("tabbed-prep-board")).toHaveCount(0);
+  await expect(page.getByText("Preserved legacy Cricket board for this locked service week.", { exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "Cafe Orders" }).click();
+  await page.getByLabel("Your cafe").selectOption("Sonic");
+  await expect(page.getByRole("button", { name: "Prep Board" })).toBeVisible();
+  await page.getByRole("button", { name: "Prep Board" }).click();
+  await expect(page.getByTestId("tabbed-prep-board")).toBeVisible();
+  await expect(page.getByText("Live tabbed production board for Sonic.", { exact: true })).toBeVisible();
+
+  await page.getByRole("button", { name: "Cafe Orders" }).click();
+  await page.getByLabel("Your cafe").selectOption("Blueshift");
+  await expect(page.getByRole("button", { name: "Prep Board" })).toBeVisible();
+  await expectNoAppProtection(page);
+  expectNoUnexpectedPageErrors(pageErrors);
+});
+
 
 test("one-week reopening closes an already open tab at Thursday 5 PM and preserves next Wednesday", async ({ page }) => {
   await page.clock.install({ time: new Date("2026-10-29T23:59:58Z") });

@@ -1,3 +1,13 @@
+## Prep Board routing and packout - 2026-11-28
+
+Candidate `2026.11.28.006-prep-board-routing-packout` corrects the tabbed Commissary Prep Board without rewriting saved orders. Production type is derived from the component's own name/category, so a finished dish such as Chicken Pesto Flatbread can no longer push its bread, cheese or produce into Sauces. Flatbread Production now expands the reviewed Ingredient Costing recipe components into Vegetable Production, Sauces, Meat Production or Stocking; multi-component Flatbreads then appear in Assembly and finished Flatbreads pack out by the ordered each-equivalent `flatbread` unit.
+
+Grill Pack Out now contains individually checkable cafe-specific mise components rather than finished sandwiches. Each line keeps its supported sandwich names in `Used by` subtext and depends on the matching consolidated Production task. Grill Garden Salad remains a finished composed salad by each under the established exception. Fresh Five sandwiches project only as Deli and Fresh Five salads only as Salad Bar throughout Production, Assembly and Pack Out; `Fresh Five` is not a tabbed-board station.
+
+The service week `2026-11-30` routing is hub-specific: Cricket retains its legacy Prep List View for that locked week, while Sonic and Blueshift use the tabbed board and keep the established gallon rounding rules. Beginning `2026-12-07`, all three hubs use the tabbed board. Operational metadata version 44 publishes the classification, Flatbread, Grill, Fresh Five and one-week Cricket contracts. This release changes no Recipe Library item or Culinary Tags profile and does not migrate or rewrite any Commissary Order or Prep Progress record.
+
+Candidate verification: the focused Commissary model suite passes, the production build passes, and all 18 focused Commissary browser tests pass, including the hub-specific 11/30 board selection. Full governed verification, required Neighborhood/Re:Invent browser checks, Supabase metadata readback, standing-order fingerprint comparison and production deployment evidence are pending release execution.
+
 ## Weekday Global and quarter-gallon Prep Board - 2026-11-28
 
 Candidate `2026.11.28.005-weekday-global-quarter-gallon-prep` advances Daily Global to version 6 and makes Gemini, Odyssey and Eclipse the only Daily Global cafes with Saturday/Sunday service. Sonic, Blueshift, Grace, Bingo, Astra and Everest are Monday–Friday. Their continuous two-service-day sequence advances by business day, so any menu that begins on Friday continues on the following Monday without assigning weekend service. Prescribed Gemini/Odyssey/Eclipse plates retain the seven-day calendar cadence and Friday-supported weekend delivery.

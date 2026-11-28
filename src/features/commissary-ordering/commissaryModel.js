@@ -12,6 +12,7 @@ import { normalizeRoxanneDawsonOrder, roxanneDawsonOrderLines } from "./roxanneD
 import { normalizeRoxanneFlatbreadOrder, normalizeRoxanneSoupOrder, roxanneFlatbreadOrderLines, roxanneSoupOrderLines } from "./roxanneCricketPrograms.js";
 import { FRESH_FIVE_ORDER_VERSION, freshFiveCycleForWeek, isFreshFiveEligibleCafe } from "./freshFiveCatalog.js";
 import { EVEREST_COMPOSED_SALAD_ORDER_VERSION, everestComposedSaladCycleForWeek } from "./everestComposedSaladCatalog.js";
+import { FLATBREAD_PREP_COMPONENTS } from "./flatbreadPrepCatalog.js";
 
 export const PACIFIC_TIME_ZONE = "America/Los_Angeles";
 export const DELIVERY_KEYS = Object.freeze(DEFAULT_COMMISSARY_METADATA.deliveries.map(({ key }) => key));
@@ -1248,6 +1249,11 @@ export function isTabbedPrepBoardWeek(weekStart = "") {
   return String(weekStart) >= COMMISSARY_PREP_BOARD_START_WEEK;
 }
 
+export function isTabbedPrepBoardForHub(weekStart = "", hub = "") {
+  if (!isTabbedPrepBoardWeek(weekStart)) return false;
+  return !(String(weekStart) === COMMISSARY_PREP_BOARD_START_WEEK && hub === "Cricket");
+}
+
 export function breakfastOrderLinesForCafe(record = {}) {
   const breakfast = normalizeBreakfastOrder(record.breakfast, record.cafe);
   return breakfast.selections.map((id) => {
@@ -1298,19 +1304,18 @@ export function roxanneSoupPrepLinesForCafe(record = {}) {
 }
 
 export function roxanneFlatbreadPrepLinesForCafe(record = {}) {
-  return roxanneFlatbreadOrderLines(record).flatMap((line) => DELIVERY_KEYS.map((delivery) => ({
-    id: `prep-finished|flatbread|${line.mrn}`,
-    type: "finished",
-    mrn: line.mrn,
-    name: line.name,
-    category: "Flatbread finished item",
+  return roxanneFlatbreadOrderLines(record).flatMap((line) => (FLATBREAD_PREP_COMPONENTS[String(line.mrn)] || []).flatMap((component) => DELIVERY_KEYS.map((delivery) => ({
+    ...component,
+    id: `flatbread-prep|${line.mrn}|${component.mrn}`,
+    type: "ingredient",
+    category: "Flatbread component",
     station: "Flatbreads",
-    orderUnit: line.orderUnit,
+    orderUnit: component.unit,
     cafe: record.cafe,
     finishedDish: line.name,
     delivery,
-    quantity: Number(line[delivery] || 0),
-  })).filter(({ quantity }) => quantity > 0));
+    quantity: Number((Number(component.quantity || 0) * Number(line[delivery] || 0)).toFixed(4)),
+  })).filter(({ quantity }) => quantity > 0)));
 }
 
 export function freshFivePrepLinesForCafe(record = {}) {
@@ -1498,7 +1503,7 @@ function prepBoardOrderLinesForRecord(record, hub) {
   ];
   return stationLines.flatMap(([station, stationKey, lineBuilder]) => {
     if (hub && !cafeRoutesToHub(record.cafe, stationKey, hub)) return [];
-    return lineBuilder(record).map((line) => ({ ...line, station, cafe: record.cafe }));
+    return lineBuilder(record).map((line) => ({ ...line, station: line.station || station, cafe: record.cafe }));
   });
 }
 
@@ -1529,7 +1534,7 @@ export function buildTabbedPrepBoard(records = [], options = {}) {
 
   const assemblyMap = new Map();
   const packoutMap = new Map();
-  records.flatMap((record) => prepBoardOrderLinesForRecord(record, options.hub)).forEach((line) => {
+  records.flatMap((record) => prepBoardOrderLinesForRecord(record, options.hub)).filter((line) => line.station !== "Grill").forEach((line) => {
     const identity = prepBoardIdentity(line);
     const assemblyKey = `${line.station}|${identity}|${String(line.orderUnit || "").toLowerCase()}`;
     const dependencyIds = [...(dependencyIdsByDish.get(`${line.station}|${line.name}`) || [])];
@@ -1571,6 +1576,28 @@ export function buildTabbedPrepBoard(records = [], options = {}) {
     packoutMap.set(packoutKey, packout);
   });
 
+  rolledUpPrepItems(records, { hub: options.hub, productionBoard: true }).filter((row) => row.station === "Grill").forEach((row) => {
+    const identity = prepBoardIdentity(row);
+    const productionId = productionIdByKey.get(`${identity}|${String(row.orderUnit || "").toLowerCase()}`);
+    Object.entries(row.cafes || {}).forEach(([cafe, values]) => {
+      const packoutKey = `${cafe}|Grill|${identity}|${String(row.orderUnit || "").toLowerCase()}`;
+      const packout = packoutMap.get(packoutKey) || {
+        id: prepBoardCompletionId("packout", packoutKey),
+        phase: "packout",
+        name: row.name,
+        mrn: row.mrn,
+        cafe,
+        station: "Grill",
+        orderUnit: row.orderUnit,
+        uses: String(row.finishedDish || "").split(";").map((value) => value.trim()).filter(Boolean),
+        dependencyIds: productionId ? [productionId] : [],
+        ...Object.fromEntries(PREP_DELIVERY_KEYS.map((delivery) => [delivery, 0])),
+      };
+      PREP_DELIVERY_KEYS.forEach((delivery) => { packout[delivery] = Number((packout[delivery] + Number(values?.[delivery] || 0)).toFixed(4)); });
+      packoutMap.set(packoutKey, packout);
+    });
+  });
+
   const stationIndex = (station) => {
     const index = COMMISSARY_STATION_ORDER.indexOf(station);
     return index < 0 ? COMMISSARY_STATION_ORDER.length : index;
@@ -1581,7 +1608,7 @@ export function buildTabbedPrepBoard(records = [], options = {}) {
     assembly: [...assemblyMap.values()].map(withTotal).filter(({ total }) => total > 0).sort((a, b) => stationIndex(a.station) - stationIndex(b.station) || a.name.localeCompare(b.name)),
     packout: [...packoutMap.values()].map((row) => {
       const assembly = assemblyMap.get(row.assemblyKey);
-      return { ...row, dependencyIds: assembly ? [assembly.id] : row.directProductionDependencyIds, assemblyKey: undefined, directProductionDependencyIds: undefined };
+      return { ...row, dependencyIds: assembly ? [assembly.id] : row.directProductionDependencyIds || row.dependencyIds || [], assemblyKey: undefined, directProductionDependencyIds: undefined };
     }).map(withTotal).filter(({ total }) => total > 0).sort((a, b) => a.cafe.localeCompare(b.cafe) || stationIndex(a.station) - stationIndex(b.station) || a.name.localeCompare(b.name)),
   };
 }
@@ -1590,7 +1617,7 @@ const SAUCE_NAME = /(?:sauce|aioli|dressing|relish|chutney|salsa|pico de gallo|m
 const MEAT_PRODUCTION_NAME = /\b(beef|brisket|chicken|turkey|ham|bacon|pork|salami|pepperoni|mortadella|prosciutto|tuna|shrimp|prawn|crab|lobster|salmon|cod|steelhead|fish|seafood|sausage|kielbasa|lamb|egg)\b/i;
 const STOCKING_CATEGORY = /^(?:leafy greens|cheeses|crunchy toppers)$/i;
 const STOCKING_NAME = /\b(cheese|feta|cheddar|mozzarella|provolone|parmesan|brie|lettuce|arugula|spinach|spring mix|kale|cranberr|raisin|dried fruit|nuts?|walnuts?|almonds?|seeds?|pepitas|croutons?|chips?|crackers?|bread|bun|roll|bagel|croissant|tortilla|wrap|olives?|pickles?)\b|\b(canned|pouch|pre[- ]?sliced|pre[- ]?shredded|ready[- ]?to[- ]?serve)\b/i;
-const VEGETABLE_NAME = /\b(tomato(?:es)?|cucumbers?|onions?|peppers?|carrots?|celery|broccoli|cauliflower|cabbage|potato(?:es)?|squash|zucchini|mushrooms?|corn|beans?|peas?|avocado|scallions?|cilantro|parsley|eggplant|asparagus|fennel|apples?|pears?|papaya|slaw|vegetables?)\b/i;
+const VEGETABLE_NAME = /\b(tomato(?:es)?|cucumbers?|onions?|peppers?|carrots?|celery|broccoli|cauliflower|cabbage|potato(?:es)?|squash|zucchini|mushrooms?|corn|beans?|peas?|avocado|artichokes?|scallions?|cilantro|parsley|basil|sage|herbs?|eggplant|asparagus|fennel|apples?|pears?|papaya|slaw|vegetables?)\b/i;
 export const PRODUCTION_SECTION_ORDER = Object.freeze(["Vegetable Production", "Sauces", "Meat Production", "Stocking"]);
 const VOLUME_TO_CUPS = Object.freeze({
   "fluid ounce": 1 / 8,
@@ -1723,12 +1750,12 @@ export function roundedProductionEquivalentQuantity(line = {}, component = null,
 }
 
 export function prepProductionType(row = {}) {
-  const value = `${row.name || ""} ${row.finishedDish || ""}`;
+  const name = String(row.name || "");
   const category = String(row.category || "");
-  if (SAUCE_NAME.test(value)) return "Sauces";
-  if (MEAT_PRODUCTION_NAME.test(String(row.name || ""))) return "Meat Production";
-  if (STOCKING_CATEGORY.test(category) || STOCKING_NAME.test(String(row.name || ""))) return "Stocking";
-  if (VEGETABLE_NAME.test(String(row.name || ""))) return "Vegetable Production";
+  if (SAUCE_NAME.test(name)) return "Sauces";
+  if (MEAT_PRODUCTION_NAME.test(name)) return "Meat Production";
+  if (STOCKING_CATEGORY.test(category) || STOCKING_NAME.test(name)) return "Stocking";
+  if (VEGETABLE_NAME.test(name)) return "Vegetable Production";
   return "Stocking";
 }
 
