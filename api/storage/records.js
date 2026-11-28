@@ -115,9 +115,10 @@ export function commissaryWriteValidation(records = [], context = {}) {
     const prepBoardPilot = isTabbedPrepBoardWeek(record.weekStart);
     if (!isWeekLocked(record.weekStart, new Date()) && !prepBoardPilot) return "Prep progress is available after the commissary order cutoff.";
     if (!record.completed || typeof record.completed !== "object" || Array.isArray(record.completed)) return "Commissary prep completion data is required.";
-    if (Object.keys(record.completed).some((delivery) => !DELIVERY_KEYS.includes(delivery))) return "The commissary prep delivery is invalid.";
-    for (const delivery of DELIVERY_KEYS) {
-      const itemIds = record.completed[delivery];
+    const prepDeliveryKeys = [...DELIVERY_KEYS, "thursday"];
+    if (Object.keys(record.completed).some((delivery) => !prepDeliveryKeys.includes(delivery))) return "The commissary prep delivery is invalid.";
+    for (const delivery of prepDeliveryKeys) {
+      const itemIds = record.completed[delivery] || [];
       if (!Array.isArray(itemIds) || new Set(itemIds).size !== itemIds.length || itemIds.some((itemId) => !COMMISSARY_PREP_IDS.has(itemId) && !isGeneratedPrepCompletionId(itemId) && !(prepBoardPilot && isPrepBoardCompletionId(itemId)))) {
         return "Commissary prep completion contains an invalid or duplicate item.";
       }
@@ -305,6 +306,15 @@ export function commissaryWriteValidation(records = [], context = {}) {
           const snapshot = record.dailyGlobal?.componentItems?.[`${dayDefinition.key}|${componentId}`];
           const option = componentOptions.find(({ id }) => id === componentId);
           if (!snapshot || String(snapshot.mrn) !== String(option?.mrn || "") || !(Number(snapshot.itemWasteCost) > 0)) return `The Daily Global cost snapshot for ${option?.name || componentId} is invalid.`;
+        }
+        if (record.cafe === "Everest") {
+          const componentQuantities = record.dailyGlobal?.componentQuantities?.[dayDefinition.key] || {};
+          if (Object.keys(componentQuantities).some((id) => !allowedComponents.has(id))) return "The Everest side order contains an invalid item.";
+          for (const option of componentOptions) {
+            const quantity = Number(componentQuantities[option.id] ?? 0);
+            if (!Number.isInteger(quantity) || quantity < 0) return "Everest side quantities must be zero or positive whole portions.";
+            if (quantity > 0 && !selectedComponents.includes(option.id)) return "Everest ordered sides must have an active cost snapshot.";
+          }
         }
       }
       for (const meal of ["lunch", "dinner"]) for (const proteinType of ["animal", "vegetarian"]) {

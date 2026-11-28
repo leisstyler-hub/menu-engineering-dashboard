@@ -205,7 +205,7 @@ test("Commissary Ordering Tool autosaves separate delivery quantities without a 
   const prepListFile = await bomDownload;
   expect(prepListFile.suggestedFilename()).toMatch(/Cricket Commissary Prep List.*\.xlsx/);
   const bomWorkbook = XLSX.readFile(await prepListFile.path(), { cellStyles: true });
-  expect(bomWorkbook.SheetNames).toEqual(["Friday Prep List", "Monday Prep List", "Wednesday Prep List", "Friday Delivery Map", "Monday Delivery Map", "Wednesday Delivery Map", "Power Automate"]);
+  expect(bomWorkbook.SheetNames).toEqual(["Friday Prep List", "Monday Prep List", "Wednesday Prep List", "Thursday Prep List", "Friday Delivery Map", "Monday Delivery Map", "Wednesday Delivery Map", "Thursday Delivery Map", "Power Automate"]);
   expect(bomWorkbook.Sheets["Monday Prep List"].A1.s.fgColor.rgb).toBe("17365D");
   const prepRows = XLSX.utils.sheet_to_json(bomWorkbook.Sheets["Monday Prep List"], { header: 1, defval: "" });
   expect(prepRows[2].slice(0, 3)).toEqual(["Ingredient / item", "Total quantity", "Order unit"]);
@@ -540,6 +540,12 @@ test("Gemini, Eclipse and selectable sites use the seven-day continuous 2,2,2 Gl
   await expect(page.getByTestId("commissary-daily-global-order")).toBeVisible();
   await expect(page.getByTestId("commissary-daily-global-order").getByText("Delivery Friday 12/4", { exact: true }).first()).toBeVisible();
   await expect(page.getByTestId("commissary-daily-global-order").getByText("Monday 12/7 service", { exact: true }).first()).toBeVisible();
+  await expect(page.getByTestId("commissary-daily-global-order").getByText("Delivery Thursday 12/10", { exact: true }).first()).toBeVisible();
+  await expect(page.getByTestId("commissary-daily-global-order").getByText("Friday 12/11 service", { exact: true }).first()).toBeVisible();
+  await expect(page.getByTestId("commissary-daily-global-order").getByText("Delivery Friday 12/11", { exact: true }).first()).toBeVisible();
+  await expect(page.getByTestId("commissary-daily-global-order").getByText("Saturday 12/12 service", { exact: true }).first()).toBeVisible();
+  await expect(page.getByTestId("commissary-daily-global-order").getByText("Sunday 12/13 service", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText(/Two-day block:/)).toHaveCount(0);
   await expect(page.getByTestId("commissary-global-order")).toHaveCount(0);
   await expect(page.getByTestId("commissary-daily-global-order").getByText("Comes with:")).toHaveCount(14);
   await expect(page.getByLabel("Monday lunch animal plate quantity").locator("xpath=ancestor::div[contains(@class,'rounded-lg')][1]")).toContainText("Jasmine Rice");
@@ -578,8 +584,15 @@ test("Gemini, Eclipse and selectable sites use the seven-day continuous 2,2,2 Gl
   const selectedEntreeId = await firstEntree.inputValue();
   await expect(firstBlock.getByText("Delivery Friday 12/4", { exact: true }).first()).toBeVisible();
   await expect(firstBlock.getByText("Monday 12/7 service", { exact: true }).first()).toBeVisible();
+  await expect(firstBlock.getByText("Delivery Monday 12/7", { exact: true }).first()).toBeVisible();
+  await expect(firstBlock.getByText("Tuesday 12/8 service", { exact: true }).first()).toBeVisible();
   await page.getByLabel(`pair-0 ${selectedEntreeName} Monday quantity`).fill("8");
   await expect.poll(() => writes.at(-1)?.records?.[0]?.dailyGlobal?.builds?.["pair-0"]?.quantities?.[selectedEntreeId]?.monday).toBe(8);
+  await page.getByLabel("Your cafe").selectOption("Everest");
+  const everestSide = page.getByLabel(/Seasonal Roasted Root Vegetables side quantity/).first();
+  await expect(everestSide).toBeEnabled();
+  await everestSide.fill("3");
+  await expect.poll(() => Object.values(writes.at(-1)?.records?.[0]?.dailyGlobal?.componentQuantities || {}).some((day) => Object.values(day).includes(3))).toBe(true);
   await expectNoAppProtection(page);
   expectNoUnexpectedPageErrors(pageErrors);
 });

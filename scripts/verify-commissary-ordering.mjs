@@ -772,11 +772,13 @@ everestDailyOrder.items[`${everestPortoDay.key}|animal`] = { id: `${everestPorto
 everestDailyOrder.items[`${everestPortoDay.key}|vegetarian`] = { id: `${everestPortoDay.key}|vegetarian`, menu: everestPortoDay.menu, mrn: portoTofuOption.mrn, item: portoTofuOption.name, portion: portoTofuOption.portion, proteinType: "vegetarian", itemWasteCost: 1.5 };
 const everestRootSide = everestPortoDay.componentOptions.find(({ mrn }) => mrn === "17425.2");
 everestDailyOrder.componentSelections[everestPortoDay.key] = [everestRootSide.id];
+everestDailyOrder.componentQuantities[everestPortoDay.key][everestRootSide.id] = 3;
 everestDailyOrder.componentItems[`${everestPortoDay.key}|${everestRootSide.id}`] = { id: everestRootSide.id, menu: everestPortoDay.menu, mrn: everestRootSide.mrn, item: everestRootSide.name, portion: everestRootSide.portion, category: "side", itemWasteCost: everestRootSide.itemWasteCost };
 everestDailyOrder.quantities[everestPortoDay.key].lunch.animal = 5;
 const everestDailyRecord = buildOrderRecord({ cafe: "Everest", weekStart: "2026-12-07", dailyGlobal: everestDailyOrder, now: new Date("2026-12-01T12:00:00Z") });
 assert.equal(validateBeforeCutoff([everestDailyRecord]), "");
-assert.ok(dailyGlobalTransferLinesForCafe(everestDailyRecord).some(({ mrn, quantity }) => mrn === "17425.2" && quantity === 5), "Everest prescribed sides must reach transfer output at the ordered plate count.");
+assert.ok(dailyGlobalTransferLinesForCafe(everestDailyRecord).some(({ mrn, quantity }) => mrn === "17425.2" && quantity === 3), "Everest prescribed sides must reach transfer output at their independent ordered quantity.");
+assert.ok(dailyGlobalOrderLinesForCafe(everestDailyRecord).some(({ mrn, total }) => mrn === "17425.2" && total === 3), "Everest prescribed sides must remain independent from protein plate counts.");
 assert.equal(dailyGlobalTransferLinesForCafe(everestDailyRecord).some(({ mrn }) => mrn === "121026"), false, "Everest transfers must expand Porto through recipe-native commissary components instead of charging the unit-purchased chicken protein.");
 assert.ok(dailyGlobalPrepLinesForCafe(everestDailyRecord).some(({ mrn }) => mrn === "120715"), "Everest Porto must route its Piri Piri marinade into Blueshift prep.");
 assert.ok(rolledUpPrepItems([everestDailyRecord], { hub: "Blueshift" }).some(({ station }) => station === "Daily Global"), "Everest Global must route only to Blueshift prep.");
@@ -823,7 +825,7 @@ const sonicHubPacket = buildPackoutPacket([globalRecord], "2026-11-16", DEFAULT_
 assert.equal(sonicHubPacket.pages.length, 3, "Sonic hub packout must include routed Everest Global work.");
 const cricketHubPacket = buildPackoutPacket([globalRecord], "2026-11-16", DEFAULT_COMMISSARY_METADATA, { selectedCafe: "Cricket" });
 assert.equal(cricketHubPacket.pages.length, 0, "Cricket hub packout must not include Everest Global work.");
-const packetRecord = { ...buildPackoutPacketRecord({ weekStart: "2026-11-16", records: [globalRecord], packet, metadataVersion: 41, now: new Date("2026-11-12T01:00:00Z") }), packet };
+const packetRecord = { ...buildPackoutPacketRecord({ weekStart: "2026-11-16", records: [globalRecord], packet, metadataVersion: 42, now: new Date("2026-11-12T01:00:00Z") }), packet };
 assert.equal(commissaryWriteValidation([packetRecord], { tool: "commissaryOrders" }), "");
 assert.match(commissaryWriteValidation([{ ...packetRecord, packet: { ...packet, pages: [{ ...packet.pages[0], cafe: "Unknown Cafe" }] } }], { tool: "commissaryOrders" }), /scope|invalid cafe/i);
 assert.match(commissaryWriteValidation([{ ...packetRecord, orderRecordIds: [`commissaryOrder|nessie|${packetRecord.weekStart}`] }], { tool: "commissaryOrders" }), /order-reference scope/i);

@@ -1,6 +1,6 @@
 import { GLOBAL_ORDERING_PROGRAM } from "./globalCycleCatalog.js";
 
-export const DAILY_GLOBAL_ORDER_VERSION = 4;
+export const DAILY_GLOBAL_ORDER_VERSION = 5;
 export const SELECTABLE_DAILY_GLOBAL_CAFES = Object.freeze(["Sonic", "Blueshift", "Grace", "Bingo", "Astra", "Everest"]);
 export const TWO_DAY_GLOBAL_BUILDER_CAFES = Object.freeze(["Sonic", "Blueshift", "Grace", "Bingo"]);
 export const PRESCRIBED_DAILY_GLOBAL_CAFES = Object.freeze(["Gemini", "Eclipse", "Odyssey"]);

@@ -1,5 +1,7 @@
 ## 2026-11-28
 
+- [Nov 28, 7:54 AM] Align 2–2–2 Global delivery dates with service days and make Everest sides independently orderable.
+
 - [Nov 28, 7:23 AM] Show exact delivery and service dates on every Commissary Ordering station beginning with the 12/7 service week.
 
 - [Nov 28, 6:55 AM] Rebuild Sonic, Blueshift, Grace and Bingo Global as full 3-entree, 4-side and 2-sauce builders for every two-day menu.

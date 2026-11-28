@@ -144,7 +144,8 @@ export function weekLabel(weekStart) {
   return `${formatShortDate(weekStart)}–${formatShortDate(addDays(weekStart, 4))}`;
 }
 
-const DELIVERY_DAY_OFFSETS = Object.freeze({ friday: -3, monday: 0, wednesday: 2 });
+const DELIVERY_DAY_OFFSETS = Object.freeze({ friday: -3, monday: 0, wednesday: 2, thursday: 3 });
+export const PREP_DELIVERY_KEYS = Object.freeze([...DELIVERY_KEYS, "thursday"]);
 export const DATED_DELIVERY_LABEL_EFFECTIVE_WEEK = "2026-12-07";
 
 const WEEKDAY_LABELS = Object.freeze(["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]);
@@ -164,7 +165,9 @@ export function serviceDateLabel(weekStart, dayOffsets) {
 }
 
 export function deliveryScheduleForServiceDay(weekStart, dayIndex) {
-  const deliveryOffset = dayIndex === 0 ? -3 : dayIndex <= 2 ? 0 : dayIndex <= 4 ? 2 : 4;
+  // Daily Global is produced one delivery ahead: Monday service arrives Friday;
+  // Tuesday-Thursday arrive Monday; Friday arrives Thursday; weekends arrive Friday.
+  const deliveryOffset = dayIndex === 0 ? -3 : dayIndex <= 3 ? 0 : dayIndex === 4 ? 3 : 4;
   return {
     deliveryDate: addDays(weekStart, deliveryOffset),
     deliveryLabel: formatDayDate(addDays(weekStart, deliveryOffset)),
@@ -307,6 +310,7 @@ export function emptyDailyGlobalOrder(weekStart, cafe = "") {
     quantities: Object.fromEntries((cycle?.days || []).map(({ key }) => [key, { lunch: { animal: 0, vegetarian: 0 }, dinner: { animal: 0, vegetarian: 0 } }])),
     proteinSelections: defaultProteinSelections,
     componentSelections: Object.fromEntries((cycle?.days || []).map((dayDefinition) => [dayDefinition.key, selectable ? [] : [...dayDefinition.components.map(({ id }) => id), dayDefinition.garnish.id]])),
+    componentQuantities: Object.fromEntries((cycle?.days || []).map(({ key }) => [key, {}])),
     componentItems: {},
     items: {},
     builds: isTwoDayGlobalBuilderCafe(cafe) ? builds : {},
@@ -352,7 +356,14 @@ export function normalizeDailyGlobalOrder(dailyGlobal = {}, weekStart, cafe = ""
   }));
   const selectedComponentIds = new Set(Object.values(componentSelections).flat());
   const componentItems = Object.fromEntries(Object.entries(dailyGlobal?.componentItems || {}).filter(([id, item]) => selectedComponentIds.has(id.split("|").slice(1).join("|") || id) && Number(item?.itemWasteCost) > 0));
-  if (!isTwoDayGlobalBuilderCafe(cafe)) return { version: DAILY_GLOBAL_ORDER_VERSION, cycleWeek: cycle.week, quantities, items, proteinSelections, componentSelections, componentItems, builds: {} };
+  const componentQuantities = Object.fromEntries(cycle.days.map((dayDefinition) => {
+    const saved = dailyGlobal?.componentQuantities?.[dayDefinition.key] || {};
+    const legacyPlateTotal = Number(quantities[dayDefinition.key]?.lunch?.animal || 0) + Number(quantities[dayDefinition.key]?.lunch?.vegetarian || 0);
+    return [dayDefinition.key, Object.fromEntries((dayDefinition.componentOptions || []).map(({ id }) => [id,
+      wholeQuantity(saved[id] ?? (cafe === "Everest" && Number(dailyGlobal?.version || 0) < DAILY_GLOBAL_ORDER_VERSION && componentSelections[dayDefinition.key]?.includes(id) ? legacyPlateTotal : 0)),
+    ]))];
+  }));
+  if (!isTwoDayGlobalBuilderCafe(cafe)) return { version: DAILY_GLOBAL_ORDER_VERSION, cycleWeek: cycle.week, quantities, items, proteinSelections, componentSelections, componentQuantities, componentItems, builds: {} };
 
   const builds = Object.fromEntries(dailyGlobalBuildBlocks(cycle).map((block) => {
     const options = dailyGlobalBuilderOptions(block);
@@ -1010,7 +1021,7 @@ export function globalTransferLinesForCafe(record = {}) {
     })));
 }
 
-const DAILY_GLOBAL_DELIVERY_BY_DAY = Object.freeze({ monday: "friday", tuesday: "monday", wednesday: "monday", thursday: "wednesday", friday: "wednesday", saturday: "friday", sunday: "friday" });
+const DAILY_GLOBAL_DELIVERY_BY_DAY = Object.freeze({ monday: "friday", tuesday: "monday", wednesday: "monday", thursday: "monday", friday: "thursday", saturday: "friday", sunday: "friday" });
 
 export function dailyGlobalOrderLinesForCafe(record = {}) {
   const cycle = dailyGlobalCycleForWeek(record.weekStart, record.cafe);
@@ -1043,12 +1054,13 @@ export function dailyGlobalOrderLinesForCafe(record = {}) {
           friday: delivery === "friday" ? quantity : 0,
           monday: delivery === "monday" ? quantity : 0,
           wednesday: delivery === "wednesday" ? quantity : 0,
+          thursday: delivery === "thursday" ? quantity : 0,
           total: quantity,
         }];
       }));
     });
   }
-  return cycle.days.flatMap((dayDefinition) => ["lunch", "dinner"].flatMap((meal) => ["animal", "vegetarian"].flatMap((proteinType) => {
+  const proteinLines = cycle.days.flatMap((dayDefinition) => ["lunch", "dinner"].flatMap((meal) => ["animal", "vegetarian"].flatMap((proteinType) => {
     const quantity = wholeQuantity(dailyGlobal.quantities?.[dayDefinition.key]?.[meal]?.[proteinType]);
     const item = dailyGlobal.items?.[`${dayDefinition.key}|${proteinType}`];
     if (!quantity || !item) return [];
@@ -1067,9 +1079,38 @@ export function dailyGlobalOrderLinesForCafe(record = {}) {
       friday: delivery === "friday" ? quantity : 0,
       monday: delivery === "monday" ? quantity : 0,
       wednesday: delivery === "wednesday" ? quantity : 0,
+      thursday: delivery === "thursday" ? quantity : 0,
       total: quantity,
     }];
   })));
+  if (record.cafe !== "Everest") return proteinLines;
+  const sideLines = cycle.days.flatMap((dayDefinition) => (dayDefinition.componentOptions || []).flatMap((option) => {
+    const quantity = wholeQuantity(dailyGlobal.componentQuantities?.[dayDefinition.key]?.[option.id]);
+    const item = dailyGlobal.componentItems?.[`${dayDefinition.key}|${option.id}`];
+    if (!quantity || !item) return [];
+    const delivery = DAILY_GLOBAL_DELIVERY_BY_DAY[dayDefinition.key];
+    return [{
+      id: `daily-global-side|${dayDefinition.key}|${option.id}`,
+      lineType: "component",
+      optionId: option.id,
+      serviceDay: dayDefinition.key,
+      serviceDayLabel: dayDefinition.label,
+      menu: dayDefinition.menu,
+      name: `${dayDefinition.label} · ${item.item || option.name}`,
+      finishedDish: item.item || option.name,
+      mrn: option.mrn,
+      portion: option.portion,
+      category: "side",
+      orderUnit: option.portion || "portion",
+      orderUnitCost: Number(item.itemWasteCost),
+      friday: delivery === "friday" ? quantity : 0,
+      monday: delivery === "monday" ? quantity : 0,
+      wednesday: delivery === "wednesday" ? quantity : 0,
+      thursday: delivery === "thursday" ? quantity : 0,
+      total: quantity,
+    }];
+  }));
+  return [...proteinLines, ...sideLines];
 }
 
 export function dailyGlobalPrepLinesForCafe(record = {}) {
@@ -1100,9 +1141,11 @@ export function dailyGlobalPrepLinesForCafe(record = {}) {
     const protein = selectable ? { name: line.finishedDish, mrn: line.mrn } : dayDefinition?.[line.proteinType];
     if (!dayDefinition || !protein) return [];
     const delivery = DAILY_GLOBAL_DELIVERY_BY_DAY[dayKey];
-    const selectedComponents = new Set(dailyGlobal.componentSelections?.[dayKey] || []);
+    const selectedComponents = new Set(record.cafe === "Everest" ? [] : dailyGlobal.componentSelections?.[dayKey] || []);
     const proteinOptionId = dailyGlobal.proteinSelections?.[dayKey]?.[line.proteinType];
+    const componentOnlyOption = line.lineType === "component" ? (dayDefinition?.componentOptions || []).find(({ id }) => id === line.optionId) : null;
     const selectableOptions = [
+      ...(componentOnlyOption ? [componentOnlyOption] : []),
       ...(proteinOptionId ? (dayDefinition.proteinOptions || []).filter(({ id }) => id === proteinOptionId) : []),
       ...(dayDefinition.componentOptions || []).filter(({ id }) => selectedComponents.has(id)),
     ];
@@ -1161,9 +1204,11 @@ export function dailyGlobalTransferLinesForCafe(record = {}) {
     }
     const dayKey = line.id.split("|")[1];
     const dayDefinition = dayByKey.get(dayKey);
-    const selected = new Set(dailyGlobal.componentSelections?.[dayKey] || []);
+    const selected = new Set(record.cafe === "Everest" ? [] : dailyGlobal.componentSelections?.[dayKey] || []);
     const proteinOptionId = dailyGlobal.proteinSelections?.[dayKey]?.[line.proteinType];
+    const componentOnlyOption = line.lineType === "component" ? (dayDefinition?.componentOptions || []).find(({ id }) => id === line.optionId) : null;
     const selectedOptions = [
+      ...(componentOnlyOption ? [componentOnlyOption] : []),
       ...(proteinOptionId ? (dayDefinition?.proteinOptions || []).filter(({ id }) => id === proteinOptionId) : []),
       ...(dayDefinition?.componentOptions || []).filter(({ id }) => selected.has(id)),
     ];
@@ -1364,19 +1409,19 @@ export function rolledUpPrepItems(records = [], options = {}) {
       orderUnit: line.orderUnit,
       finishedDishes: new Set(),
       cafes: {},
-      ...Object.fromEntries(DELIVERY_KEYS.map((delivery) => [delivery, 0])),
+      ...Object.fromEntries(PREP_DELIVERY_KEYS.map((delivery) => [delivery, 0])),
     };
     current.finishedDishes.add(line.finishedDish);
-    current[line.delivery] = Number((current[line.delivery] + line.quantity).toFixed(4));
-    current.cafes[line.cafe] ||= Object.fromEntries(DELIVERY_KEYS.map((delivery) => [delivery, 0]));
-    current.cafes[line.cafe][line.delivery] = Number((current.cafes[line.cafe][line.delivery] + line.quantity).toFixed(4));
+    current[line.delivery] = Number((Number(current[line.delivery] || 0) + line.quantity).toFixed(4));
+    current.cafes[line.cafe] ||= Object.fromEntries(PREP_DELIVERY_KEYS.map((delivery) => [delivery, 0]));
+    current.cafes[line.cafe][line.delivery] = Number((Number(current.cafes[line.cafe][line.delivery] || 0) + line.quantity).toFixed(4));
     grillMap.set(key, current);
   });
   const grill = [...grillMap.values()].map((row) => ({
     ...row,
     finishedDish: [...row.finishedDishes].sort().join("; "),
     finishedDishes: undefined,
-    total: DELIVERY_KEYS.reduce((sum, delivery) => sum + row[delivery], 0),
+    total: PREP_DELIVERY_KEYS.reduce((sum, delivery) => sum + Number(row[delivery] || 0), 0),
   }));
   const prepRows = [...salad, ...grill].filter((row) => row.total > 0);
   if (!options.consolidateAcrossStations) return prepRows.map(prepDisplayQuantity);
@@ -1385,13 +1430,13 @@ export function rolledUpPrepItems(records = [], options = {}) {
     const mrn = String(row.mrn || "").trim();
     const identity = mrn ? `mrn:${mrn}` : `name:${String(row.name || "").trim().toLowerCase()}`;
     const key = `${identity}|${String(row.orderUnit || "").trim().toLowerCase()}`;
-    const current = consolidated.get(key) || { ...row, finishedDishes: new Set(), stations: new Set(), cafes: {}, ...Object.fromEntries(DELIVERY_KEYS.map((delivery) => [delivery, 0])), total: 0 };
+    const current = consolidated.get(key) || { ...row, finishedDishes: new Set(), stations: new Set(), cafes: {}, ...Object.fromEntries(PREP_DELIVERY_KEYS.map((delivery) => [delivery, 0])), total: 0 };
     current.finishedDishes.add(row.finishedDish || row.name);
     current.stations.add(row.station);
-    DELIVERY_KEYS.forEach((delivery) => { current[delivery] = Number((current[delivery] + Number(row[delivery] || 0)).toFixed(4)); });
+    PREP_DELIVERY_KEYS.forEach((delivery) => { current[delivery] = Number((current[delivery] + Number(row[delivery] || 0)).toFixed(4)); });
     Object.entries(row.cafes || {}).forEach(([cafe, values]) => {
-      current.cafes[cafe] ||= Object.fromEntries(DELIVERY_KEYS.map((delivery) => [delivery, 0]));
-      DELIVERY_KEYS.forEach((delivery) => { current.cafes[cafe][delivery] = Number((current.cafes[cafe][delivery] + Number(values?.[delivery] || 0)).toFixed(4)); });
+      current.cafes[cafe] ||= Object.fromEntries(PREP_DELIVERY_KEYS.map((delivery) => [delivery, 0]));
+      PREP_DELIVERY_KEYS.forEach((delivery) => { current.cafes[cafe][delivery] = Number((current.cafes[cafe][delivery] + Number(values?.[delivery] || 0)).toFixed(4)); });
     });
     current.total = Number((current.total + Number(row.total || 0)).toFixed(4));
     consolidated.set(key, current);
@@ -1404,13 +1449,13 @@ export function rolledUpPrepItems(records = [], options = {}) {
     const mrn = String(row.mrn || "").trim();
     const identity = mrn ? `mrn:${mrn}` : `name:${String(row.name || "").trim().toLowerCase()}`;
     const key = `${identity}|${String(row.orderUnit || "").trim().toLowerCase()}`;
-    const current = displayConsolidated.get(key) || { ...row, stations: new Set(), finishedDishes: new Set(), cafes: {}, ...Object.fromEntries(DELIVERY_KEYS.map((delivery) => [delivery, 0])), total: 0 };
+    const current = displayConsolidated.get(key) || { ...row, stations: new Set(), finishedDishes: new Set(), cafes: {}, ...Object.fromEntries(PREP_DELIVERY_KEYS.map((delivery) => [delivery, 0])), total: 0 };
     String(row.station || "").split(";").map((value) => value.trim()).filter(Boolean).forEach((station) => current.stations.add(station));
     String(row.finishedDish || row.name || "").split(";").map((value) => value.trim()).filter(Boolean).forEach((dish) => current.finishedDishes.add(dish));
-    DELIVERY_KEYS.forEach((delivery) => { current[delivery] = Number((current[delivery] + Number(row[delivery] || 0)).toFixed(4)); });
+    PREP_DELIVERY_KEYS.forEach((delivery) => { current[delivery] = Number((current[delivery] + Number(row[delivery] || 0)).toFixed(4)); });
     Object.entries(row.cafes || {}).forEach(([cafe, values]) => {
-      current.cafes[cafe] ||= Object.fromEntries(DELIVERY_KEYS.map((delivery) => [delivery, 0]));
-      DELIVERY_KEYS.forEach((delivery) => { current.cafes[cafe][delivery] = Number((current.cafes[cafe][delivery] + Number(values?.[delivery] || 0)).toFixed(4)); });
+      current.cafes[cafe] ||= Object.fromEntries(PREP_DELIVERY_KEYS.map((delivery) => [delivery, 0]));
+      PREP_DELIVERY_KEYS.forEach((delivery) => { current.cafes[cafe][delivery] = Number((current.cafes[cafe][delivery] + Number(values?.[delivery] || 0)).toFixed(4)); });
     });
     current.total = Number((current.total + Number(row.total || 0)).toFixed(4));
     displayConsolidated.set(key, current);
@@ -1488,12 +1533,12 @@ export function buildTabbedPrepBoard(records = [], options = {}) {
         orderUnit: line.orderUnit,
         cafes: {},
         dependencyIds,
-        ...Object.fromEntries(DELIVERY_KEYS.map((delivery) => [delivery, 0])),
+        ...Object.fromEntries(PREP_DELIVERY_KEYS.map((delivery) => [delivery, 0])),
       };
-      DELIVERY_KEYS.forEach((delivery) => {
+      PREP_DELIVERY_KEYS.forEach((delivery) => {
         const quantity = Number(line[delivery] || 0);
         assembly[delivery] = Number((assembly[delivery] + quantity).toFixed(4));
-        assembly.cafes[line.cafe] ||= Object.fromEntries(DELIVERY_KEYS.map((key) => [key, 0]));
+        assembly.cafes[line.cafe] ||= Object.fromEntries(PREP_DELIVERY_KEYS.map((key) => [key, 0]));
         assembly.cafes[line.cafe][delivery] = Number((assembly.cafes[line.cafe][delivery] + quantity).toFixed(4));
       });
       assemblyMap.set(assemblyKey, assembly);
@@ -1510,9 +1555,9 @@ export function buildTabbedPrepBoard(records = [], options = {}) {
       orderUnit: line.orderUnit,
       assemblyKey,
       directProductionDependencyIds: dependencyIds,
-      ...Object.fromEntries(DELIVERY_KEYS.map((delivery) => [delivery, 0])),
+      ...Object.fromEntries(PREP_DELIVERY_KEYS.map((delivery) => [delivery, 0])),
     };
-    DELIVERY_KEYS.forEach((delivery) => { packout[delivery] = Number((packout[delivery] + Number(line[delivery] || 0)).toFixed(4)); });
+    PREP_DELIVERY_KEYS.forEach((delivery) => { packout[delivery] = Number((packout[delivery] + Number(line[delivery] || 0)).toFixed(4)); });
     packoutMap.set(packoutKey, packout);
   });
 
@@ -1520,7 +1565,7 @@ export function buildTabbedPrepBoard(records = [], options = {}) {
     const index = COMMISSARY_STATION_ORDER.indexOf(station);
     return index < 0 ? COMMISSARY_STATION_ORDER.length : index;
   };
-  const withTotal = (row) => ({ ...row, total: Number(DELIVERY_KEYS.reduce((sum, delivery) => sum + Number(row[delivery] || 0), 0).toFixed(4)) });
+  const withTotal = (row) => ({ ...row, total: Number(PREP_DELIVERY_KEYS.reduce((sum, delivery) => sum + Number(row[delivery] || 0), 0).toFixed(4)) });
   return {
     production: production.map(withTotal),
     assembly: [...assemblyMap.values()].map(withTotal).filter(({ total }) => total > 0).sort((a, b) => stationIndex(a.station) - stationIndex(b.station) || a.name.localeCompare(b.name)),
@@ -1626,7 +1671,7 @@ export function roundedProductionEquivalentQuantity(line = {}, component = null,
     orderUnit: component?.unit || line.orderUnit,
   });
   if (!cupsPerUnit || quantityPerPortion <= 0) return Number(line.total || 0);
-  return Number(DELIVERY_KEYS.reduce((sum, delivery) => {
+  return Number(PREP_DELIVERY_KEYS.reduce((sum, delivery) => {
     const portions = Number(line[delivery] || 0);
     if (portions <= 0) return sum;
     const rawCups = portions * quantityPerPortion * cupsPerUnit;
@@ -1661,8 +1706,8 @@ export function prepDisplayQuantity(row = {}) {
   const nativeQuantities = {
     orderUnit: row.orderUnit,
     total: Number(row.total || 0),
-    ...Object.fromEntries(DELIVERY_KEYS.map((delivery) => [delivery, Number(row[delivery] || 0)])),
-    cafes: Object.fromEntries(Object.entries(row.cafes || {}).map(([cafe, values]) => [cafe, Object.fromEntries(DELIVERY_KEYS.map((delivery) => [delivery, Number(values?.[delivery] || 0)]))])),
+    ...Object.fromEntries(PREP_DELIVERY_KEYS.map((delivery) => [delivery, Number(row[delivery] || 0)])),
+    cafes: Object.fromEntries(Object.entries(row.cafes || {}).map(([cafe, values]) => [cafe, Object.fromEntries(PREP_DELIVERY_KEYS.map((delivery) => [delivery, Number(values?.[delivery] || 0)]))])),
   };
   const packageRule = globalPrepPackageRule(row);
   if (packageRule) {
@@ -1670,8 +1715,8 @@ export function prepDisplayQuantity(row = {}) {
       ? packageRule.poundsPerPackage * 16
       : packageRule.poundsPerPackage;
     const packages = (value) => Number(value) > 0 ? Math.ceil((Number(value) / unitsPerPackage) - 1e-9) : 0;
-    const roundedCafes = Object.fromEntries(Object.entries(row.cafes || {}).map(([cafe, values]) => [cafe, Object.fromEntries(DELIVERY_KEYS.map((delivery) => [delivery, packages(values?.[delivery])]))]));
-    const deliveryPackages = Object.fromEntries(DELIVERY_KEYS.map((delivery) => {
+    const roundedCafes = Object.fromEntries(Object.entries(row.cafes || {}).map(([cafe, values]) => [cafe, Object.fromEntries(PREP_DELIVERY_KEYS.map((delivery) => [delivery, packages(values?.[delivery])]))]));
+    const deliveryPackages = Object.fromEntries(PREP_DELIVERY_KEYS.map((delivery) => {
       const cafeEntries = Object.values(roundedCafes);
       return [delivery, cafeEntries.length ? cafeEntries.reduce((sum, values) => sum + Number(values?.[delivery] || 0), 0) : packages(row[delivery])];
     }));
@@ -1679,7 +1724,7 @@ export function prepDisplayQuantity(row = {}) {
       ...row,
       cafes: roundedCafes,
       ...deliveryPackages,
-      total: DELIVERY_KEYS.reduce((sum, delivery) => sum + deliveryPackages[delivery], 0),
+      total: PREP_DELIVERY_KEYS.reduce((sum, delivery) => sum + deliveryPackages[delivery], 0),
       orderUnit: packageRule.displayUnit,
       packageTrueCostEach: packageRule.trueCostEach,
       nativeOrderUnit: row.orderUnit,
@@ -1690,11 +1735,11 @@ export function prepDisplayQuantity(row = {}) {
   const cupsPerUnit = prepVolumeCupsPerUnit(row, { displayOnly: true });
   if (cupsPerUnit) {
     const cafeEntries = Object.entries(row.cafes || {});
-    const roundedCafes = Object.fromEntries(cafeEntries.map(([cafe, values]) => [cafe, Object.fromEntries(DELIVERY_KEYS.map((delivery) => [
+    const roundedCafes = Object.fromEntries(cafeEntries.map(([cafe, values]) => [cafe, Object.fromEntries(PREP_DELIVERY_KEYS.map((delivery) => [
       delivery,
       Number((roundUpHalfGallonCups(Number(values?.[delivery] || 0) * cupsPerUnit) / 16).toFixed(4)),
     ]))]));
-    const deliveryGallons = Object.fromEntries(DELIVERY_KEYS.map((delivery) => {
+    const deliveryGallons = Object.fromEntries(PREP_DELIVERY_KEYS.map((delivery) => {
       const cafeTotal = Object.values(roundedCafes).reduce((sum, values) => sum + Number(values?.[delivery] || 0), 0);
       const gallons = cafeEntries.length
         ? cafeTotal
@@ -1705,7 +1750,7 @@ export function prepDisplayQuantity(row = {}) {
       ...row,
       cafes: roundedCafes,
       ...deliveryGallons,
-      total: Number(DELIVERY_KEYS.reduce((sum, delivery) => sum + deliveryGallons[delivery], 0).toFixed(4)),
+      total: Number(PREP_DELIVERY_KEYS.reduce((sum, delivery) => sum + deliveryGallons[delivery], 0).toFixed(4)),
       orderUnit: "gallon",
       nativeOrderUnit: row.orderUnit,
       nativeQuantities,
@@ -1716,8 +1761,8 @@ export function prepDisplayQuantity(row = {}) {
     const convert = (value) => Number((Number(value || 0) * 2.2046226218).toFixed(4));
     return {
       ...row,
-      cafes: Object.fromEntries(Object.entries(row.cafes || {}).map(([cafe, values]) => [cafe, Object.fromEntries(DELIVERY_KEYS.map((delivery) => [delivery, convert(values?.[delivery])]))])),
-      ...Object.fromEntries(DELIVERY_KEYS.map((delivery) => [delivery, convert(row[delivery])])),
+      cafes: Object.fromEntries(Object.entries(row.cafes || {}).map(([cafe, values]) => [cafe, Object.fromEntries(PREP_DELIVERY_KEYS.map((delivery) => [delivery, convert(values?.[delivery])]))])),
+      ...Object.fromEntries(PREP_DELIVERY_KEYS.map((delivery) => [delivery, convert(row[delivery])])),
       total: convert(row.total),
       orderUnit: "pound",
       nativeOrderUnit: row.orderUnit,
@@ -1728,8 +1773,8 @@ export function prepDisplayQuantity(row = {}) {
     const convert = (value) => Number((Number(value || 0) / 16).toFixed(4));
     return {
       ...row,
-      cafes: Object.fromEntries(Object.entries(row.cafes || {}).map(([cafe, values]) => [cafe, Object.fromEntries(DELIVERY_KEYS.map((delivery) => [delivery, convert(values?.[delivery])]))])),
-      ...Object.fromEntries(DELIVERY_KEYS.map((delivery) => [delivery, convert(row[delivery])])),
+      cafes: Object.fromEntries(Object.entries(row.cafes || {}).map(([cafe, values]) => [cafe, Object.fromEntries(PREP_DELIVERY_KEYS.map((delivery) => [delivery, convert(values?.[delivery])]))])),
+      ...Object.fromEntries(PREP_DELIVERY_KEYS.map((delivery) => [delivery, convert(row[delivery])])),
       total: convert(row.total),
       orderUnit: "pound",
       nativeOrderUnit: row.orderUnit,

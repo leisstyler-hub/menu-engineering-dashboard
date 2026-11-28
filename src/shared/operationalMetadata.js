@@ -28,7 +28,7 @@ import { FRESH_FIVE_EFFECTIVE_WEEK, FRESH_FIVE_ITEMS, FRESH_FIVE_ORDER_VERSION, 
 import { EVEREST_COMPOSED_SALAD_ITEMS, EVEREST_COMPOSED_SALAD_ORDER_VERSION, EVEREST_COMPOSED_SALAD_PROGRAM } from "../features/commissary-ordering/everestComposedSaladCatalog.js";
 
 export const OPERATIONAL_METADATA_RECORD_ID = "platformMetadata|operations|current";
-export const OPERATIONAL_METADATA_VERSION = 41;
+export const OPERATIONAL_METADATA_VERSION = 42;
 
 const transferUnits = CAFE_UNITS.map(({ district, cafe }) => ({
   district,
@@ -91,12 +91,13 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
     receivingCafes: Object.freeze(commissaryReceivingCafes),
     deliveries: DEFAULT_COMMISSARY_METADATA.deliveries,
     deliveryLabeling: Object.freeze({
-      version: 1,
+      version: 2,
       effectiveWeek: "2026-12-07",
       primaryFormat: "Delivery {weekday} {M/D}",
       secondaryFormat: "{service weekday and M/D or dated service range} service",
       scope: "every commissary ordering station and prep-board delivery control",
       historicalWeeks: "preserve legacy labels before effective week",
+      dailyGlobalCadence: Object.freeze({ mondayService: "prior-friday", tuesdayThroughThursdayService: "monday", fridayService: "thursday", saturdayAndSundayService: "friday" }),
     }),
     orderItems: COMMISSARY_ORDER_ITEMS,
     retiredOrderItems: COMMISSARY_RETIRED_ORDER_ITEMS,
@@ -175,7 +176,7 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
       transferValuation: "finished-plate-item-plus-waste",
       serviceDays: Object.freeze(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]),
       mealHandling: Object.freeze({ prepAndTransfer: "consolidated", packout: "separate-lunch-dinner-pastel-coded", weekendDelivery: "friday-for-saturday-and-sunday" }),
-      everest: Object.freeze({ program: EVEREST_DAILY_GLOBAL_PROGRAM, prescribedSides: EVEREST_HOT_TOPPER_SIDES, prepHub: "Blueshift" }),
+      everest: Object.freeze({ program: EVEREST_DAILY_GLOBAL_PROGRAM, prescribedSides: EVEREST_HOT_TOPPER_SIDES, sideQuantityModel: "independent-whole-portions-per-service-day", prepHub: "Blueshift" }),
     }),
     leoSites: Object.freeze({
       cafes: LEO_SITE_CAFES,
