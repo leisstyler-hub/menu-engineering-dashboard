@@ -19,7 +19,7 @@ import { DELI_ORDERING_PROGRAM } from "../features/commissary-ordering/deliCycle
 import { GLOBAL_ORDERING_PROGRAM } from "../features/commissary-ordering/globalCycleCatalog.js";
 import { GLOBAL_COMMISSARY_PRODUCTION } from "../features/commissary-ordering/globalProductionCatalog.js";
 import { BREAKFAST_ORDERING_PROGRAM } from "../features/commissary-ordering/breakfastCatalog.js";
-import { DAILY_GLOBAL_ORDER_VERSION, DAILY_GLOBAL_PROGRAM, EVEREST_DAILY_GLOBAL_PROGRAM, EVEREST_HOT_TOPPER_SIDES, PRESCRIBED_DAILY_GLOBAL_CAFES, SELECTABLE_DAILY_GLOBAL_CAFES, TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM } from "../features/commissary-ordering/dailyGlobalCatalog.js";
+import { DAILY_GLOBAL_ORDER_VERSION, DAILY_GLOBAL_PROGRAM, EVEREST_DAILY_GLOBAL_PROGRAM, EVEREST_HOT_TOPPER_SIDES, PRESCRIBED_DAILY_GLOBAL_CAFES, SELECTABLE_DAILY_GLOBAL_CAFES, TWO_DAY_GLOBAL_BUILDER_CAFES, TWO_DAY_GLOBAL_BUILD_SLOTS, TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM } from "../features/commissary-ordering/dailyGlobalCatalog.js";
 import { GLOBAL_PREP_DISPLAY_POLICY } from "../features/commissary-ordering/globalPrepDisplayPolicy.js";
 import { COMMISSARY_CAFE_STATION_ACCESS, COMMISSARY_HIDDEN_CAFE_STATION_ACCESS, COMMISSARY_HIDDEN_HUB_ROUTING, COMMISSARY_HUB_ROUTING, COMMISSARY_HUBS, COMMISSARY_PACKOUT_HUB_ROUTING } from "../features/commissary-ordering/commissaryRouting.js";
 import { COMMISSARY_PREP_BOARD_START_WEEK, GLOBAL_UNIT_PREPARATION_NOTES, LEO_HAND_FRUIT, LEO_SITE_CAFES } from "../features/commissary-ordering/commissaryModel.js";
@@ -28,7 +28,7 @@ import { FRESH_FIVE_EFFECTIVE_WEEK, FRESH_FIVE_ITEMS, FRESH_FIVE_ORDER_VERSION, 
 import { EVEREST_COMPOSED_SALAD_ITEMS, EVEREST_COMPOSED_SALAD_ORDER_VERSION, EVEREST_COMPOSED_SALAD_PROGRAM } from "../features/commissary-ordering/everestComposedSaladCatalog.js";
 
 export const OPERATIONAL_METADATA_RECORD_ID = "platformMetadata|operations|current";
-export const OPERATIONAL_METADATA_VERSION = 39;
+export const OPERATIONAL_METADATA_VERSION = 40;
 
 const transferUnits = CAFE_UNITS.map(({ district, cafe }) => ({
   district,
@@ -150,10 +150,13 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
       version: DAILY_GLOBAL_ORDER_VERSION,
       eligibleCafes: Object.freeze([...SELECTABLE_DAILY_GLOBAL_CAFES, ...PRESCRIBED_DAILY_GLOBAL_CAFES]),
       selectableCafes: SELECTABLE_DAILY_GLOBAL_CAFES,
+      twoDayBuilderCafes: TWO_DAY_GLOBAL_BUILDER_CAFES,
+      twoDayBuilderSlots: TWO_DAY_GLOBAL_BUILD_SLOTS,
       prescribedPlateCafes: PRESCRIBED_DAILY_GLOBAL_CAFES,
       cycleAnchor: "2026-12-07",
       cycleLengthWeeks: 12,
-      selectionMode: "selectable-proteins-sides-and-extensions-for-sonic-blueshift-grace-bingo-astra; everest-menu-proteins-plus-prescribed-hot-toppers; prescribed-plates-for-gemini-eclipse-odyssey",
+      selectionMode: "cricket-style-3-entree-4-side-2-sauce-builders-per-two-day-menu-for-sonic-blueshift-grace-bingo; compact-selectable-proteins-sides-and-extensions-for-astra; everest-menu-proteins-plus-prescribed-hot-toppers; prescribed-plates-for-gemini-eclipse-odyssey",
+      twoDayBuilderQuantityModel: "whole-portions-per-selected-item-per-service-day",
       rotationModel: "continuous-two-service-day-blocks",
       rotationSequence: Object.freeze(["Taco Total Burrito Bowl", "Balti", "Teriyaki", "Porto", "Cypress", "Bibimbap"]),
       plateContentsVisibility: "shown-beneath-each-protein-option",

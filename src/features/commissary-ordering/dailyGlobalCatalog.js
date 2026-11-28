@@ -1,13 +1,28 @@
 import { GLOBAL_ORDERING_PROGRAM } from "./globalCycleCatalog.js";
 
-export const DAILY_GLOBAL_ORDER_VERSION = 3;
+export const DAILY_GLOBAL_ORDER_VERSION = 4;
 export const SELECTABLE_DAILY_GLOBAL_CAFES = Object.freeze(["Sonic", "Blueshift", "Grace", "Bingo", "Astra", "Everest"]);
+export const TWO_DAY_GLOBAL_BUILDER_CAFES = Object.freeze(["Sonic", "Blueshift", "Grace", "Bingo"]);
 export const PRESCRIBED_DAILY_GLOBAL_CAFES = Object.freeze(["Gemini", "Eclipse", "Odyssey"]);
+export const TWO_DAY_GLOBAL_BUILD_SLOTS = Object.freeze({ entrees: 3, sides: 4, sauces: 2 });
 
 const catalogMenus = new Map();
 GLOBAL_ORDERING_PROGRAM.cycleWeeks.forEach(({ menus }) => menus.forEach((menu) => {
   if (!catalogMenus.has(menu.menu)) catalogMenus.set(menu.menu, menu.items);
 }));
+
+const BIBIMBOWL_OPTIONS = Object.freeze([
+  Object.freeze({ id: "daily-bibimbowl|145714.3|1-bowl", menu: "AMZ: Bibimbowl", mrn: "145714.3", name: "Beef Bulgogi Bibimbap Bowl", portion: "1 bowl", category: "entree" }),
+  Object.freeze({ id: "daily-bibimbowl|145714.1|1-bowl", menu: "AMZ: Bibimbowl", mrn: "145714.1", name: "Gochujang Chicken Bibimbap Bowl", portion: "1 bowl", category: "entree" }),
+  Object.freeze({ id: "daily-bibimbowl|145714.4|1-bowl", menu: "AMZ: Bibimbowl", mrn: "145714.4", name: "Gochujang Pork Bibimbap Bowl", portion: "1 bowl", category: "entree" }),
+  Object.freeze({ id: "daily-bibimbowl|145714.2|1-bowl", menu: "AMZ: Bibimbowl", mrn: "145714.2", name: "Gochujang Tofu Bibimbap Bowl", portion: "1 bowl", category: "entree" }),
+  Object.freeze({ id: "daily-bibimbowl|145714.5|1-bowl", menu: "AMZ: Bibimbowl", mrn: "145714.5", name: "Shrimp Bibimbap Bowl", portion: "1 bowl", category: "entree" }),
+  Object.freeze({ id: "daily-bibimbowl|48575.1|1-each", menu: "AMZ: Bibimbowl", mrn: "48575.1", name: "Fried Egg", portion: "1 each", category: "side" }),
+  Object.freeze({ id: "daily-bibimbowl|142259|1-floz", menu: "AMZ: Bibimbowl", mrn: "142259", name: "Ssamjang Sauce", portion: "1 floz", category: "subRecipe" }),
+  Object.freeze({ id: "daily-bibimbowl|86977|1-floz", menu: "AMZ: Bibimbowl", mrn: "86977", name: "Unagi Sauce", portion: "1 floz", category: "subRecipe" }),
+  Object.freeze({ id: "daily-bibimbowl|147394|2-tbsp", menu: "AMZ: Bibimbowl", mrn: "147394", name: "Yuzu Mayo", portion: "2 tbsp", category: "subRecipe" }),
+]);
+catalogMenus.set("AMZ: Bibimbowl", BIBIMBOWL_OPTIONS);
 
 const TACO_PROTEIN_NAMES = /al pastor|barbacoa|carne asada|chicken tinga|chili lime shrimp|chorizo|cochinita|pork adobado|pork carnitas|soyrizo|calabacitas/i;
 const menuProteinOptions = (menu) => Object.freeze((catalogMenus.get(menu) || [])

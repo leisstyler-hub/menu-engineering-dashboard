@@ -1,5 +1,7 @@
 ## 2026-11-28
 
+- [Nov 28, 6:55 AM] Rebuild Sonic, Blueshift, Grace and Bingo Global as full 3-entree, 4-side and 2-sauce builders for every two-day menu.
+
 - [Nov 28, 6:28 AM] Copy every submitted Cricket Soup choice automatically to Brazil and Roxanne without routing buttons.
 - [Nov 28, 6:28 AM] Add selectable 2–2–2 Global builds, Everest protein-only menus and its prescribed weekly sides.
 - [Nov 28, 6:28 AM] Remove the grill-only Black Bean Burger from Brazil and Roxanne Fresh Five ordering.

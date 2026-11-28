@@ -11,7 +11,7 @@ assert.equal(isApprovedOperationalMetadataRecord(record), true);
 assert.equal(resolveOperationalMetadata([record]).source, "supabase");
 assert.equal(resolveOperationalMetadata([]).source, "fallback");
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.orderItems.length, 41);
-assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 39);
+assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 40);
 assert.equal(DEFAULT_OPERATIONAL_METADATA.sharedMenuSource.version, "menuworks-authoritative-2026-11-25");
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.sharedMenuSource.menus.map(({ rows }) => rows), [165, 57, 70]);
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.neighborhoodRotations.roxannePopUp.serviceDays, ["Tuesday", "Wednesday", "Thursday"]);
@@ -78,7 +78,7 @@ assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalInterface
   subrecipes: "automatic-from-recipe",
   deliveryQuantities: "whole-portions",
 });
-assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 39);
+assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 40);
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalProductionPolicy.version, 1);
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalProductionPolicy.rules["global|amz-porto|121026|1-piece"].outputs[0].mrn, "120715");
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalProductionPolicy.rules["global|amz-smokehouse-bbq|5365.6|5-ounce"].mode, "in-unit");
@@ -165,7 +165,9 @@ assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.twoTwoTwoGlobal
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalInterface.productionScope, "complete-commissary-hot-and-cold-plate-including-garnish-except-unit-prepared-jasmine-rice");
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalInterface.plateContentsVisibility, "shown-beneath-each-protein-option");
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalInterface.weeklyOrderPlacement, "before-all-stations");
-assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalInterface.version, 3);
+assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalInterface.version, 4);
+assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalInterface.twoDayBuilderCafes, ["Sonic", "Blueshift", "Grace", "Bingo"]);
+assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalInterface.twoDayBuilderSlots, { entrees: 3, sides: 4, sauces: 2 });
 assert.ok(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalInterface.selectableCafes.includes("Everest"));
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalInterface.everest.prescribedSides.map(({ mrn }) => mrn), ["5354.11", "17425.2"]);
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.breakfastProgram.items.length, 28);

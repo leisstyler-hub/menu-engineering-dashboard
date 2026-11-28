@@ -11,7 +11,7 @@ import { GRILL_LTO_PREP_ITEM_IDS, GRILL_LTO_PROGRAM } from "../../src/features/c
 import { DELI_ORDERING_PREP_ITEM_IDS, DELI_ORDERING_PROGRAM } from "../../src/features/commissary-ordering/deliCycleCatalog.js";
 import { GLOBAL_ORDERING_PREP_ITEM_IDS } from "../../src/features/commissary-ordering/globalCycleCatalog.js";
 import { BREAKFAST_ORDERING_ITEM_IDS, BREAKFAST_ORDERING_PREP_ITEM_IDS, BREAKFAST_ORDERING_PROGRAM } from "../../src/features/commissary-ordering/breakfastCatalog.js";
-import { DAILY_GLOBAL_ORDER_VERSION, DAILY_GLOBAL_PREP_ITEM_IDS, SELECTABLE_DAILY_GLOBAL_CAFES } from "../../src/features/commissary-ordering/dailyGlobalCatalog.js";
+import { DAILY_GLOBAL_ORDER_VERSION, DAILY_GLOBAL_PREP_ITEM_IDS, SELECTABLE_DAILY_GLOBAL_CAFES, TWO_DAY_GLOBAL_BUILDER_CAFES, TWO_DAY_GLOBAL_BUILD_SLOTS } from "../../src/features/commissary-ordering/dailyGlobalCatalog.js";
 import { COMMISSARY_HUBS, COMMISSARY_STATIONS, isCafeStationEnabled } from "../../src/features/commissary-ordering/commissaryRouting.js";
 import { ROXANNE_DAWSON_EFFECTIVE_WEEK, ROXANNE_DAWSON_ORDER_VERSION } from "../../src/features/commissary-ordering/roxanneDawsonProjection.js";
 import { ROXANNE_CRICKET_EFFECTIVE_WEEK, ROXANNE_CRICKET_ORDER_VERSION, roxanneFlatbreadCycleForWeek } from "../../src/features/commissary-ordering/roxanneCricketPrograms.js";
@@ -255,6 +255,40 @@ export function commissaryWriteValidation(records = [], context = {}) {
   const dailyGlobalCycle = dailyGlobalCycleForWeek(record.weekStart, record.cafe);
   if (dailyGlobalCycle && isDailyGlobalEligibleCafe(record.cafe)) {
     if (Number(record.dailyGlobal?.version) !== DAILY_GLOBAL_ORDER_VERSION || Number(record.dailyGlobal?.cycleWeek) !== dailyGlobalCycle.week) return "The Daily Global cycle is invalid.";
+    if (TWO_DAY_GLOBAL_BUILDER_CAFES.includes(record.cafe)) {
+      const blocks = new Map();
+      dailyGlobalCycle.days.forEach((day) => { const key = day.pairKey || day.key; if (!blocks.has(key)) blocks.set(key, { key, menu: day.menu, days: [] }); blocks.get(key).days.push(day); });
+      if (Object.keys(record.dailyGlobal?.builds || {}).some((key) => !blocks.has(key))) return "The two-day Global order contains an invalid menu block.";
+      for (const block of blocks.values()) {
+        const build = record.dailyGlobal?.builds?.[block.key];
+        if (!build || build.menu !== block.menu) return "The two-day Global menu block is invalid.";
+        const day = block.days[0];
+        const options = [
+          ...(day.proteinOptions || []).map((option) => ({ ...option, buildCategory: "entrees" })),
+          ...(day.componentOptions || []).map((option) => ({ ...option, buildCategory: option.type === "side" ? "sides" : "sauces" })),
+        ];
+        const optionById = new Map(options.map((option) => [option.id, option]));
+        const selectedIds = [];
+        for (const [category, count] of Object.entries(TWO_DAY_GLOBAL_BUILD_SLOTS)) {
+          const selections = build.selections?.[category];
+          if (!Array.isArray(selections) || selections.length !== count || selections.some((id) => id && optionById.get(id)?.buildCategory !== category)) return `The two-day Global ${category} slots are invalid.`;
+          selectedIds.push(...selections.filter(Boolean));
+        }
+        if (new Set(selectedIds).size !== selectedIds.length) return "The two-day Global selections must be distinct within a menu block.";
+        const selected = new Set(selectedIds);
+        if (Object.keys(build.quantities || {}).some((id) => !selected.has(id))) return "The two-day Global order contains quantities for an unselected item.";
+        for (const id of selected) {
+          const option = optionById.get(id);
+          const quantities = build.quantities?.[id] || {};
+          for (const serviceDay of block.days) {
+            const quantity = Number(quantities[serviceDay.key] ?? 0);
+            if (!Number.isInteger(quantity) || quantity < 0) return "Two-day Global quantities must be zero or positive whole portions.";
+            const snapshot = build.items?.[id];
+            if (quantity > 0 && (!snapshot || snapshot.menu !== block.menu || String(snapshot.mrn) !== String(option.mrn) || snapshot.portion !== option.portion || snapshot.category !== option.buildCategory || !(Number(snapshot.itemWasteCost) > 0))) return `The two-day Global cost snapshot for ${option.name} is invalid.`;
+          }
+        }
+      }
+    } else {
     const allowedDays = new Set(dailyGlobalCycle.days.map(({ key }) => key));
     if (Object.keys(record.dailyGlobal?.quantities || {}).some((dayKey) => !allowedDays.has(dayKey))) return "The Daily Global order contains an invalid service day.";
     for (const dayDefinition of dailyGlobalCycle.days) {
@@ -281,6 +315,7 @@ export function commissaryWriteValidation(records = [], context = {}) {
         if (quantity > 0 && !option) return `Choose a Daily Global protein for ${dayDefinition.label}.`;
         if (quantity > 0 && (!item || item.menu !== dayDefinition.menu || String(item.mrn) !== option.mrn || item.portion !== option.portion || !(Number(item.itemWasteCost) > 0))) return `The Daily Global cost snapshot for ${dayDefinition.label} ${option.name} is invalid.`;
       }
+    }
     }
   } else if (Object.values(record.dailyGlobal?.quantities || {}).some((values) => ["lunch", "dinner"].some((meal) => Number(values?.[meal]?.animal || 0) > 0 || Number(values?.[meal]?.vegetarian || 0) > 0))) {
     return "Daily Global ordering is not enabled for this cafe and week.";
