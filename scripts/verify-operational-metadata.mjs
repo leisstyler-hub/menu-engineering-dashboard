@@ -11,7 +11,15 @@ assert.equal(isApprovedOperationalMetadataRecord(record), true);
 assert.equal(resolveOperationalMetadata([record]).source, "supabase");
 assert.equal(resolveOperationalMetadata([]).source, "fallback");
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.orderItems.length, 41);
-assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 40);
+assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 41);
+assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.deliveryLabeling, {
+  version: 1,
+  effectiveWeek: "2026-12-07",
+  primaryFormat: "Delivery {weekday} {M/D}",
+  secondaryFormat: "{service weekday and M/D or dated service range} service",
+  scope: "every commissary ordering station and prep-board delivery control",
+  historicalWeeks: "preserve legacy labels before effective week",
+});
 assert.equal(DEFAULT_OPERATIONAL_METADATA.sharedMenuSource.version, "menuworks-authoritative-2026-11-25");
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.sharedMenuSource.menus.map(({ rows }) => rows), [165, 57, 70]);
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.neighborhoodRotations.roxannePopUp.serviceDays, ["Tuesday", "Wednesday", "Thursday"]);
@@ -78,7 +86,7 @@ assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalInterface
   subrecipes: "automatic-from-recipe",
   deliveryQuantities: "whole-portions",
 });
-assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 40);
+assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 41);
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalProductionPolicy.version, 1);
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalProductionPolicy.rules["global|amz-porto|121026|1-piece"].outputs[0].mrn, "120715");
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalProductionPolicy.rules["global|amz-smokehouse-bbq|5365.6|5-ounce"].mode, "in-unit");

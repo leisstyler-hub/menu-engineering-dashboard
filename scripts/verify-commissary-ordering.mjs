@@ -92,6 +92,9 @@ assert.deepEqual(globalCycleForWeek("2026-11-16").menus.map(({ label }) => label
 assert.deepEqual(globalCycleForWeek("2026-12-21").menus.map(({ label }) => label), ["Smokehouse BBQ", "Roam BBQ"]);
 assert.equal(globalCycleForWeek("2026-12-28").week, 1, "The six-week Global cycle must repeat.");
 assert.deepEqual(deliveriesForWeek(DEFAULT_COMMISSARY_METADATA.deliveries, "2026-11-16").map(({ title }) => title), ["Friday 11/13", "Monday 11/16", "Wednesday 11/18"]);
+const datedDeliveries = deliveriesForWeek(DEFAULT_COMMISSARY_METADATA.deliveries, "2026-12-07");
+assert.deepEqual(datedDeliveries.map(({ title }) => title), ["Delivery Friday 12/4", "Delivery Monday 12/7", "Delivery Wednesday 12/9"]);
+assert.deepEqual(datedDeliveries.map(({ detail }) => detail), ["Monday 12/7 service", "Tuesday 12/8–Wednesday 12/9 service", "Thursday 12/10–Friday 12/11 service"]);
 assert.equal(isCafeStationEnabled("Grace", COMMISSARY_STATIONS.SALAD_BAR), false);
 assert.equal(isCafeStationEnabled("Grace", COMMISSARY_STATIONS.GRILL), true);
 assert.equal(isCafeStationEnabled("Dynamo", COMMISSARY_STATIONS.DELI), true);
@@ -820,7 +823,7 @@ const sonicHubPacket = buildPackoutPacket([globalRecord], "2026-11-16", DEFAULT_
 assert.equal(sonicHubPacket.pages.length, 3, "Sonic hub packout must include routed Everest Global work.");
 const cricketHubPacket = buildPackoutPacket([globalRecord], "2026-11-16", DEFAULT_COMMISSARY_METADATA, { selectedCafe: "Cricket" });
 assert.equal(cricketHubPacket.pages.length, 0, "Cricket hub packout must not include Everest Global work.");
-const packetRecord = { ...buildPackoutPacketRecord({ weekStart: "2026-11-16", records: [globalRecord], packet, metadataVersion: 40, now: new Date("2026-11-12T01:00:00Z") }), packet };
+const packetRecord = { ...buildPackoutPacketRecord({ weekStart: "2026-11-16", records: [globalRecord], packet, metadataVersion: 41, now: new Date("2026-11-12T01:00:00Z") }), packet };
 assert.equal(commissaryWriteValidation([packetRecord], { tool: "commissaryOrders" }), "");
 assert.match(commissaryWriteValidation([{ ...packetRecord, packet: { ...packet, pages: [{ ...packet.pages[0], cafe: "Unknown Cafe" }] } }], { tool: "commissaryOrders" }), /scope|invalid cafe/i);
 assert.match(commissaryWriteValidation([{ ...packetRecord, orderRecordIds: [`commissaryOrder|nessie|${packetRecord.weekStart}`] }], { tool: "commissaryOrders" }), /order-reference scope/i);

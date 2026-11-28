@@ -145,6 +145,33 @@ export function weekLabel(weekStart) {
 }
 
 const DELIVERY_DAY_OFFSETS = Object.freeze({ friday: -3, monday: 0, wednesday: 2 });
+export const DATED_DELIVERY_LABEL_EFFECTIVE_WEEK = "2026-12-07";
+
+const WEEKDAY_LABELS = Object.freeze(["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]);
+
+export function formatDayDate(iso) {
+  const date = new Date(`${iso}T00:00:00Z`);
+  return `${WEEKDAY_LABELS[date.getUTCDay()]} ${formatShortDate(iso)}`;
+}
+
+export function isDatedDeliveryLabelWeek(weekStart) {
+  return String(weekStart || "") >= DATED_DELIVERY_LABEL_EFFECTIVE_WEEK;
+}
+
+export function serviceDateLabel(weekStart, dayOffsets) {
+  const labels = dayOffsets.map((offset) => formatDayDate(addDays(weekStart, offset)));
+  return `${labels.join("–")} service`;
+}
+
+export function deliveryScheduleForServiceDay(weekStart, dayIndex) {
+  const deliveryOffset = dayIndex === 0 ? -3 : dayIndex <= 2 ? 0 : dayIndex <= 4 ? 2 : 4;
+  return {
+    deliveryDate: addDays(weekStart, deliveryOffset),
+    deliveryLabel: formatDayDate(addDays(weekStart, deliveryOffset)),
+    serviceDate: addDays(weekStart, dayIndex),
+    serviceLabel: serviceDateLabel(weekStart, [dayIndex]),
+  };
+}
 
 export function deliveryDateForWeek(weekStart, deliveryKey) {
   return addDays(weekStart, DELIVERY_DAY_OFFSETS[deliveryKey] ?? 0);
@@ -153,7 +180,16 @@ export function deliveryDateForWeek(weekStart, deliveryKey) {
 export function deliveriesForWeek(deliveries, weekStart) {
   return deliveries.map((delivery) => {
     const date = formatShortDate(deliveryDateForWeek(weekStart, delivery.key));
-    return { ...delivery, title: `${delivery.day} ${date}`, titleEs: `${delivery.day === "Friday" ? "Viernes" : delivery.day === "Monday" ? "Lunes" : "Miércoles"} ${date}` };
+    if (!isDatedDeliveryLabelWeek(weekStart)) return { ...delivery, title: `${delivery.day} ${date}`, titleEs: `${delivery.day === "Friday" ? "Viernes" : delivery.day === "Monday" ? "Lunes" : "Miércoles"} ${date}` };
+    const serviceOffsets = delivery.key === "friday" ? [0] : delivery.key === "monday" ? [1, 2] : [3, 4];
+    return {
+      ...delivery,
+      title: `Delivery ${delivery.day} ${date}`,
+      detail: serviceDateLabel(weekStart, serviceOffsets),
+      titleEs: `Entrega ${delivery.day === "Friday" ? "viernes" : delivery.day === "Monday" ? "lunes" : "miércoles"} ${date}`,
+      detailEs: serviceDateLabel(weekStart, serviceOffsets),
+      usesDatedLabel: true,
+    };
   });
 }
 

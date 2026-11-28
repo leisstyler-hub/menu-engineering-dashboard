@@ -1,3 +1,9 @@
+## Commissary dated delivery labels - 2026-11-28
+
+Candidate `2026.11.28.003-dated-delivery-labels` standardizes every Commissary Ordering delivery control beginning with service week `2026-12-07`. The primary line is `Delivery {weekday} {M/D}` and the secondary line identifies the exact dated service day or range, for example `Delivery Friday 12/4` above `Monday 12/7 service`. The shared Friday/Monday/Wednesday schedule now drives Salad Bar, weekly Global, Grill, Deli, Breakfast, Flatbread, Fresh Five, Roxanne/Dawson, Roxanne Soup and Prep Board labels. The separate day-level schedule drives two-day Global builders, prescribed Daily Global and Everest composed salads, including weekend Friday deliveries. Weeks before `2026-12-07` retain their legacy labels exactly.
+
+Operational metadata version 41 publishes the effective date, primary/secondary formats, all-station scope and historical-preservation rule. This release changes no Recipe Library item or Culinary Tags profile, and it does not rewrite saved or locked Commissary Order rows. Publication and live evidence are pending.
+
 ## Two-day Global full builders - 2026-11-28
 
 Candidate `2026.11.28.002-two-day-global-builder` replaces the compact Daily Global protein cards for Sonic, Blueshift, Grace and Bingo with the same full choice model used by Cricket and Dawson: each fixed two-day menu block provides three entree slots, four side slots and two optional sauce/extension slots. Every selected item keeps an independent whole-portion quantity for each service day in the block. The continuous rotation remains Taco Total, Balti, Teriyaki, Porto, Cypress and Bibimbowl. Bibimbowl now exposes its complete authoritative menu roster from the shared Transfer/Recipe catalog so the final block is selectable rather than empty.

@@ -124,6 +124,27 @@ test("ordering grid is the only horizontal slider and stops at the final item", 
   expectNoUnexpectedPageErrors(pageErrors);
 });
 
+test("every delivery control uses dated delivery and service labels from the 12/7 service week forward", async ({ page }) => {
+  const pageErrors = collectUnexpectedPageErrors(page);
+  await page.clock.install({ time: new Date("2026-11-10T20:00:00Z") });
+  await mockOrders(page);
+  await openTool(page, /open commissary ordering/i, /^Commissary Ordering Tool$/);
+  await page.getByLabel("Your cafe").selectOption("Cricket");
+  await page.getByLabel("Service week").selectOption("2026-12-07");
+  await expect(page.getByText("Delivery Friday 12/4", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Monday 12/7 service", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Delivery Monday 12/7", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Tuesday 12/8–Wednesday 12/9 service", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Delivery Wednesday 12/9", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Thursday 12/10–Friday 12/11 service", { exact: true }).first()).toBeVisible();
+
+  await page.getByLabel("Service week").selectOption("2026-11-30");
+  await expect(page.getByText("Friday 11/27", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Delivery Friday 11/27", { exact: true })).toHaveCount(0);
+  await expectNoAppProtection(page);
+  expectNoUnexpectedPageErrors(pageErrors);
+});
+
 test("Commissary Ordering Tool autosaves separate delivery quantities without a Save button", async ({ page }) => {
   const pageErrors = collectUnexpectedPageErrors(page);
   const writes = await mockOrders(page, [buildCommissaryMetadataRecord()]);
@@ -163,10 +184,10 @@ test("Commissary Ordering Tool autosaves separate delivery quantities without a 
   await expect(page.getByRole("button", { name: /generate transfer/i })).toBeDisabled();
   await page.getByLabel("Grill Set A sandwich").selectOption({ index: 1 });
   await page.getByLabel("Grill Set B sandwich").selectOption({ index: 1 });
-  await page.getByLabel(/^Friday \d+\/\d+ English Cucumbers, Fresh, Sliced, Half quantity$/).fill("1");
-  await page.getByLabel(/^Monday \d+\/\d+ English Cucumbers, Fresh, Sliced, Half quantity$/).fill("2");
-  await page.getByLabel(/^Wednesday \d+\/\d+ English Cucumbers, Fresh, Sliced, Half quantity$/).fill("1");
-  await page.getByLabel(/^Monday \d+\/\d+ Green Peas quantity$/).fill("1.25");
+  await page.getByLabel(/^(?:Delivery )?Friday \d+\/\d+ English Cucumbers, Fresh, Sliced, Half quantity$/).fill("1");
+  await page.getByLabel(/^(?:Delivery )?Monday \d+\/\d+ English Cucumbers, Fresh, Sliced, Half quantity$/).fill("2");
+  await page.getByLabel(/^(?:Delivery )?Wednesday \d+\/\d+ English Cucumbers, Fresh, Sliced, Half quantity$/).fill("1");
+  await page.getByLabel(/^(?:Delivery )?Monday \d+\/\d+ Green Peas quantity$/).fill("1.25");
   const cucumber = COMMISSARY_ORDER_ITEMS.find((row) => row.name === "English Cucumbers, Fresh, Sliced, Half");
   await expect(page.getByRole("button", { name: /^save order$/i })).toHaveCount(0);
   await expect(page.getByText("Saved automatically", { exact: true })).toBeVisible();
@@ -304,7 +325,7 @@ test("an edited order keeps autosaving after the operator navigates to the live 
   await openTool(page, /open commissary ordering/i, /^Commissary Ordering Tool$/);
   await page.getByLabel("Your cafe").selectOption("Cricket");
   await page.getByLabel("Service week").selectOption(COMMISSARY_PREP_BOARD_PILOT_WEEK);
-  await page.getByLabel(/^Friday \d+\/\d+ English Cucumbers, Fresh, Sliced, Half quantity$/).fill("3");
+  await page.getByLabel(/^(?:Delivery )?Friday \d+\/\d+ English Cucumbers, Fresh, Sliced, Half quantity$/).fill("3");
   await page.getByRole("button", { name: "Prep Board" }).click();
   await expect.poll(() => writes.filter((write) => write.records?.[0]?.["Record Type"] === "Commissary Order").length).toBe(1);
   const orderWrite = writes.find((write) => write.records?.[0]?.["Record Type"] === "Commissary Order");
@@ -517,6 +538,8 @@ test("Gemini, Eclipse and selectable sites use the seven-day continuous 2,2,2 Gl
   await page.getByLabel("Service week").selectOption("2026-12-07");
   await page.getByLabel("Your cafe").selectOption("Gemini");
   await expect(page.getByTestId("commissary-daily-global-order")).toBeVisible();
+  await expect(page.getByTestId("commissary-daily-global-order").getByText("Delivery Friday 12/4", { exact: true }).first()).toBeVisible();
+  await expect(page.getByTestId("commissary-daily-global-order").getByText("Monday 12/7 service", { exact: true }).first()).toBeVisible();
   await expect(page.getByTestId("commissary-global-order")).toHaveCount(0);
   await expect(page.getByTestId("commissary-daily-global-order").getByText("Comes with:")).toHaveCount(14);
   await expect(page.getByLabel("Monday lunch animal plate quantity").locator("xpath=ancestor::div[contains(@class,'rounded-lg')][1]")).toContainText("Jasmine Rice");
@@ -553,6 +576,8 @@ test("Gemini, Eclipse and selectable sites use the seven-day continuous 2,2,2 Gl
   await firstEntree.selectOption({ index: 1 });
   const selectedEntreeName = await firstEntree.locator("option:checked").textContent();
   const selectedEntreeId = await firstEntree.inputValue();
+  await expect(firstBlock.getByText("Delivery Friday 12/4", { exact: true }).first()).toBeVisible();
+  await expect(firstBlock.getByText("Monday 12/7 service", { exact: true }).first()).toBeVisible();
   await page.getByLabel(`pair-0 ${selectedEntreeName} Monday quantity`).fill("8");
   await expect.poll(() => writes.at(-1)?.records?.[0]?.dailyGlobal?.builds?.["pair-0"]?.quantities?.[selectedEntreeId]?.monday).toBe(8);
   await expectNoAppProtection(page);
@@ -632,8 +657,8 @@ test("locked Dawson recalls its ATX Burger order read-only and exposes only its 
   await page.getByLabel("Service week").selectOption(lockedWeek);
   await expect(page.getByText("Ordering closed")).toBeVisible();
   await expect(page.getByText(/please contact commissary executive chef to adjust pars/i)).toBeVisible();
-  await expect(page.getByLabel(/^Monday \d+\/\d+ English Cucumbers, Fresh, Sliced, Half quantity$/)).toBeDisabled();
-  await expect(page.getByLabel(/^Friday \d+\/\d+ English Cucumbers, Fresh, Sliced, Half quantity$/)).toBeDisabled();
+  await expect(page.getByLabel(/^(?:Delivery )?Monday \d+\/\d+ English Cucumbers, Fresh, Sliced, Half quantity$/)).toBeDisabled();
+  await expect(page.getByLabel(/^(?:Delivery )?Friday \d+\/\d+ English Cucumbers, Fresh, Sliced, Half quantity$/)).toBeDisabled();
   await expect(page.getByLabel("Grill Set A sandwich")).toHaveValue("77139.72");
   await expect(page.getByLabel(/^Set A Friday \d+\/\d+ sandwich quantity$/)).toHaveValue("10");
   await expect(page.getByLabel(/^Set A Monday \d+\/\d+ sandwich quantity$/)).toHaveValue("14");
@@ -805,12 +830,12 @@ test("one-week reopening closes an already open tab at Thursday 5 PM and preserv
   await page.getByLabel("Service week").selectOption("2026-11-02");
   await expect(page.getByText("Cutoff: Thursday 10/29 at 5:00 PM Pacific.", { exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: "Save order", exact: true })).toHaveCount(0);
-  await expect(page.getByLabel(/^Friday \d+\/\d+ English Cucumbers, Fresh, Sliced, Half quantity$/)).toBeEnabled();
+  await expect(page.getByLabel(/^(?:Delivery )?Friday \d+\/\d+ English Cucumbers, Fresh, Sliced, Half quantity$/)).toBeEnabled();
   await page.clock.fastForward(3000);
   await expect(page.getByText("Ordering closed", { exact: true })).toBeVisible();
-  await expect(page.getByLabel(/^Friday \d+\/\d+ English Cucumbers, Fresh, Sliced, Half quantity$/)).toBeDisabled();
+  await expect(page.getByLabel(/^(?:Delivery )?Friday \d+\/\d+ English Cucumbers, Fresh, Sliced, Half quantity$/)).toBeDisabled();
   await page.getByLabel("Service week").selectOption("2026-11-09");
   await expect(page.getByText("Cutoff: Wednesday 11/4 at 5:00 PM Pacific.", { exact: true })).toBeVisible();
-  await expect(page.getByLabel(/^Friday \d+\/\d+ English Cucumbers, Fresh, Sliced, Half quantity$/)).toBeEnabled();
+  await expect(page.getByLabel(/^(?:Delivery )?Friday \d+\/\d+ English Cucumbers, Fresh, Sliced, Half quantity$/)).toBeEnabled();
   expect(writes).toHaveLength(0);
 });
