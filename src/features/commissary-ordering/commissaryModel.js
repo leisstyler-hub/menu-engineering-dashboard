@@ -205,7 +205,8 @@ export function globalCycleForWeek(weekStart) {
   return GLOBAL_ORDERING_PROGRAM.cycleWeeks[cycleIndex] || null;
 }
 
-export function isGlobalEligibleCafe(cafe) {
+export function isGlobalEligibleCafe(cafe, weekStart = "") {
+  if (cafe === "Everest" && String(weekStart) >= "2026-12-07") return false;
   return GLOBAL_ORDERING_PROGRAM.eligibleCafes.includes(cafe) && isCafeStationEnabled(cafe, COMMISSARY_STATIONS.GLOBAL);
 }
 
@@ -225,11 +226,20 @@ export function isDailyGlobalEligibleCafe(cafe) {
 
 export function emptyDailyGlobalOrder(weekStart, cafe = "") {
   const cycle = dailyGlobalCycleForWeek(weekStart, cafe);
+  const selectable = SELECTABLE_DAILY_GLOBAL_CAFES.includes(cafe);
+  const defaultProteinSelections = Object.fromEntries((cycle?.days || []).map((dayDefinition) => {
+    const choices = dayDefinition.proteinOptions || [];
+    const animal = choices.find(({ mrn }) => mrn === dayDefinition.animal?.mrn)?.id || choices[0]?.id || "";
+    const vegetarian = choices.find(({ mrn }) => mrn === dayDefinition.vegetarian?.mrn)?.id || choices.find(({ id }) => id !== animal)?.id || "";
+    return [dayDefinition.key, { animal, vegetarian }];
+  }));
   return {
     version: DAILY_GLOBAL_ORDER_VERSION,
     cycleWeek: cycle?.week || null,
     quantities: Object.fromEntries((cycle?.days || []).map(({ key }) => [key, { lunch: { animal: 0, vegetarian: 0 }, dinner: { animal: 0, vegetarian: 0 } }])),
-    componentSelections: Object.fromEntries((cycle?.days || []).map((dayDefinition) => [dayDefinition.key, [...dayDefinition.components.map(({ id }) => id), dayDefinition.garnish.id]])),
+    proteinSelections: defaultProteinSelections,
+    componentSelections: Object.fromEntries((cycle?.days || []).map((dayDefinition) => [dayDefinition.key, selectable ? [] : [...dayDefinition.components.map(({ id }) => id), dayDefinition.garnish.id]])),
+    componentItems: {},
     items: {},
   };
 }
@@ -245,9 +255,20 @@ export function normalizeDailyGlobalOrder(dailyGlobal = {}, weekStart, cafe = ""
       dinner: { animal: wholeQuantity(saved.dinner?.animal), vegetarian: wholeQuantity(saved.dinner?.vegetarian) },
     }];
   }));
+  const proteinSelections = Object.fromEntries(cycle.days.map((dayDefinition) => {
+    if (!SELECTABLE_DAILY_GLOBAL_CAFES.includes(cafe)) return [dayDefinition.key, empty.proteinSelections[dayDefinition.key]];
+    const allowed = new Set((dayDefinition.proteinOptions || []).map(({ id }) => id));
+    const saved = dailyGlobal?.proteinSelections?.[dayDefinition.key] || {};
+    const animal = allowed.has(saved.animal) ? saved.animal : empty.proteinSelections[dayDefinition.key]?.animal || "";
+    const vegetarian = allowed.has(saved.vegetarian) && saved.vegetarian !== animal ? saved.vegetarian : empty.proteinSelections[dayDefinition.key]?.vegetarian || "";
+    return [dayDefinition.key, { animal, vegetarian }];
+  }));
   const items = Object.fromEntries(cycle.days.flatMap((dayDefinition) => ["animal", "vegetarian"].flatMap((proteinType) => {
     const key = `${dayDefinition.key}|${proteinType}`;
-    const option = dayDefinition[proteinType];
+    const option = SELECTABLE_DAILY_GLOBAL_CAFES.includes(cafe)
+      ? (dayDefinition.proteinOptions || []).find(({ id }) => id === proteinSelections[dayDefinition.key]?.[proteinType])
+      : dayDefinition[proteinType];
+    if (!option) return [];
     const snapshot = dailyGlobal?.items?.[key];
     return snapshot && String(snapshot.mrn) === option.mrn && Number(snapshot.itemWasteCost) > 0 ? [[key, {
       id: key, menu: dayDefinition.menu, mrn: option.mrn, item: String(snapshot.item || option.name),
@@ -255,11 +276,14 @@ export function normalizeDailyGlobalOrder(dailyGlobal = {}, weekStart, cafe = ""
     }]] : [];
   })));
   const componentSelections = Object.fromEntries(cycle.days.map((dayDefinition) => {
-    const allowed = new Set([...dayDefinition.components.map(({ id }) => id), dayDefinition.garnish.id]);
-    const saved = Array.isArray(dailyGlobal?.componentSelections?.[dayDefinition.key]) ? dailyGlobal.componentSelections[dayDefinition.key].filter((id) => allowed.has(id)) : [...allowed];
+    const options = SELECTABLE_DAILY_GLOBAL_CAFES.includes(cafe) ? (dayDefinition.componentOptions || []) : [...dayDefinition.components, dayDefinition.garnish];
+    const allowed = new Set(options.map(({ id }) => id));
+    const saved = Array.isArray(dailyGlobal?.componentSelections?.[dayDefinition.key]) ? dailyGlobal.componentSelections[dayDefinition.key].filter((id) => allowed.has(id)) : empty.componentSelections[dayDefinition.key];
     return [dayDefinition.key, SELECTABLE_DAILY_GLOBAL_CAFES.includes(cafe) ? [...new Set(saved)] : [...allowed]];
   }));
-  return { version: DAILY_GLOBAL_ORDER_VERSION, cycleWeek: cycle.week, quantities, items, componentSelections };
+  const selectedComponentIds = new Set(Object.values(componentSelections).flat());
+  const componentItems = Object.fromEntries(Object.entries(dailyGlobal?.componentItems || {}).filter(([id, item]) => selectedComponentIds.has(id.split("|").slice(1).join("|") || id) && Number(item?.itemWasteCost) > 0));
+  return { version: DAILY_GLOBAL_ORDER_VERSION, cycleWeek: cycle.week, quantities, items, proteinSelections, componentSelections, componentItems };
 }
 
 export function isBreakfastEligibleCafe(cafe) {
@@ -365,7 +389,7 @@ export function emptyGlobalOrder(weekStart) {
 export function normalizeGlobalOrder(global = {}, weekStart, cafe = "") {
   const empty = emptyGlobalOrder(weekStart);
   const cycle = globalCycleForWeek(weekStart);
-  if (!cycle || !isGlobalEligibleCafe(cafe)) return empty;
+  if (!cycle || !isGlobalEligibleCafe(cafe, weekStart)) return empty;
   const options = cycle.menus.flatMap((menu) => menu.items);
   const menuNames = new Set(cycle.menus.map(({ menu }) => menu));
   let menu = menuNames.has(global?.menu) ? global.menu : "";
@@ -911,15 +935,29 @@ export function dailyGlobalPrepLinesForCafe(record = {}) {
   return dailyGlobalOrderLinesForCafe(record).flatMap((line) => {
     const dayKey = line.id.split("|")[1];
     const dayDefinition = dayByKey.get(dayKey);
-    const protein = dayDefinition?.[line.proteinType];
+    const selectable = SELECTABLE_DAILY_GLOBAL_CAFES.includes(record.cafe);
+    const protein = selectable ? { name: line.finishedDish, mrn: line.mrn } : dayDefinition?.[line.proteinType];
     if (!dayDefinition || !protein) return [];
     const delivery = DAILY_GLOBAL_DELIVERY_BY_DAY[dayKey];
     const selectedComponents = new Set(dailyGlobal.componentSelections?.[dayKey] || []);
-    const components = [
-      { id: `${line.id}|protein`, name: protein.name, mrn: protein.mrn, quantity: 1, unit: "plate portion", type: "protein" },
-      ...dayDefinition.components.filter(({ id }) => selectedComponents.has(id)),
-      ...(selectedComponents.has(dayDefinition.garnish.id) ? [dayDefinition.garnish] : []),
-    ].filter((component) => !isGlobalInUnitRiceComponent(component));
+    const proteinOptionId = dailyGlobal.proteinSelections?.[dayKey]?.[line.proteinType];
+    const selectableOptions = [
+      ...(proteinOptionId ? (dayDefinition.proteinOptions || []).filter(({ id }) => id === proteinOptionId) : []),
+      ...(dayDefinition.componentOptions || []).filter(({ id }) => selectedComponents.has(id)),
+    ];
+    const components = selectable
+      ? selectableOptions.flatMap((option) => {
+        const recipeComponents = prepareGlobalCommissaryComponents(GLOBAL_ORDERING_PROGRAM.itemPrepComponents?.[option.id] || [], record.weekStart, option.id);
+        if (recipeComponents.length) return recipeComponents;
+        // Everest Hot Toppers are explicit finished side orders rather than
+        // Global recipe components. Preserve their authoritative item cost.
+        return String(option.id).startsWith("everest-side|") ? [{ ...option, quantity: 1, unit: option.portion || "portion", type: "ingredient" }] : [];
+      })
+      : [
+        { id: `${line.id}|protein`, name: protein.name, mrn: protein.mrn, quantity: 1, unit: "plate portion", type: "protein" },
+        ...dayDefinition.components.filter(({ id }) => selectedComponents.has(id)),
+        ...(selectedComponents.has(dayDefinition.garnish.id) ? [dayDefinition.garnish] : []),
+      ].filter((component) => !isGlobalInUnitRiceComponent(component));
     return components.map((component) => ({
       ...component,
       id: component.id,
@@ -938,11 +976,45 @@ export function dailyGlobalPrepLinesForCafe(record = {}) {
 
 export function dailyGlobalTransferLinesForCafe(record = {}) {
   const rows = new Map();
+  const dailyGlobal = normalizeDailyGlobalOrder(record.dailyGlobal, record.weekStart, record.cafe);
+  const cycle = dailyGlobalCycleForWeek(record.weekStart, record.cafe);
+  const dayByKey = new Map((cycle?.days || []).map((day) => [day.key, day]));
   dailyGlobalOrderLinesForCafe(record).forEach((line) => {
-    const key = `${line.menu}|${line.mrn}|${line.orderUnitCost}`;
-    const current = rows.get(key) || { id: `daily-global|${line.mrn}`, menu: line.menu, name: line.finishedDish, finishedDish: line.finishedDish, mrn: line.mrn, quantity: 0, itemWasteCost: line.orderUnitCost, glCode: "4111011", station: "Daily Global" };
-    current.quantity += line.total;
-    rows.set(key, current);
+    if (!SELECTABLE_DAILY_GLOBAL_CAFES.includes(record.cafe)) {
+      const key = `${line.menu}|${line.mrn}|${line.orderUnitCost}`;
+      const current = rows.get(key) || { id: `daily-global|${line.mrn}`, menu: line.menu, name: line.finishedDish, finishedDish: line.finishedDish, mrn: line.mrn, quantity: 0, itemWasteCost: line.orderUnitCost, glCode: "4111011", station: "Daily Global" };
+      current.quantity += line.total;
+      rows.set(key, current);
+      return;
+    }
+    const dayKey = line.id.split("|")[1];
+    const dayDefinition = dayByKey.get(dayKey);
+    const selected = new Set(dailyGlobal.componentSelections?.[dayKey] || []);
+    const proteinOptionId = dailyGlobal.proteinSelections?.[dayKey]?.[line.proteinType];
+    const selectedOptions = [
+      ...(proteinOptionId ? (dayDefinition?.proteinOptions || []).filter(({ id }) => id === proteinOptionId) : []),
+      ...(dayDefinition?.componentOptions || []).filter(({ id }) => selected.has(id)),
+    ];
+    selectedOptions.forEach((option) => {
+      const transferComponents = prepareGlobalTransferComponents(GLOBAL_ORDERING_PROGRAM.itemTransferComponents?.[option.id] || [], record.weekStart, option.id)
+        .filter(({ costPerPortion }) => Number(costPerPortion) > 0);
+      if (transferComponents.length) {
+        transferComponents.forEach((component) => {
+          const componentKey = `${dayKey}|${option.id}|${component.id}|${component.costPerPortion}`;
+          const componentRow = rows.get(componentKey) || { id: `daily-global|${dayKey}|${option.id}|${component.id}`, menu: line.menu, name: component.name, finishedDish: line.finishedDish, finishedMrn: line.mrn, mrn: component.mrn, quantity: 0, itemWasteCost: Number(component.costPerPortion), glCode: component.glCode || "4111011", station: "Daily Global" };
+          componentRow.quantity += line.total;
+          rows.set(componentKey, componentRow);
+        });
+        return;
+      }
+      if (!String(option.id).startsWith("everest-side|")) return;
+      const snapshot = dailyGlobal.componentItems?.[`${dayKey}|${option.id}`];
+      if (!(Number(snapshot?.itemWasteCost) > 0)) return;
+      const componentKey = `${dayKey}|${option.id}|${snapshot.itemWasteCost}`;
+      const componentRow = rows.get(componentKey) || { id: `daily-global|${dayKey}|${option.id}`, menu: line.menu, name: snapshot.item || option.name, finishedDish: `${line.finishedDish} service`, mrn: option.mrn, quantity: 0, itemWasteCost: Number(snapshot.itemWasteCost), glCode: "4111011", station: "Daily Global" };
+      componentRow.quantity += line.total;
+      rows.set(componentKey, componentRow);
+    });
   });
   return [...rows.values()];
 }

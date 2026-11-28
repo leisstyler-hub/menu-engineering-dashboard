@@ -70,8 +70,8 @@ export function roxanneFlatbreadCycleForWeek(weekStart = "") {
 }
 
 const SOUP_DESTINATIONS = Object.freeze({
-  "Roxanne Coffee": Object.freeze({ flag: "Roxanne Soup", id: "roxanne" }),
-  "Brazil Coffee": Object.freeze({ flag: "Brazil Soup", id: "brazil" }),
+  "Roxanne Coffee": Object.freeze({ id: "roxanne" }),
+  "Brazil Coffee": Object.freeze({ id: "brazil" }),
 });
 
 const portionFluidOunces = (portion = "") => Number(String(portion).match(/([\d.]+)\s*(?:fl\s*)?oz/i)?.[1] || 0);
@@ -99,10 +99,7 @@ export function buildCricketSoupProjection(rotationRecords = [], weekStart = "",
       const name = text(record, ["Menu Item / Selection", "Menu Item Selection", "itemName", "menuItemSelection"]);
       const sourceItemWasteCost = number(record, ["True Cost", "trueCost", "Item + Waste Cost", "itemWasteCost"]);
       const sourcePortion = text(record, ["Portion", "portion"]) || "12 fl oz";
-      const routed = String(weekStart) < CRICKET_SOUP_ROUTING_EFFECTIVE_WEEK && receivingCafe === "Roxanne Coffee"
-        ? true
-        : truthy(value(record, [destination.flag, destination.flag.replace(" ", ""), destination.flag.toLowerCase().replace(" ", "_")]));
-      if (!name || !mrn || !routed) return null;
+      if (!name || !mrn) return null;
       return {
         id: `${destination.id}-soup|${day.key}|${((slot - 1) % 2) + 1}|${mrn}`,
         station: "Soups",

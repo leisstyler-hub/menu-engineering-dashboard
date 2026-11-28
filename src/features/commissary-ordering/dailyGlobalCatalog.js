@@ -1,5 +1,26 @@
-export const DAILY_GLOBAL_ORDER_VERSION = 2;
-export const SELECTABLE_DAILY_GLOBAL_CAFES = Object.freeze(["Sonic", "Blueshift", "Grace", "Bingo", "Astra"]);
+import { GLOBAL_ORDERING_PROGRAM } from "./globalCycleCatalog.js";
+
+export const DAILY_GLOBAL_ORDER_VERSION = 3;
+export const SELECTABLE_DAILY_GLOBAL_CAFES = Object.freeze(["Sonic", "Blueshift", "Grace", "Bingo", "Astra", "Everest"]);
+export const PRESCRIBED_DAILY_GLOBAL_CAFES = Object.freeze(["Gemini", "Eclipse", "Odyssey"]);
+
+const catalogMenus = new Map();
+GLOBAL_ORDERING_PROGRAM.cycleWeeks.forEach(({ menus }) => menus.forEach((menu) => {
+  if (!catalogMenus.has(menu.menu)) catalogMenus.set(menu.menu, menu.items);
+}));
+
+const TACO_PROTEIN_NAMES = /al pastor|barbacoa|carne asada|chicken tinga|chili lime shrimp|chorizo|cochinita|pork adobado|pork carnitas|soyrizo|calabacitas/i;
+const menuProteinOptions = (menu) => Object.freeze((catalogMenus.get(menu) || [])
+  .filter((item) => item.category === "entree" || (menu === "AMZ: Taco Total" && item.category === "subRecipe" && TACO_PROTEIN_NAMES.test(item.name)))
+  .map((item) => Object.freeze({ ...item, type: "protein" })));
+const menuComponentOptions = (menu) => Object.freeze((catalogMenus.get(menu) || [])
+  .filter((item) => (item.category === "side" || item.category === "subRecipe") && !(menu === "AMZ: Taco Total" && TACO_PROTEIN_NAMES.test(item.name)))
+  .map((item) => Object.freeze({ ...item, type: item.category === "side" ? "side" : "extension" })));
+
+export const EVEREST_HOT_TOPPER_SIDES = Object.freeze([
+  Object.freeze({ id: "everest-side|5354.11|1-2-cup", menu: "Everest MKT Hot Toppers", sourceMenu: "AMZ: House of Teriyaki", mrn: "5354.11", name: "Steamed Jasmine Rice", portion: "1/2 cup", category: "side", type: "side", itemWasteCost: 0.144 }),
+  Object.freeze({ id: "everest-side|17425.2|1-2-cup", menu: "Everest MKT Hot Toppers", sourceMenu: "AMZ: Fish Market", mrn: "17425.2", name: "Seasonal Roasted Root Vegetables", portion: "1/2 cup", category: "side", type: "side", itemWasteCost: 0.388 }),
+]);
 
 const plate = (menu, animal, vegetarian, components, garnish) => Object.freeze({
   menu,
@@ -64,7 +85,13 @@ const bibimbap = plate("AMZ: Bibimbowl",
   ["Jasmine rice", "Mixed greens", "Kimchi", "Peppered edamame", "Sesame spinach", "Shredded egg", "Bibimbap sauce"].map((name) => ({ id: `daily-bibimbap-${name.toLowerCase().replace(/\s+/g, "-")}`, name, quantity: 1, unit: "plate portion", type: /kimchi|spinach|sauce/i.test(name) ? "subrecipe" : "ingredient" })),
   { id: "daily-bibimbap-garnish", name: "Sesame seed, scallion and sesame oil garnish", quantity: 1, unit: "plate garnish", type: "ingredient" });
 
-const day = (key, label, plateDefinition) => Object.freeze({ key, label, ...plateDefinition });
+const day = (key, label, plateDefinition, pairKey = "") => Object.freeze({ key, label, pairKey, ...plateDefinition });
+const selectableDay = (key, label, plateDefinition, pairKey, everest = false) => Object.freeze({
+  ...day(key, label, plateDefinition, pairKey),
+  proteinOptions: menuProteinOptions(plateDefinition.menu),
+  componentOptions: everest ? EVEREST_HOT_TOPPER_SIDES : menuComponentOptions(plateDefinition.menu),
+  selectionMode: everest ? "everest-proteins-and-prescribed-sides" : "menu-proteins-sides-extensions",
+});
 
 export const GEMINI_DAILY_GLOBAL_PROGRAM = Object.freeze({
   anchorWeekStart: "2026-11-23",
@@ -87,12 +114,18 @@ const continuousBlocks = Object.freeze([tacoTotal, balti, teriyaki, porto, cypre
 const weekdayLabels = Object.freeze(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]);
 const legacyWeekdayLabels = Object.freeze(weekdayLabels.slice(0, 5));
 const legacyContinuousCycleWeeks = Object.freeze(Array.from({ length: 12 }, (_, weekIndex) => Object.freeze({ week: weekIndex + 1, days: Object.freeze(legacyWeekdayLabels.map((label, dayIndex) => day(label.toLowerCase(), label, continuousBlocks[Math.floor((weekIndex * 5 + dayIndex) / 2) % continuousBlocks.length]))) })));
-const continuousCycleWeeks = Object.freeze(Array.from({ length: 12 }, (_, weekIndex) => Object.freeze({
+const buildContinuousCycleWeeks = (everest = false) => Object.freeze(Array.from({ length: 12 }, (_, weekIndex) => Object.freeze({
   week: weekIndex + 1,
   // 2026-12-07 begins the Teriyaki block (sequence index 2). Every later
   // calendar day advances the same continuous two-day production cadence.
-  days: Object.freeze(weekdayLabels.map((label, dayIndex) => day(label.toLowerCase(), label, continuousBlocks[(2 + Math.floor((weekIndex * 7 + dayIndex) / 2)) % continuousBlocks.length]))),
+  days: Object.freeze(weekdayLabels.map((label, dayIndex) => {
+    const absoluteDay = weekIndex * 7 + dayIndex;
+    const pairIndex = Math.floor(absoluteDay / 2);
+    return selectableDay(label.toLowerCase(), label, continuousBlocks[(2 + pairIndex) % continuousBlocks.length], `pair-${pairIndex}`, everest);
+  })),
 })));
+const continuousCycleWeeks = buildContinuousCycleWeeks(false);
+const everestContinuousCycleWeeks = buildContinuousCycleWeeks(true);
 
 export const TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM = Object.freeze({
   anchorWeekStart: "2026-12-07",
@@ -103,13 +136,26 @@ export const TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM = Object.freeze({
   menuSequence: Object.freeze(["AMZ: Taco Total", "AMZ: Balti", "AMZ: House of Teriyaki", "AMZ: Porto", "AMZ: Cypress", "AMZ: Bibimbowl"]),
   cycleWeeks: continuousCycleWeeks,
 });
+export const EVEREST_DAILY_GLOBAL_PROGRAM = Object.freeze({
+  ...TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM,
+  eligibleCafes: Object.freeze(["Everest"]),
+  cycleWeeks: everestContinuousCycleWeeks,
+  selectionMode: "everest-proteins-and-prescribed-sides",
+  prepHub: "Blueshift",
+});
 export const LEGACY_TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM = Object.freeze({ anchorWeekStart: "2026-11-30", cycleLengthWeeks: 12, eligibleCafes: Object.freeze(["Eclipse", "Sonic", "Bingo", "Grace", "Blueshift"]), orderUnit: "plate", cycleWeeks: legacyContinuousCycleWeeks });
 
 // Kept as the compatibility/default program for existing Gemini orders.
 export const DAILY_GLOBAL_PROGRAM = GEMINI_DAILY_GLOBAL_PROGRAM;
-export const DAILY_GLOBAL_PROGRAMS = Object.freeze({ gemini: GEMINI_DAILY_GLOBAL_PROGRAM, twoTwoTwo: TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM });
+export const DAILY_GLOBAL_PROGRAMS = Object.freeze({ gemini: GEMINI_DAILY_GLOBAL_PROGRAM, twoTwoTwo: TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM, everest: EVEREST_DAILY_GLOBAL_PROGRAM });
 export function dailyGlobalProgramForCafe(cafe = "") {
+  if (cafe === "Everest") return EVEREST_DAILY_GLOBAL_PROGRAM;
   return TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM.eligibleCafes.includes(cafe) ? TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM : GEMINI_DAILY_GLOBAL_PROGRAM;
 }
 
-export const DAILY_GLOBAL_PREP_ITEM_IDS = Object.freeze([...new Set(Object.values(DAILY_GLOBAL_PROGRAMS).flatMap((program) => program.cycleWeeks.flatMap(({ days }) => days.flatMap(({ components, garnish }) => [...components.map(({ id }) => id), garnish.id]))))]);
+export const DAILY_GLOBAL_PREP_ITEM_IDS = Object.freeze([...new Set(Object.values(DAILY_GLOBAL_PROGRAMS).flatMap((program) => program.cycleWeeks.flatMap(({ days }) => days.flatMap(({ components, garnish, proteinOptions = [], componentOptions = [] }) => [
+  ...components.map(({ id }) => id),
+  garnish.id,
+  ...proteinOptions.map(({ id }) => id),
+  ...componentOptions.map(({ id }) => id),
+]))))]);

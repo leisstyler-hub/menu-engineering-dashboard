@@ -551,10 +551,6 @@ function buildDatabaseRecordsForRotation({ week, district, cafe, rotation }) {
         rec[SMARTSHEET_COLUMNS.globalBlockId] = makeDatabaseRecordId(parentId, "global", blockId);
         rec[SMARTSHEET_COLUMNS.menuBlockLabel] = blockId;
       }
-      if (stationKey === "soup" && cafe === "Cricket" && week >= "2026-12-07") {
-        rec["Roxanne Soup"] = Boolean(rotation.soupRouting?.[index]?.roxanne);
-        rec["Brazil Soup"] = Boolean(rotation.soupRouting?.[index]?.brazil);
-      }
       selectionRows.push(rec);
     });
   };
@@ -6897,9 +6893,6 @@ function SoupSection({ cafe, week, values = [], routing = EMPTY_ROTATION.soupRou
                         inputClassName="w-full min-w-0 rounded-lg border-2 border-emerald-200 bg-white px-2 py-2 text-sm font-semibold outline-none focus:border-emerald-400 focus:ring-4 focus:ring-emerald-100"
                       />
                     </span>
-                    {cafe === "Cricket" && week >= "2026-12-07" && Boolean(values[slotIndex] || uploaded[slotIndex]) && <div className="mt-2 grid grid-cols-2 gap-2" aria-label={`${day} Soup ${dailyIndex + 1} commissary destinations`}>
-                      {[{ key: "roxanne", label: "Roxanne Soup" }, { key: "brazil", label: "Brazil Soup" }].map((destination) => <label key={destination.key} className={`flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-lg border px-2 py-2 text-center text-[11px] font-black ${routing[slotIndex]?.[destination.key] ? "border-emerald-400 bg-emerald-100 text-emerald-950" : "border-slate-200 bg-white text-slate-600"}`}><input type="checkbox" checked={Boolean(routing[slotIndex]?.[destination.key])} onChange={(event) => updateSoupRouting(slotIndex, destination.key, event.target.checked)} />{destination.label}</label>)}
-                    </div>}
                   </div>
                 );
               })}

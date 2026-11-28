@@ -11,7 +11,7 @@ import { GRILL_LTO_PREP_ITEM_IDS, GRILL_LTO_PROGRAM } from "../../src/features/c
 import { DELI_ORDERING_PREP_ITEM_IDS, DELI_ORDERING_PROGRAM } from "../../src/features/commissary-ordering/deliCycleCatalog.js";
 import { GLOBAL_ORDERING_PREP_ITEM_IDS } from "../../src/features/commissary-ordering/globalCycleCatalog.js";
 import { BREAKFAST_ORDERING_ITEM_IDS, BREAKFAST_ORDERING_PREP_ITEM_IDS, BREAKFAST_ORDERING_PROGRAM } from "../../src/features/commissary-ordering/breakfastCatalog.js";
-import { DAILY_GLOBAL_ORDER_VERSION, DAILY_GLOBAL_PREP_ITEM_IDS } from "../../src/features/commissary-ordering/dailyGlobalCatalog.js";
+import { DAILY_GLOBAL_ORDER_VERSION, DAILY_GLOBAL_PREP_ITEM_IDS, SELECTABLE_DAILY_GLOBAL_CAFES } from "../../src/features/commissary-ordering/dailyGlobalCatalog.js";
 import { COMMISSARY_HUBS, COMMISSARY_STATIONS, isCafeStationEnabled } from "../../src/features/commissary-ordering/commissaryRouting.js";
 import { ROXANNE_DAWSON_EFFECTIVE_WEEK, ROXANNE_DAWSON_ORDER_VERSION } from "../../src/features/commissary-ordering/roxanneDawsonProjection.js";
 import { ROXANNE_CRICKET_EFFECTIVE_WEEK, ROXANNE_CRICKET_ORDER_VERSION, roxanneFlatbreadCycleForWeek } from "../../src/features/commissary-ordering/roxanneCricketPrograms.js";
@@ -221,7 +221,7 @@ export function commissaryWriteValidation(records = [], context = {}) {
     return "Deli ordering is not enabled for this cafe.";
   }
   const globalCycle = globalCycleForWeek(record.weekStart);
-  if (globalCycle && isGlobalEligibleCafe(record.cafe)) {
+  if (globalCycle && isGlobalEligibleCafe(record.cafe, record.weekStart)) {
     if (Number(record.global?.version) !== COMMISSARY_GLOBAL_ORDER_VERSION || Number(record.global?.cycleWeek) !== globalCycle.week) return "The Global cycle is invalid.";
     if (record.global?.legacyReviewRequired) return "Legacy Global quantities require explicit replacement with one menu before saving.";
     const options = globalCycle.menus.flatMap((menu) => menu.items);
@@ -258,14 +258,27 @@ export function commissaryWriteValidation(records = [], context = {}) {
     const allowedDays = new Set(dailyGlobalCycle.days.map(({ key }) => key));
     if (Object.keys(record.dailyGlobal?.quantities || {}).some((dayKey) => !allowedDays.has(dayKey))) return "The Daily Global order contains an invalid service day.";
     for (const dayDefinition of dailyGlobalCycle.days) {
-      const allowedComponents = new Set([...dayDefinition.components.map(({ id }) => id), dayDefinition.garnish.id]);
+      const selectable = SELECTABLE_DAILY_GLOBAL_CAFES.includes(record.cafe);
+      const componentOptions = selectable ? (dayDefinition.componentOptions || []) : [...dayDefinition.components, dayDefinition.garnish];
+      const allowedComponents = new Set(componentOptions.map(({ id }) => id));
       const selectedComponents = record.dailyGlobal?.componentSelections?.[dayDefinition.key];
       if (!Array.isArray(selectedComponents) || new Set(selectedComponents).size !== selectedComponents.length || selectedComponents.some((id) => !allowedComponents.has(id))) return "The Daily Global side and extension selections are invalid.";
+      const proteinSelections = record.dailyGlobal?.proteinSelections?.[dayDefinition.key] || {};
+      if (selectable) {
+        const allowedProteins = new Set((dayDefinition.proteinOptions || []).map(({ id }) => id));
+        if (![proteinSelections.animal, proteinSelections.vegetarian].every((id) => !id || allowedProteins.has(id)) || (proteinSelections.animal && proteinSelections.animal === proteinSelections.vegetarian)) return "The Daily Global protein selections are invalid.";
+        for (const componentId of selectedComponents) {
+          const snapshot = record.dailyGlobal?.componentItems?.[`${dayDefinition.key}|${componentId}`];
+          const option = componentOptions.find(({ id }) => id === componentId);
+          if (!snapshot || String(snapshot.mrn) !== String(option?.mrn || "") || !(Number(snapshot.itemWasteCost) > 0)) return `The Daily Global cost snapshot for ${option?.name || componentId} is invalid.`;
+        }
+      }
       for (const meal of ["lunch", "dinner"]) for (const proteinType of ["animal", "vegetarian"]) {
         const quantity = Number(record.dailyGlobal?.quantities?.[dayDefinition.key]?.[meal]?.[proteinType] ?? 0);
         if (!Number.isInteger(quantity) || quantity < 0) return "Daily Global quantities must be zero or positive whole plates.";
         const item = record.dailyGlobal?.items?.[`${dayDefinition.key}|${proteinType}`];
-        const option = dayDefinition[proteinType];
+        const option = selectable ? (dayDefinition.proteinOptions || []).find(({ id }) => id === proteinSelections[proteinType]) : dayDefinition[proteinType];
+        if (quantity > 0 && !option) return `Choose a Daily Global protein for ${dayDefinition.label}.`;
         if (quantity > 0 && (!item || item.menu !== dayDefinition.menu || String(item.mrn) !== option.mrn || item.portion !== option.portion || !(Number(item.itemWasteCost) > 0))) return `The Daily Global cost snapshot for ${dayDefinition.label} ${option.name} is invalid.`;
       }
     }

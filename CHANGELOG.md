@@ -1,3 +1,9 @@
+## 2026-11-28
+
+- [Nov 28, 6:28 AM] Copy every submitted Cricket Soup choice automatically to Brazil and Roxanne without routing buttons.
+- [Nov 28, 6:28 AM] Add selectable 2–2–2 Global builds, Everest protein-only menus and its prescribed weekly sides.
+- [Nov 28, 6:28 AM] Remove the grill-only Black Bean Burger from Brazil and Roxanne Fresh Five ordering.
+
 ## 2026-11-27
 
 - [Nov 27, 4:50 PM] Replace Fresh Five everywhere from the latest MenuWorks report and hide every source-deleted item.

@@ -68,6 +68,10 @@ export const CRICKET_FRESH_FIVE_PROGRAM = Object.freeze({
 });
 
 export const FRESH_FIVE_PROGRAMS = Object.freeze([EASTSIDE_FRESH_FIVE_PROGRAM, CRICKET_FRESH_FIVE_PROGRAM]);
+const FRESH_FIVE_CAFE_EXCLUSIONS = Object.freeze({
+  "Roxanne Coffee": Object.freeze(["159013.1"]),
+  "Brazil Coffee": Object.freeze(["159013.1"]),
+});
 
 function weekIndex(weekStart, anchorWeekStart, cycleLengthWeeks) {
   const diff = Math.round((Date.parse(`${weekStart}T12:00:00Z`) - Date.parse(`${anchorWeekStart}T12:00:00Z`)) / 604800000);
@@ -80,7 +84,10 @@ export function freshFiveProgramForCafe(cafe = "", weekStart = "") {
 
 export function freshFiveCycleForWeek(cafe = "", weekStart = "") {
   const program = freshFiveProgramForCafe(cafe, weekStart);
-  return program?.cycleWeeks[weekIndex(weekStart, program.anchorWeekStart, program.cycleLengthWeeks)] || null;
+  const cycle = program?.cycleWeeks[weekIndex(weekStart, program.anchorWeekStart, program.cycleLengthWeeks)] || null;
+  if (!cycle) return null;
+  const excluded = new Set(FRESH_FIVE_CAFE_EXCLUSIONS[cafe] || []);
+  return excluded.size ? Object.freeze({ ...cycle, items: Object.freeze(cycle.items.filter(({ mrn }) => !excluded.has(mrn))) }) : cycle;
 }
 
 export function isFreshFiveEligibleCafe(cafe = "", weekStart = "") {
