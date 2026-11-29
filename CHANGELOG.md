@@ -2,6 +2,7 @@
 
 - [Nov 28, 1:11 PM] Fix Prep Board categories, pack Grill mise by component and keep Fresh Five under Deli or Salad Bar.
 - [Nov 28, 1:11 PM] Preserve Cricket's legacy 11/30 board and assemble Flatbreads from categorized components.
+- [Nov 28, 1:31 PM] Record live verification for Prep Board routing, Flatbread assembly and Grill mise packout.
 
 - [Nov 28, 12:49 PM] Record live verification for weekday Global service and quarter-gallon Prep Board production.
 
