@@ -1,3 +1,8 @@
+## 2026-11-30
+
+- [Nov 30, 6:56 AM] Import Centric IDs with a match preview and show ID coverage on menu items and modifiers.
+- [Nov 30, 6:56 AM] Export Centric IDs and relationships with reference workbook formatting and numeric prices.
+
 ## 2026-11-28
 
 - [Nov 28, 1:11 PM] Fix Prep Board categories, pack Grill mise by component and keep Fresh Five under Deli or Salad Bar.

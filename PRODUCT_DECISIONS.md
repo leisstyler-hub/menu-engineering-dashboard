@@ -514,3 +514,8 @@ Tyler bd07c7e8413de75db04cd43150c77f6afa2c1d00beadf4900441aca923019846 supersede
 Matching links under MRN open existing explicit preview/apply. The targeted replacement can copy one exact-MRN row from an unfinished source, with existing FIXY/modifier validation and duplicate safeguards. General Add from Menu remains IT-complete-only. Matching does not establish reviewed FIXY facts, trigger automatic copying, alter permissions or change canonical data.
 
 2026-11-25: Tyler request f1978260 and follow-ups 4753aecf/95b5a13f require modifier type changes to preserve group and choice entries, including exact MRNs, selector links, blank/zero prices and area prices. This supersedes destructive type defaults. Adding/deleting choices retains existing automatic maximum-count behavior. No historical production data reconstruction is authorized.
+
+
+## SSMT Centric destination IDs ? 2026-11-30
+
+Tyler approval ab0020822a7bf67b02c252a46862f5d666940ecdb62a985ce1ce12b829371146 approves the ID-only import preview, visible ID coverage and Centric workbook round trip. Preserve Centric id/posid/unique_id separately, scoped to the destination menu; independent copies start without usable destination identity. Preserve prices, exact MRNs, history and assignments; reject conflicting or ambiguous matches. Direct protected workspace attachment remains subject to a concrete reviewed preview, immediate approval and verified recovery. See docs/ssmt/CENTRIC_IDS_2026_11_30.md.

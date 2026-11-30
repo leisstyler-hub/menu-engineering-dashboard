@@ -1,3 +1,7 @@
+## SSMT Centric IDs candidate ? November 30, 2026
+
+Chief owns chief/ssmt-centric-ids, version 2026.11.30.001-ssmt-centric-ids. Approved ab002082. Adds menu-scoped ID-only preview/apply, coverage indicators and typed reference-layout export with entity/relationship IDs. Saved Blade Runner reconciliation is blocked by avocado MRN 277 versus Centric 16043 and missing parent-context mappings; no production workspace attachment or data correction occurred. Importer initially supports one brand/menu without station/submenu memberships. Independent review findings were fixed with RED?GREEN tests; no separate independent clearance claimed. Scope, user path, evidence and rollback: docs/ssmt/CENTRIC_IDS_2026_11_30.md. Final verification/publication evidence follows in workspace WORK_LOGS/SSMT_CENTRIC_IDS_2026_11_30.md.
+
 ## Prep Board routing and packout - 2026-11-28
 
 Candidate `2026.11.28.006-prep-board-routing-packout` corrects the tabbed Commissary Prep Board without rewriting saved orders. Production type is derived from the component's own name/category, so a finished dish such as Chicken Pesto Flatbread can no longer push its bread, cheese or produce into Sauces. Flatbread Production now expands the reviewed Ingredient Costing recipe components into Vegetable Production, Sauces, Meat Production or Stocking; multi-component Flatbreads then appear in Assembly and finished Flatbreads pack out by the ordered each-equivalent `flatbread` unit.

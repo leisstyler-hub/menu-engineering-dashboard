@@ -12,11 +12,11 @@ test('completed menu export resolves active linked item and modifier prices with
  const original=structuredClone({menu,groups,book});
  const wb=buildCentricExportWorkbook({selectedMenu:menu,modifierGroups:groups,priceBook:book,areaOrder:['SEA','AUS','BNA']});
  const items=rows(wb,'Items'),mods=rows(wb,'Modifiers');
- assert.equal(items[0].price,'12.00');
- assert.ok(Object.values(items[0]).includes('10.40'));
- assert.ok(Object.values(items[0]).includes('11.00'));
- assert.ok(Object.values(items[1]).includes('7.00'));
- assert.ok(Object.values(mods[0]).includes('10.40'));
+ assert.equal(items[0].price,12);
+ assert.ok(Object.values(items[0]).includes(10.4));
+ assert.ok(Object.values(items[0]).includes(11));
+ assert.ok(Object.values(items[1]).includes(7));
+ assert.ok(Object.values(mods[0]).includes(10.4));
  assert.deepEqual({menu,groups,book},original);
 });
 
@@ -43,7 +43,7 @@ test('missing or ambiguous IDs and unlinked prices stay saved; explicit blank/ze
  const item=resolveSsmtMenuPrices(menu,explicit).items[0];
  assert.equal(item.areaPrices.AUS,0);assert.equal(item.areaPrices.BNA,'');assert.equal(item.seaPrice,'');
  const wb=buildCentricExportWorkbook({selectedMenu:{...menu,items:[{...menu.items[0],price:'$99.00'}]},modifierGroups:groups,priceBook:explicit,areaOrder:['SEA','AUS','BNA']});
- const exported=rows(wb,'Items')[0];assert.equal(exported['$$AUS'],'0');assert.equal(exported['$$SEA'],'');assert.equal(exported.price,'');
+ const exported=rows(wb,'Items')[0];assert.equal(exported['$$AUS'],0);assert.equal(exported['$$SEA'],'');assert.equal(exported.price,'');
 });
 
 test('planned prices remain inactive before their date and activate once, preserving old tables and menu snapshots',()=>{

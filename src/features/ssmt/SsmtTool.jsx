@@ -28,6 +28,7 @@ import CompassOneLogo from "../../shared/ui/CompassOneLogo.jsx";
 import PlatformSettings from "../../shared/ui/PlatformSettings.jsx";
 import VersionStamp from "../../shared/ui/VersionStamp.jsx";
 import { readLocalStorageJson, writeLocalStorageJson } from "../../shared/safeStorage.js";
+import CentricIdPanel, { CentricIdBadge } from "./CentricIdPanel.jsx";
 import { downloadCentricExport } from "./ssmtCentricExport.js";
 import { downloadPricingAudit } from "./ssmtPricingAudit.js";
 import { activateDuePricing, resolveSsmtMenuPrices, resolveSsmtModifierPrices, priceRowUsage, deleteUnusedCurrentPriceRow, reassignAndDeleteCurrentPriceRow } from "./ssmtPricing.js";
@@ -762,6 +763,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
   const showItDietaryNames = accountMember?.role === "IT";
   useEffect(() => { setExperiencePreview(false); }, [activeView]);
   const [menus, setMenus] = useState([]);
+  const [showCentricIds, setShowCentricIds] = useState(false);
   const [selectedMenuId, setSelectedMenuId] = useState("");
   const [deletedMenuKeys, setDeletedMenuKeys] = useState([]);
   const [selectedPriceId, setSelectedPriceId] = useState("");
@@ -1269,13 +1271,14 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
     if (selectedMenu.type === OPENING_TYPE && !activeStation) {setPhaseBlocker("Select one station before exporting SSMT.");return;}
     if (selectedMenu.type===OPENING_TYPE && selectedMenu.items.some(item=>item.weeks?.length) && !rotationWeek) {setPhaseBlocker("Select a rotation week before exporting SSMT.");return;}
     if (activeStation?.globalMenus?.length) {setPhaseBlocker("This station contains participating Global references. Use Review Menu to print the complete station; Centric export of Global references requires separate validation.");return;}
-    downloadCentricExport({
+    try { downloadCentricExport({
       selectedMenu: {...selectedMenu,items:builderItems,fixyDesignation:activeStation?.fixyDesignation || selectedMenu.fixyDesignation},
       areaOrder: ssmtData.areaOrder,
       modifierGroups: ssmtData.modifierGroups,
       priceBook: ssmtData.priceBook,
     });
     setCopiedFieldNotice(`${selectedMenu.name} SSMT Export downloaded.`);
+    } catch(error) {setPhaseBlocker(error.message || "Centric export needs review.");}
   };
 
   const exportPricingAudit = () => {
@@ -2486,6 +2489,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
                 <button type="button" onClick={exportSelectedMenuForCentric} className="inline-flex items-center gap-2 rounded-lg border border-emerald-700 bg-emerald-700 px-3 py-1.5 text-sm font-black text-white hover:bg-emerald-800">
                   <Download size={16} /> Export SSMT
                 </button>
+                <button type="button" onClick={() => setShowCentricIds(true)} className="rounded-lg border border-emerald-300 bg-white px-3 py-1.5 text-sm font-black text-emerald-950">Import Centric IDs</button>
                 <button type="button" onClick={() => requestDelete({ type: "menu", id: selectedMenu.id, name: selectedMenu.name })} className="inline-flex items-center gap-2 rounded-lg border border-red-200 bg-red-50 px-3 py-1.5 text-sm font-black text-red-800 hover:bg-red-100">
                   <Trash2 size={16} /> Delete menu
                 </button>
@@ -2826,6 +2830,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
                               readOnly={Boolean(item.lockedForCentric)}
                               className={`h-14 w-full resize-y rounded-md border border-slate-300 px-2 py-1 text-xs font-semibold leading-4 outline-none focus:border-emerald-500 ${item.lockedForCentric ? "cursor-copy bg-emerald-50 text-slate-950" : "bg-white"}`}
                             />
+                            <CentricIdBadge menu={selectedMenu} type="Items" localId={item.id} />
                             {!noExperienceReviewNeeded(item, menus, selectedMenu.id) && <span className="text-xs font-bold text-amber-800">Needs review</span>}
                           </td>
                           <td className={builderCellClass}>
@@ -3045,6 +3050,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
 
       {showHibernated && <Modal title="Hibernated menus" onClose={()=>setShowHibernated(false)}><div className="space-y-2">{menus.filter(m=>m.hidden||menuIsAutoHibernated(m)).map(m=><div key={m.id} className="flex flex-wrap gap-2 rounded border p-2"><button className="underline" data-menu-name={m.name} onClick={()=>{openMenu(m.id);setShowHibernated(false);}}>{m.name}</button><button className="rounded border p-2" onClick={()=>setMenus(current=>current.map(candidate=>candidate.id===m.id?{...candidate,hidden:false,restoredActiveEnd:candidate.activeEnd || ""}:candidate))}>Restore</button></div>)}</div></Modal>}
 
+      {showCentricIds && selectedMenu && <CentricIdPanel key={selectedMenu.id} menu={selectedMenu} groups={ssmtData.modifierGroups} onClose={()=>setShowCentricIds(false)} onApply={linked=>{updateSelectedMenu({centricLink:linked.centricLink});setCopiedFieldNotice("Centric IDs attached to this draft. Use Save SSMT workspace to persist.");}} />}
       {sidesPreview && <Modal title="Import Sides as Modifier Group" onClose={()=>setSidesPreview(null)}><p>Copy {sidesPreview.choices.length} sides into one new Force group. Title, minimum and maximum stay blank. All prices are zero.</p>{sidesPreview.choices.map(choice=><p key={choice.id}>{choice.label} | MRN {choice.mrn}</p>)}<button className="rounded border p-3" disabled={!sidesPreview.choices.length || modifierDialog?.item.lockedForCentric || modifierDialog?.groups.length>=MAX_MODIFIER_GROUPS_PER_ITEM} onClick={()=>{if(!modifierDialog || modifierDialog.item.lockedForCentric || modifierDialog.groups.length>=MAX_MODIFIER_GROUPS_PER_ITEM)return;const group=sidesPreview;setSsmtData(current=>({...current,modifierGroups:[...current.modifierGroups,group]}));updateItem(modifierDialog.item.id,{modifierGroups:[...(modifierDialog.item.modifierGroups || []),group.id]});setModifierDialog(current=>({...current,item:{...current.item,modifierGroups:[...(current.item.modifierGroups || []),group.id]},groups:[...current.groups,group]}));setSidesPreview(null);}}>Import sides</button></Modal>}
       {reusePanel && <SsmtReusePanel key={reusePanel.mode==="fixy" ? "fixy-batch" : `${reusePanel.item?.id || reusePanel.mode}-${reusePanel.initialSourceId || ""}-${reusePanel.initialItemId || ""}`} {...reusePanel} onChooseItem={item=>setReusePanel({mode:"fixy",item})} station={activeStation} menus={menus} menu={reuseDestination} groups={ssmtData.modifierGroups} onClose={()=>setReusePanel(null)} onApply={result=>{
         if(result.fixys){setMenus(current=>current.map(menu=>menu.id===selectedMenu.id?{...menu,items:menu.items.map(item=>result.fixys[item.id] && !item.lockedForCentric && isMenuItem(item)?{...item,fohColumn:result.fixys[item.id]}:item)}:menu));}
@@ -3125,6 +3131,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
                     <ModifierTypeIcon size={19} />
                   </span>
                   <label className="grid gap-1">
+                    <CentricIdBadge menu={selectedMenu} type="Modifier Groups" localId={group.id} />
                     <span className="text-xs font-black uppercase tracking-[0.14em] text-slate-500">Modifier group name</span>
                     <input
                       aria-label="Modifier group name"
@@ -3199,6 +3206,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
                       {(group.choices || []).map((choice) => (
                         <tr key={choice.id} className="align-top odd:bg-white even:bg-slate-100/80">
                           <td className="border-b border-slate-400 px-2 py-0.5">
+                            <CentricIdBadge menu={selectedMenu} type="Modifiers" localId={`${group.id}/${choice.id}`} />
                             <input
                               aria-label="Modifier name"
                               value={choice.label || ""}

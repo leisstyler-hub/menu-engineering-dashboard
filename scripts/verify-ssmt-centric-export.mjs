@@ -198,8 +198,9 @@ const junkModifierGroups = [
   { id: "junk-group-one", name: "1", choices: [{ label: "Choices", description: "description", mrn: "MRN", price: "Price" }] },
   { id: "junk-group-tmpl", name: "Forced/Add/Remove?", choices: [{ label: "Choices", description: "description", mrn: "MRN", price: "Price" }] },
 ];
+assert.throws(() => buildCentricExportWorkbook({selectedMenu:junkMatchMenu, areaOrder:seedData.areaOrder, modifierGroups:junkModifierGroups}), /unresolved/);
 const junkWorkbook = buildCentricExportWorkbook({
-  selectedMenu: junkMatchMenu,
+  selectedMenu: {...junkMatchMenu,items:junkMatchMenu.items.map(item=>({...item,modifierGroups:["Choice of Sauce"]}))},
   areaOrder: seedData.areaOrder,
   modifierGroups: junkModifierGroups,
 });
