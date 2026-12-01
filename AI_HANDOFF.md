@@ -1618,3 +1618,7 @@ Chief owns chief/ssmt-save-compression. Tyler event b7b2d803586717b1be3a84f34d84
 ## SSMT Centric ID placement - December 1, 2026
 
 Chief owns the display-only follow-up requested by Tyler event cb2f775e7892fb316f70b1af0611c2a5ef0e8a7a684bbc9b91b76a76a3c2cebd. Version 2026.12.01.002-ssmt-centric-fixy moves each item Centric ID badge beneath its FIXY field, retaining the existing native hover title with exact Centric, POS and Unique IDs. No persistence, identifier, import/export or production-data changes. Acceptance test checks desktop/mobile placement and hover metadata, using intercepted storage. Rollback is 2ffb988. Final release evidence: workspace WORK_LOGS/SSMT_CENTRIC_FIXY_2026_12_01.md.
+
+## SSMT two-minute autosave - December 1, 2026
+
+Chief owns chief/ssmt-save-compression; Tyler request c79b9983 and click-away clarification 419d64ee. Candidate 2026.12.01.003-ssmt-two-minute-autosave replaces the ten-second idle save with a fixed two-minute interval. Continuing edits do not postpone the tick; unchanged workspaces do not save. Manual Save and session-expiry protection remain immediate; edits made during an in-flight save await the next tick unless another manual save was requested. Existing identity, revision, conflict, permission and draft recovery boundaries remain unchanged. Browser save tests intercept APIs. Rollback 0b29dea / dpl_6fhepfh9k6HjWBB8zcxXL1pBSuPR. Candidate only; see workspace WORK_LOGS/SSMT_AUTOSAVE_2026_12_01.md for checks and release state.

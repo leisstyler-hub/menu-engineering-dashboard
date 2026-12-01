@@ -95,7 +95,7 @@ const MODIFIER_TYPE_STYLES = {
 };
 const MODIFIER_CLIPBOARD_SLOT_COUNT = 4;
 const MAX_MODIFIER_GROUPS_PER_ITEM = 10;
-const AUTO_SHARED_SAVE_DELAY_MS = 10000;
+const AUTO_SHARED_SAVE_DELAY_MS = 120_000;
 // The workspace has grown large (500+ modifier groups, 90+ menus): serializing it to JSON for
 // the local cache write and the shared-save change check is expensive enough now to visibly
 // freeze the UI if it runs synchronously on every keystroke/drag. Debouncing it off the
@@ -863,12 +863,26 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
     } finally {
       saveInFlightRef.current = false;
       settleSave();
-      if (saved && !sessionGuard?.blocked && mountedRef.current && !conflictRef.current && (saveRequestedRef.current || workspaceSharedSignature(latestWorkspaceRef.current) !== submittedSignature)) {
+      if (saved && !sessionGuard?.blocked && mountedRef.current && !conflictRef.current && saveRequestedRef.current) {
         timers.save = window.setTimeout(()=>manualSaveWorkspace("pending edits"),1000);
       }
       saveRequestedRef.current = false;
     }
   };
+
+  // Use the current editor state without restarting the interval after every edit.
+  const periodicSaveRef = useRef(null);
+  periodicSaveRef.current = () => {
+    if (!workspaceLoadedRef.current || saveInFlightRef.current || conflictRef.current) return;
+    if (workspaceSharedSignature(latestWorkspaceRef.current) !== lastSharedSaveSignatureRef.current) {
+      void manualSaveWorkspace("two-minute autosave");
+    }
+  };
+  useEffect(() => {
+    if (dataStatus !== "ready") return undefined;
+    const timer = window.setInterval(() => periodicSaveRef.current(), AUTO_SHARED_SAVE_DELAY_MS);
+    return () => window.clearInterval(timer);
+  }, [dataStatus]);
 
   const recoveryBridgeRef=useRef(null);
   recoveryBridgeRef.current={
@@ -992,7 +1006,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
       const sharedSignature = workspaceSharedSignature(workspace);
       if (sharedSignature === lastSharedSaveSignatureRef.current) return;
       if (!workspaceLoadedRef.current || conflictRef.current) return;
-      timers.save = window.setTimeout(() => manualSaveWorkspace("idle edits"), AUTO_SHARED_SAVE_DELAY_MS);
+      setWorkspaceSync(current => current.state === "saving" ? current : ({ ...current, state: "local", message: "Unsaved changes. Autosave runs every 2 minutes; use Save to save now." }));
     }, SHARED_SAVE_SIGNATURE_DEBOUNCE_MS);
 
     return () => {

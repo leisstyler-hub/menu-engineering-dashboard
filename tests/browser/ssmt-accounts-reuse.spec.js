@@ -75,9 +75,11 @@ async function isolated(
     reviewSections = false,
     selectorGroups = false,
     categoryFixtures = false,
+    timedAutosave = false,
   } = {},
 ) {
   let shared = workspace();
+  let signedIn = false;
   if (selectorGroups) shared.menus.push(
     {...structuredClone(source), id:"z-review", name:"Zebra review", phase:"Experience review"},
     {...structuredClone(source), id:"a-review", name:"apple review", phase:"Experience review"},
@@ -188,12 +190,13 @@ async function isolated(
       return r.fulfill({ json: { ok: true, enabled: true } });
     if (action === "calendar")
       return r.fulfill({ json: { ok: true, menus: [] } });
+    if (action === "session" && timedAutosave && signedIn) return r.fulfill({ json: { ok: true, member } });
     if (action === "session")
       return r.fulfill({
         status: 401,
         json: { ok: false, message: "Sign in to SSMT." },
       });
-    if (action === "login") return r.fulfill({ json: { ok: true, member } });
+    if (action === "login") { signedIn = true; return r.fulfill({ json: { ok: true, member } }); }
     if (action === "members") return r.fulfill({ json: { ok: true, members: [
       { user_id: "one", email: "chef@example.test", display_name: "Test Chef", work_role: "Chef", is_admin: true, active: true, last_sign_in_at: "2026-10-21T04:00:00Z" },
       { user_id: "two", email: "new@example.test", work_role: "IT", is_admin: false, active: true, last_sign_in_at: null },
@@ -738,19 +741,38 @@ test("reuse menu and source-item dropdowns are alphabetical", async ({ page }) =
   await expect(panel.getByLabel('Source item').locator('option')).toHaveText(['All items', 'apple', 'Zebra']);
 });
 
-test("menu creation and deletion automatically save to shared storage", async ({ page }) => {
-  test.setTimeout(60000);
-  const fixture = await isolated(page);
+test("autosave uses two-minute ticks despite click-away and continuing edits", async ({ page }) => {
+  await page.clock.install();
+  const advance = async milliseconds => {
+    for (let elapsed = 0; elapsed < milliseconds; elapsed += 1000) {
+      await page.clock.runFor(Math.min(1000, milliseconds - elapsed));
+      // Let intercepted session/save responses settle before advancing request timeouts.
+      await new Promise(resolve => setTimeout(resolve, 10));
+    }
+  };
+  const fixture = await isolated(page, { timedAutosave: true });
+  await page.clock.pauseAt(new Date(Date.now() + 1000));
   await page.getByRole('button', { name: 'Menu Selector / New Menu', exact: true }).click();
   await page.getByLabel('New menu name', { exact: true }).fill('Isolated autosave menu');
   await page.getByLabel('New menu FIXY designation', { exact: true }).fill('TEST');
   await page.getByRole('button', { name: 'Create menu', exact: true }).click();
-  await expect.poll(() => fixture.getWorkspace().menus.some(menu => menu.name === 'Isolated autosave menu'), { timeout: 20000 }).toBe(true);
+  await page.getByRole('heading').first().click();
+  await advance(60000);
+  expect(fixture.saves).toHaveLength(0);
+  // Another edit must not restart the two-minute timer.
+  await page.getByRole('button', { name: 'Add item', exact: true }).click();
+  await advance(61000);
+  await expect.poll(() => fixture.saves.length).toBe(1);
+  expect(fixture.getWorkspace().menus.find(menu => menu.name === 'Isolated autosave menu').items).toHaveLength(2);
+  await advance(120000);
+  expect(fixture.saves).toHaveLength(1);
   await page.getByRole('button', { name: 'Delete menu', exact: true }).click();
   const dialog = page.getByRole('dialog', { name: 'Delete menu', exact: true });
   await dialog.getByLabel(/Retype menu name/i).fill('Isolated autosave menu');
   await dialog.getByRole('button', { name: 'Delete menu', exact: true }).click();
-  await expect.poll(() => fixture.getWorkspace().menus.some(menu => menu.name === 'Isolated autosave menu'), { timeout: 20000 }).toBe(false);
+  await page.getByRole('button', { name: 'Save SSMT workspace', exact: true }).click();
+  await expect.poll(() => fixture.saves.length).toBe(2);
+  expect(fixture.getWorkspace().menus.some(menu => menu.name === 'Isolated autosave menu')).toBe(false);
   expect(fixture.getWorkspace().menus.find(menu => menu.id === 'source').items[0]).toMatchObject(item);
 });
 
