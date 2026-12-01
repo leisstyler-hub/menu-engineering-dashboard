@@ -1,7 +1,6 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {projectStation} from './wpStationModel.js';
 import {profileFor} from './wpSmartModel.js';
-import WpTags from './WpTags.jsx';
 import WpPlanogram from './WpPlanogram.jsx';
 import WpDailyPlan from './WpDailyPlan.jsx';
 import WpPanFields from './WpPanFields.jsx';
@@ -13,7 +12,7 @@ export default function WpStationBuild({entries, onChange, catalog, rate, truste
   const [planogram,setPlanogram]=useState(false);
   const [detailKey,setDetailKey] = useState('');
   const dialog = useRef(null);
-  const detail = catalog.find(food=>food.key===detailKey);
+  const detail = entries.find(entry=>entry.key===detailKey)?.sourceFood||catalog.find(food=>food.key===detailKey);
   const detailEntry = entries.find(entry=>entry.key===detailKey);
   useEffect(()=>{if(detailKey&&dialog.current&&!dialog.current.open)dialog.current.showModal();},[detailKey]);
   const [exporting,setExporting] = useState(false), [exportError,setExportError] = useState('');
@@ -47,14 +46,15 @@ export default function WpStationBuild({entries, onChange, catalog, rate, truste
     <div className="space-y-3">{projection.rows.map(row=><article key={row.key} data-testid="station-food" className="wp-station-food min-w-0 rounded-xl border bg-white p-4">
       <div className="flex items-start justify-between gap-2"><button type="button" aria-label={`Details for ${row.name}`} onClick={()=>setDetailKey(row.key)} className="min-w-0 flex-1 break-words text-left text-sm font-bold text-teal-900 hover:underline underline-offset-4">{row.food?.name||row.name}</button><button type="button" aria-label={`Remove ${row.name} from spread`} title="Remove from spread" onClick={()=>onChange(entries.filter(entry=>entry.key!==row.key))} className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-slate-400 bg-white text-xl font-bold text-slate-700 hover:border-rose-700 hover:bg-rose-50 hover:text-rose-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal-700">&times;</button></div>
       <p className="mt-1 break-words text-xs text-slate-500">{row.food?.menus?.join(' · ')||'Source no longer available'} | MRN {row.food?.mrn||'Unresolved'}</p>
-      {row.food&&<WpTags food={row.food}/>}
+      <p className="mt-2 text-sm font-bold text-teal-900">Serving size | MRN {row.mrn}: {row.food?.portion}</p>
       {row.food?.planningOnly&&<p className="mt-1 text-xs text-amber-900">Fixed-price service planning. Weight-based station sales remain incomplete for this mixed build.</p>}
       <WpDailyPlan entry={entries.find(entry=>entry.key===row.key)} onChange={next=>onChange(entries.map(entry=>entry.key===row.key?next:entry))}/>
+      {row.estimate?.demoAverage&&<details className="mt-2 text-xs"><summary className="cursor-pointer">Adjust pan estimate</summary><div className="mt-2 grid grid-cols-2 gap-2">{[['demoLbPerPan','lb per pan',row.estimate.lbPerPan],['demoCostPerLb','Cost per lb',row.estimate.costPerLb]].map(([key,label,value])=><label key={key}>{label}<input aria-label={`${label} for ${row.name}`} type="number" min="0.01" step="any" className={field} value={row[key]??Number(value.toFixed(3))} onChange={e=>onChange(entries.map(entry=>entry.key===row.key?{...entry,[key]:e.target.value}:entry))}/></label>)}</div><p className="mt-2">{row.estimate.basis}</p></details>}
       <WpPanFields food={row.food} entry={entries.find(entry=>entry.key===row.key)} onChange={next=>onChange(entries.map(entry=>entry.key===row.key?next:entry))}/>
       {row.estimate?.servings!=null&&<p className="mt-2 text-xs text-slate-600">Estimated {row.servings.toFixed(1)} source servings / {row.pounds==null?'weight unavailable':`${row.pounds.toFixed(2)} lb total`}.</p>}
       <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm"><label className="flex items-center gap-2"><input type="checkbox" aria-label={`Lock ${row.name}`} checked={Boolean(row.locked)} onChange={e=>onChange(entries.map(entry=>entry.key===row.key?{...entry,locked:e.target.checked}:entry))}/>LOCK ITEM FROM SUGGESTIONS</label><span><strong>{money(row.cost)} estimated food cost</strong></span></div>
       {row.referenceRange&&<p className="mt-2 text-xs font-semibold">{row.referenceRange.basis}: {row.referenceRange.low.toFixed(2)}-{row.referenceRange.high.toFixed(2)} lb total. Chef-adjustable planning range.</p>}
-      {row.estimate?.basis?.startsWith('Planning assumption')&&<p className="wp-assumption mt-2 rounded border p-2 text-xs">{row.estimate.basis}</p>}
+      {!row.estimate?.demoAverage&&row.estimate?.basis?.startsWith('Planning assumption')&&<p className="wp-assumption mt-2 rounded border p-2 text-xs">{row.estimate.basis}</p>}
       {row.estimate?.reason&&<p className="mt-2 text-xs text-amber-900">{row.estimate.reason}</p>}
       {row.food&&profileFor(row.food).premium&&<p className="mt-2 text-xs text-slate-500">Premium item: consider the end of the guest path after foundations and sides, with suitable holding.</p>}
       {!!row.food?.informationReasons?.length&&<p className="mt-2 text-xs text-amber-900">{row.food.informationReasons.join('; ')}</p>}

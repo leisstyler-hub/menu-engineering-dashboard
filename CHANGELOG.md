@@ -1,5 +1,8 @@
 ## 2026-12-01
 
+- [Dec 1, 12:18 PM] Complete Andes and Pho TACT demos with intensity shading, compact food rows, serving sizes and full build estimates.
+- [Dec 1, 12:18 PM] Reduce W&P loading payload and reuse recipe preparation across menus.
+
 - [Dec 1, 8:39 AM] Show item Centric ID status beneath FIXY and retain full identifiers on hover.
 
 - [Dec 1, 8:16 AM] Restore saving for large SSMT workspaces with compressed requests while preserving menus, pricing and history.

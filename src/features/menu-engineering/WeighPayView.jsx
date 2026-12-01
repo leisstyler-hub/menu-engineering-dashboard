@@ -40,7 +40,7 @@ export default function WeighPayView() {
     const timeout = setTimeout(() => controller.abort(), 45000);
     setData({ state: 'loading', rows: [], source: '', loadedAt: '', message: '' });
     setOverrides({}); setEditing(false);
-    fetch('/api/recipe-library?scope=all', { cache: 'no-store', signal: controller.signal })
+    fetch('/api/recipe-library?scope=all&view=wp', { cache: 'no-store', signal: controller.signal })
       .then(async response => {
         const payload = await response.json();
         if (!response.ok || !payload.ok || !Array.isArray(payload.rows)) throw new Error(payload.message || 'Unable to load shared menu data.');

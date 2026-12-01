@@ -4,6 +4,7 @@ import {portionWeightOz} from './weighPayModel.js';
 import evidence from '../../data/wpSourceReconciliation.json' with {type:'json'};
 import {reconcileRecipeEvidence} from './wpSourceReconciliation.js';
 
+const preparedLibraries=new WeakMap();
 const text = value => String(value ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
 function samePortion(a,b) {
   const x=measure(a),y=measure(b);
@@ -11,8 +12,14 @@ function samePortion(a,b) {
 }
 // Membership always comes from current shared rows. Books only supply analysis.
 export function buildMenuAnalysisSource(menu,rows,library,trusted=false) {
-  const hashes=Array.isArray(library?.sourceSha256)?library.sourceSha256:[library?.sourceSha256];
-  const recipes=(library?.recipes||[]).map(r=>reconcileRecipeEvidence(r,evidence,measure,hashes)),byId=new Map(recipes.map(r=>[r.id,r]));
+  let prepared=preparedLibraries.get(library);
+  if(!prepared){
+    const hashes=Array.isArray(library?.sourceSha256)?library.sourceSha256:[library?.sourceSha256];
+    const recipes=(library?.recipes||[]).map(r=>reconcileRecipeEvidence(r,evidence,measure,hashes));
+    prepared={recipes,byId:new Map(recipes.map(r=>[r.id,r]))};
+    if(library)preparedLibraries.set(library,prepared);
+  }
+  const {recipes,byId}=prepared;
   const selected=new Map(),dishes=[];
   function signature(r,seen=[]) {
     if(!r||seen.includes(r.id)||seen.length>=8)return 'unresolved';

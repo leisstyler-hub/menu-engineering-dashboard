@@ -28,8 +28,10 @@ export function buildTactBalance(rows,basis='items') {
   if(TACT_DIMENSIONS.some(d=>tact[d].some(t=>t.status!=='Reviewed'||t.basis==='Proposed planning default')))coverage.proposed++;
   for(const d of TACT_DIMENSIONS)for(const tag of tact[d]){
    let aggregate=dimensions[d].find(t=>t.tag===tag.tag);
-   if(!aggregate){aggregate={tag:tag.tag,value:0,contributors:[]};dimensions[d].push(aggregate);}
+   if(!aggregate){aggregate={tag:tag.tag,value:0,contributors:[],intensityTotal:0,intensityWeight:0};dimensions[d].push(aggregate);}
    const strength=Math.max(...tact[d].map(t=>t.intensity))/3;
+   aggregate.intensityTotal+=tag.intensity*tag.share*weight;aggregate.intensityWeight+=tag.share*weight;
+   aggregate.intensity=aggregate.intensityTotal/aggregate.intensityWeight;
    aggregate.value+=tag.share*weight*strength*(tag.tag==='Neutral'||tag.tag==='No aroma'?.25:1);aggregate.contributors.push(row.key);
   }
  }

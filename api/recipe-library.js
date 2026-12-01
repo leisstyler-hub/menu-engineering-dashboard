@@ -1,3 +1,4 @@
+import {compactWpRow} from '../src/features/menu-engineering/wpLibraryProjection.js';
 import { Buffer } from "node:buffer";
 import { gunzipSync } from "node:zlib";
 import { getRecipeLibraryPhoto } from "../src/data/recipeLibraryAssets.js";
@@ -299,7 +300,7 @@ function recipeItemPayload(row = {}) {
   };
 }
 
-async function loadSupabaseRecipeRows() {
+async function loadSupabaseRecipeRows({includeDocuments=true}={}) {
   try {
     const rows = [];
     for (let offset = 0; offset < 50000; offset += SUPABASE_READ_PAGE_SIZE) {
@@ -329,7 +330,7 @@ async function loadSupabaseRecipeRows() {
     }
     let documents = [];
     try {
-      documents = await loadSupabaseRecipeDocuments();
+      if(includeDocuments) documents = await loadSupabaseRecipeDocuments();
     } catch {
       documents = [];
     }
@@ -617,8 +618,9 @@ export default async function handler(req, res) {
 }
 
 async function handleGet(req, res) {
+  const wpView=req.query.view==='wp'&&req.query.scope==='all';
   const [supabaseRead, ssmtRead] = await Promise.all([
-    loadSupabaseRecipeRows(),
+    loadSupabaseRecipeRows({includeDocuments:!wpView}),
     ENABLE_SSMT_MENU_LIBRARY_SYNC ? loadSsmtOperatingRows() : Promise.resolve({ ok: true, rows: [], message: "" }),
   ]);
   const usesSupabaseRows = supabaseRead.ok && supabaseRead.rows.length;
@@ -674,7 +676,7 @@ async function handleGet(req, res) {
       scope,
       menus,
       summary,
-      rows,
+      rows:wpView?rows.map(compactWpRow):rows,
       ssmtDerivedRows: ssmtRead.rows.length,
       fallbackMessage,
     });

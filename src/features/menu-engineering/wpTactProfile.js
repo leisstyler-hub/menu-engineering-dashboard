@@ -1,3 +1,4 @@
+import approved from '../../data/wpApprovedTact.json' with {type:'json'};
 // Sensory proposals only. These rules never establish dietary or holding safety.
 export const TACT_VERSION=2;
 export const TACT_VOCABULARY=Object.freeze({
@@ -20,16 +21,21 @@ export function tactProfile(food={}) {
   const value=typeof ingredient==='string'?ingredient:ingredient?.name;
   if(typeof value==='string'&&value.trim())sources.push(['Ingredient',value]);
  }
- const stored=food.culinaryProfile?.tact;
+ const matches=approved.records.filter(r=>r.mrn===String(food.mrn??'')&&(food.menus||[]).includes(r.menu));
+ const reviewed=matches.find(r=>r.portion===food.portion);
+ const shared=food.culinaryProfile?.tact;
  const result={version:TACT_VERSION};
  for(const dimension of Object.keys(TACT_VOCABULARY)){
+  const sharedField=shared?.[dimension];
+  const validShared=sharedField?.status==='Reviewed'&&Array.isArray(sharedField.values)&&sharedField.reviewer&&sharedField.reviewedAt&&[1,TACT_VERSION].includes(shared.version)&&sharedField.values.every(v=>TACT_VOCABULARY[dimension].includes(v));
+  const stored=validShared?shared:reviewed?.tact||shared;
   const saved=stored?.[dimension];
-  if(saved?.status==='Reviewed'&&Array.isArray(saved.values)){
+  if(['Reviewed','Planning'].includes(saved?.status)&&Array.isArray(saved.values)){
    const issues=[];
    if(![1,TACT_VERSION].includes(stored.version))issues.push('Sensory vocabulary version needs review.');
    if(saved.values.some(value=>!TACT_VOCABULARY[dimension].includes(value)))issues.push('Saved sensory value is outside the current vocabulary; preserved for review.');
    if(!saved.reviewer||!saved.reviewedAt)issues.push('Reviewer and review date are required.');
-   result[dimension]={...saved,values:[...saved.values],evidence:[...(saved.evidence||[])],status:issues.length?'Needs review':'Reviewed',issues};
+   result[dimension]={...saved,values:[...saved.values],evidence:[...(saved.evidence||[])],status:issues.length?'Needs review':saved.status,issues};
    continue;
   }
   const values=[],evidence=[];

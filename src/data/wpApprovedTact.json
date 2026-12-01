@@ -1,0 +1,3511 @@
+{
+  "approvalEvent": "dfb9ee407eeccc51df88a2929abcb7859d01c1d0d6712c5c28a31e8a2683d711",
+  "records": [
+    {
+      "menu": "AMZ: Andes",
+      "mrn": "122251.4",
+      "portion": "8 ounce",
+      "tact": {
+        "version": 2,
+        "taste": {
+          "values": [
+            "Umami",
+            "Spicy"
+          ],
+          "weights": {
+            "Umami": {
+              "importance": 2,
+              "intensity": 2
+            },
+            "Spicy": {
+              "importance": 1,
+              "intensity": 1
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "aroma": {
+          "values": [],
+          "weights": {},
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "color": {
+          "values": [
+            "Yellow",
+            "Muted"
+          ],
+          "weights": {
+            "Yellow": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Muted": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "texture": {
+          "values": [
+            "Creamy",
+            "Firm",
+            "Tender"
+          ],
+          "weights": {
+            "Creamy": {
+              "importance": 3,
+              "intensity": 3
+            },
+            "Firm": {
+              "importance": 2,
+              "intensity": 2
+            },
+            "Tender": {
+              "importance": 1,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        }
+      }
+    },
+    {
+      "menu": "AMZ: Andes",
+      "mrn": "176452",
+      "portion": "1/4 cup",
+      "tact": {
+        "version": 2,
+        "taste": {
+          "values": [
+            "Spicy"
+          ],
+          "weights": {
+            "Spicy": {
+              "importance": 3,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "aroma": {
+          "values": [],
+          "weights": {},
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "color": {
+          "values": [
+            "Yellow",
+            "Orange"
+          ],
+          "weights": {
+            "Yellow": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Orange": {
+              "importance": 1,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "texture": {
+          "values": [
+            "Soft"
+          ],
+          "weights": {
+            "Soft": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        }
+      }
+    },
+    {
+      "menu": "AMZ: Andes",
+      "mrn": "122252",
+      "portion": "1 floz",
+      "tact": {
+        "version": 2,
+        "taste": {
+          "values": [
+            "Sour/Acidic",
+            "Spicy"
+          ],
+          "weights": {
+            "Sour/Acidic": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Spicy": {
+              "importance": 2,
+              "intensity": 1
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "aroma": {
+          "values": [],
+          "weights": {},
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "color": {
+          "values": [
+            "Yellow",
+            "Muted"
+          ],
+          "weights": {
+            "Yellow": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Muted": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "texture": {
+          "values": [
+            "Creamy"
+          ],
+          "weights": {
+            "Creamy": {
+              "importance": 3,
+              "intensity": 3
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        }
+      }
+    },
+    {
+      "menu": "AMZ: Andes",
+      "mrn": "122251",
+      "portion": "8 ounce",
+      "tact": {
+        "version": 2,
+        "taste": {
+          "values": [
+            "Umami",
+            "Spicy"
+          ],
+          "weights": {
+            "Umami": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Spicy": {
+              "importance": 1,
+              "intensity": 1
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "aroma": {
+          "values": [
+            "Meaty"
+          ],
+          "weights": {
+            "Meaty": {
+              "importance": 3,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "color": {
+          "values": [
+            "Yellow",
+            "Muted"
+          ],
+          "weights": {
+            "Yellow": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Muted": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "texture": {
+          "values": [
+            "Creamy",
+            "Tender"
+          ],
+          "weights": {
+            "Creamy": {
+              "importance": 3,
+              "intensity": 3
+            },
+            "Tender": {
+              "importance": 3,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        }
+      }
+    },
+    {
+      "menu": "AMZ: Andes",
+      "mrn": "122256",
+      "portion": "1 cup",
+      "tact": {
+        "version": 2,
+        "taste": {
+          "values": [
+            "Umami",
+            "Salty"
+          ],
+          "weights": {
+            "Umami": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Salty": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "aroma": {
+          "values": [
+            "Earthy"
+          ],
+          "weights": {
+            "Earthy": {
+              "importance": 2,
+              "intensity": 1
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "color": {
+          "values": [
+            "Bright"
+          ],
+          "weights": {
+            "Bright": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "texture": {
+          "values": [
+            "Tender",
+            "Chewy",
+            "Soft"
+          ],
+          "weights": {
+            "Tender": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Chewy": {
+              "importance": 2,
+              "intensity": 2
+            },
+            "Soft": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        }
+      }
+    },
+    {
+      "menu": "AMZ: Andes",
+      "mrn": "28232.3",
+      "portion": "1/2 cup",
+      "tact": {
+        "version": 2,
+        "taste": {
+          "values": [
+            "Neutral"
+          ],
+          "weights": {
+            "Neutral": {
+              "importance": 3,
+              "intensity": 1
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "aroma": {
+          "values": [],
+          "weights": {},
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "color": {
+          "values": [
+            "White/Cream"
+          ],
+          "weights": {
+            "White/Cream": {
+              "importance": 3,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "texture": {
+          "values": [
+            "Tender",
+            "Soft",
+            "Chewy"
+          ],
+          "weights": {
+            "Tender": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Soft": {
+              "importance": 2,
+              "intensity": 2
+            },
+            "Chewy": {
+              "importance": 2,
+              "intensity": 1
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        }
+      }
+    },
+    {
+      "menu": "AMZ: Andes",
+      "mrn": "122254",
+      "portion": "5 ounce",
+      "tact": {
+        "version": 2,
+        "taste": {
+          "values": [
+            "Umami",
+            "Salty"
+          ],
+          "weights": {
+            "Umami": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Salty": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "aroma": {
+          "values": [],
+          "weights": {},
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "color": {
+          "values": [
+            "Yellow",
+            "Brown"
+          ],
+          "weights": {
+            "Yellow": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Brown": {
+              "importance": 1,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "texture": {
+          "values": [
+            "Crisp/Crunchy",
+            "Tender",
+            "Firm"
+          ],
+          "weights": {
+            "Crisp/Crunchy": {
+              "importance": 3,
+              "intensity": 3
+            },
+            "Tender": {
+              "importance": 2,
+              "intensity": 2
+            },
+            "Firm": {
+              "importance": 1,
+              "intensity": 1
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        }
+      }
+    },
+    {
+      "menu": "AMZ: Andes",
+      "mrn": "103294",
+      "portion": "1/2 cup",
+      "tact": {
+        "version": 2,
+        "taste": {
+          "values": [
+            "Sweet"
+          ],
+          "weights": {
+            "Sweet": {
+              "importance": 3,
+              "intensity": 3
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "aroma": {
+          "values": [],
+          "weights": {},
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "color": {
+          "values": [
+            "Brown",
+            "Yellow"
+          ],
+          "weights": {
+            "Brown": {
+              "importance": 3,
+              "intensity": 3
+            },
+            "Yellow": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "texture": {
+          "values": [
+            "Soft",
+            "Crisp/Crunchy"
+          ],
+          "weights": {
+            "Soft": {
+              "importance": 3,
+              "intensity": 3
+            },
+            "Crisp/Crunchy": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        }
+      }
+    },
+    {
+      "menu": "AMZ: Andes",
+      "mrn": "122255",
+      "portion": "1 floz",
+      "tact": {
+        "version": 2,
+        "taste": {
+          "values": [
+            "Sour/Acidic",
+            "Spicy"
+          ],
+          "weights": {
+            "Sour/Acidic": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Spicy": {
+              "importance": 2,
+              "intensity": 1
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "aroma": {
+          "values": [
+            "Herbal"
+          ],
+          "weights": {
+            "Herbal": {
+              "importance": 3,
+              "intensity": 3
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "color": {
+          "values": [
+            "Green"
+          ],
+          "weights": {
+            "Green": {
+              "importance": 3,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "texture": {
+          "values": [
+            "Creamy"
+          ],
+          "weights": {
+            "Creamy": {
+              "importance": 3,
+              "intensity": 3
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        }
+      }
+    },
+    {
+      "menu": "AMZ: Andes",
+      "mrn": "8414.96",
+      "portion": "4 ounce",
+      "tact": {
+        "version": 2,
+        "taste": {
+          "values": [
+            "Neutral"
+          ],
+          "weights": {
+            "Neutral": {
+              "importance": 2,
+              "intensity": 1
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "aroma": {
+          "values": [],
+          "weights": {},
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "color": {
+          "values": [
+            "Yellow",
+            "Brown"
+          ],
+          "weights": {
+            "Yellow": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Brown": {
+              "importance": 1,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "texture": {
+          "values": [
+            "Crisp/Crunchy",
+            "Soft"
+          ],
+          "weights": {
+            "Crisp/Crunchy": {
+              "importance": 3,
+              "intensity": 3
+            },
+            "Soft": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        }
+      }
+    },
+    {
+      "menu": "AMZ: Andes",
+      "mrn": "122258",
+      "portion": "8 ounce",
+      "tact": {
+        "version": 2,
+        "taste": {
+          "values": [
+            "Umami",
+            "Salty",
+            "Sour/Acidic"
+          ],
+          "weights": {
+            "Umami": {
+              "importance": 3,
+              "intensity": 3
+            },
+            "Salty": {
+              "importance": 2,
+              "intensity": 2
+            },
+            "Sour/Acidic": {
+              "importance": 2,
+              "intensity": 1
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "aroma": {
+          "values": [
+            "Meaty",
+            "Roasted"
+          ],
+          "weights": {
+            "Meaty": {
+              "importance": 3,
+              "intensity": 3
+            },
+            "Roasted": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "color": {
+          "values": [
+            "Bright",
+            "Brown"
+          ],
+          "weights": {
+            "Bright": {
+              "importance": 3,
+              "intensity": 3
+            },
+            "Brown": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "texture": {
+          "values": [
+            "Juicy",
+            "Tender",
+            "Crisp/Crunchy"
+          ],
+          "weights": {
+            "Juicy": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Tender": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Crisp/Crunchy": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        }
+      }
+    },
+    {
+      "menu": "AMZ: Andes",
+      "mrn": "122265",
+      "portion": "1 each",
+      "tact": {
+        "version": 2,
+        "taste": {
+          "values": [
+            "Sweet",
+            "Sour/Acidic"
+          ],
+          "weights": {
+            "Sweet": {
+              "importance": 3,
+              "intensity": 3
+            },
+            "Sour/Acidic": {
+              "importance": 1,
+              "intensity": 1
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "aroma": {
+          "values": [
+            "Warm Spice",
+            "Toasted"
+          ],
+          "weights": {
+            "Warm Spice": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Toasted": {
+              "importance": 1,
+              "intensity": 1
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "color": {
+          "values": [
+            "Muted",
+            "White/Cream"
+          ],
+          "weights": {
+            "Muted": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "White/Cream": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "texture": {
+          "values": [
+            "Creamy",
+            "Soft",
+            "Chewy"
+          ],
+          "weights": {
+            "Creamy": {
+              "importance": 3,
+              "intensity": 3
+            },
+            "Soft": {
+              "importance": 2,
+              "intensity": 2
+            },
+            "Chewy": {
+              "importance": 1,
+              "intensity": 1
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        }
+      }
+    },
+    {
+      "menu": "AMZ: Andes",
+      "mrn": "5354.11",
+      "portion": "1/2 cup",
+      "tact": {
+        "version": 2,
+        "taste": {
+          "values": [
+            "Neutral"
+          ],
+          "weights": {
+            "Neutral": {
+              "importance": 3,
+              "intensity": 1
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "aroma": {
+          "values": [
+            "Floral"
+          ],
+          "weights": {
+            "Floral": {
+              "importance": 2,
+              "intensity": 1
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "color": {
+          "values": [
+            "White/Cream"
+          ],
+          "weights": {
+            "White/Cream": {
+              "importance": 3,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "texture": {
+          "values": [
+            "Tender",
+            "Soft",
+            "Chewy"
+          ],
+          "weights": {
+            "Tender": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Soft": {
+              "importance": 2,
+              "intensity": 2
+            },
+            "Chewy": {
+              "importance": 2,
+              "intensity": 1
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        }
+      }
+    },
+    {
+      "menu": "AMZ: Andes",
+      "mrn": "122257",
+      "portion": "4 ounce",
+      "tact": {
+        "version": 2,
+        "taste": {
+          "values": [
+            "Umami"
+          ],
+          "weights": {
+            "Umami": {
+              "importance": 2,
+              "intensity": 1
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "aroma": {
+          "values": [
+            "Smoky",
+            "Herbal"
+          ],
+          "weights": {
+            "Smoky": {
+              "importance": 3,
+              "intensity": 3
+            },
+            "Herbal": {
+              "importance": 1,
+              "intensity": 1
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "color": {
+          "values": [
+            "Green",
+            "Brown"
+          ],
+          "weights": {
+            "Green": {
+              "importance": 3,
+              "intensity": 3
+            },
+            "Brown": {
+              "importance": 1,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "texture": {
+          "values": [
+            "Firm",
+            "Tender",
+            "Juicy"
+          ],
+          "weights": {
+            "Firm": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Tender": {
+              "importance": 2,
+              "intensity": 2
+            },
+            "Juicy": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        }
+      }
+    },
+    {
+      "menu": "AMZ: Andes",
+      "mrn": "122259",
+      "portion": "4 ounce",
+      "tact": {
+        "version": 2,
+        "taste": {
+          "values": [
+            "Neutral"
+          ],
+          "weights": {
+            "Neutral": {
+              "importance": 3,
+              "intensity": 1
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "aroma": {
+          "values": [
+            "Herbal",
+            "Roasted"
+          ],
+          "weights": {
+            "Herbal": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Roasted": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "color": {
+          "values": [
+            "Muted"
+          ],
+          "weights": {
+            "Muted": {
+              "importance": 3,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "texture": {
+          "values": [
+            "Tender",
+            "Soft",
+            "Firm"
+          ],
+          "weights": {
+            "Tender": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Soft": {
+              "importance": 2,
+              "intensity": 2
+            },
+            "Firm": {
+              "importance": 1,
+              "intensity": 1
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        }
+      }
+    },
+    {
+      "menu": "AMZ: Andes",
+      "mrn": "122260",
+      "portion": "1 piece",
+      "tact": {
+        "version": 2,
+        "taste": {
+          "values": [
+            "Umami",
+            "Salty"
+          ],
+          "weights": {
+            "Umami": {
+              "importance": 3,
+              "intensity": 3
+            },
+            "Salty": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "aroma": {
+          "values": [
+            "Roasted",
+            "Meaty"
+          ],
+          "weights": {
+            "Roasted": {
+              "importance": 3,
+              "intensity": 3
+            },
+            "Meaty": {
+              "importance": 3,
+              "intensity": 3
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "color": {
+          "values": [
+            "Brown"
+          ],
+          "weights": {
+            "Brown": {
+              "importance": 3,
+              "intensity": 3
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "texture": {
+          "values": [
+            "Juicy",
+            "Tender",
+            "Crisp/Crunchy"
+          ],
+          "weights": {
+            "Juicy": {
+              "importance": 3,
+              "intensity": 3
+            },
+            "Tender": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Crisp/Crunchy": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        }
+      }
+    },
+    {
+      "menu": "AMZ: Andes",
+      "mrn": "122262",
+      "portion": "4 ounce",
+      "tact": {
+        "version": 2,
+        "taste": {
+          "values": [
+            "Sour/Acidic"
+          ],
+          "weights": {
+            "Sour/Acidic": {
+              "importance": 3,
+              "intensity": 3
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "aroma": {
+          "values": [
+            "Herbal",
+            "Citrus"
+          ],
+          "weights": {
+            "Herbal": {
+              "importance": 2,
+              "intensity": 1
+            },
+            "Citrus": {
+              "importance": 1,
+              "intensity": 1
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "color": {
+          "values": [
+            "Bright"
+          ],
+          "weights": {
+            "Bright": {
+              "importance": 3,
+              "intensity": 3
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "texture": {
+          "values": [
+            "Crisp/Crunchy",
+            "Juicy"
+          ],
+          "weights": {
+            "Crisp/Crunchy": {
+              "importance": 3,
+              "intensity": 3
+            },
+            "Juicy": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        }
+      }
+    },
+    {
+      "menu": "AMZ: Andes",
+      "mrn": "122263",
+      "portion": "4 ounce",
+      "tact": {
+        "version": 2,
+        "taste": {
+          "values": [
+            "Sour/Acidic",
+            "Salty"
+          ],
+          "weights": {
+            "Sour/Acidic": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Salty": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "aroma": {
+          "values": [
+            "Herbal"
+          ],
+          "weights": {
+            "Herbal": {
+              "importance": 1,
+              "intensity": 1
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "color": {
+          "values": [
+            "Bright"
+          ],
+          "weights": {
+            "Bright": {
+              "importance": 3,
+              "intensity": 3
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "texture": {
+          "values": [
+            "Juicy",
+            "Firm",
+            "Crisp/Crunchy"
+          ],
+          "weights": {
+            "Juicy": {
+              "importance": 3,
+              "intensity": 3
+            },
+            "Firm": {
+              "importance": 2,
+              "intensity": 2
+            },
+            "Crisp/Crunchy": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        }
+      }
+    },
+    {
+      "menu": "AMZ: Andes",
+      "mrn": "122261",
+      "portion": "1 floz",
+      "tact": {
+        "version": 2,
+        "taste": {
+          "values": [
+            "Spicy",
+            "Sour/Acidic"
+          ],
+          "weights": {
+            "Spicy": {
+              "importance": 3,
+              "intensity": 3
+            },
+            "Sour/Acidic": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "aroma": {
+          "values": [],
+          "weights": {},
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "color": {
+          "values": [
+            "Red",
+            "Muted"
+          ],
+          "weights": {
+            "Red": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Muted": {
+              "importance": 1,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "texture": {
+          "values": [
+            "Creamy"
+          ],
+          "weights": {
+            "Creamy": {
+              "importance": 3,
+              "intensity": 3
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        }
+      }
+    },
+    {
+      "menu": "AMZ: Andes",
+      "mrn": "5354.11",
+      "portion": "1 cup",
+      "tact": {
+        "version": 2,
+        "taste": {
+          "values": [
+            "Neutral"
+          ],
+          "weights": {
+            "Neutral": {
+              "importance": 3,
+              "intensity": 1
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "aroma": {
+          "values": [
+            "Floral"
+          ],
+          "weights": {
+            "Floral": {
+              "importance": 2,
+              "intensity": 1
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "color": {
+          "values": [
+            "White/Cream"
+          ],
+          "weights": {
+            "White/Cream": {
+              "importance": 3,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "texture": {
+          "values": [
+            "Tender",
+            "Soft",
+            "Chewy"
+          ],
+          "weights": {
+            "Tender": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Soft": {
+              "importance": 2,
+              "intensity": 2
+            },
+            "Chewy": {
+              "importance": 2,
+              "intensity": 1
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        }
+      }
+    },
+    {
+      "menu": "AMZ: Andes",
+      "mrn": "51228.1",
+      "portion": "4 ounce",
+      "tact": {
+        "version": 2,
+        "taste": {
+          "values": [
+            "Neutral"
+          ],
+          "weights": {
+            "Neutral": {
+              "importance": 3,
+              "intensity": 1
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "aroma": {
+          "values": [],
+          "weights": {},
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "color": {
+          "values": [
+            "Yellow",
+            "White/Cream"
+          ],
+          "weights": {
+            "Yellow": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "White/Cream": {
+              "importance": 1,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "texture": {
+          "values": [
+            "Crisp/Crunchy",
+            "Soft",
+            "Firm"
+          ],
+          "weights": {
+            "Crisp/Crunchy": {
+              "importance": 3,
+              "intensity": 3
+            },
+            "Soft": {
+              "importance": 2,
+              "intensity": 2
+            },
+            "Firm": {
+              "importance": 1,
+              "intensity": 1
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        }
+      }
+    },
+    {
+      "menu": "AMZ: Andes",
+      "mrn": "73825.2",
+      "portion": "1 cup",
+      "tact": {
+        "version": 2,
+        "taste": {
+          "values": [
+            "Neutral"
+          ],
+          "weights": {
+            "Neutral": {
+              "importance": 3,
+              "intensity": 1
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "aroma": {
+          "values": [
+            "Earthy"
+          ],
+          "weights": {
+            "Earthy": {
+              "importance": 2,
+              "intensity": 1
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "color": {
+          "values": [
+            "Muted"
+          ],
+          "weights": {
+            "Muted": {
+              "importance": 3,
+              "intensity": 1
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        },
+        "texture": {
+          "values": [
+            "Tender",
+            "Chewy"
+          ],
+          "weights": {
+            "Tender": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Chewy": {
+              "importance": 2,
+              "intensity": 1
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved November 19 culinary audit"
+        }
+      }
+    },
+    {
+      "menu": "AMZ: Pho",
+      "mrn": "176645.6",
+      "portion": "1 serving(s)",
+      "tact": {
+        "version": 2,
+        "taste": {
+          "values": [
+            "Umami",
+            "Salty"
+          ],
+          "weights": {
+            "Umami": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Salty": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "aroma": {
+          "values": [
+            "Herbal",
+            "Floral",
+            "Earthy"
+          ],
+          "weights": {
+            "Herbal": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Floral": {
+              "importance": 2,
+              "intensity": 2
+            },
+            "Earthy": {
+              "importance": 1,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "color": {
+          "values": [
+            "Muted"
+          ],
+          "weights": {
+            "Muted": {
+              "importance": 3,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "texture": {
+          "values": [
+            "Brothy",
+            "Tender"
+          ],
+          "weights": {
+            "Brothy": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Tender": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        }
+      }
+    },
+    {
+      "menu": "AMZ: Pho",
+      "mrn": "178945",
+      "portion": "1/4 cup",
+      "tact": {
+        "version": 2,
+        "taste": {
+          "values": [
+            "Neutral"
+          ],
+          "weights": {
+            "Neutral": {
+              "importance": 3,
+              "intensity": 1
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "aroma": {
+          "values": [
+            "No aroma"
+          ],
+          "weights": {
+            "No aroma": {
+              "importance": 3,
+              "intensity": 1
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "color": {
+          "values": [
+            "White/Cream"
+          ],
+          "weights": {
+            "White/Cream": {
+              "importance": 3,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "texture": {
+          "values": [
+            "Crisp/Crunchy",
+            "Tender"
+          ],
+          "weights": {
+            "Crisp/Crunchy": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Tender": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        }
+      }
+    },
+    {
+      "menu": "AMZ: Pho",
+      "mrn": "176645.13",
+      "portion": "10 floz",
+      "tact": {
+        "version": 2,
+        "taste": {
+          "values": [
+            "Umami",
+            "Salty"
+          ],
+          "weights": {
+            "Umami": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Salty": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "aroma": {
+          "values": [
+            "Earthy",
+            "Warm Spice"
+          ],
+          "weights": {
+            "Earthy": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Warm Spice": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "color": {
+          "values": [
+            "Brown"
+          ],
+          "weights": {
+            "Brown": {
+              "importance": 3,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "texture": {
+          "values": [
+            "Brothy"
+          ],
+          "weights": {
+            "Brothy": {
+              "importance": 3,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        }
+      }
+    },
+    {
+      "menu": "AMZ: Pho",
+      "mrn": "21670.5",
+      "portion": "1-1/2 cup",
+      "tact": {
+        "version": 2,
+        "taste": {
+          "values": [
+            "Umami"
+          ],
+          "weights": {
+            "Umami": {
+              "importance": 3,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "aroma": {
+          "values": [
+            "Earthy"
+          ],
+          "weights": {
+            "Earthy": {
+              "importance": 3,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "color": {
+          "values": [
+            "Brown"
+          ],
+          "weights": {
+            "Brown": {
+              "importance": 3,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "texture": {
+          "values": [
+            "Brothy"
+          ],
+          "weights": {
+            "Brothy": {
+              "importance": 3,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        }
+      }
+    },
+    {
+      "menu": "AMZ: Pho",
+      "mrn": "41001.7",
+      "portion": "1/4 cup",
+      "tact": {
+        "version": 2,
+        "taste": {
+          "values": [
+            "Umami",
+            "Salty"
+          ],
+          "weights": {
+            "Umami": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Salty": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "aroma": {
+          "values": [
+            "Earthy",
+            "Roasted"
+          ],
+          "weights": {
+            "Earthy": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Roasted": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "color": {
+          "values": [
+            "Brown",
+            "White/Cream"
+          ],
+          "weights": {
+            "Brown": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "White/Cream": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "texture": {
+          "values": [
+            "Firm",
+            "Tender"
+          ],
+          "weights": {
+            "Firm": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Tender": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        }
+      }
+    },
+    {
+      "menu": "AMZ: Pho",
+      "mrn": "49503.8",
+      "portion": "1 cup",
+      "tact": {
+        "version": 2,
+        "taste": {
+          "values": [
+            "Neutral"
+          ],
+          "weights": {
+            "Neutral": {
+              "importance": 3,
+              "intensity": 1
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "aroma": {
+          "values": [
+            "No aroma"
+          ],
+          "weights": {
+            "No aroma": {
+              "importance": 3,
+              "intensity": 1
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "color": {
+          "values": [
+            "White/Cream"
+          ],
+          "weights": {
+            "White/Cream": {
+              "importance": 3,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "texture": {
+          "values": [
+            "Soft",
+            "Tender",
+            "Chewy"
+          ],
+          "weights": {
+            "Soft": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Tender": {
+              "importance": 2,
+              "intensity": 2
+            },
+            "Chewy": {
+              "importance": 1,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        }
+      }
+    },
+    {
+      "menu": "AMZ: Pho",
+      "mrn": "10963.1",
+      "portion": "1/2 cup",
+      "tact": {
+        "version": 2,
+        "taste": {
+          "values": [
+            "Umami",
+            "Salty"
+          ],
+          "weights": {
+            "Umami": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Salty": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "aroma": {
+          "values": [],
+          "weights": {},
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "color": {
+          "values": [
+            "Green",
+            "White/Cream"
+          ],
+          "weights": {
+            "Green": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "White/Cream": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "texture": {
+          "values": [
+            "Juicy",
+            "Tender",
+            "Crisp/Crunchy"
+          ],
+          "weights": {
+            "Juicy": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Tender": {
+              "importance": 2,
+              "intensity": 2
+            },
+            "Crisp/Crunchy": {
+              "importance": 1,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        }
+      }
+    },
+    {
+      "menu": "AMZ: Pho",
+      "mrn": "176645.16",
+      "portion": "1 serving(s)",
+      "tact": {
+        "version": 2,
+        "taste": {
+          "values": [],
+          "weights": {},
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "aroma": {
+          "values": [
+            "Warm Spice",
+            "Toasted"
+          ],
+          "weights": {
+            "Warm Spice": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Toasted": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "color": {
+          "values": [],
+          "weights": {},
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "texture": {
+          "values": [],
+          "weights": {},
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        }
+      }
+    },
+    {
+      "menu": "AMZ: Pho",
+      "mrn": "176645.3",
+      "portion": "1 bowl",
+      "tact": {
+        "version": 2,
+        "taste": {
+          "values": [
+            "Umami",
+            "Salty"
+          ],
+          "weights": {
+            "Umami": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Salty": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "aroma": {
+          "values": [
+            "Herbal",
+            "Floral",
+            "Meaty"
+          ],
+          "weights": {
+            "Herbal": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Floral": {
+              "importance": 2,
+              "intensity": 2
+            },
+            "Meaty": {
+              "importance": 1,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "color": {
+          "values": [
+            "Muted"
+          ],
+          "weights": {
+            "Muted": {
+              "importance": 3,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "texture": {
+          "values": [
+            "Brothy",
+            "Tender",
+            "Firm"
+          ],
+          "weights": {
+            "Brothy": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Tender": {
+              "importance": 2,
+              "intensity": 2
+            },
+            "Firm": {
+              "importance": 1,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        }
+      }
+    },
+    {
+      "menu": "AMZ: Pho",
+      "mrn": "176645.10",
+      "portion": "3 ounce",
+      "tact": {
+        "version": 2,
+        "taste": {
+          "values": [
+            "Umami",
+            "Salty"
+          ],
+          "weights": {
+            "Umami": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Salty": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "aroma": {
+          "values": [
+            "Meaty",
+            "Roasted"
+          ],
+          "weights": {
+            "Meaty": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Roasted": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "color": {
+          "values": [
+            "Brown"
+          ],
+          "weights": {
+            "Brown": {
+              "importance": 3,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "texture": {
+          "values": [
+            "Tender",
+            "Juicy"
+          ],
+          "weights": {
+            "Tender": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Juicy": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        }
+      }
+    },
+    {
+      "menu": "AMZ: Pho",
+      "mrn": "176645.7",
+      "portion": "3 each",
+      "tact": {
+        "version": 2,
+        "taste": {
+          "values": [
+            "Umami",
+            "Salty"
+          ],
+          "weights": {
+            "Umami": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Salty": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "aroma": {
+          "values": [
+            "Meaty"
+          ],
+          "weights": {
+            "Meaty": {
+              "importance": 3,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "color": {
+          "values": [
+            "Brown"
+          ],
+          "weights": {
+            "Brown": {
+              "importance": 3,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "texture": {
+          "values": [
+            "Firm",
+            "Chewy",
+            "Juicy"
+          ],
+          "weights": {
+            "Firm": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Chewy": {
+              "importance": 2,
+              "intensity": 2
+            },
+            "Juicy": {
+              "importance": 1,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        }
+      }
+    },
+    {
+      "menu": "AMZ: Pho",
+      "mrn": "176645.2",
+      "portion": "1 serving(s)",
+      "tact": {
+        "version": 2,
+        "taste": {
+          "values": [
+            "Umami",
+            "Salty"
+          ],
+          "weights": {
+            "Umami": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Salty": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "aroma": {
+          "values": [
+            "Herbal",
+            "Floral",
+            "Meaty"
+          ],
+          "weights": {
+            "Herbal": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Floral": {
+              "importance": 2,
+              "intensity": 2
+            },
+            "Meaty": {
+              "importance": 1,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "color": {
+          "values": [
+            "Muted"
+          ],
+          "weights": {
+            "Muted": {
+              "importance": 3,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "texture": {
+          "values": [
+            "Brothy",
+            "Tender"
+          ],
+          "weights": {
+            "Brothy": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Tender": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        }
+      }
+    },
+    {
+      "menu": "AMZ: Pho",
+      "mrn": "176645.8",
+      "portion": "1 serving(s)",
+      "tact": {
+        "version": 2,
+        "taste": {
+          "values": [
+            "Umami",
+            "Salty"
+          ],
+          "weights": {
+            "Umami": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Salty": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "aroma": {
+          "values": [
+            "Herbal",
+            "Floral",
+            "Meaty"
+          ],
+          "weights": {
+            "Herbal": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Floral": {
+              "importance": 2,
+              "intensity": 2
+            },
+            "Meaty": {
+              "importance": 1,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "color": {
+          "values": [
+            "Muted"
+          ],
+          "weights": {
+            "Muted": {
+              "importance": 3,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "texture": {
+          "values": [
+            "Brothy",
+            "Chewy"
+          ],
+          "weights": {
+            "Brothy": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Chewy": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        }
+      }
+    },
+    {
+      "menu": "AMZ: Pho",
+      "mrn": "18020",
+      "portion": "1 serving(s)",
+      "tact": {
+        "version": 2,
+        "taste": {
+          "values": [
+            "Umami",
+            "Salty"
+          ],
+          "weights": {
+            "Umami": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Salty": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "aroma": {
+          "values": [
+            "Smoky",
+            "Meaty"
+          ],
+          "weights": {
+            "Smoky": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Meaty": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "color": {
+          "values": [
+            "Brown"
+          ],
+          "weights": {
+            "Brown": {
+              "importance": 3,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "texture": {
+          "values": [
+            "Chewy",
+            "Juicy"
+          ],
+          "weights": {
+            "Chewy": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Juicy": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        }
+      }
+    },
+    {
+      "menu": "AMZ: Pho",
+      "mrn": "176645.9",
+      "portion": "1 bowl",
+      "tact": {
+        "version": 2,
+        "taste": {
+          "values": [
+            "Umami",
+            "Salty"
+          ],
+          "weights": {
+            "Umami": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Salty": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "aroma": {
+          "values": [
+            "Herbal",
+            "Floral",
+            "Earthy"
+          ],
+          "weights": {
+            "Herbal": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Floral": {
+              "importance": 2,
+              "intensity": 2
+            },
+            "Earthy": {
+              "importance": 1,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "color": {
+          "values": [
+            "Muted"
+          ],
+          "weights": {
+            "Muted": {
+              "importance": 3,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "texture": {
+          "values": [
+            "Brothy",
+            "Tender"
+          ],
+          "weights": {
+            "Brothy": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Tender": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        }
+      }
+    },
+    {
+      "menu": "AMZ: Pho",
+      "mrn": "176645.69",
+      "portion": "10 floz",
+      "tact": {
+        "version": 2,
+        "taste": {
+          "values": [
+            "Umami"
+          ],
+          "weights": {
+            "Umami": {
+              "importance": 3,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "aroma": {
+          "values": [
+            "Herbal",
+            "Citrus"
+          ],
+          "weights": {
+            "Herbal": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Citrus": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "color": {
+          "values": [
+            "Muted"
+          ],
+          "weights": {
+            "Muted": {
+              "importance": 3,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "texture": {
+          "values": [
+            "Brothy"
+          ],
+          "weights": {
+            "Brothy": {
+              "importance": 3,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        }
+      }
+    },
+    {
+      "menu": "AMZ: Pho",
+      "mrn": "176645.15",
+      "portion": "1/2 cup",
+      "tact": {
+        "version": 2,
+        "taste": {
+          "values": [
+            "Umami",
+            "Salty"
+          ],
+          "weights": {
+            "Umami": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Salty": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "aroma": {
+          "values": [
+            "Earthy",
+            "Roasted"
+          ],
+          "weights": {
+            "Earthy": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Roasted": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "color": {
+          "values": [
+            "Brown"
+          ],
+          "weights": {
+            "Brown": {
+              "importance": 3,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "texture": {
+          "values": [
+            "Tender",
+            "Chewy"
+          ],
+          "weights": {
+            "Tender": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Chewy": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        }
+      }
+    },
+    {
+      "menu": "AMZ: Pho",
+      "mrn": "176645.5",
+      "portion": "1 bowl",
+      "tact": {
+        "version": 2,
+        "taste": {
+          "values": [
+            "Umami",
+            "Spicy"
+          ],
+          "weights": {
+            "Umami": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Spicy": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "aroma": {
+          "values": [
+            "Herbal",
+            "Floral"
+          ],
+          "weights": {
+            "Herbal": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Floral": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "color": {
+          "values": [
+            "Bright"
+          ],
+          "weights": {
+            "Bright": {
+              "importance": 3,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "texture": {
+          "values": [
+            "Brothy",
+            "Tender"
+          ],
+          "weights": {
+            "Brothy": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Tender": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        }
+      }
+    },
+    {
+      "menu": "AMZ: Pho",
+      "mrn": "176645.11",
+      "portion": "8 each",
+      "tact": {
+        "version": 2,
+        "taste": {
+          "values": [
+            "Umami",
+            "Spicy"
+          ],
+          "weights": {
+            "Umami": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Spicy": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "aroma": {
+          "values": [
+            "Herbal",
+            "Roasted"
+          ],
+          "weights": {
+            "Herbal": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Roasted": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "color": {
+          "values": [
+            "Orange",
+            "Red"
+          ],
+          "weights": {
+            "Orange": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Red": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        },
+        "texture": {
+          "values": [
+            "Tender",
+            "Firm"
+          ],
+          "weights": {
+            "Tender": {
+              "importance": 3,
+              "intensity": 2
+            },
+            "Firm": {
+              "importance": 2,
+              "intensity": 2
+            }
+          },
+          "status": "Reviewed",
+          "reviewer": "Tyler",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Approved culinary audit; hot service planning"
+        }
+      }
+    },
+    {
+      "menu": "AMZ: Pho",
+      "mrn": "63607",
+      "portion": "1 tbsp",
+      "tact": {
+        "version": 2,
+        "taste": {
+          "values": [
+            "Spicy"
+          ],
+          "weights": {
+            "Spicy": {
+              "importance": 3,
+              "intensity": 3
+            }
+          },
+          "status": "Planning",
+          "reviewer": "Chief",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Demo planning profile for sliced jalapeno; not part of the approved recipe audit"
+        },
+        "aroma": {
+          "values": [],
+          "weights": {},
+          "status": "Planning",
+          "reviewer": "Chief",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Demo planning profile for sliced jalapeno; not part of the approved recipe audit"
+        },
+        "color": {
+          "values": [
+            "Green"
+          ],
+          "weights": {
+            "Green": {
+              "importance": 3,
+              "intensity": 2
+            }
+          },
+          "status": "Planning",
+          "reviewer": "Chief",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Demo planning profile for sliced jalapeno; not part of the approved recipe audit"
+        },
+        "texture": {
+          "values": [
+            "Crisp/Crunchy"
+          ],
+          "weights": {
+            "Crisp/Crunchy": {
+              "importance": 3,
+              "intensity": 2
+            }
+          },
+          "status": "Planning",
+          "reviewer": "Chief",
+          "reviewedAt": "2026-12-01",
+          "evidence": [],
+          "basis": "Demo planning profile for sliced jalapeno; not part of the approved recipe audit"
+        }
+      }
+    }
+  ]
+}

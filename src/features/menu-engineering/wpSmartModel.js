@@ -116,7 +116,7 @@ export function suggestSpread(foods,entries,capacity) {
  return {entries:chosen,messages};
 }
 export function applySwap(entries,fromKey,to) {
- return entries.map(e=>e.key===fromKey&&!e.locked?{...e,key:to.key,name:to.name,mrn:to.mrn,menus:to.menus,fillLb:'',useReference:false,placement:profileFor(to).placements.length===1?profileFor(to).placements[0]:'',placementConfirmed:false}:e);
+ return entries.map(e=>e.key===fromKey&&!e.locked?{...e,key:to.key,sourceFood:to,name:to.name,mrn:to.mrn,menus:to.menus,fillLb:'',useReference:false,demoLbPerPan:undefined,demoCostPerLb:undefined,placement:profileFor(to).placements.length===1?profileFor(to).placements[0]:'',placementConfirmed:false}:e);
 }
 export function suggestSwaps(entries,foods,options) {
  const catalog=options.catalog||foods;

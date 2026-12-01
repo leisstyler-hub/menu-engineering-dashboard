@@ -17,10 +17,10 @@ for(const width of [390,1440])test(`new menu arrival receives TACT display and e
  await page.getByRole('group',{name:'Menu selection'}).getByRole('checkbox',{name:'AMZ: Andes',exact:true}).check();
  await page.getByRole('region',{name:'W&P qualifying portfolio'}).getByRole('button',{name:`Select ${item}`,exact:true}).click();
  const station=page.getByRole('complementary',{name:'Station build'});
- await expect(station).toContainText('Taste: Sour/Acidic, Umami (Proposed)');
- await expect(station).toContainText('Aroma: Citrus, Smoky (Proposed)');
- await expect(station).toContainText('Color: Red (Proposed)');
- await expect(station).toContainText('Texture: Crisp/Crunchy (Proposed)');
+ const wheel=page.getByRole('region',{name:'Live TACT wheel'});
+ await expect(station).not.toContainText('Taste:');
+ await expect(wheel.getByText('Sour/Acidic',{exact:true})).toBeVisible();
+ await expect(wheel.getByText('Crisp/Crunchy',{exact:true})).toBeVisible();
  const download=page.waitForEvent('download');await station.getByRole('button',{name:'Export station selections'}).click();
  const book=XLSX.read(await readFile(await(await download).path()));
  const exported=XLSX.utils.sheet_to_json(book.Sheets['Station selections'])[0];

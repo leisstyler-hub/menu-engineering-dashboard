@@ -1,0 +1,248 @@
+{
+  "ok": true,
+  "source": "supabase-recipe-items",
+  "rows": [
+    {
+      "menu": "AMZ: Andes",
+      "item": "Aji Amarillo Dipping Sauce",
+      "mrn": "122252",
+      "portion": "1 floz",
+      "portionOz": 1.141,
+      "trueCost": 0.3879,
+      "dietTags": "Vegetarian"
+    },
+    {
+      "menu": "AMZ: Andes",
+      "item": "Aji De Gallina",
+      "mrn": "122251",
+      "portion": "8 ounce",
+      "portionOz": 8.007,
+      "trueCost": 2.4679,
+      "dietTags": ""
+    },
+    {
+      "menu": "AMZ: Andes",
+      "item": "Arroz Chaufa",
+      "mrn": "122256",
+      "portion": "1 cup",
+      "portionOz": 6.6,
+      "trueCost": 0.7706,
+      "dietTags": "Vegetarian"
+    },
+    {
+      "menu": "AMZ: Andes",
+      "item": "Chicharron De Langostino",
+      "mrn": "122254",
+      "portion": "5 ounce",
+      "portionOz": 5,
+      "trueCost": 1.6307,
+      "dietTags": ""
+    },
+    {
+      "menu": "AMZ: Andes",
+      "item": "Cooked Quinoa",
+      "mrn": "73825.2",
+      "portion": "1 cup",
+      "portionOz": 4.961,
+      "trueCost": 0.9797,
+      "dietTags": "Vegan, Vegetarian"
+    },
+    {
+      "menu": "AMZ: Andes",
+      "item": "French Fries",
+      "mrn": "8414.96",
+      "portion": "4 ounce",
+      "portionOz": 4,
+      "trueCost": 0.4451,
+      "dietTags": "Compass Fit Side"
+    },
+    {
+      "menu": "AMZ: Andes",
+      "item": "Fried Plantains",
+      "mrn": "103294",
+      "portion": "1/2 cup",
+      "portionOz": 4.186,
+      "trueCost": 0.545,
+      "dietTags": ""
+    },
+    {
+      "menu": "AMZ: Andes",
+      "item": "Horchata Almond Pudding",
+      "mrn": "122265",
+      "portion": "1 each",
+      "portionOz": 8.494,
+      "trueCost": 0.6614,
+      "dietTags": "Vegetarian"
+    },
+    {
+      "menu": "AMZ: Andes",
+      "item": "Huacatay Dipping Sauce",
+      "mrn": "122255",
+      "portion": "1 floz",
+      "portionOz": 1.065,
+      "trueCost": 0.4451,
+      "dietTags": "Vegetarian"
+    },
+    {
+      "menu": "AMZ: Andes",
+      "item": "Jasmine Rice",
+      "mrn": "5354.11",
+      "portion": "1 cup",
+      "portionOz": 6.531,
+      "trueCost": 0.3182,
+      "dietTags": "Vegan, Vegetarian"
+    },
+    {
+      "menu": "AMZ: Andes",
+      "item": "Lomo Saltado",
+      "mrn": "122258",
+      "portion": "8 ounce",
+      "portionOz": 8.041,
+      "trueCost": 2.9578,
+      "dietTags": "Compass Fit Entr\u00e9e,Compass Fit Full Meal with Protein,Compass Fit Full Meal with Vegetable"
+    },
+    {
+      "menu": "AMZ: Andes",
+      "item": "Peruvian Grilled Asparagus",
+      "mrn": "122257",
+      "portion": "4 ounce",
+      "portionOz": 4,
+      "trueCost": 1.9812,
+      "dietTags": "Vegetarian, Compass Fit Side"
+    },
+    {
+      "menu": "AMZ: Andes",
+      "item": "Peruvian Roasted Potatoes",
+      "mrn": "122259",
+      "portion": "4 ounce",
+      "portionOz": 4,
+      "trueCost": 0.2902,
+      "dietTags": "Vegan, Vegetarian"
+    },
+    {
+      "menu": "AMZ: Andes",
+      "item": "Peruvian Stewed Tofu",
+      "mrn": "122251.4",
+      "portion": "8 ounce",
+      "portionOz": 8.467,
+      "trueCost": 1.585,
+      "dietTags": "Vegetarian"
+    },
+    {
+      "menu": "AMZ: Andes",
+      "item": "Pollo A La Brasa",
+      "mrn": "122260",
+      "portion": "1 piece",
+      "portionOz": 7.089,
+      "trueCost": 1.8148,
+      "dietTags": "Compass Fit Entr\u00e9e"
+    },
+    {
+      "menu": "AMZ: Andes",
+      "item": "Salsa Criolla",
+      "mrn": "122262",
+      "portion": "4 ounce",
+      "portionOz": 4,
+      "trueCost": 0.7114,
+      "dietTags": "Vegan, Vegetarian"
+    },
+    {
+      "menu": "AMZ: Andes",
+      "item": "Solterito",
+      "mrn": "122263",
+      "portion": "4 ounce",
+      "portionOz": 4,
+      "trueCost": 0.6438,
+      "dietTags": "Vegetarian"
+    },
+    {
+      "menu": "AMZ: Andes",
+      "item": "Spicy Rocoto Dipping Sauce",
+      "mrn": "122261",
+      "portion": "1 floz",
+      "portionOz": 1.039,
+      "trueCost": 0.2309,
+      "dietTags": "Vegetarian"
+    },
+    {
+      "menu": "AMZ: Andes",
+      "item": "Yucca Fries",
+      "mrn": "51228.1",
+      "portion": "4 ounce",
+      "portionOz": 4,
+      "trueCost": 0.5637,
+      "dietTags": "Compass Fit Side"
+    },
+    {
+      "menu": "AMZ: Pho",
+      "item": "Beef And Meatball Pho",
+      "mrn": "176645.3",
+      "portion": "1 bowl",
+      "portionOz": 23.716,
+      "trueCost": 6.4574,
+      "dietTags": ""
+    },
+    {
+      "menu": "AMZ: Pho",
+      "item": "Beef Pho",
+      "mrn": "176645.2",
+      "portion": "1 serving(s)",
+      "portionOz": 21.829,
+      "trueCost": 5.8469,
+      "dietTags": ""
+    },
+    {
+      "menu": "AMZ: Pho",
+      "item": "Chicken Pho",
+      "mrn": "176645.8",
+      "portion": "1 serving(s)",
+      "portionOz": 22.829,
+      "trueCost": 5.3643,
+      "dietTags": ""
+    },
+    {
+      "menu": "AMZ: Pho",
+      "item": "Mushroom Lemongrass Coconut Pho",
+      "mrn": "176645.9",
+      "portion": "1 bowl",
+      "portionOz": 28.835,
+      "trueCost": 4.6311,
+      "dietTags": "Vegetarian"
+    },
+    {
+      "menu": "AMZ: Pho",
+      "item": "Sliced Jalapeno Pepper",
+      "mrn": "63607",
+      "portion": "1 tbsp",
+      "portionOz": 0.198,
+      "trueCost": 0.0343,
+      "dietTags": "Vegan, Vegetarian, Compass Fit Side"
+    },
+    {
+      "menu": "AMZ: Pho",
+      "item": "Spicy Shrimp Pho",
+      "mrn": "176645.5",
+      "portion": "1 bowl",
+      "portionOz": 22.68,
+      "trueCost": 5.2926,
+      "dietTags": ""
+    },
+    {
+      "menu": "AMZ: Pho",
+      "item": "Tofu Mushroom Pho",
+      "mrn": "176645.6",
+      "portion": "1 serving(s)",
+      "portionOz": 24.519,
+      "trueCost": null,
+      "dietTags": "Vegan, Vegetarian"
+    },
+    {
+      "menu": "AMZ: Cypress",
+      "item": "Different tofu portion",
+      "mrn": "122251.4",
+      "portion": "4 ounce",
+      "portionOz": 4,
+      "trueCost": 2
+    }
+  ]
+}
