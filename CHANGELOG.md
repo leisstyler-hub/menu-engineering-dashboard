@@ -1,5 +1,7 @@
 ## 2026-12-01
 
+- [Dec 1, 8:39 AM] Show item Centric ID status beneath FIXY and retain full identifiers on hover.
+
 - [Dec 1, 8:16 AM] Restore saving for large SSMT workspaces with compressed requests while preserving menus, pricing and history.
 
 ## 2026-11-30

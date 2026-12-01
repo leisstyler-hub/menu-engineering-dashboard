@@ -1,4 +1,4 @@
-﻿import {test,expect} from "@playwright/test";
+import {test,expect} from "@playwright/test";
 import XLSX from "xlsx";
 for (const width of [1440,390]) test(`Centric IDs preview, apply, isolated save/reload and numeric export at ${width}px`,async({page},testInfo)=>{
  await page.setViewportSize({width,height:900});
@@ -29,6 +29,11 @@ for (const width of [1440,390]) test(`Centric IDs preview, apply, isolated save/
  await page.screenshot({path:testInfo.outputPath("centric-preview.png"),fullPage:true});
  await page.getByRole("button",{name:"Apply matched IDs",exact:true}).click();
  await expect(page.getByText("✓ Centric ID",{exact:true}).first()).toBeVisible();
+ const fixyCell=page.getByRole("textbox",{name:"Fixy for BURGER",exact:true}).locator("..");
+ const itemBadge=fixyCell.getByText("✓ Centric ID",{exact:true});
+ await expect(itemBadge).toBeVisible();
+ await itemBadge.hover();
+ await expect(itemBadge).toHaveAttribute("title","Centric ID: item\nPOS ID: 000123\nUnique ID: 0");
  await page.getByRole("button",{name:"Save SSMT workspace",exact:true}).click();
  await expect.poll(()=>saves.some(w=>w.menus[0].centricLink)).toBe(true);
  await open();await expect(page.getByText("✓ Centric ID",{exact:true}).first()).toBeVisible();

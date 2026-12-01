@@ -2810,6 +2810,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
                               readOnly={Boolean(item.lockedForCentric)}
                               className={`w-full rounded-md border border-slate-300 px-2 py-1 text-xs font-bold outline-none focus:border-emerald-500 ${item.lockedForCentric ? "cursor-copy bg-emerald-50 text-slate-950" : "bg-white"}`}
                             />
+                            <CentricIdBadge menu={selectedMenu} type="Items" localId={item.id} />
                           </td>
                           <td className={builderCellClass}>
                             <input
@@ -2830,7 +2831,6 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
                               readOnly={Boolean(item.lockedForCentric)}
                               className={`h-14 w-full resize-y rounded-md border border-slate-300 px-2 py-1 text-xs font-semibold leading-4 outline-none focus:border-emerald-500 ${item.lockedForCentric ? "cursor-copy bg-emerald-50 text-slate-950" : "bg-white"}`}
                             />
-                            <CentricIdBadge menu={selectedMenu} type="Items" localId={item.id} />
                             {!noExperienceReviewNeeded(item, menus, selectedMenu.id) && <span className="text-xs font-bold text-amber-800">Needs review</span>}
                           </td>
                           <td className={builderCellClass}>
