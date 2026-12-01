@@ -2,6 +2,7 @@
 
 - [Nov 30, 5:49 PM] Set Gemini, Eclipse and Odyssey to fixed weekday Global plates with business-day-prior delivery labels; use Lamb Mushroom Kofta Gyro in Cypress.
 - [Nov 30, 5:49 PM] Hide Atlas Fresh Five, set Nashville sauce to 1.5 tbsp per sandwich and retain six weeks of Commissary history with daily scoped cleanup.
+- [Nov 30, 6:13 PM] Publish fixed Leo Global plates, shared metadata version 45 and the scoped six-week Commissary cleanup.
 - [Nov 30, 6:56 AM] Import Centric IDs with a match preview and show ID coverage on menu items and modifiers.
 - [Nov 30, 6:56 AM] Export Centric IDs and relationships with reference workbook formatting and numeric prices.
 
