@@ -205,7 +205,7 @@ test("Commissary Ordering Tool autosaves separate delivery quantities without a 
   const prepListFile = await bomDownload;
   expect(prepListFile.suggestedFilename()).toMatch(/Cricket Commissary Prep List.*\.xlsx/);
   const bomWorkbook = XLSX.readFile(await prepListFile.path(), { cellStyles: true });
-  expect(bomWorkbook.SheetNames).toEqual(["Friday Prep List", "Monday Prep List", "Wednesday Prep List", "Thursday Prep List", "Friday Delivery Map", "Monday Delivery Map", "Wednesday Delivery Map", "Thursday Delivery Map", "Power Automate"]);
+  expect(bomWorkbook.SheetNames).toEqual(["Friday Prep List", "Monday Prep List", "Wednesday Prep List", "Friday Delivery Map", "Monday Delivery Map", "Wednesday Delivery Map", "Power Automate"]);
   expect(bomWorkbook.Sheets["Monday Prep List"].A1.s.fgColor.rgb).toBe("17365D");
   const prepRows = XLSX.utils.sheet_to_json(bomWorkbook.Sheets["Monday Prep List"], { header: 1, defval: "" });
   expect(prepRows[2].slice(0, 3)).toEqual(["Ingredient / item", "Total quantity", "Order unit"]);
@@ -515,6 +515,7 @@ test("each cafe sees only its assigned commissary stations", async ({ page }) =>
   await expect(page.getByTestId("commissary-grill-order")).toBeVisible();
   await expect(page.getByTestId("commissary-grill-core")).toBeVisible();
   await expect(page.getByTestId("commissary-global-order")).toHaveCount(0);
+  await expect(page.getByTestId("fresh-five-order")).toHaveCount(0);
   await expect(page.getByText("Salad bar", { exact: true })).toBeHidden();
   await page.getByLabel("Service week").selectOption("2026-11-09");
   await expect(page.getByTestId("commissary-grill-core")).toBeVisible();
@@ -530,7 +531,7 @@ test("each cafe sees only its assigned commissary stations", async ({ page }) =>
   expectNoUnexpectedPageErrors(pageErrors);
 });
 
-test("Only Gemini, Eclipse and Odyssey keep weekend Global while selectable sites continue Friday menus on Monday", async ({ page }) => {
+test("Gemini, Eclipse and Odyssey use fixed weekday plates while selectable sites continue Friday menus on Monday", async ({ page }) => {
   const pageErrors = collectUnexpectedPageErrors(page);
   await page.clock.install({ time: new Date("2026-11-10T20:00:00Z") });
   const writes = await mockOrders(page);
@@ -542,33 +543,33 @@ test("Only Gemini, Eclipse and Odyssey keep weekend Global while selectable site
   await expect(page.getByTestId("commissary-daily-global-order").getByText("Monday 12/7 service", { exact: true }).first()).toBeVisible();
   await expect(page.getByTestId("commissary-daily-global-order").getByText("Delivery Thursday 12/10", { exact: true }).first()).toBeVisible();
   await expect(page.getByTestId("commissary-daily-global-order").getByText("Friday 12/11 service", { exact: true }).first()).toBeVisible();
-  await expect(page.getByTestId("commissary-daily-global-order").getByText("Delivery Friday 12/11", { exact: true }).first()).toBeVisible();
-  await expect(page.getByTestId("commissary-daily-global-order").getByText("Saturday 12/12 service", { exact: true }).first()).toBeVisible();
-  await expect(page.getByTestId("commissary-daily-global-order").getByText("Sunday 12/13 service", { exact: true }).first()).toBeVisible();
-  await expect(page.getByText(/Two-day block:/)).toHaveCount(0);
+  await expect(page.getByTestId("commissary-daily-global-order").getByText("Delivery Tuesday 12/8", { exact: true }).first()).toBeVisible();
+  await expect(page.getByTestId("commissary-daily-global-order").getByText("Wednesday 12/9 service", { exact: true }).first()).toBeVisible();
+  await expect(page.getByTestId("commissary-daily-global-order").getByText(/Saturday|Sunday/)).toHaveCount(0);
   await expect(page.getByTestId("commissary-global-order")).toHaveCount(0);
-  await expect(page.getByTestId("commissary-daily-global-order").getByText("Comes with:")).toHaveCount(14);
+  await expect(page.getByTestId("commissary-daily-global-order").getByText("Comes with:")).toHaveCount(10);
   await expect(page.getByLabel("Monday lunch animal plate quantity").locator("xpath=ancestor::div[contains(@class,'rounded-lg')][1]")).toContainText("Jasmine Rice");
   await expect(page.getByLabel("Monday lunch animal plate quantity").locator("xpath=ancestor::div[contains(@class,'rounded-lg')][1]")).toContainText("Teriyaki Sauce");
   const weeklyOrderBox = await page.getByRole("heading", { name: "Week 12/7–12/11 order" }).boundingBox();
   const dailyGlobalBox = await page.getByTestId("commissary-daily-global-order").boundingBox();
   expect(weeklyOrderBox.y).toBeLessThan(dailyGlobalBox.y);
   await expect(page.getByText("House of Teriyaki", { exact: true }).first()).toBeVisible();
-  await expect(page.getByText("Porto", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Taco Total", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Smokehouse BBQ", { exact: true }).first()).toBeVisible();
   await expect(page.getByText("Cypress", { exact: true }).first()).toBeVisible();
-  await expect(page.getByText("Bibimbowl", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Roam BBQ", { exact: true }).first()).toBeVisible();
   await page.getByLabel("Monday lunch animal plate quantity").fill("12");
   await page.getByLabel("Monday dinner animal plate quantity").fill("7");
   await expect.poll(() => writes.length).toBeGreaterThan(0);
   const record = writes.at(-1).records[0];
-  expect(record.dailyGlobal.cycleWeek).toBe(1);
+  expect(record.dailyGlobal.cycleWeek).toBe(2);
   expect(record.dailyGlobal.quantities.monday).toEqual({ lunch: { animal: 12, vegetarian: 0 }, dinner: { animal: 7, vegetarian: 0 } });
   expect(record.global.menu).toBe("");
   await page.getByLabel("Your cafe").selectOption("Eclipse");
   await expect(page.getByTestId("commissary-daily-global-order")).toBeVisible();
   await expect(page.getByTestId("commissary-deli-order")).toBeVisible();
   await expect(page.getByText("House of Teriyaki", { exact: true }).first()).toBeVisible();
-  await expect(page.getByText("Porto", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Smokehouse BBQ", { exact: true }).first()).toBeVisible();
   await page.getByLabel("Your cafe").selectOption("Sonic");
   await expect(page.getByTestId("commissary-two-day-global-builder")).toBeVisible();
   await expect(page.getByTestId("daily-global-block-pair-3")).toHaveCount(0);

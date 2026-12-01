@@ -4,6 +4,7 @@
     { "path": "/api/cafe-tasting/email-ready-queue", "schedule": "0 20 * * 1-5" },
     { "path": "/api/cafe-tasting/email-ready-queue", "schedule": "0 21 * * 1-5" },
     { "path": "/api/cafe-tasting/email-ready-queue", "schedule": "0 0 * * 2-6" },
-    { "path": "/api/cafe-tasting/email-ready-queue", "schedule": "0 1 * * 2-6" }
+    { "path": "/api/cafe-tasting/email-ready-queue", "schedule": "0 1 * * 2-6" },
+    { "path": "/api/commissary/retention-cleanup", "schedule": "0 9 * * *" }
   ]
 }

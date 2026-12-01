@@ -140,9 +140,11 @@ function rollupPackoutLines(lines = [], delivery) {
 export function buildPackoutPacket(records = [], weekStart, metadata = DEFAULT_COMMISSARY_METADATA, options = {}) {
   const selectedCafe = options.selectedCafe || "";
   const cafes = [...new Set(records.map(({ cafe }) => cafe).filter(Boolean))].sort();
-  const deliveries = weekStart >= "2026-12-07"
-    ? [...metadata.deliveries, { key: "thursday", day: "Thursday", detail: "Friday service" }]
-    : metadata.deliveries;
+  const deliveries = [
+    ...metadata.deliveries,
+    ...(records.some((record) => packoutSourceLines(record, "tuesday").length) ? [{ key: "tuesday", day: "Tuesday", detail: "Wednesday service" }] : []),
+    ...(records.some((record) => packoutSourceLines(record, "thursday").length) ? [{ key: "thursday", day: "Thursday", detail: "Friday service" }] : []),
+  ];
   const pages = cafes.flatMap((cafe) => {
     const record = records.find((candidate) => candidate.cafe === cafe && candidate.weekStart === weekStart);
     if (!record) return [];
@@ -329,4 +331,4 @@ export function downloadPackoutPdf(bytes, weekStart) {
   setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
-export const PACKOUT_DELIVERY_KEYS = Object.freeze([...DELIVERY_KEYS, "thursday"]);
+export const PACKOUT_DELIVERY_KEYS = Object.freeze([...DELIVERY_KEYS, "tuesday", "thursday"]);

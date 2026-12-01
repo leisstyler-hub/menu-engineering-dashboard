@@ -4,7 +4,7 @@ import { GRILL_LTO_PREP_ITEM_IDS, GRILL_LTO_PROGRAM } from "./grillLtoCatalog.js
 import { DELI_ORDERING_PREP_ITEM_IDS, DELI_ORDERING_PROGRAM } from "./deliCycleCatalog.js";
 import { GLOBAL_ORDERING_PREP_ITEM_IDS, GLOBAL_ORDERING_PROGRAM } from "./globalCycleCatalog.js";
 import { BREAKFAST_ORDERING_ITEM_IDS, BREAKFAST_ORDERING_PREP_ITEM_IDS, BREAKFAST_ORDERING_PROGRAM } from "./breakfastCatalog.js";
-import { DAILY_GLOBAL_ORDER_VERSION, DAILY_GLOBAL_PREP_ITEM_IDS, DAILY_GLOBAL_PROGRAM, GEMINI_DAILY_GLOBAL_PROGRAM, LEGACY_TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM, SELECTABLE_DAILY_GLOBAL_CAFES, TWO_DAY_GLOBAL_BUILDER_CAFES, TWO_DAY_GLOBAL_BUILD_SLOTS, dailyGlobalProgramForCafe } from "./dailyGlobalCatalog.js";
+import { DAILY_GLOBAL_ORDER_VERSION, DAILY_GLOBAL_PREP_ITEM_IDS, DAILY_GLOBAL_PROGRAM, GEMINI_DAILY_GLOBAL_PROGRAM, LEGACY_TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM, PRESCRIBED_DAILY_GLOBAL_CAFES, SELECTABLE_DAILY_GLOBAL_CAFES, TWO_DAY_GLOBAL_BUILDER_CAFES, TWO_DAY_GLOBAL_BUILD_SLOTS, dailyGlobalProgramForCafe } from "./dailyGlobalCatalog.js";
 import { globalPrepCupsPerUnit, globalPrepPackageRule } from "./globalPrepDisplayPolicy.js";
 import { COMMISSARY_STATIONS, cafeRoutesToHub, isCafeStationEnabled } from "./commissaryRouting.js";
 import { filterCommissaryComponents, filterGrillCommissaryComponents, isExcludedLoosePrepItem, isGlobalInUnitRiceComponent, prepareCommissaryComponents, prepareGlobalCommissaryComponents, prepareGlobalTransferComponents } from "./commissaryPrepPolicy.js";
@@ -145,8 +145,8 @@ export function weekLabel(weekStart) {
   return `${formatShortDate(weekStart)}–${formatShortDate(addDays(weekStart, 4))}`;
 }
 
-const DELIVERY_DAY_OFFSETS = Object.freeze({ friday: -3, monday: 0, wednesday: 2, thursday: 3 });
-export const PREP_DELIVERY_KEYS = Object.freeze([...DELIVERY_KEYS, "thursday"]);
+const DELIVERY_DAY_OFFSETS = Object.freeze({ friday: -3, monday: 0, tuesday: 1, wednesday: 2, thursday: 3 });
+export const PREP_DELIVERY_KEYS = Object.freeze([...DELIVERY_KEYS, "tuesday", "thursday"]);
 export const DATED_DELIVERY_LABEL_EFFECTIVE_WEEK = "2026-12-07";
 
 const WEEKDAY_LABELS = Object.freeze(["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]);
@@ -169,6 +169,17 @@ export function deliveryScheduleForServiceDay(weekStart, dayIndex) {
   // Daily Global is produced one delivery ahead: Monday service arrives Friday;
   // Tuesday-Thursday arrive Monday; Friday arrives Thursday; weekends arrive Friday.
   const deliveryOffset = dayIndex === 0 ? -3 : dayIndex <= 3 ? 0 : dayIndex === 4 ? 3 : 4;
+  return {
+    deliveryDate: addDays(weekStart, deliveryOffset),
+    deliveryLabel: formatDayDate(addDays(weekStart, deliveryOffset)),
+    serviceDate: addDays(weekStart, dayIndex),
+    serviceLabel: serviceDateLabel(weekStart, [dayIndex]),
+  };
+}
+
+export function dailyGlobalDeliveryScheduleForServiceDay(weekStart, dayIndex, cafe = "") {
+  if (!PRESCRIBED_DAILY_GLOBAL_CAFES.includes(cafe)) return deliveryScheduleForServiceDay(weekStart, dayIndex);
+  const deliveryOffset = dayIndex === 0 ? -3 : dayIndex - 1;
   return {
     deliveryDate: addDays(weekStart, deliveryOffset),
     deliveryLabel: formatDayDate(addDays(weekStart, deliveryOffset)),
@@ -251,9 +262,11 @@ export function isGlobalEligibleCafe(cafe, weekStart = "") {
 }
 
 export function dailyGlobalCycleForWeek(weekStart, cafe = "") {
-  const program = String(weekStart) < "2026-12-07"
-    ? (cafe === "Gemini" || !cafe ? GEMINI_DAILY_GLOBAL_PROGRAM : LEGACY_TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM)
-    : dailyGlobalProgramForCafe(cafe);
+  const program = PRESCRIBED_DAILY_GLOBAL_CAFES.includes(cafe)
+    ? dailyGlobalProgramForCafe(cafe)
+    : String(weekStart) < "2026-12-07"
+      ? (cafe === "Gemini" || !cafe ? GEMINI_DAILY_GLOBAL_PROGRAM : LEGACY_TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM)
+      : dailyGlobalProgramForCafe(cafe);
   if (!ISO_DATE.test(String(weekStart || "")) || weekStart < program.anchorWeekStart) return null;
   const elapsedDays = Math.round((new Date(`${weekStart}T00:00:00Z`) - new Date(`${program.anchorWeekStart}T00:00:00Z`)) / 86400000);
   const cycleIndex = Math.floor(elapsedDays / 7) % program.cycleLengthWeeks;
@@ -1027,6 +1040,11 @@ export function globalTransferLinesForCafe(record = {}) {
 }
 
 const DAILY_GLOBAL_DELIVERY_BY_DAY = Object.freeze({ monday: "friday", tuesday: "monday", wednesday: "monday", thursday: "monday", friday: "thursday", saturday: "friday", sunday: "friday" });
+const LEO_DAILY_GLOBAL_DELIVERY_BY_DAY = Object.freeze({ monday: "friday", tuesday: "monday", wednesday: "tuesday", thursday: "wednesday", friday: "thursday" });
+
+export function dailyGlobalDeliveryKeyForDay(cafe = "", dayKey = "") {
+  return (PRESCRIBED_DAILY_GLOBAL_CAFES.includes(cafe) ? LEO_DAILY_GLOBAL_DELIVERY_BY_DAY : DAILY_GLOBAL_DELIVERY_BY_DAY)[dayKey] || "";
+}
 
 export function dailyGlobalOrderLinesForCafe(record = {}) {
   const cycle = dailyGlobalCycleForWeek(record.weekStart, record.cafe);
@@ -1041,7 +1059,7 @@ export function dailyGlobalOrderLinesForCafe(record = {}) {
         const item = build?.items?.[optionId];
         const option = options.get(optionId);
         if (!quantity || !item || !option) return [];
-        const delivery = DAILY_GLOBAL_DELIVERY_BY_DAY[dayDefinition.key];
+        const delivery = dailyGlobalDeliveryKeyForDay(record.cafe, dayDefinition.key);
         return [{
           id: `daily-global-build|${block.key}|${dayDefinition.key}|${optionId}`,
           optionId,
@@ -1058,6 +1076,7 @@ export function dailyGlobalOrderLinesForCafe(record = {}) {
           orderUnitCost: item.itemWasteCost,
           friday: delivery === "friday" ? quantity : 0,
           monday: delivery === "monday" ? quantity : 0,
+          tuesday: delivery === "tuesday" ? quantity : 0,
           wednesday: delivery === "wednesday" ? quantity : 0,
           thursday: delivery === "thursday" ? quantity : 0,
           total: quantity,
@@ -1069,7 +1088,7 @@ export function dailyGlobalOrderLinesForCafe(record = {}) {
     const quantity = wholeQuantity(dailyGlobal.quantities?.[dayDefinition.key]?.[meal]?.[proteinType]);
     const item = dailyGlobal.items?.[`${dayDefinition.key}|${proteinType}`];
     if (!quantity || !item) return [];
-    const delivery = DAILY_GLOBAL_DELIVERY_BY_DAY[dayDefinition.key];
+    const delivery = dailyGlobalDeliveryKeyForDay(record.cafe, dayDefinition.key);
     return [{
       id: `daily-global|${dayDefinition.key}|${meal}|${proteinType}`,
       menu: dayDefinition.menu,
@@ -1083,6 +1102,7 @@ export function dailyGlobalOrderLinesForCafe(record = {}) {
       orderUnitCost: item.itemWasteCost,
       friday: delivery === "friday" ? quantity : 0,
       monday: delivery === "monday" ? quantity : 0,
+      tuesday: delivery === "tuesday" ? quantity : 0,
       wednesday: delivery === "wednesday" ? quantity : 0,
       thursday: delivery === "thursday" ? quantity : 0,
       total: quantity,
@@ -1093,7 +1113,7 @@ export function dailyGlobalOrderLinesForCafe(record = {}) {
     const quantity = wholeQuantity(dailyGlobal.componentQuantities?.[dayDefinition.key]?.[option.id]);
     const item = dailyGlobal.componentItems?.[`${dayDefinition.key}|${option.id}`];
     if (!quantity || !item) return [];
-    const delivery = DAILY_GLOBAL_DELIVERY_BY_DAY[dayDefinition.key];
+    const delivery = dailyGlobalDeliveryKeyForDay(record.cafe, dayDefinition.key);
     return [{
       id: `daily-global-side|${dayDefinition.key}|${option.id}`,
       lineType: "component",
@@ -1110,6 +1130,7 @@ export function dailyGlobalOrderLinesForCafe(record = {}) {
       orderUnitCost: Number(item.itemWasteCost),
       friday: delivery === "friday" ? quantity : 0,
       monday: delivery === "monday" ? quantity : 0,
+      tuesday: delivery === "tuesday" ? quantity : 0,
       wednesday: delivery === "wednesday" ? quantity : 0,
       thursday: delivery === "thursday" ? quantity : 0,
       total: quantity,
@@ -1125,7 +1146,7 @@ export function dailyGlobalPrepLinesForCafe(record = {}) {
   const dayByKey = new Map(cycle.days.map((dayDefinition) => [dayDefinition.key, dayDefinition]));
   if (isTwoDayGlobalBuilderCafe(record.cafe)) {
     return dailyGlobalOrderLinesForCafe(record).flatMap((line) => {
-      const delivery = DAILY_GLOBAL_DELIVERY_BY_DAY[line.serviceDay];
+      const delivery = dailyGlobalDeliveryKeyForDay(record.cafe, line.serviceDay);
       return prepareGlobalCommissaryComponents(GLOBAL_ORDERING_PROGRAM.itemPrepComponents?.[line.optionId] || [], record.weekStart, line.optionId).map((component) => ({
         ...component,
         category: component.type === "subrecipe" ? "Daily Global sub-recipe" : component.type === "protein" ? "Daily Global protein" : "Daily Global ingredient",
@@ -1145,7 +1166,7 @@ export function dailyGlobalPrepLinesForCafe(record = {}) {
     const selectable = SELECTABLE_DAILY_GLOBAL_CAFES.includes(record.cafe);
     const protein = selectable ? { name: line.finishedDish, mrn: line.mrn } : dayDefinition?.[line.proteinType];
     if (!dayDefinition || !protein) return [];
-    const delivery = DAILY_GLOBAL_DELIVERY_BY_DAY[dayKey];
+    const delivery = dailyGlobalDeliveryKeyForDay(record.cafe, dayKey);
     const selectedComponents = new Set(record.cafe === "Everest" ? [] : dailyGlobal.componentSelections?.[dayKey] || []);
     const proteinOptionId = dailyGlobal.proteinSelections?.[dayKey]?.[line.proteinType];
     const componentOnlyOption = line.lineType === "component" ? (dayDefinition?.componentOptions || []).find(({ id }) => id === line.optionId) : null;

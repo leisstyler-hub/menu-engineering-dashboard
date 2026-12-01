@@ -101,6 +101,13 @@ const itemPrepComponents = Object.fromEntries([...componentsByRecipe].map(([reci
   recipeMrn,
   [...components.values()].sort((a, b) => a.type.localeCompare(b.type) || a.name.localeCompare(b.name)),
 ]));
+// Operations standard: one Nashville Hot Chicken Sandwich receives 1.5 tbsp
+// Nashville sauce. Keep the recipe-derived identity and costing, but use the
+// approved unit-level portion consistently in prep, packout, and transfer data.
+const nashvilleSauce = itemPrepComponents["107374.35"]?.find(({ mrn: value }) => value === "120180.3");
+if (!nashvilleSauce) throw new Error("Nashville Hot Chicken sauce MRN 120180.3 was not found in the Grill source data.");
+nashvilleSauce.quantity = 1.5;
+nashvilleSauce.unit = "tbsp";
 const recipeAnalysisByMrn = new Map((RECIPE_ANALYSIS.recipes || []).filter(({ mrn: value, cost }) => value && Number.isFinite(Number(cost))).map((recipe) => [mrn(recipe.mrn), recipe]));
 const normalizedUnit = (value) => {
   const unit = text(value).toLowerCase().replace(/s$/, "");

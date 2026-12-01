@@ -11,7 +11,7 @@ assert.equal(isApprovedOperationalMetadataRecord(record), true);
 assert.equal(resolveOperationalMetadata([record]).source, "supabase");
 assert.equal(resolveOperationalMetadata([]).source, "fallback");
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.orderItems.length, 41);
-assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 44);
+assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 45);
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.deliveryLabeling, {
   version: 2,
   effectiveWeek: "2026-12-07",
@@ -19,7 +19,7 @@ assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.deliveryLabelin
   secondaryFormat: "{service weekday and M/D or dated service range} service",
   scope: "every commissary ordering station and prep-board delivery control",
   historicalWeeks: "preserve legacy labels before effective week",
-  dailyGlobalCadence: { mondayService: "prior-friday", tuesdayThroughThursdayService: "monday", fridayService: "thursday", saturdayAndSundayService: "friday" },
+  dailyGlobalCadence: { mondayService: "prior-friday", tuesdayService: "monday", wednesdayService: "tuesday", thursdayService: "wednesday", fridayService: "thursday" },
 });
 assert.equal(DEFAULT_OPERATIONAL_METADATA.sharedMenuSource.version, "menuworks-authoritative-2026-11-25");
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.sharedMenuSource.menus.map(({ rows }) => rows), [165, 57, 70]);
@@ -66,7 +66,7 @@ assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.deliProgram.eli
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepHubs.map(({ key }) => key), ["Cricket", "Sonic", "Blueshift"]);
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepAccess, { hubSitesOnly: true, selectedCafeBindsHub: true, allowedSites: ["Cricket", "Sonic", "Blueshift"] });
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.stationAccess.Grace, ["global", "dailyGlobal", "grill", "deli"]);
-assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.hiddenStationAccess, { Gemini: ["saladBar"], Eclipse: ["saladBar"], Odyssey: ["saladBar"] });
+assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.hiddenStationAccess, { Gemini: ["saladBar"], Eclipse: ["saladBar"], Odyssey: ["saladBar"], Atlas: ["freshFive"] });
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.leoSites.hiddenSaladBar.active, false);
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.leoSites.includedHandFruit.mrn, "1638.1");
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.stationAccess.Dynamo, ["deli"]);
@@ -87,7 +87,7 @@ assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalInterface
   subrecipes: "automatic-from-recipe",
   deliveryQuantities: "whole-portions",
 });
-assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 44);
+assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 45);
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalProductionPolicy.version, 1);
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalProductionPolicy.rules["global|amz-porto|121026|1-piece"].outputs[0].mrn, "120715");
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalProductionPolicy.rules["global|amz-smokehouse-bbq|5365.6|5-ounce"].mode, "in-unit");
@@ -172,7 +172,7 @@ assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.hubRouting.Cric
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.hubRouting.Sonic.global, []);
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.hubRouting.Blueshift.global, ["Bingo", "Grace", "Sonic", "Blueshift", "105", "Everest", "Astra", "Doppler", "Day 1", "Nitro", "Re:Invent"]);
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.hubRouting.Blueshift.dailyGlobal, ["Gemini", "Eclipse", "Odyssey", "Sonic", "Bingo", "Grace", "Blueshift", "Astra", "Everest"]);
-assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalProgram.anchorWeekStart, "2026-11-23");
+assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalProgram.anchorWeekStart, "2026-11-30");
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalProgram.cycleLengthWeeks, 2);
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.twoTwoTwoGlobalProgram.anchorWeekStart, "2026-12-07");
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.twoTwoTwoGlobalProgram.cycleLengthWeeks, 12);
@@ -180,13 +180,16 @@ assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.twoTwoTwoGlobal
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalInterface.productionScope, "complete-commissary-hot-and-cold-plate-including-garnish-except-unit-prepared-jasmine-rice");
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalInterface.plateContentsVisibility, "shown-beneath-each-protein-option");
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalInterface.weeklyOrderPlacement, "before-all-stations");
-assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalInterface.version, 6);
+assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalInterface.version, 7);
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalInterface.twoDayBuilderCafes, ["Sonic", "Blueshift", "Grace", "Bingo"]);
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalInterface.twoDayBuilderSlots, { entrees: 3, sides: 4, sauces: 2 });
 assert.ok(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalInterface.selectableCafes.includes("Everest"));
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalInterface.everest.prescribedSides.map(({ mrn }) => mrn), ["5354.11", "17425.2"]);
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalInterface.weekdayServiceCafes, ["Sonic", "Blueshift", "Grace", "Bingo", "Astra", "Everest"]);
-assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalInterface.weekendServiceCafes, ["Gemini", "Eclipse", "Odyssey"]);
+assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalInterface.prescribedWeekdayServiceCafes, ["Gemini", "Eclipse", "Odyssey"]);
+assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalInterface.prescribedCycleAnchor, "2026-11-30");
+assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.retentionPolicy.retainedServiceWeeks, 6);
+assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.nashvilleSaucePortion, { finishedMrn: "107374.35", sauceMrn: "120180.3", quantity: 1.5, unit: "tbsp", effectiveWeek: "2026-11-30" });
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalInterface.weekdayRotationContinuity, "Friday block continues on the following Monday");
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepBoardProductionUnits, { version: 2, effectiveWeek: "2026-11-30", displayIncrementGallons: 0.25, rounding: "always-up", scope: "tabbed-production-phase", volumeRows: "vegetable-production; sauces; Salad Bar proteins", nativeWeightExceptions: "non-Salad-Bar meat and seafood production", packageAndFinishedItemPolicy: "preserve established package and whole-item units", transferReconciliation: "preserve recipe-native units and charge rounded-up production equivalent" });
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.breakfastProgram.items.length, 28);

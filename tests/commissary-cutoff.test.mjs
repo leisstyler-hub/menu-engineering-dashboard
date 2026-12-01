@@ -3,6 +3,7 @@ import { test } from "node:test";
 import { buildOrderRecord, emptyQuantities, cutoffDateForWeek, firstOpenWeek, isWeekLocked } from "../src/features/commissary-ordering/commissaryModel.js";
 
 import { commissaryWriteValidation } from "../api/storage/records.js";
+import { isExpiredCommissaryRecord, mondayForDate, retentionCutoffWeekStart } from "../api/commissary/retention-cleanup.js";
 
 test("November 2 exception closes exactly Thursday October 29 at 5 PM Pacific", () => {
   assert.equal(cutoffDateForWeek("2026-11-02"), "2026-10-29");
@@ -32,4 +33,14 @@ test("server rejects direct order writes at each effective cutoff", (t) => {
   assert.equal(commissaryWriteValidation([next], { tool: "commissaryOrders" }), "");
   t.mock.timers.setTime(new Date("2026-11-05T01:00:00Z").getTime());
   assert.match(commissaryWriteValidation([next], { tool: "commissaryOrders" }), /order is locked/i);
+});
+
+test("commissary retention keeps six service weeks and deletes only older tool records", () => {
+  const now = new Date("2026-11-30T18:00:00Z");
+  assert.equal(mondayForDate(now), "2026-11-30");
+  assert.equal(retentionCutoffWeekStart(now), "2026-10-19");
+  assert.equal(isExpiredCommissaryRecord({ record_id: "commissaryOrder|nessie|2026-10-19", record_type: "Commissary Order", record_payload: { weekStart: "2026-10-19" } }, "2026-10-19"), true);
+  assert.equal(isExpiredCommissaryRecord({ record_id: "commissaryOrder|nessie|2026-10-26", record_type: "Commissary Order", record_payload: { weekStart: "2026-10-26" } }, "2026-10-19"), false);
+  assert.equal(isExpiredCommissaryRecord({ record_id: "commissaryOrder|metadata|current", record_type: "Commissary Metadata", record_payload: { weekStart: "2026-01-01" } }, "2026-10-19"), false);
+  assert.equal(isExpiredCommissaryRecord({ record_id: "rotation|2026-10-12|North|Nessie", record_type: "Rotation Header", record_payload: { weekStart: "2026-10-12" } }, "2026-10-19"), false);
 });

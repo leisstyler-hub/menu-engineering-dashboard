@@ -1,6 +1,6 @@
 import { GLOBAL_ORDERING_PROGRAM } from "./globalCycleCatalog.js";
 
-export const DAILY_GLOBAL_ORDER_VERSION = 6;
+export const DAILY_GLOBAL_ORDER_VERSION = 7;
 export const SELECTABLE_DAILY_GLOBAL_CAFES = Object.freeze(["Sonic", "Blueshift", "Grace", "Bingo", "Astra", "Everest"]);
 export const TWO_DAY_GLOBAL_BUILDER_CAFES = Object.freeze(["Sonic", "Blueshift", "Grace", "Bingo"]);
 export const PRESCRIBED_DAILY_GLOBAL_CAFES = Object.freeze(["Gemini", "Eclipse", "Odyssey"]);
@@ -100,6 +100,85 @@ const bibimbap = plate("AMZ: Bibimbowl",
   ["Jasmine rice", "Mixed greens", "Kimchi", "Peppered edamame", "Sesame spinach", "Shredded egg", "Bibimbap sauce"].map((name) => ({ id: `daily-bibimbap-${name.toLowerCase().replace(/\s+/g, "-")}`, name, quantity: 1, unit: "plate portion", type: /kimchi|spinach|sauce/i.test(name) ? "subrecipe" : "ingredient" })),
   { id: "daily-bibimbap-garnish", name: "Sesame seed, scallion and sesame oil garnish", quantity: 1, unit: "plate garnish", type: "ingredient" });
 
+const tacoComponents = Object.freeze([
+  { id: "daily-taco-rice", name: "Cilantro Lime Rice", mrn: "41689.9", quantity: 1, unit: "plate portion", type: "subrecipe" },
+  { id: "daily-taco-pinto-beans", name: "Seasoned Pinto Beans", mrn: "20064.4", quantity: 1, unit: "plate portion", type: "subrecipe" },
+  { id: "daily-taco-pico", name: "Pico de Gallo", mrn: "11315", quantity: 1, unit: "plate portion", type: "subrecipe" },
+  { id: "daily-taco-sour-cream", name: "Sour Cream", mrn: "1105", quantity: 1, unit: "plate portion", type: "ingredient" },
+  { id: "daily-taco-lettuce", name: "Lettuce", mrn: "81493", quantity: 1, unit: "plate portion", type: "ingredient" },
+  { id: "daily-taco-cotija", name: "Cotija Cheese", mrn: "92942.3", quantity: 1, unit: "plate portion", type: "ingredient" },
+  { id: "daily-taco-salsa-verde", name: "Salsa Verde", mrn: "8517.3", quantity: 1, unit: "plate portion", type: "subrecipe" },
+]);
+const tacoPork = plate("AMZ: Taco Total",
+  { name: "Pork Carnitas", mrn: "65814.2", portion: "4 oz portion" },
+  { name: "Soyrizo", mrn: "143820.11", portion: "4 oz portion" },
+  tacoComponents,
+  { id: "daily-taco-pork-garnish", name: "Cilantro garnish", quantity: 1, unit: "plate garnish", type: "ingredient" });
+const tacoChicken = plate("AMZ: Taco Total",
+  { name: "Chicken Tinga", mrn: "41742.6", portion: "1/2 cup" },
+  { name: "Soyrizo", mrn: "143820.11", portion: "4 oz portion" },
+  tacoComponents,
+  { id: "daily-taco-chicken-garnish", name: "Cilantro garnish", quantity: 1, unit: "plate garnish", type: "ingredient" });
+
+const smokehouseComponents = Object.freeze([
+  { id: "daily-smokehouse-baked-beans", name: "BBQ Baked Beans", mrn: "18314", quantity: 1, unit: "plate portion", type: "subrecipe" },
+  { id: "daily-smokehouse-coleslaw", name: "Classic Coleslaw", mrn: "156388", quantity: 1, unit: "plate portion", type: "subrecipe" },
+  { id: "daily-smokehouse-cornbread", name: "Cornbread", mrn: "140479", quantity: 1, unit: "plate portion", type: "ingredient" },
+  { id: "daily-smokehouse-bbq-sauce", name: "Barbecue Sauce", mrn: "184229", quantity: 1, unit: "plate portion", type: "subrecipe" },
+]);
+const smokehouseChicken = plate("AMZ: Smokehouse BBQ",
+  { name: "BBQ Chicken Thighs", mrn: "171040", portion: "5 oz portion" },
+  { name: "Smoked BBQ Tofu", mrn: "87937", portion: "5 ounce" },
+  smokehouseComponents,
+  { id: "daily-smokehouse-chicken-garnish", name: "Scallion garnish", quantity: 1, unit: "plate garnish", type: "ingredient" });
+const smokehouseRibs = plate("AMZ: Smokehouse BBQ",
+  { name: "BBQ Baby Back Ribs", mrn: "44966", portion: "4 each" },
+  { name: "Smoked BBQ Tofu", mrn: "87937", portion: "5 ounce" },
+  smokehouseComponents,
+  { id: "daily-smokehouse-ribs-garnish", name: "Scallion garnish", quantity: 1, unit: "plate garnish", type: "ingredient" });
+
+const cypressComponents = Object.freeze([
+  { id: "daily-cypress-pita", name: "Pita", mrn: "19123", quantity: 1, unit: "plate portion", type: "ingredient" },
+  { id: "daily-cypress-lettuce", name: "Lettuce", mrn: "3758", quantity: 1, unit: "plate portion", type: "ingredient" },
+  { id: "daily-cypress-tomato", name: "Tomato", mrn: "7552", quantity: 1, unit: "plate portion", type: "ingredient" },
+  { id: "daily-cypress-cucumber", name: "Cucumber", mrn: "51971", quantity: 1, unit: "plate portion", type: "ingredient" },
+  { id: "daily-cypress-red-onion", name: "Red Onion", mrn: "4295", quantity: 1, unit: "plate portion", type: "ingredient" },
+  { id: "daily-cypress-feta", name: "Feta", mrn: "1665", quantity: 1, unit: "plate portion", type: "ingredient" },
+  { id: "daily-cypress-tabbouleh", name: "Tabbouleh", mrn: "78664", quantity: 1, unit: "plate portion", type: "subrecipe" },
+  { id: "daily-cypress-hummus", name: "Hummus", mrn: "187182", quantity: 1, unit: "plate portion", type: "subrecipe" },
+  { id: "daily-cypress-tzatziki", name: "Tzatziki", mrn: "156121", quantity: 1, unit: "plate portion", type: "ingredient" },
+  { id: "daily-cypress-pepperoncini", name: "Pepperoncini Peppers", mrn: "90859", quantity: 1, unit: "plate portion", type: "ingredient" },
+  { id: "daily-cypress-kalamata", name: "Kalamata Olives", mrn: "228203", quantity: 1, unit: "plate portion", type: "ingredient" },
+]);
+const cypressLamb = plate("AMZ: Cypress",
+  { name: "Lamb Mushroom Kofta Gyro", mrn: "132544.3", portion: "1 each" },
+  { name: "Green Garbanzo Falafel Plate", mrn: "213388.1", portion: "1 each" },
+  cypressComponents,
+  { id: "daily-cypress-lamb-garnish", name: "Extra virgin olive oil and parsley garnish", quantity: 1, unit: "plate garnish", type: "ingredient" });
+const cypressChicken = plate("AMZ: Cypress",
+  { name: "Chicken Souvlaki Gyro", mrn: "132544.6", portion: "1 each" },
+  { name: "Green Garbanzo Falafel Plate", mrn: "213388.1", portion: "1 each" },
+  cypressComponents,
+  { id: "daily-cypress-chicken-garnish", name: "Extra virgin olive oil and parsley garnish", quantity: 1, unit: "plate garnish", type: "ingredient" });
+
+const roamComponents = Object.freeze([
+  { id: "daily-roam-rice", name: "Steamed Jasmine Rice", mrn: "165124", quantity: 1, unit: "plate portion", type: "ingredient" },
+  { id: "daily-roam-tteokbokki", name: "Cheesy Tteokbokki", mrn: "191753", quantity: 1, unit: "plate portion", type: "subrecipe" },
+  { id: "daily-roam-kimchi", name: "Kimchi", mrn: "144772", quantity: 1, unit: "plate portion", type: "ingredient" },
+  { id: "daily-roam-pickles", name: "Bread & Butter Pickles", mrn: "63438.1", quantity: 1, unit: "plate portion", type: "ingredient" },
+  { id: "daily-roam-sauce", name: "Korean Kansas City BBQ Sauce", mrn: "191746", quantity: 1, unit: "plate portion", type: "subrecipe" },
+]);
+const roamChicken = plate("AMZ: Roam BBQ",
+  { name: "Honey Gochujang Butter Chicken", mrn: "191762", portion: "5 oz meat" },
+  { name: "Honey Gochujang Butter Eggplant And Tofu", mrn: "191760", portion: "1 each" },
+  roamComponents,
+  { id: "daily-roam-chicken-garnish", name: "Scallion and sesame garnish", quantity: 1, unit: "plate garnish", type: "ingredient" });
+const roamPork = plate("AMZ: Roam BBQ",
+  { name: "Sweet Gochujang Pork Belly Burnt Ends", mrn: "191756", portion: "5 ounce" },
+  { name: "Honey Gochujang Butter Eggplant And Tofu", mrn: "191760", portion: "1 each" },
+  roamComponents,
+  { id: "daily-roam-pork-garnish", name: "Scallion and sesame garnish", quantity: 1, unit: "plate garnish", type: "ingredient" });
+
 const day = (key, label, plateDefinition, pairKey = "") => Object.freeze({ key, label, pairKey, ...plateDefinition });
 const selectableDay = (key, label, plateDefinition, pairKey, everest = false) => Object.freeze({
   ...day(key, label, plateDefinition, pairKey),
@@ -121,6 +200,32 @@ export const GEMINI_DAILY_GLOBAL_PROGRAM = Object.freeze({
     Object.freeze({ week: 2, days: Object.freeze([
       day("monday", "Monday", porto), day("tuesday", "Tuesday", cypress),
       day("wednesday", "Wednesday", cypress), day("thursday", "Thursday", bibimbap), day("friday", "Friday", bibimbap),
+    ]) }),
+  ]),
+});
+
+export const LEO_DAILY_GLOBAL_PROGRAM = Object.freeze({
+  anchorWeekStart: "2026-11-30",
+  cycleLengthWeeks: 2,
+  eligibleCafes: PRESCRIBED_DAILY_GLOBAL_CAFES,
+  orderUnit: "plate",
+  rotationModel: "fixed-weekday-prescribed-plates",
+  serviceDays: Object.freeze(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]),
+  selectionMode: "prescribed-lunch-and-dinner-plates",
+  cycleWeeks: Object.freeze([
+    Object.freeze({ week: 1, days: Object.freeze([
+      day("monday", "Monday", teriyaki),
+      day("tuesday", "Tuesday", tacoPork),
+      day("wednesday", "Wednesday", smokehouseChicken),
+      day("thursday", "Thursday", cypressLamb),
+      day("friday", "Friday", roamChicken),
+    ]) }),
+    Object.freeze({ week: 2, days: Object.freeze([
+      day("monday", "Monday", teriyaki),
+      day("tuesday", "Tuesday", tacoChicken),
+      day("wednesday", "Wednesday", smokehouseRibs),
+      day("thursday", "Thursday", cypressChicken),
+      day("friday", "Friday", roamPork),
     ]) }),
   ]),
 });
@@ -159,11 +264,7 @@ export const TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM = Object.freeze({
   cycleWeeks: weekdayContinuousCycleWeeks,
 });
 export const PRESCRIBED_TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM = Object.freeze({
-  ...TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM,
-  eligibleCafes: PRESCRIBED_DAILY_GLOBAL_CAFES,
-  serviceDays: weekdayLabels,
-  cycleWeeks: prescribedContinuousCycleWeeks,
-  selectionMode: "prescribed-lunch-and-dinner-plates",
+  ...LEO_DAILY_GLOBAL_PROGRAM,
 });
 export const EVEREST_DAILY_GLOBAL_PROGRAM = Object.freeze({
   ...TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM,
@@ -176,10 +277,10 @@ export const LEGACY_TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM = Object.freeze({ anchorWee
 
 // Kept as the compatibility/default program for existing Gemini orders.
 export const DAILY_GLOBAL_PROGRAM = GEMINI_DAILY_GLOBAL_PROGRAM;
-export const DAILY_GLOBAL_PROGRAMS = Object.freeze({ gemini: GEMINI_DAILY_GLOBAL_PROGRAM, twoTwoTwo: TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM, prescribedTwoTwoTwo: PRESCRIBED_TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM, everest: EVEREST_DAILY_GLOBAL_PROGRAM });
+export const DAILY_GLOBAL_PROGRAMS = Object.freeze({ geminiLegacy: GEMINI_DAILY_GLOBAL_PROGRAM, leo: LEO_DAILY_GLOBAL_PROGRAM, rotatingGlobal: TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM, everest: EVEREST_DAILY_GLOBAL_PROGRAM });
 export function dailyGlobalProgramForCafe(cafe = "") {
   if (cafe === "Everest") return EVEREST_DAILY_GLOBAL_PROGRAM;
-  if (PRESCRIBED_DAILY_GLOBAL_CAFES.includes(cafe)) return PRESCRIBED_TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM;
+  if (PRESCRIBED_DAILY_GLOBAL_CAFES.includes(cafe)) return LEO_DAILY_GLOBAL_PROGRAM;
   return TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM.eligibleCafes.includes(cafe) ? TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM : GEMINI_DAILY_GLOBAL_PROGRAM;
 }
 

@@ -127,6 +127,7 @@ assert.equal(isTabbedPrepBoardForHub("2026-11-30", "Blueshift"), true);
 assert.equal(isTabbedPrepBoardForHub("2026-12-07", "Cricket"), true);
 assert.deepEqual([COMMISSARY_STATIONS.GLOBAL, COMMISSARY_STATIONS.SALAD_BAR].map((station) => isCafeStationEnabled("Frontier", station)), [true, true]);
 assert.equal(isCafeStationEnabled("Atlas", COMMISSARY_STATIONS.SALAD_BAR), false);
+assert.equal(isCafeStationEnabled("Atlas", COMMISSARY_STATIONS.FRESH_FIVE), false, "Atlas Fresh Five must remain wired but hidden from operators.");
 assert.deepEqual(["Brazil Coffee", "Roxanne Coffee", "Arizona Coffee", "Zoka Coffee"].map((cafe) => isCafeStationEnabled(cafe, COMMISSARY_STATIONS.BREAKFAST)), [true, true, true, true]);
 assert.equal(commissaryHubFor("Zoka Coffee", COMMISSARY_STATIONS.BREAKFAST), "Cricket");
 assert.equal(commissaryHubFor("Zoka Coffee", COMMISSARY_STATIONS.DELI), "Cricket");
@@ -355,7 +356,10 @@ const nashvilleRecord = buildOrderRecord({ cafe: "Nessie", weekStart: "2026-11-1
 const nashvilleLines = grillTransferLinesForCafe(nashvilleRecord);
 assert.deepEqual(nashvilleLines.map(({ mrn }) => mrn).sort(), ["108406", "120180.3", "18179.1", "225846"].sort(), "Nashville transfer must contain mayo, Nashville sauce, vinegar coleslaw, and pickles only.");
 assert.equal(nashvilleLines.some(({ name }) => /chicken|bun|canola/i.test(name) && !/sauce for chicken/i.test(name)), false);
-assert.equal(Number(nashvilleLines.reduce((sum, line) => sum + line.quantity * line.itemWasteCost, 0).toFixed(2)), 0.82);
+assert.equal(GRILL_LTO_PROGRAM.itemPrepComponents["107374.35"].find(({ mrn }) => mrn === "120180.3")?.quantity, 1.5, "Nashville sauce must be 1.5 tbsp per sandwich in prep and packout.");
+assert.equal(nashvilleLines.find(({ mrn }) => mrn === "120180.3")?.quantity, 1, "One ordered sandwich must remain one transfer allocation row.");
+assert.equal(nashvilleLines.find(({ mrn }) => mrn === "120180.3")?.itemWasteCost, 0.165, "The transfer allocation must price the approved 1.5 tbsp Nashville sauce portion.");
+assert.equal(Number(nashvilleLines.reduce((sum, line) => sum + line.quantity * line.itemWasteCost, 0).toFixed(2)), 0.66);
 const grillBom = buildCommissaryBomWorkbook([grillRecord], "2026-11-16");
 const grillBomRows = XLSX.utils.sheet_to_json(grillBom.Sheets["Monday Prep List"], { header: 1, defval: "" });
 assert.equal(grillBomRows.some((row) => row[0] === "AMZ: Smashburger Patty"), false);
@@ -751,11 +755,18 @@ assert.equal(roundedProductionEquivalentQuantity({ name: "Test Sauce", friday: 4
 assert.equal(GLOBAL_UNIT_PREPARATION_NOTES["AMZ: Balti"], "Rice and naan purchased and prepared in unit.");
 assert.equal(GLOBAL_UNIT_PREPARATION_NOTES["AMZ: Lotus"], "Rice purchased and prepared in unit.");
 
-assert.equal(dailyGlobalCycleForWeek("2026-11-23").week, 1);
-assert.equal(dailyGlobalCycleForWeek("2026-11-30").week, 2);
-assert.equal(dailyGlobalCycleForWeek("2026-12-07").week, 1);
-assert.deepEqual(dailyGlobalCycleForWeek("2026-11-30", "Eclipse").days.map(({ menu }) => menu), ["AMZ: Taco Total", "AMZ: Taco Total", "AMZ: Balti", "AMZ: Balti", "AMZ: House of Teriyaki"]);
-assert.deepEqual(dailyGlobalCycleForWeek("2026-12-07", "Eclipse").days.map(({ menu }) => menu), ["AMZ: House of Teriyaki", "AMZ: House of Teriyaki", "AMZ: Porto", "AMZ: Porto", "AMZ: Cypress", "AMZ: Cypress", "AMZ: Bibimbowl"]);
+assert.equal(dailyGlobalCycleForWeek("2026-11-30", "Gemini").week, 1);
+assert.equal(dailyGlobalCycleForWeek("2026-12-07", "Gemini").week, 2);
+assert.equal(dailyGlobalCycleForWeek("2026-12-14", "Gemini").week, 1);
+for (const cafe of ["Gemini", "Odyssey", "Eclipse"]) {
+  const weekOne = dailyGlobalCycleForWeek("2026-11-30", cafe);
+  const weekTwo = dailyGlobalCycleForWeek("2026-12-07", cafe);
+  assert.deepEqual(weekOne.days.map(({ menu }) => menu), ["AMZ: House of Teriyaki", "AMZ: Taco Total", "AMZ: Smokehouse BBQ", "AMZ: Cypress", "AMZ: Roam BBQ"]);
+  assert.deepEqual(weekTwo.days.map(({ menu }) => menu), ["AMZ: House of Teriyaki", "AMZ: Taco Total", "AMZ: Smokehouse BBQ", "AMZ: Cypress", "AMZ: Roam BBQ"]);
+  assert.deepEqual(weekOne.days.map(({ label }) => label), ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], `${cafe} must be weekday-only.`);
+  assert.equal(weekOne.days[3].animal.mrn, "132544.3", "Cypress Week 1 must use Lamb Mushroom Kofta Gyro.");
+  assert.equal(weekTwo.days[2].animal.mrn, "44966", "Smokehouse Week 2 must use the authoritative Baby Back Ribs MRN.");
+}
 const sonicSelectableCycle = dailyGlobalCycleForWeek("2026-12-07", "Sonic");
 assert.equal(sonicSelectableCycle.days[0].pairKey, sonicSelectableCycle.days[1].pairKey, "The 2-2-2 calendar must bind each two-day menu pair.");
 assert.deepEqual(sonicSelectableCycle.days.map(({ label }) => label), ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"], "Sonic must be weekday-only.");
@@ -765,9 +776,6 @@ assert.equal(sonicBlocks.length, 3, "A weekday service week must render two full
 assert.equal(sonicSelectableCycle.days.at(-1).menu, dailyGlobalCycleForWeek("2026-12-14", "Sonic").days[0].menu, "A Friday-started two-day menu must continue on the following Monday.");
 for (const cafe of ["Sonic", "Blueshift", "Grace", "Bingo", "Astra", "Everest"]) {
   assert.equal(dailyGlobalCycleForWeek("2026-12-07", cafe).days.length, 5, `${cafe} must not expose weekend Global service.`);
-}
-for (const cafe of ["Gemini", "Odyssey", "Eclipse"]) {
-  assert.deepEqual(dailyGlobalCycleForWeek("2026-12-07", cafe).days.slice(-2).map(({ label }) => label), ["Saturday", "Sunday"], `${cafe} must retain weekend Global service.`);
 }
 const sonicOrder = emptyDailyGlobalOrder("2026-12-07", "Sonic");
 const sonicFirstBlock = sonicBlocks[0];
@@ -816,36 +824,28 @@ assert.ok(dailyGlobalOrderLinesForCafe(everestDailyRecord).some(({ mrn, total })
 assert.equal(dailyGlobalTransferLinesForCafe(everestDailyRecord).some(({ mrn }) => mrn === "121026"), false, "Everest transfers must expand Porto through recipe-native commissary components instead of charging the unit-purchased chicken protein.");
 assert.ok(dailyGlobalPrepLinesForCafe(everestDailyRecord).some(({ mrn }) => mrn === "120715"), "Everest Porto must route its Piri Piri marinade into Blueshift prep.");
 assert.ok(rolledUpPrepItems([everestDailyRecord], { hub: "Blueshift" }).some(({ station }) => station === "Daily Global"), "Everest Global must route only to Blueshift prep.");
-const dailyGlobal = emptyDailyGlobalOrder("2026-11-23");
+const dailyGlobal = emptyDailyGlobalOrder("2026-11-30", "Gemini");
 dailyGlobal.quantities.monday.lunch.animal = 4;
-dailyGlobal.quantities.tuesday.lunch.vegetarian = 3;
-const dailyCycle = dailyGlobalCycleForWeek("2026-11-23");
+dailyGlobal.quantities.monday.dinner.animal = 2;
+dailyGlobal.quantities.wednesday.lunch.vegetarian = 3;
+const dailyCycle = dailyGlobalCycleForWeek("2026-11-30", "Gemini");
 dailyGlobal.items = Object.fromEntries(dailyCycle.days.flatMap((dayDefinition) => ["animal", "vegetarian"].map((proteinType) => {
   const option = dayDefinition[proteinType];
   return [`${dayDefinition.key}|${proteinType}`, { id: `${dayDefinition.key}|${proteinType}`, menu: dayDefinition.menu, mrn: option.mrn, item: option.name, portion: option.portion, proteinType, itemWasteCost: proteinType === "animal" ? 3.25 : 2.75 }];
 })));
-const dailyGlobalRecord = buildOrderRecord({ cafe: "Gemini", weekStart: "2026-11-23", dailyGlobal, now: new Date("2026-11-16T12:00:00Z") });
-assert.equal(dailyGlobalOrderLinesForCafe(dailyGlobalRecord).length, 2);
+const dailyGlobalRecord = buildOrderRecord({ cafe: "Gemini", weekStart: "2026-11-30", dailyGlobal, now: new Date("2026-11-24T12:00:00Z") });
+assert.equal(dailyGlobalOrderLinesForCafe(dailyGlobalRecord).length, 3);
 assert.ok(dailyGlobalPrepLinesForCafe(dailyGlobalRecord).some(({ name, delivery }) => name === "Scallion garnish" && delivery === "friday"));
-assert.ok(dailyGlobalPrepLinesForCafe(dailyGlobalRecord).some(({ name, delivery }) => name === "Teriyaki Sauce" && delivery === "monday"));
+assert.ok(dailyGlobalPrepLinesForCafe(dailyGlobalRecord).some(({ name, delivery }) => /coleslaw/i.test(name) && delivery === "tuesday"), "Wednesday Smokehouse prep must arrive Tuesday.");
 assert.equal(dailyGlobalPrepLinesForCafe(dailyGlobalRecord).some(({ name }) => /jasmine\s+rice|rice,\s*jasmine/i.test(name)), false, "Daily Global also keeps Jasmine rice in-unit.");
-assert.equal(dailyGlobalTransferLinesForCafe(dailyGlobalRecord).reduce((sum, line) => sum + line.quantity, 0), 7);
+assert.equal(dailyGlobalTransferLinesForCafe(dailyGlobalRecord).reduce((sum, line) => sum + line.quantity, 0), 9);
 assert.equal(validateBeforeCutoff([dailyGlobalRecord]), "");
 assert.ok(rolledUpPrepItems([dailyGlobalRecord], { hub: "Blueshift" }).some(({ station }) => station === "Daily Global"));
 assert.equal(rolledUpPrepItems([dailyGlobalRecord], { hub: "Sonic" }).some(({ station }) => station === "Daily Global"), false);
-
-const weekendDaily = emptyDailyGlobalOrder("2026-12-07", "Gemini");
-const weekendCycle = dailyGlobalCycleForWeek("2026-12-07", "Gemini");
-weekendDaily.quantities.saturday.lunch.animal = 5;
-weekendDaily.quantities.saturday.dinner.animal = 7;
-weekendDaily.quantities.sunday.lunch.vegetarian = 3;
-weekendDaily.items = Object.fromEntries(weekendCycle.days.flatMap((dayDefinition) => ["animal", "vegetarian"].map((proteinType) => { const option = dayDefinition[proteinType]; return [`${dayDefinition.key}|${proteinType}`, { id: `${dayDefinition.key}|${proteinType}`, menu: dayDefinition.menu, mrn: option.mrn, item: option.name, portion: option.portion, proteinType, itemWasteCost: 3 }]; })));
-const weekendRecord = buildOrderRecord({ cafe: "Gemini", weekStart: "2026-12-07", dailyGlobal: weekendDaily, now: new Date("2026-12-01T12:00:00Z") });
-assert.equal(dailyGlobalOrderLinesForCafe(weekendRecord).every(({ friday }) => friday > 0), true, "Saturday and Sunday service must pack on Friday.");
-assert.equal(dailyGlobalTransferLinesForCafe(weekendRecord).reduce((sum, line) => sum + line.quantity, 0), 15, "Lunch and dinner consolidate in transfer valuation.");
-const weekendPacket = buildPackoutPacket([weekendRecord], "2026-12-07", DEFAULT_COMMISSARY_METADATA, { selectedCafe: "Blueshift" });
-const weekendLines = weekendPacket.pages.flatMap(({ stations }) => stations.flatMap(({ lines }) => lines)).filter(({ meal }) => meal);
-assert.ok(weekendLines.some(({ meal }) => meal === "lunch") && weekendLines.some(({ meal }) => meal === "dinner"), "Packout must retain separate pastel meal rows.");
+const dailyPacket = buildPackoutPacket([dailyGlobalRecord], "2026-11-30", DEFAULT_COMMISSARY_METADATA, { selectedCafe: "Blueshift" });
+const dailyLines = dailyPacket.pages.flatMap(({ stations }) => stations.flatMap(({ lines }) => lines)).filter(({ meal }) => meal);
+assert.ok(dailyLines.some(({ meal }) => meal === "lunch") && dailyLines.some(({ meal }) => meal === "dinner"), "Packout must retain separate pastel meal rows.");
+assert.ok(dailyPacket.pages.some(({ deliveryKey }) => deliveryKey === "tuesday"), "Wednesday service must create a Tuesday packout page.");
 
 const packet = buildPackoutPacket([globalRecord], "2026-11-16");
 assert.equal(packet.pages.length, 3);

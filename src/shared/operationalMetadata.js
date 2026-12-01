@@ -19,7 +19,7 @@ import { DELI_ORDERING_PROGRAM } from "../features/commissary-ordering/deliCycle
 import { GLOBAL_ORDERING_PROGRAM } from "../features/commissary-ordering/globalCycleCatalog.js";
 import { GLOBAL_COMMISSARY_PRODUCTION } from "../features/commissary-ordering/globalProductionCatalog.js";
 import { BREAKFAST_ORDERING_PROGRAM } from "../features/commissary-ordering/breakfastCatalog.js";
-import { DAILY_GLOBAL_ORDER_VERSION, DAILY_GLOBAL_PROGRAM, EVEREST_DAILY_GLOBAL_PROGRAM, EVEREST_HOT_TOPPER_SIDES, PRESCRIBED_DAILY_GLOBAL_CAFES, PRESCRIBED_TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM, SELECTABLE_DAILY_GLOBAL_CAFES, TWO_DAY_GLOBAL_BUILDER_CAFES, TWO_DAY_GLOBAL_BUILD_SLOTS, TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM } from "../features/commissary-ordering/dailyGlobalCatalog.js";
+import { DAILY_GLOBAL_ORDER_VERSION, DAILY_GLOBAL_PROGRAM, EVEREST_DAILY_GLOBAL_PROGRAM, EVEREST_HOT_TOPPER_SIDES, LEO_DAILY_GLOBAL_PROGRAM, PRESCRIBED_DAILY_GLOBAL_CAFES, PRESCRIBED_TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM, SELECTABLE_DAILY_GLOBAL_CAFES, TWO_DAY_GLOBAL_BUILDER_CAFES, TWO_DAY_GLOBAL_BUILD_SLOTS, TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM } from "../features/commissary-ordering/dailyGlobalCatalog.js";
 import { GLOBAL_PREP_DISPLAY_POLICY } from "../features/commissary-ordering/globalPrepDisplayPolicy.js";
 import { COMMISSARY_CAFE_STATION_ACCESS, COMMISSARY_HIDDEN_CAFE_STATION_ACCESS, COMMISSARY_HIDDEN_HUB_ROUTING, COMMISSARY_HUB_ROUTING, COMMISSARY_HUBS, COMMISSARY_PACKOUT_HUB_ROUTING } from "../features/commissary-ordering/commissaryRouting.js";
 import { COMMISSARY_PREP_BOARD_START_WEEK, GLOBAL_UNIT_PREPARATION_NOTES, LEO_HAND_FRUIT, LEO_SITE_CAFES } from "../features/commissary-ordering/commissaryModel.js";
@@ -28,7 +28,7 @@ import { FRESH_FIVE_EFFECTIVE_WEEK, FRESH_FIVE_ITEMS, FRESH_FIVE_ORDER_VERSION, 
 import { EVEREST_COMPOSED_SALAD_ITEMS, EVEREST_COMPOSED_SALAD_ORDER_VERSION, EVEREST_COMPOSED_SALAD_PROGRAM } from "../features/commissary-ordering/everestComposedSaladCatalog.js";
 
 export const OPERATIONAL_METADATA_RECORD_ID = "platformMetadata|operations|current";
-export const OPERATIONAL_METADATA_VERSION = 44;
+export const OPERATIONAL_METADATA_VERSION = 45;
 
 const transferUnits = CAFE_UNITS.map(({ district, cafe }) => ({
   district,
@@ -97,7 +97,7 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
       secondaryFormat: "{service weekday and M/D or dated service range} service",
       scope: "every commissary ordering station and prep-board delivery control",
       historicalWeeks: "preserve legacy labels before effective week",
-      dailyGlobalCadence: Object.freeze({ mondayService: "prior-friday", tuesdayThroughThursdayService: "monday", fridayService: "thursday", saturdayAndSundayService: "friday" }),
+      dailyGlobalCadence: Object.freeze({ mondayService: "prior-friday", tuesdayService: "monday", wednesdayService: "tuesday", thursdayService: "wednesday", fridayService: "thursday" }),
     }),
     orderItems: COMMISSARY_ORDER_ITEMS,
     retiredOrderItems: COMMISSARY_RETIRED_ORDER_ITEMS,
@@ -125,6 +125,13 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
       quantityReductionRequiresExplicitOperatorConfirmation: true,
       serverBaselineCheck: "saved-record-updatedAt",
     }),
+    retentionPolicy: Object.freeze({
+      retainedServiceWeeks: 6,
+      deletionBoundary: "service weeks at or before current Monday minus 42 days",
+      scope: "Commissary Order, Commissary Prep Progress, and Commissary Packout Packet only",
+      excludes: Object.freeze(["commissary metadata", "current and future weeks", "all non-Commissary platform records"]),
+      schedule: "daily authenticated server cleanup",
+    }),
     saladBarWholeUnitPolicy: Object.freeze({
       categories: Object.freeze(["dressings", "vinaigrettes", "leafy greens", "cheeses"]),
       products: Object.freeze(["spring mix", "arugula", "chopped kale", "cottage cheese", "blue cheese", "feta", "cheddar"]),
@@ -132,10 +139,12 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
       grandfatherExistingSplitQuantities: true,
     }),
     grillProgram: GRILL_LTO_PROGRAM,
+    nashvilleSaucePortion: Object.freeze({ finishedMrn: "107374.35", sauceMrn: "120180.3", quantity: 1.5, unit: "tbsp", effectiveWeek: "2026-11-30" }),
     deliCatalog: DELI_CORE_SELECTED_CATALOG,
     deliProgram: DELI_ORDERING_PROGRAM,
     globalProgram: GLOBAL_ORDERING_PROGRAM,
-    dailyGlobalProgram: DAILY_GLOBAL_PROGRAM,
+    dailyGlobalProgram: LEO_DAILY_GLOBAL_PROGRAM,
+    legacyDailyGlobalProgram: DAILY_GLOBAL_PROGRAM,
     twoTwoTwoGlobalProgram: TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM,
     globalProductionPolicy: GLOBAL_COMMISSARY_PRODUCTION,
     breakfastProgram: BREAKFAST_ORDERING_PROGRAM,
@@ -164,7 +173,9 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
       prescribedPlateCafes: PRESCRIBED_DAILY_GLOBAL_CAFES,
       cycleAnchor: "2026-12-07",
       cycleLengthWeeks: 12,
-      selectionMode: "cricket-style-3-entree-4-side-2-sauce-builders-per-two-day-menu-for-sonic-blueshift-grace-bingo; compact-selectable-proteins-sides-and-extensions-for-astra; everest-menu-proteins-plus-prescribed-hot-toppers; prescribed-plates-for-gemini-eclipse-odyssey",
+      prescribedCycleAnchor: "2026-11-30",
+      prescribedCycleLengthWeeks: 2,
+      selectionMode: "cricket-style-3-entree-4-side-2-sauce-builders-per-rotating-menu-for-sonic-blueshift-grace-bingo; compact-selectable-proteins-sides-and-extensions-for-astra; everest-menu-proteins-plus-prescribed-hot-toppers; fixed-weekday-prescribed-lunch-and-dinner-plates-for-gemini-eclipse-odyssey",
       twoDayBuilderQuantityModel: "whole-portions-per-selected-item-per-service-day",
       rotationModel: "continuous-two-service-day-blocks",
       rotationSequence: Object.freeze(["Taco Total Burrito Bowl", "Balti", "Teriyaki", "Porto", "Cypress", "Bibimbap"]),
@@ -175,12 +186,12 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
       deliHub: "Sonic",
       transferValuation: "finished-plate-item-plus-waste",
       weekdayProgram: TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM,
-      prescribedWeekendProgram: PRESCRIBED_TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM,
+      prescribedWeekdayProgram: PRESCRIBED_TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM,
       weekdayServiceCafes: Object.freeze(["Sonic", "Blueshift", "Grace", "Bingo", "Astra", "Everest"]),
-      weekendServiceCafes: PRESCRIBED_DAILY_GLOBAL_CAFES,
+      prescribedWeekdayServiceCafes: PRESCRIBED_DAILY_GLOBAL_CAFES,
       weekdayRotationContinuity: "Friday block continues on the following Monday",
       serviceDays: Object.freeze(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]),
-      mealHandling: Object.freeze({ prepAndTransfer: "consolidated", packout: "separate-lunch-dinner-pastel-coded", weekendDelivery: "friday-for-saturday-and-sunday" }),
+      mealHandling: Object.freeze({ prepAndTransfer: "consolidated", packout: "separate-lunch-dinner-pastel-coded", deliveryMapping: "business-day-prior" }),
       everest: Object.freeze({ program: EVEREST_DAILY_GLOBAL_PROGRAM, prescribedSides: EVEREST_HOT_TOPPER_SIDES, sideQuantityModel: "independent-whole-portions-per-service-day", prepHub: "Blueshift" }),
     }),
     prepBoardProductionUnits: Object.freeze({

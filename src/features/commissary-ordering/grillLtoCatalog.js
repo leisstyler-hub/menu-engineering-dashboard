@@ -1349,7 +1349,7 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "type": "subrecipe",
         "mrn": "120180.3",
         "name": "EUR: Nashville Hot Sauce for Chicken",
-        "quantity": 3,
+        "quantity": 1.5,
         "unit": "tbsp"
       },
       {
@@ -2774,9 +2774,9 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "id": "grill-transfer|subrecipe|120180.3",
         "mrn": "120180.3",
         "name": "EUR: Nashville Hot Sauce for Chicken",
-        "quantity": 3,
+        "quantity": 1.5,
         "unit": "tbsp",
-        "costPerPortion": 0.33,
+        "costPerPortion": 0.165,
         "glCode": "4111011"
       },
       {

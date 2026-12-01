@@ -240,9 +240,11 @@ export function buildCommissaryBomWorkbook(records, weekStart, metadata = DEFAUL
   }
 
   const workbook = XLSX.utils.book_new();
-  const prepDeliveries = weekStart >= "2026-12-07"
-    ? [...metadata.deliveries, { key: "thursday", day: "Thursday", detail: "Friday service" }]
-    : metadata.deliveries;
+  const prepDeliveries = [
+    ...metadata.deliveries,
+    ...(rows.some((row) => Number(row.tuesday) > 0) ? [{ key: "tuesday", day: "Tuesday", detail: "Wednesday service" }] : []),
+    ...(rows.some((row) => Number(row.thursday) > 0) ? [{ key: "thursday", day: "Thursday", detail: "Friday service" }] : []),
+  ];
   prepDeliveries.forEach((delivery) => XLSX.utils.book_append_sheet(workbook, buildPrepListWorksheet(rows, delivery, weekStart), `${delivery.day} Prep List`));
   prepDeliveries.forEach((delivery) => XLSX.utils.book_append_sheet(workbook, buildDeliveryMapWorksheet(records, delivery, weekStart, options), `${delivery.day} Delivery Map`));
   XLSX.utils.book_append_sheet(workbook, automationWorksheet, "Power Automate");
