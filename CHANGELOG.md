@@ -1,5 +1,7 @@
 ## 2026-12-01
 
+- [Dec 1, 12:55 PM] Build the TACT wheel outward from a black hub with equal food-color slices and linked Taste, Aroma and Texture rings.
+
 - [Dec 1, 12:18 PM] Complete Andes and Pho TACT demos with intensity shading, compact food rows, serving sizes and full build estimates.
 - [Dec 1, 12:18 PM] Reduce W&P loading payload and reuse recipe preparation across menus.
 

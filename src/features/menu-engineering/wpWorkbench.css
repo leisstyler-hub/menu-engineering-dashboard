@@ -64,3 +64,17 @@
 @media (min-width: 768px) { .wp-tact-display { grid-template-columns: minmax(260px,1fr) minmax(200px,1fr); } }
 @media (min-width: 1180px) { .wp-bar-plan.wp-capacity { grid-template-columns: minmax(260px,.75fr) minmax(0,2fr); } .wp-bar-sensory { border-top: 0; border-left: 1px solid #c7d7c5; padding: 0 0 0 24px; } }
 @media (max-width: 767px) { .wp-tact-graphic { width: min(100%,320px); } .wp-tact-display { gap: 12px; } }
+
+/* Equal color composition and concentric sensory rings. */
+.wp-tact-display { display: block; }
+.wp-tact-graphic { width: min(100%,520px); filter: drop-shadow(0 6px 12px #294e3514); }
+.wp-wheel-key { display:flex; flex-wrap:wrap; justify-content:center; gap:8px 16px; margin-top:8px; font-size:12px; color:#365147; }
+.wp-wheel-key span { display:inline-flex; align-items:center; gap:6px; }
+.wp-wheel-key i { width:10px; height:10px; border-radius:50%; }
+.wp-wheel-segment { cursor:pointer; transition:opacity .15s; }
+.wp-wheel-segment:focus { outline:none; }
+.wp-wheel-segment:focus > path:first-of-type { stroke:#142e29; stroke-width:4; }
+.wp-wheel-selection { padding:12px; margin-top:12px; border:1px solid #b9d3c2; border-radius:12px; background:#f3f8ed; color:#183c31; font-size:13px; }
+.wp-wheel-selection button { padding:6px 10px; border-radius:8px; background:white; }
+@media (max-width:767px) { .wp-tact-graphic { width:100%; } }
+@media (prefers-reduced-motion:reduce) { .wp-wheel-segment { transition:none; } }

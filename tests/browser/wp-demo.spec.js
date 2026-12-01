@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import * as XLSX from 'xlsx';
 import {readFile} from 'node:fs/promises';
 const payload=JSON.parse(fs.readFileSync('tests/fixtures/wp-demo-catalog.json','utf8'));
-for(const width of [1440,390])test(`Andes Pho complete working demo ${width}`,async({page})=>{
+for(const width of [1440,390,360])test(`Andes Pho complete working demo ${width}`,async({page})=>{
  test.setTimeout(90000);
  const errors=collectUnexpectedPageErrors(page),writes=[];
  await page.route('**/api/**',r=>{if(process.env.WP_DEMO_LIVE==='1'&&r.request().method()==='GET'&&r.request().url().includes('recipe-library'))return r.continue();if(r.request().method()!=='GET'&&!r.request().url().includes('/traffic/'))writes.push(r.request().url());return r.fulfill({json:r.request().url().includes('recipe-library')?payload:{ok:true,rows:[],records:[]}});});
@@ -20,6 +20,16 @@ for(const width of [1440,390])test(`Andes Pho complete working demo ${width}`,as
   await expect(station.getByTestId('station-finished-pounds')).not.toHaveText('-');
   for(const id of ['station-planned-food-cost','station-projected-sales','station-projected-fc-','station-remaining-for-labor-other-costs'])await expect(station.getByTestId(id)).not.toHaveText('-');
   await expect(wheel.getByTestId('tact-intensity-segment').first()).toBeVisible();
+  const colorSegments=wheel.getByTestId('tact-color-segment');
+  await expect(colorSegments.first()).toBeVisible();
+  const geometry=await colorSegments.evaluateAll(nodes=>nodes.map(n=>({key:n.dataset.foodKey,start:Number(n.dataset.start),end:Number(n.dataset.end)})));
+  expect(geometry.length).toBeGreaterThan(0);
+  for(const s of geometry)expect(s.end-s.start).toBeCloseTo(360/geometry.length,6);
+  expect(geometry[0].start).toBe(-90);expect(geometry.at(-1).end).toBe(270);
+  for(const label of ['Taste ring','Aroma ring','Texture ring'])await expect(wheel.getByLabel(label,{exact:true})).toBeVisible();
+  await colorSegments.first().focus();await page.keyboard.press('Enter');
+  await expect(wheel.getByRole('button',{name:'Clear wheel highlight'})).toBeVisible();
+  await wheel.getByRole('button',{name:'Clear wheel highlight'}).click();
   await expect(foods.first()).not.toContainText('Taste:');await expect(station).not.toContainText('Taste:');
   await expect(station.getByText(/Serving size/).first()).toBeVisible();
   await expect(wheel).not.toContainText('Needs review');
@@ -30,7 +40,17 @@ for(const width of [1440,390])test(`Andes Pho complete working demo ${width}`,as
   expect(exported).toHaveLength(n);for(const row of exported){expect(typeof row['Planned finished lb']).toBe('number');expect(typeof row['Planned food cost']).toBe('number');expect(row['Source serving size']).toBeTruthy();}
   await wheel.scrollIntoViewIfNeeded();await wheel.screenshot({path:`../../WORK_LOGS/WP_DEMO_WHEEL_${menu}_${width}_2026_12_01.png`});
   await page.screenshot({path:`../../WORK_LOGS/WP_DEMO_${menu}_${width}_2026_12_01.png`,fullPage:false});
-  await station.getByRole('button',{name:'Clear selections',exact:true}).click();await picker.getByRole('checkbox',{name:`AMZ: ${menu}`}).uncheck();
+  const explanation=wheel.getByText('How to read your balance',{exact:true});
+  if(await explanation.locator('..').getAttribute('open')===null)await explanation.click();
+  await wheel.getByLabel('TACT representation basis').selectOption('items');
+  await station.getByLabel(/Total pans to prepare for/).first().fill('0');
+  const beforeBasis=await wheel.getByRole('status').first().innerText();
+  await wheel.getByLabel('TACT representation basis').selectOption('mass');
+  await expect(wheel.getByRole('status').first()).toHaveText(beforeBasis);
+  await station.getByRole('button',{name:/^Remove .* from spread$/}).first().click();
+  await expect.poll(async()=>colorSegments.evaluateAll((nodes,key)=>nodes.some(n=>n.dataset.foodKey===key),geometry[0].key)).toBe(false);
+  await station.getByRole('button',{name:'Clear selections',exact:true}).click();
+  await expect(colorSegments).toHaveCount(0);await picker.getByRole('checkbox',{name:`AMZ: ${menu}`}).uncheck();
  }
  expect(errors).toEqual([]);expect(writes).toEqual([]);
 });
