@@ -8,7 +8,7 @@ export function buildStationWorkbook(projection, {rate, sellThrough, trusted}) {
   const rows = projection.rows.map(row => ({
     Food: row.food?.name || row.name, MRN: String(row.food?.mrn || row.mrn || ''),
     'Source menus': row.food?.menus?.join('; ') || row.menus?.join('; ') || 'Source no longer available',
-    Category: row.food?.category || '', 'Source serving size':row.food?.portion||'', 'Planned finished lb': row.pounds ?? 'Invalid quantity',
+    Category: row.food?.category || '', 'Planned finished lb': row.pounds ?? 'Invalid quantity',
     'Estimated cost per lb': row.cost!=null&&row.pounds>0?row.cost/row.pounds:'Unresolved',
     'Planned food cost': row.cost ?? 'Incomplete', 'Service review': row.food?.serviceReasons?.join('; ') || '',
     'Information needed':row.estimate?.reason||row.food?.informationReasons?.join('; ')||(row.cost==null?'Trusted compatible evidence and positive quantity required':''),
@@ -28,6 +28,7 @@ export function buildStationWorkbook(projection, {rate, sellThrough, trusted}) {
     'Tags':row.food?Object.values((({placements,role,cuisines,flavors,textures,seasons})=>({placements,role,cuisines,flavors,textures,seasons}))(profileFor(row.food))).flat().join('; '):'',
     'Profile status':row.food?profileFor(row.food).reviewStatus:'Needs review',
     ...(row.food?tactColumns(profileFor(row.food).tact):{}),
+    'Source serving size':row.food?.portion||'',
     'Pan assumptions':'4-inch: full 14.2 qt; half 6.7 qt; bullet approximated as 1/6-size 1.8 qt; 80% usable fill',
     'Premium placement advice':row.food&&profileFor(row.food).premium?'Consider end of guest path after foundations/sides; suitable holding required':''
 
