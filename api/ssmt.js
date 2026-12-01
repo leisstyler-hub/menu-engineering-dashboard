@@ -17,6 +17,7 @@ import {
 } from "../src/features/ssmt/ssmtAudit.js";
 import { publicCalendarMenus } from "../lib/ssmtCalendarPreview.js";
 import {validateOpeningChange,menuRevision} from "../src/features/ssmt/ssmtOpening.js";
+import { decodeSaveWorkspace } from "../lib/ssmtSaveTransport.js";
 const roles = new Set(["Chef", "Experience", "IT"]);
 async function requestSetupEmail(email) {
   await service(
@@ -229,6 +230,12 @@ export default async function handler(req, res) {
     }
     if (action === "workspace") {
       const stored = await storedWorkspace();
+      if (req.query?.encoding === "gzip-base64-json-v1") {
+        const packed = pack(stored.workspace);
+        if (packed.compressedWorkspace.length > 4000000 || packed.uncompressedWorkspaceBytes > 40000000)
+          throw failure("Shared workspace exceeds the safe transport size. Contact an administrator.", 413);
+        return res.status(200).json({ ok: true, workspaceEncoding: "gzip-base64-json-v1", compressedWorkspace: packed.compressedWorkspace, revision: stored.revision });
+      }
       return res.status(200).json({
         ok: true,
         workspace: stored.workspace,
@@ -275,7 +282,7 @@ export default async function handler(req, res) {
           "The shared workspace changed. Reload and reconcile your draft before saving.",
           409,
         );
-      const draft = req.body.workspace;
+      const draft = decodeSaveWorkspace(req.body);
       if (
         !draft ||
         !Array.isArray(draft.menus) ||

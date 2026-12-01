@@ -1,3 +1,7 @@
+## 2026-12-01
+
+- [Dec 1, 8:16 AM] Restore saving for large SSMT workspaces with compressed requests while preserving menus, pricing and history.
+
 ## 2026-11-30
 
 - [Nov 30, 5:49 PM] Set Gemini, Eclipse and Odyssey to fixed weekday Global plates with business-day-prior delivery labels; use Lamb Mushroom Kofta Gyro in Cypress.

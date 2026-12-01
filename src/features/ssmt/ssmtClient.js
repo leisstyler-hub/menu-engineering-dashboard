@@ -1,8 +1,11 @@
+import { encodeSaveWorkspace, decodeWorkspaceResponse } from "./ssmtSaveTransport.js";
 let authEpoch=0;
 export async function ssmtRequest(action, body) {
   const requestEpoch=authEpoch;
+  if (action === "save" && body) body = await encodeSaveWorkspace(body);
+  const loadEncoding = action === "workspace" && typeof DecompressionStream === "function" ? "&encoding=gzip-base64-json-v1" : "";
   const response = await fetch(
-    `/api/ssmt${body === undefined ? `?action=${encodeURIComponent(action)}` : ""}`,
+    `/api/ssmt${body === undefined ? `?action=${encodeURIComponent(action)}${loadEncoding}` : ""}`,
     body === undefined
       ? { credentials: "same-origin", signal: AbortSignal.timeout(25000) }
       : {
@@ -13,13 +16,16 @@ export async function ssmtRequest(action, body) {
           body: JSON.stringify({ action, ...body }),
         },
   );
-  const data = await response.json().catch(()=>({}));
+  let data = await response.json().catch(()=>({}));
   if (!response.ok || !data || typeof data!=="object" || data.ok !== true) {
     if(requestEpoch===authEpoch && response.status===401 && !["login","exchange","reset","password","status","calendar","logout"].includes(action) && typeof window!=="undefined") window.dispatchEvent(new CustomEvent("ssmt-session-expired"));
-    throw Object.assign(new Error(data?.message || "SSMT request failed."), {
+    throw Object.assign(new Error(data?.message || (response.status === 413
+      ? "The save request is too large. Download your private draft before reloading."
+      : "SSMT request failed.")), {
       status: response.status,
     });
   }
+  if (action === "workspace") data = await decodeWorkspaceResponse(data);
   if(["login","exchange","logout"].includes(action))authEpoch++;
   return data;
 }
