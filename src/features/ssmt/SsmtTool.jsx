@@ -45,6 +45,9 @@ import SsmtOpeningPanel, {ItemRotationDetails, CleanMenuReview} from "./SsmtOpen
 import SsmtAssignments from "./SsmtAssignments.jsx";
 import {OPENING_TYPE, stationRows, transitionMenu, patchOpeningItem} from "./ssmtOpening.js";
 import {ssmtRequest} from "./ssmtClient.js";
+import {openDraftJournal} from "./ssmtDraftJournal.js";
+import {QuietSaveSession} from "./ssmtQuietSession.js";
+import SsmtSaveConflict from "./SsmtSaveConflict.jsx";
 import { ssmtTicketForPhase } from "./ssmtTicketForms.js";
 
 export default function SsmtTool(props) {
@@ -744,6 +747,12 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
   const saveRequestedRef = useRef(false);
   const mountedRef = useRef(true);
   const accountRevisionRef = useRef("");
+  const quietSessionRef = useRef(null);
+  const [draftProtected,setDraftProtected]=useState(false);
+  const [showSaveConflict,setShowSaveConflict]=useState(false);
+  const [loadError,setLoadError]=useState("");
+  const retryStateRef=useRef({attempt:0,timer:null});
+  useEffect(()=>()=>{clearTimeout(retryStateRef.current.timer);void quietSessionRef.current?.close();},[]);
   useEffect(() => { mountedRef.current = true; return () => { mountedRef.current = false; }; }, []);
   const latestWorkspaceRef = useRef(null);
   const loadedWorkspaceRef = useRef({});
@@ -832,6 +841,14 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
   });
 
   latestWorkspaceRef.current = buildWorkspaceSnapshot();
+  const applyQuietWorkspace = workspace => {
+    loadedWorkspaceRef.current=workspace;
+    latestWorkspaceRef.current=workspace;
+    setMenus(workspace.menus);
+    setDeletedMenuKeys(workspace.deletedMenuKeys || []);
+    setModifierClipboardSlots(normalizeModifierClipboardSlots(workspace.modifierClipboardSlots));
+    setSsmtData(current=>({...current,priceBook:workspace.priceBook || [],priceBookEffectiveFrom:workspace.priceBookEffectiveFrom || "",plannedPriceBook:workspace.plannedPriceBook || null,priceBookArchives:workspace.priceBookArchives || [],modifierGroups:workspace.modifierGroups || []}));
+  };
   const saveSettledRef=useRef(Promise.resolve());
   const manualSaveWorkspace = async (label = "SSMT workspace",sessionPermit=null) => {
     if(accountMode&&((sessionPermit!==null&&!sessionGuard?.isProtectionValid(sessionPermit))||(sessionGuard?.blocked&&!sessionGuard?.isProtectionValid(sessionPermit))))return false;
@@ -848,15 +865,42 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
     setWorkspaceSync(current => ({...current,state:"saving",message:`Saving ${label} now...`}));
     let saved = false;
     try {
+      const quiet=quietSessionRef.current;
+      if(quiet){
+        await quiet.edit(workspace);
+        if(quiet.conflict){setShowSaveConflict(true);throw Object.assign(new Error("Choose between the competing changes. Both versions are protected."),{status:409});}
+        const result=await quiet.save();
+        if(result.busy)return false;
+        accountRevisionRef.current=quiet.revision;
+        lastSharedSaveSignatureRef.current=workspaceSharedSignature(quiet.base);
+        applyQuietWorkspace(result.workspace);
+        setLastSavedAt(result.committedAt || quiet.base.updatedAt || "");
+        setDraftProtected(true);
+        const pending=quiet.dirty;
+        setWorkspaceSync({state:pending?"local":"synced",source:"supabase",message:pending?"Newer changes are protected and waiting to save.":"Your latest changes are saved."});
+        retryStateRef.current.attempt=0;
+        saved=!pending;
+        return saved;
+      }
       const result = await saveSsmtWorkspaceToSharedStorage(workspace, {accounts:accountMode,revision:accountRevisionRef.current,expectedIdentity:accountMember?{id:accountMember.id,role:accountMember.role,isAdmin:accountMember.isAdmin}:null});
       if (accountMode) accountRevisionRef.current = result.revision;
       lastSharedSaveSignatureRef.current = submittedSignature;
       setLastSavedAt(workspace.updatedAt);
-      setWorkspaceSync({state:"synced",source:result.source || "supabase",message:`Shared SSMT workspace saved from ${label}.`});
+      const newer=workspaceSharedSignature(latestWorkspaceRef.current)!==submittedSignature;
+      setWorkspaceSync({state:newer?"local":"synced",source:result.source || "supabase",message:newer?"Newer changes are waiting to save.":`Shared SSMT workspace saved from ${label}.`});
       saved = true;
       return true;
     } catch (error) {
-      if (error.status === 409) conflictRef.current = true;
+      if (error.status === 409 && !quietSessionRef.current) conflictRef.current = true;
+      if(quietSessionRef.current){
+        if(error.draftProtectionFailed)setDraftProtected(false);
+        if(quietSessionRef.current.conflict)setShowSaveConflict(true);
+        const transient=!error.status||[408,429,500,502,503,504].includes(error.status);
+        const retry=retryStateRef.current;
+        if(transient&&retry.attempt<5&&!sessionGuard?.blocked){clearTimeout(retry.timer);retry.timer=setTimeout(()=>{retry.attempt++;void periodicSaveRef.current?.();},Math.min(60000,2000*2**retry.attempt)+Math.random()*500);}
+        setWorkspaceSync({state:"fallback",source:"unsaved",message:error.draftProtectionFailed?"Automatic draft protection failed. Keep this tab open and download a private draft.":error.status===409?"Some changes need your choice. Both versions are protected.":`${error.message || "Save not yet confirmed."} ${draftProtected?"Your draft is protected on this device.":"Keep this tab open until draft protection is confirmed."}`});
+        return false;
+      }
       if(error.status===403&&accountMode)window.dispatchEvent(new CustomEvent("ssmt-session-recheck"));
       setWorkspaceSync({state:"fallback",source:accountMode?"unsaved":"local",message:`${error.message || "Shared save failed."} ${accountMode ? "Your unsaved draft remains in this tab. Copy your changes before reloading or signing out." : "This browser kept a local cache; press Save again after recovery."}`});
       return false;
@@ -874,6 +918,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
   const periodicSaveRef = useRef(null);
   periodicSaveRef.current = () => {
     if (!workspaceLoadedRef.current || saveInFlightRef.current || conflictRef.current) return;
+    if(quietSessionRef.current){if(!quietSessionRef.current.conflict)void manualSaveWorkspace("two-minute autosave");return;}
     if (workspaceSharedSignature(latestWorkspaceRef.current) !== lastSharedSaveSignatureRef.current) {
       void manualSaveWorkspace("two-minute autosave");
     }
@@ -883,12 +928,17 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
     const timer = window.setInterval(() => periodicSaveRef.current(), AUTO_SHARED_SAVE_DELAY_MS);
     return () => window.clearInterval(timer);
   }, [dataStatus]);
+  useEffect(()=>{
+    const resume=()=>{retryStateRef.current.attempt=0;periodicSaveRef.current?.();};
+    window.addEventListener("online",resume);
+    return()=>window.removeEventListener("online",resume);
+  },[]);
 
   const recoveryBridgeRef=useRef(null);
   recoveryBridgeRef.current={
    info:()=>({loaded:dataStatus==="ready",dirty:workspaceSharedSignature(latestWorkspaceRef.current)!==lastSharedSaveSignatureRef.current,inFlight:saveInFlightRef.current,name:latestWorkspaceRef.current.menus?.find(m=>m.id===latestWorkspaceRef.current.selectedMenuId)?.name||"Menu",lastSavedAt}),
    save:async(permit=null)=>{if(saveInFlightRef.current)await saveSettledRef.current;if((permit!==null&&!sessionGuard?.isProtectionValid(permit))||(sessionGuard?.blocked&&!sessionGuard?.isProtectionValid(permit)))return false;if(workspaceSharedSignature(latestWorkspaceRef.current)===lastSharedSaveSignatureRef.current)return true;return manualSaveWorkspace("session protection",permit);},
-   download:()=>{const content={format:"ssmt-private-unsaved-draft-v1",ownerId:accountMember?.id,baseRevision:accountRevisionRef.current,exportedAt:new Date().toISOString(),workspace:latestWorkspaceRef.current};const url=URL.createObjectURL(new Blob([JSON.stringify(content,null,2)],{type:"application/json"}));const link=document.createElement("a");link.href=url;link.download=`SSMT_PRIVATE_DRAFT_${Date.now()}.json`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+   download:()=>{const quiet=quietSessionRef.current;const content={format:"ssmt-private-unsaved-draft-v1",ownerId:accountMember?.id,baseRevision:accountRevisionRef.current,exportedAt:new Date().toISOString(),workspace:latestWorkspaceRef.current,...(quiet?{base:quiet.base,pending:quiet.pending,recoveryConflicts:quiet.recoveryConflicts,resolvedDrafts:quiet.resolvedDrafts}:{})};const url=URL.createObjectURL(new Blob([JSON.stringify(content,null,2)],{type:"application/json"}));const link=document.createElement("a");link.href=url;link.download=`SSMT_PRIVATE_DRAFT_${Date.now()}.json`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   };
   useEffect(()=>{if(!sessionGuard)return;return sessionGuard.register({info:()=>recoveryBridgeRef.current.info(),save:permit=>recoveryBridgeRef.current.save(permit),download:()=>recoveryBridgeRef.current.download()});},[sessionGuard]);
 
@@ -906,8 +956,19 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
           const shared = await loadSsmtWorkspaceFromSharedStorage({ accounts: accountMode });
           if (cancelled) return;
           sharedWorkspace = shared.workspace;
+          if(accountMode&&shared.quietSave){
+            const expectedIdentity={id:accountMember.id,role:accountMember.role,isAdmin:accountMember.isAdmin};
+            const journal=await openDraftJournal(expectedIdentity);
+            if(cancelled){await journal.close();return;}
+            const quiet=new QuietSaveSession({identity:expectedIdentity,journal,request:pending=>{const {submitted,...body}=pending;return ssmtRequest("command",body);},reload:()=>loadSsmtWorkspaceFromSharedStorage({accounts:true})});
+            quietSessionRef.current=quiet;
+            sharedWorkspace=await quiet.initialize(shared.workspace,shared.revision);
+            if(cancelled){await quiet.close();return;}
+            setDraftProtected(true);
+            if(quiet.conflict)setShowSaveConflict(true);
+          }
           setLastSavedAt(sharedWorkspace?.updatedAt || "");
-          if (accountMode) accountRevisionRef.current = shared.revision;
+          if (accountMode) accountRevisionRef.current = quietSessionRef.current?.revision || shared.revision;
           setWorkspaceSync(sharedWorkspace ? {
             state: "synced",
             source: shared.source || "supabase",
@@ -919,8 +980,19 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
           });
         } catch (error) {
           if (cancelled) return;
-          if (accountMode) throw error;
-          setWorkspaceSync({
+          if (accountMode){
+            if(quietSessionRef.current||[401,403].includes(error.status))throw error;
+            const expectedIdentity={id:accountMember.id,role:accountMember.role,isAdmin:accountMember.isAdmin};
+            const journal=await openDraftJournal(expectedIdentity);
+            if(cancelled){await journal.close();return;}
+            const quiet=new QuietSaveSession({identity:expectedIdentity,journal,request:pending=>{const {submitted,...body}=pending;return ssmtRequest("command",body);},reload:()=>loadSsmtWorkspaceFromSharedStorage({accounts:true})});
+            quietSessionRef.current=quiet;
+            sharedWorkspace=await quiet.initializeOffline();
+            if(cancelled){await quiet.close();return;}
+            accountRevisionRef.current=quiet.revision;
+            setDraftProtected(true);
+            setWorkspaceSync({state:"fallback",source:"unsaved",message:"Offline. Your draft is protected on this device and will sync after reconnecting."});
+          }else setWorkspaceSync({
             state: "fallback",
             source: "local",
             message: `${error.message || "Shared SSMT workspace unavailable."} Using this browser's saved SSMT cache.`,
@@ -939,7 +1011,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
         const priceBook = accountMode ? workspace.priceBook || [] : storedPriceBook.map((price) => normalizePricingRow(price, payload.areaOrder));
         const modifierGroups = accountMode ? workspace.modifierGroups : storedModifierGroups.map((group) => normalizeModifierGroup(group, payload.areaOrder, priceBook));
         const clipboardSlots = normalizeModifierClipboardSlots(workspace.modifierClipboardSlots);
-        lastSharedSaveSignatureRef.current = workspaceSharedSignature({
+        lastSharedSaveSignatureRef.current = workspaceSharedSignature(quietSessionRef.current?.base || {
           menus: storedMenus,
           priceBook,
           priceBookEffectiveFrom: workspace.priceBookEffectiveFrom || "",
@@ -968,8 +1040,8 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
         workspaceLoadedRef.current = true;
         skipInitialSharedSaveRef.current = !pricingActivated;
         setDataStatus("ready");
-      } catch {
-        if (!cancelled) setDataStatus("error");
+      } catch(error) {
+        if (!cancelled){setLoadError(error.message || "Shared workspace could not be loaded.");setDataStatus("error");}
       }
     }
     loadSeedData();
@@ -977,6 +1049,14 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
       cancelled = true;
     };
   }, []);
+
+  useEffect(()=>{
+    const quiet=quietSessionRef.current;
+    if(!quiet||dataStatus!=="ready")return;
+    let active=true;setDraftProtected(false);
+    quiet.edit(buildWorkspaceSnapshot()).then(()=>{if(active)setDraftProtected(true);}).catch(()=>{if(active){setDraftProtected(false);setWorkspaceSync({state:"fallback",source:"unsaved",message:"Automatic draft protection failed. Keep this tab open and download a private draft."});}});
+    return()=>{active=false;};
+  },[dataStatus,menus,ssmtData.priceBook,ssmtData.priceBookEffectiveFrom,ssmtData.plannedPriceBook,ssmtData.priceBookArchives,ssmtData.modifierGroups,modifierClipboardSlots,deletedMenuKeys]);
 
   useEffect(() => {
     if (dataStatus !== "ready" || !menus.length) return undefined;
@@ -1006,7 +1086,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
       const sharedSignature = workspaceSharedSignature(workspace);
       if (sharedSignature === lastSharedSaveSignatureRef.current) return;
       if (!workspaceLoadedRef.current || conflictRef.current) return;
-      setWorkspaceSync(current => current.state === "saving" ? current : ({ ...current, state: "local", message: "Unsaved changes. Autosave runs every 2 minutes; use Save to save now." }));
+      setWorkspaceSync(current => current.state === "saving" || quietSessionRef.current?.conflict || current.state === "fallback" ? current : ({ ...current, state: "local", message: "Unsaved changes. Autosave runs every 2 minutes; use Save to save now." }));
     }, SHARED_SAVE_SIGNATURE_DEBOUNCE_MS);
 
     return () => {
@@ -2148,14 +2228,19 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
     lastSharedSaveSignatureRef.current=workspaceSharedSignature(result.workspace);
     setMenus(result.workspace.menus);
   };
+  const quietNotices = <>
+{quietSessionRef.current?.conflict&&<button type="button" className="rounded border p-3 font-bold" onClick={()=>setShowSaveConflict(true)}>Review competing changes</button>}
+        {quietSessionRef.current?.recoveryConflicts.length>0&&<p role="alert">A recovered draft overlaps newer menu or linked data. Both versions remain protected. Contact your administrator to reconcile them.</p>}
+        {showSaveConflict&&quietSessionRef.current?.conflict&&<SsmtSaveConflict session={quietSessionRef.current} onClose={()=>setShowSaveConflict(false)} onResolved={async workspace=>{applyQuietWorkspace(workspace);setShowSaveConflict(false);setWorkspaceSync({state:"local",source:"unsaved",message:"Your choices are protected and waiting to save."});setTimeout(()=>void periodicSaveRef.current?.(),0);}}/>}
+  </>;
   if (cleanReview) return <CleanMenuReview key={selectedMenu.id} menu={selectedMenu} menus={menus} groups={ssmtData.modifierGroups} onBack={()=>{setCleanReview(false);setActiveView(accountMember?.isAdmin?"assignments":"menus");}} backLabel={accountMember?.isAdmin?"Back to Menu Assignments":"Back to Menu Selector"}/>;
-  if (activeView === "assignments" && accountMember?.isAdmin) return <div className="mx-auto max-w-6xl p-4"><SsmtAssignments isPast={m=>!!m.hidden||m.phase==="Hibernated"||menuIsAutoHibernated(m)} onReview={id=>{setSelectedMenuId(id);setActiveView("editor");setCleanReview(id);}} menus={menus} onBaseline={initializeReviewBaseline} baselineRecorded={!!loadedWorkspaceRef.current.reviewBaseline} onOpen={id=>{setSelectedMenuId(id);setActiveView("editor");}} onAssign={assignMenu} onCreate={createAssignedMenu} onBack={()=>setActiveView("home")}/><button className="rounded border bg-sky-700 p-3 text-white" onClick={()=>manualSaveWorkspace()}>Save SSMT workspace</button></div>;
+  if (activeView === "assignments" && accountMember?.isAdmin) return <div className="mx-auto max-w-6xl p-4">{quietNotices}<SsmtAssignments isPast={m=>!!m.hidden||m.phase==="Hibernated"||menuIsAutoHibernated(m)} onReview={id=>{setSelectedMenuId(id);setActiveView("editor");setCleanReview(id);}} menus={menus} onBaseline={initializeReviewBaseline} baselineRecorded={!!loadedWorkspaceRef.current.reviewBaseline} onOpen={id=>{setSelectedMenuId(id);setActiveView("editor");}} onAssign={assignMenu} onCreate={createAssignedMenu} onBack={()=>setActiveView("home")}/><button className="rounded border bg-sky-700 p-3 text-white" onClick={()=>manualSaveWorkspace()}>Save SSMT workspace</button></div>;
   if (accountMember?.role === "Experience" && activeView === "menus") {
-    return <div className="mx-auto max-w-[1800px] space-y-4 p-4 text-slate-950"><button type="button" onClick={onBackToPlatform}>Back to Platform</button><h1 className="text-2xl font-black">SSMT - Experience</h1><nav aria-label="SSMT sections" className="flex flex-wrap gap-3"><button type="button" onClick={()=>setActiveView("home")}>Back to SSMT</button><button type="button" onClick={()=>setActiveView("pricing")}>Pricing Structure</button><button type="button" onClick={()=>setActiveView("menus")}>Menu Selector</button></nav>{dataStatus === "ready" ? menuSelector : <p role="status">{dataStatus === "error" ? "Shared workspace could not be loaded." : "Loading shared SSMT workspace..."}</p>}</div>;
+    return <div className="mx-auto max-w-[1800px] space-y-4 p-4 text-slate-950"><button type="button" onClick={onBackToPlatform}>Back to Platform</button><h1 className="text-2xl font-black">SSMT - Experience</h1>{quietNotices}<nav aria-label="SSMT sections" className="flex flex-wrap gap-3"><button type="button" onClick={()=>setActiveView("home")}>Back to SSMT</button><button type="button" onClick={()=>setActiveView("pricing")}>Pricing Structure</button><button type="button" onClick={()=>setActiveView("menus")}>Menu Selector</button></nav>{dataStatus === "ready" ? menuSelector : <p role="status">{dataStatus === "error" ? "Shared workspace could not be loaded." : "Loading shared SSMT workspace..."}</p>}</div>;
   }
 
   if ((accountMember?.role === "Experience" && activeView === "editor") || (canPreviewExperience && experiencePreview)) {
-    return <SsmtExperienceReview ticketForm={ticketForm?.menuId === selectedMenu.id ? ticketForm : null} menus={menus} menu={selectedMenu}
+    return <>{quietNotices}<SsmtExperienceReview ticketForm={ticketForm?.menuId === selectedMenu.id ? ticketForm : null} menus={menus} menu={selectedMenu}
       flagModals={flagModals} flagReportHref={selectedFlagReportHref}
       existingFlagForItem={existingFlagForItem} onFlagItem={openFlagForItem}
       groupsForItem={item => matchedModifierGroupsForItem(item, pricedModifierGroups)}
@@ -2165,7 +2250,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
       phaseBlocker={phaseBlocker} dataStatus={dataStatus}
       backLabel={experiencePreview ? "Menu Builder" : "Back to Menu Selector"}
       preview={experiencePreview}
-      onBack={experiencePreview ? () => setExperiencePreview(false) : () => setActiveView("menus")} />;
+      onBack={experiencePreview ? () => setExperiencePreview(false) : () => setActiveView("menus")} /></>;
   }
 
   if (!unlocked) {
@@ -2252,6 +2337,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
             }`}
           >
             <span className="truncate">{workspaceSync.state === "saving" ? "Saving..."
+              : quietSessionRef.current ? (quietSessionRef.current.conflict || quietSessionRef.current.recoveryConflicts.length ? "Needs your choice" : workspaceSync.state === "fallback" ? (navigator.onLine ? "Save pending" : "Offline") : quietSessionRef.current.pending || workspaceSharedSignature(latestWorkspaceRef.current)!==lastSharedSaveSignatureRef.current ? "Saving pending changes" : "Saved")
               : workspaceSync.state === "fallback" ? "Save failed: see details"
               : workspaceSync.state === "local" ? "Not saved yet"
               : lastSavedAt && Number.isFinite(Date.parse(lastSavedAt))
@@ -2267,6 +2353,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
         {dataStatus === "ready" && workspaceSync.state === "fallback" && (
           <div><p role="alert" className="text-sm font-bold text-amber-900">{workspaceSync.message}</p>{accountMode&&<button type="button" className="mt-2 rounded border bg-white p-2 font-bold" onClick={()=>recoveryBridgeRef.current.download()}>Download private draft</button>}</div>
         )}
+        {quietNotices}
 
         {activeView !== "home" && <nav aria-label="SSMT sections" className={`grid grid-cols-1 gap-2 rounded-xl border border-slate-200 bg-white shadow-sm sm:grid-cols-3 ${activeView === "editor" ? "p-2" : "p-3"}`}>
           <button type="button" aria-pressed={activeView === "home"} onClick={() => requestLeaveCurrentMenu(() => setActiveView("home"))} className={`inline-flex items-center justify-center gap-3 rounded-lg border-2 text-base font-black shadow-sm ${activeView === "editor" ? "min-h-11 px-3 py-2" : "min-h-14 px-5 py-4"} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${activeView === "home" ? "border-slate-950 bg-slate-950 text-white" : "border-slate-300 bg-slate-100 text-slate-900 hover:border-slate-500"}`}>
@@ -2282,7 +2369,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
 
         {dataStatus !== "ready" && (
           <section className={`rounded-lg border p-4 text-sm font-bold leading-6 ${dataStatus === "error" ? "border-red-200 bg-red-50 text-red-800" : "border-sky-200 bg-sky-50 text-sky-900"}`}>
-            {dataStatus === "error" ? "SSMT seed data could not be loaded." : "Loading current SSMT seed data..."}
+            {dataStatus === "error" ? loadError || "SSMT seed data could not be loaded." : "Loading current SSMT seed data..."}
           </section>
         )}
 

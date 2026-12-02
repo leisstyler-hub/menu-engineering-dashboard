@@ -78,7 +78,7 @@ export async function loadSsmtWorkspaceFromSharedStorage({ accounts = false } = 
   if (accounts) {
     const result = await ssmtRequest("workspace");
     if (!result.revision || !Array.isArray(result.workspace?.menus)) throw new Error("Shared workspace is unavailable. Saving is blocked.");
-    return { ok: true, source: "supabase", workspace: result.workspace, revision: result.revision };
+    return { ok: true, source: "supabase", workspace: result.workspace, revision: result.revision, quietSave: result.quietSave === true };
   }
   const response = await fetchWithTimeout("/api/storage/records?tool=SSMT&includeHidden=1", {}, SHARED_LOAD_TIMEOUT_MS);
   const payload = await readJson(response);

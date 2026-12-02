@@ -1,0 +1,74 @@
+import {test,expect} from '@playwright/test';
+import {decodeSaveWorkspace} from '../../lib/ssmtSaveTransport.js';
+import {mergeWorkspaceChanges,expandChanges} from '../../src/features/ssmt/ssmtQuietMerge.js';
+import {gzipSync} from 'node:zlib';
+const fixture=()=>({menus:['A','B'].map(id=>({id,name:`Quiet ${id}`,type:'Core',phase:'Culinary draft',items:[{id:`item-${id}`,label:`DISH ${id}`,name:`DISH ${id}`,mrn:`000${id==='A'?'123.10':'456'}`,description:`Original ${id}`,modifierGroups:[],seaPrice:0}]})),modifierGroups:[],priceBook:[],deletedMenuKeys:[],priceBookArchives:[],seedMenuTypeCorrectionsApplied:true});
+function server(){
+ let shared=fixture(),revision=1,lost=false,hold=null,commands=0,offline=false;const receipts=new Map();
+ const reply=extra=>({ok:true,workspaceEncoding:'gzip-base64-json-v1',compressedWorkspace:gzipSync(JSON.stringify(shared)).toString('base64'),revision:String(revision),...extra});
+ return {get shared(){return shared;},get commands(){return commands;},setOffline(value){offline=value;},loseNext(){lost=true;},holdNext(){return new Promise(resolve=>hold=resolve);},async attach(page,id='chef'){
+  await page.route('**/api/**',async route=>{
+   const req=route.request(),url=new URL(req.url());if(!url.pathname.endsWith('/ssmt'))return route.fulfill({json:{ok:true,records:[]}});
+   const body=req.method()==='POST'?req.postDataJSON():null,action=body?.action||url.searchParams.get('action');
+   if(offline&&['workspace','command'].includes(action))return route.abort('failed');
+   if(action==='workspace')return route.fulfill({json:reply({quietSave:true})});
+   if(action==='command'){
+    commands++;let result=receipts.get(body.commandId);
+    if(!result){
+     const merged=mergeWorkspaceChanges(shared,expandChanges(decodeSaveWorkspace(body)));
+     if(merged.conflicts.length)return route.fulfill({status:409,json:{...reply({conflicts:merged.conflicts}),ok:false,message:'Both versions are retained.'}});
+     shared=merged.workspace;shared.updatedAt=new Date().toISOString();revision++;result=reply({commandId:body.commandId,committedAt:shared.updatedAt});receipts.set(body.commandId,result);
+    }
+    if(lost){lost=false;return route.abort('failed');}
+    if(hold){const notify=hold;hold=null;await new Promise(release=>notify(release));}
+    return route.fulfill({json:result});
+   }
+   return route.fulfill({json:({status:{ok:true,enabled:true},calendar:{ok:true,menus:[]},session:{ok:true,member:{id,role:'Chef',isAdmin:false,name:'Synthetic Chef'}}})[action]||{ok:true}});
+  });
+ }};
+}
+async function open(page,name='Quiet A'){
+ await page.goto('/');await page.getByRole('button',{name:/open ssmt/i}).click();await page.getByRole('button',{name:'Menu Selector / New Menu',exact:true}).click();await page.locator(`[data-menu-name="${name}"]`).click();await expect(page.getByLabel('Description',{exact:true}).first()).toBeVisible();
+}
+async function protectedDraft(page,text){
+ await expect.poll(()=>page.evaluate(async text=>{
+  const db=await new Promise((resolve,reject)=>{const r=indexedDB.open('ssmt-private-drafts-v1');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});
+  const rows=await new Promise((resolve,reject)=>{const r=db.transaction('drafts').objectStore('drafts').getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});db.close();return rows.some(r=>r.draft?.menus?.some(m=>m.items?.some(i=>i.description===text)));
+ },text)).toBe(true);
+}
+for(const width of [1440,390]){
+ test(`two active accounts save independent menus without data loss at ${width}px`,async({page,context})=>{
+  await page.setViewportSize({width,height:900});const backend=server();await backend.attach(page,'leo');const other=await context.newPage();await backend.attach(other,'tyler');
+  await open(page);await open(other,'Quiet B');await page.getByLabel('Description',{exact:true}).first().fill('leo description');await other.getByLabel('Description',{exact:true}).first().fill('tyler description');
+  await page.getByRole('button',{name:'Save SSMT workspace',exact:true}).click();await expect.poll(()=>backend.shared.menus[0].items[0].description).toBe('leo description');await other.getByRole('button',{name:'Save SSMT workspace',exact:true}).click();
+  await expect.poll(()=>backend.shared.menus[1].items[0].description).toBe('tyler description');expect(backend.shared.menus[0].items[0].description).toBe('leo description');expect(backend.shared.menus[0].items[0].mrn).toBe('000123.10');expect(backend.shared.menus[0].items[0].seaPrice).toBe(0);
+  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);await page.screenshot({path:`.scratch/quiet-save-${width}.png`});await other.close();
+ });
+ test(`same-field conflict is focused and user choice saves at ${width}px`,async({page,context})=>{
+  await page.setViewportSize({width,height:900});const backend=server();await backend.attach(page,'leo');const other=await context.newPage();await backend.attach(other,'tyler');await open(page);await open(other);
+  await page.getByLabel('Description',{exact:true}).first().fill('leo choice');await other.getByLabel('Description',{exact:true}).first().fill('tyler choice');
+  await page.getByRole('button',{name:'Save SSMT workspace',exact:true}).click();await expect.poll(()=>backend.shared.menus[0].items[0].description).toBe('leo choice');await other.getByRole('button',{name:'Save SSMT workspace',exact:true}).click();
+  const dialog=other.getByRole('dialog',{name:'Review competing changes'});await expect(dialog).toBeVisible();await expect(dialog).toContainText('leo choice');await expect(dialog).toContainText('tyler choice');await dialog.getByRole('radio',{name:/My change/}).check();await dialog.getByRole('button',{name:'Use selected versions'}).click();await expect.poll(()=>backend.shared.menus[0].items[0].description).toBe('tyler choice');await expect(other.getByTestId('ssmt-workspace-sync')).toContainText('Saved');await other.close();
+ });
+}
+test('closing an unsaved tab restores protected draft automatically and preserves another active tab',async({page,context})=>{
+ const backend=server();await backend.attach(page);const other=await context.newPage();await backend.attach(other);await open(page);await open(other,'Quiet B');
+ await page.getByLabel('Description',{exact:true}).first().fill('recovered after close');await protectedDraft(page,'recovered after close');await other.getByLabel('Description',{exact:true}).first().fill('other active draft');await protectedDraft(other,'other active draft');await page.close();
+ const reopened=await context.newPage();await backend.attach(reopened);await open(reopened);await expect(reopened.getByLabel('Description',{exact:true}).first()).toHaveValue('recovered after close');await expect(other.getByLabel('Description',{exact:true}).first()).toHaveValue('other active draft');expect(backend.commands).toBe(0);
+ await reopened.getByRole('button',{name:'Save SSMT workspace',exact:true}).click();await expect.poll(()=>backend.shared.menus[0].items[0].description).toBe('recovered after close');expect(backend.shared.menus[1].items[0].description).toBe('Original B');await other.close();
+});
+test('lost acknowledgment retries without duplicates and never calls newer edits Saved',async({page})=>{
+ const backend=server();await backend.attach(page);await open(page);await page.getByLabel('Description',{exact:true}).first().fill('first submission');backend.loseNext();await page.getByRole('button',{name:'Save SSMT workspace',exact:true}).click();await expect.poll(()=>backend.commands).toBe(1);
+ await page.getByLabel('Description',{exact:true}).first().fill('newer pending');const released=backend.holdNext();await page.getByRole('button',{name:'Save SSMT workspace',exact:true}).click();const release=await released;release();await expect(page.getByTestId('ssmt-workspace-sync').locator('span').first()).toHaveText('Saving pending changes');await expect(page.getByLabel('Description',{exact:true}).first()).toHaveValue('newer pending');
+ await page.getByRole('button',{name:'Save SSMT workspace',exact:true}).click();await expect.poll(()=>backend.shared.menus[0].items[0].description).toBe('newer pending');await expect(page.getByTestId('ssmt-workspace-sync')).toContainText('Saved');
+});
+test('offline reopening resumes the protected draft and syncs automatically after reconnect',async({page,context})=>{
+ const backend=server();await backend.attach(page);await open(page);await page.getByLabel('Description',{exact:true}).first().fill('offline protected');await protectedDraft(page,'offline protected');await page.close();backend.setOffline(true);
+ const reopened=await context.newPage();await backend.attach(reopened);await open(reopened);await expect(reopened.getByLabel('Description',{exact:true}).first()).toHaveValue('offline protected');await expect(reopened.getByTestId('ssmt-workspace-sync').locator('span').first()).not.toHaveText('Saved');backend.setOffline(false);await reopened.evaluate(()=>window.dispatchEvent(new Event('online')));await expect.poll(()=>backend.shared.menus[0].items[0].description).toBe('offline protected');await expect(reopened.getByTestId('ssmt-workspace-sync')).toContainText('Saved');
+});
+test('a different account cannot recover another account private draft',async({page,context})=>{
+ const backend=server();await backend.attach(page,'leo');await open(page);await page.getByLabel('Description',{exact:true}).first().fill('private leo');await protectedDraft(page,'private leo');await page.close();const other=await context.newPage();await backend.attach(other,'tyler');await open(other);await expect(other.getByLabel('Description',{exact:true}).first()).toHaveValue('Original A');await other.close();const recovered=await context.newPage();await backend.attach(recovered,'leo');await open(recovered);await expect(recovered.getByLabel('Description',{exact:true}).first()).toHaveValue('private leo');
+});
+test('device quota failure blocks save and never claims the edits are protected',async({page})=>{
+ const backend=server();await backend.attach(page);await open(page);await page.evaluate(()=>{IDBObjectStore.prototype.put=function(){throw new DOMException('Synthetic quota failure','QuotaExceededError');};});await page.getByLabel('Description',{exact:true}).first().fill('must stay visible');await expect(page.getByRole('alert')).toContainText('Automatic draft protection failed');await page.getByRole('button',{name:'Save SSMT workspace',exact:true}).click();expect(backend.commands).toBe(0);await expect(page.getByLabel('Description',{exact:true}).first()).toHaveValue('must stay visible');await expect(page.getByTestId('ssmt-workspace-sync').locator('span').first()).not.toHaveText('Saved');
+});

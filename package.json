@@ -21,7 +21,8 @@
     "release:live": "node scripts/release-live.mjs",
     "publish:live": "powershell -ExecutionPolicy Bypass -File scripts/publish-live.ps1",
     "repair:git": "powershell -ExecutionPolicy Bypass -File scripts/repair-git-https.ps1",
-    "changelog:stamp": "node scripts/changelog-stamp.mjs"
+    "changelog:stamp": "node scripts/changelog-stamp.mjs",
+    "verify:ssmt-database": "node tests/ssmt/quiet-database.integration.mjs"
   },
   "dependencies": {
     "@sentry/react": "^10.59.0",
@@ -35,6 +36,7 @@
     "xlsx-js-style": "1.2.0"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.1",
     "@playwright/test": "^1.61.1",
     "@vitejs/plugin-react": "^4.3.1",
     "autoprefixer": "^10.4.20",

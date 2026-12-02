@@ -18,6 +18,7 @@ import {
 import { publicCalendarMenus } from "../lib/ssmtCalendarPreview.js";
 import {validateOpeningChange,menuRevision} from "../src/features/ssmt/ssmtOpening.js";
 import { decodeSaveWorkspace } from "../lib/ssmtSaveTransport.js";
+import {commitQuietSave,quietSaveEnabled} from "../lib/ssmtQuietSave.js";
 const roles = new Set(["Chef", "Experience", "IT"]);
 async function requestSetupEmail(email) {
   await service(
@@ -234,12 +235,13 @@ export default async function handler(req, res) {
         const packed = pack(stored.workspace);
         if (packed.compressedWorkspace.length > 4000000 || packed.uncompressedWorkspaceBytes > 40000000)
           throw failure("Shared workspace exceeds the safe transport size. Contact an administrator.", 413);
-        return res.status(200).json({ ok: true, workspaceEncoding: "gzip-base64-json-v1", compressedWorkspace: packed.compressedWorkspace, revision: stored.revision });
+        return res.status(200).json({ ok: true, workspaceEncoding: "gzip-base64-json-v1", compressedWorkspace: packed.compressedWorkspace, revision: stored.revision, quietSave: quietSaveEnabled() });
       }
       return res.status(200).json({
         ok: true,
         workspace: stored.workspace,
         revision: stored.revision,
+        quietSave: quietSaveEnabled(),
       });
     }
     if (action === "review-baseline") {
@@ -270,6 +272,7 @@ export default async function handler(req, res) {
       const {revision}=await import("../lib/ssmtServer.js");
       return res.status(200).json({ok:true,revision:revision(packed),approvals});
     }
+    if (action === "command") return res.status(200).json(await commitQuietSave(actor,req.body));
     if (action === "save") {
       // Updated editors bind each save to their original verified account and permissions.
       // Legacy clients omit the hint and retain existing server authorization checks.
@@ -333,6 +336,7 @@ export default async function handler(req, res) {
     throw failure("Unsupported SSMT action.");
   } catch (error) {
     return res.status(error.statusCode || 503).json({
+      ...(error.details || {}),
       ok: false,
       message: error.statusCode
         ? error.message
