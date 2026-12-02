@@ -1,8 +1,10 @@
 ## Cafe Tasting Supabase menu selection - 2026-12-02
 
-Candidate `2026.12.02.001-cafe-tasting-supabase-menus` makes the shared Supabase Recipe Library the complete Cafe Tasting menu source. The Menu selector retains every visible menu returned by `/api/recipe-library?scope=summary`; choosing a menu loads its exact Supabase rows. The Entree selector now exposes only `Entree` rows. Item 2, Item 3 and Item 4 expose only `Side` and `Extension` rows; subrecipes and unrelated categories are intentionally excluded from operator selection.
+LIVE version `2026.12.02.001-cafe-tasting-supabase-menus` makes the shared Supabase Recipe Library the complete Cafe Tasting menu source. The Menu selector retains every visible menu returned by `/api/recipe-library?scope=summary`; choosing a menu loads its exact Supabase rows. The Entree selector now exposes only `Entree` rows. Item 2, Item 3 and Item 4 expose only `Side` and `Extension` rows; subrecipes and unrelated categories are intentionally excluded from operator selection.
 
 Target Weight is the exact sum of the selected rows' Supabase portion weights in ounces. A missing or non-positive portion weight leaves the target blank and blocks submission rather than presenting a partial total. The production source audit found 53 visible menus, 1,628 visible rows and zero missing positive portion weights among the 703 entrees, 435 sides and 112 extensions eligible for Cafe Tasting. Operational metadata version 47 publishes the source, slot-category and weight-completeness contracts for cross-platform reuse. No Recipe Library row or Culinary Tags profile is added or changed by this release; shared-profile persistence is not applicable.
+
+Application commit `7444be9bd112f4225f207dde85f81abc60b0feff` reached successful Vercel production deployment `EitUxvNcmoEshTUJTBPG5TTmJ2m6`. The full repository verification and production build passed. Nine focused Cafe Tasting checks passed locally; the canonical production deployment passed the menu/category/12-ounce target smoke test. Production `/api/recipe-library?scope=summary` read back `supabase-recipe-items`, 53 menus and 1,628 rows. Supabase operational metadata readback returned exactly one approved record at version 47 with the complete Cafe Tasting contract.
 
 ## Complete W&P TACT wheel - 2026-12-01
 
