@@ -55,5 +55,5 @@ test("Deli Core is selectable in Cafe Tasting", async ({ page }) => {
   await page.goto("/?tool=cafeTasting");
   await page.getByLabel("Cafe Name").selectOption("test cafe");
   await page.getByLabel("Menu").selectOption("AMZ: Deli Core");
-  await expect(page.getByLabel("Entree / Item 1").locator("option", { hasText: /Chimichurri Steak Sandwich/ })).toHaveCount(1);
+  await expect(page.getByLabel("Entree").locator("option", { hasText: /Chimichurri Steak Sandwich/ })).toHaveCount(1);
 });

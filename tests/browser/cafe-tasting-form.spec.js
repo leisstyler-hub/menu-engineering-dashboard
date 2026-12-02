@@ -22,7 +22,7 @@ async function prepareCafeTastingPage(page, { installed = false, ios = false } =
   }, { installedMode: installed, iosMode: ios });
 }
 
-test("Cafe Tasting groups and deduplicates items and shows inferred submission info", async ({ page }) => {
+test("Cafe Tasting uses every Supabase menu, category-scoped slots and summed portion weight", async ({ page }) => {
   await prepareCafeTastingPage(page);
   await page.route("**/api/smartsheet/records?dataset=cafe-tasting&diagnostic=columns", (route) => route.fulfill({ json: { ok: true, rawColumns: [
     { title: "Cafe Name", options: ["test cafe"] },
@@ -30,7 +30,7 @@ test("Cafe Tasting groups and deduplicates items and shows inferred submission i
     { title: "Taster", contactOptions: [{ email: "one@example.com", name: "One" }] },
   ] } }));
   await page.route("**/api/smartsheet/records?dataset=cafe-tasting-routing", (route) => route.fulfill({ json: { ok: true, records: [{ __smartsheetRowId: 1, Cafe: "test cafe", "Chef Contact": "chef@example.com", "Director Contact": "director@example.com" }] } }));
-  await page.route("**/api/recipe-library?scope=summary", (route) => route.fulfill({ json: { menus: [{ menu: "AMZ: Greens & Grains" }] } }));
+  await page.route("**/api/recipe-library?scope=summary", (route) => route.fulfill({ json: { menus: [{ menu: "AMZ: Greens & Grains" }, { menu: "AMZ: Deli Core" }] } }));
   await page.route("**/api/recipe-library?scope=menu*", (route) => route.fulfill({ json: { rows: [
     { id: 1, displayName: "Chicken", category: "entree", portionOz: 6 },
     { id: 2, displayName: "Chicken", category: "entree", portionOz: 6 },
@@ -42,12 +42,20 @@ test("Cafe Tasting groups and deduplicates items and shows inferred submission i
   await page.goto("/?tool=cafeTasting");
   await expect(page.getByLabel("Cafe Name").locator("option")).toHaveText(["Select a cafe", "test cafe"]);
   await page.getByLabel("Cafe Name").selectOption("test cafe");
+  await expect(page.getByLabel("Menu").locator("option")).toHaveText(["Select a menu", "AMZ: Greens & Grains", "AMZ: Deli Core"]);
   await page.getByLabel("Menu").selectOption("AMZ: Greens & Grains");
 
-  const selector = page.getByLabel("Entree / Item 1");
-  await expect(selector.locator("optgroup")).toHaveCount(4);
-  await expect(selector.locator("optgroup").evaluateAll((groups) => groups.map((group) => group.label))).resolves.toEqual(["Entree", "Sides", "Sub Recipes", "Extensions"]);
-  await expect(selector.locator("option", { hasText: "Chicken (6 oz)" })).toHaveCount(1);
+  const entreeSelector = page.getByLabel("Entree");
+  await expect(entreeSelector.locator("optgroup").evaluateAll((groups) => groups.map((group) => group.label))).resolves.toEqual(["Entree"]);
+  await expect(entreeSelector.locator("option", { hasText: "Chicken (6 oz)" })).toHaveCount(1);
+  await expect(entreeSelector.locator("option", { hasText: "Rice" })).toHaveCount(0);
+  const itemTwoSelector = page.getByLabel(/Item 2/);
+  await expect(itemTwoSelector.locator("optgroup").evaluateAll((groups) => groups.map((group) => group.label))).resolves.toEqual(["Sides", "Extensions"]);
+  await expect(itemTwoSelector.locator("option", { hasText: "Sauce" })).toHaveCount(0);
+  await entreeSelector.selectOption({ label: "Chicken (6 oz)" });
+  await itemTwoSelector.selectOption({ label: "Rice (4 oz)" });
+  await page.getByLabel(/Item 3/).selectOption({ label: "Cookie (2 oz)" });
+  await expect(page.getByLabel("Target Weight (auto)")).toHaveValue("12 oz");
   await expect(page.getByLabel("Station Name")).toHaveCount(0);
   await expect(page.getByText("Submission Info", { exact: true })).toBeVisible();
   await expect(page.getByText("Salad", { exact: true })).toBeVisible();

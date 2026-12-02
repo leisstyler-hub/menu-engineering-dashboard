@@ -28,7 +28,7 @@ import { FRESH_FIVE_EFFECTIVE_WEEK, FRESH_FIVE_ITEMS, FRESH_FIVE_ORDER_VERSION, 
 import { EVEREST_COMPOSED_SALAD_ITEMS, EVEREST_COMPOSED_SALAD_ORDER_VERSION, EVEREST_COMPOSED_SALAD_PROGRAM } from "../features/commissary-ordering/everestComposedSaladCatalog.js";
 
 export const OPERATIONAL_METADATA_RECORD_ID = "platformMetadata|operations|current";
-export const OPERATIONAL_METADATA_VERSION = 46;
+export const OPERATIONAL_METADATA_VERSION = 47;
 
 const transferUnits = CAFE_UNITS.map(({ district, cafe }) => ({
   district,
@@ -90,6 +90,14 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
     maxIngredientLines: 450,
     menuItemSource: "supabase.recipe_items",
     ingredientAllocationSource: "supabase recipe components + Ingredient Costing snapshots",
+  }),
+  cafeTasting: Object.freeze({
+    menuSource: "supabase.recipe_items through /api/recipe-library",
+    menuScope: "all visible menus",
+    entreeSelector: "Entree category only",
+    itemTwoThroughFourSelectors: "Side and Extension categories only",
+    targetWeight: "sum of selected Supabase portion weights in ounces",
+    incompleteWeightBehavior: "never present or submit a partial target weight",
   }),
   commissaryOrdering: Object.freeze({
     departingUnit: COMMISSARY_DEPARTING_UNIT,
@@ -447,6 +455,7 @@ const comparable = (record = {}) => ({
   sharedMenuSource: record.sharedMenuSource,
   neighborhoodRotations: record.neighborhoodRotations,
   transferTool: record.transferTool,
+  cafeTasting: record.cafeTasting,
   commissaryOrdering: record.commissaryOrdering,
 });
 

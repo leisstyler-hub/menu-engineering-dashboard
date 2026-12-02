@@ -1,5 +1,6 @@
 ## 2026-12-02
 
+- [Dec 2, 5:00 AM] Connect Cafe Tasting to every visible Supabase menu, restrict selectors by course and total target weight from selected item portions.
 - [Dec 2, 4:36 AM] Verify Commissary autosave recovery live and persist operational metadata version 46 in Supabase.
 
 ## 2026-12-01
