@@ -1618,3 +1618,11 @@ Chief owns chief/ssmt-save-compression. Tyler event b7b2d803586717b1be3a84f34d84
 ## SSMT Centric ID placement - December 1, 2026
 
 Chief owns the display-only follow-up requested by Tyler event cb2f775e7892fb316f70b1af0611c2a5ef0e8a7a684bbc9b91b76a76a3c2cebd. Version 2026.12.01.002-ssmt-centric-fixy moves each item Centric ID badge beneath its FIXY field, retaining the existing native hover title with exact Centric, POS and Unique IDs. No persistence, identifier, import/export or production-data changes. Acceptance test checks desktop/mobile placement and hover metadata, using intercepted storage. Rollback is 2ffb988. Final release evidence: workspace WORK_LOGS/SSMT_CENTRIC_FIXY_2026_12_01.md.
+
+## Commissary autosave, Eastside transfer split and Nessie optional Global - 2026-12-01
+
+Candidate `2026.12.01.005-commissary-save-transfer-balti` keeps an unsaved Commissary draft keyed by cafe and service week until Supabase returns the authoritative saved payload. Navigating away from Dawson and back can no longer hydrate an older record over a pending edit, and the UI reports `Saved automatically` only after server acknowledgement. A failed write retries automatically with capped exponential backoff until acknowledged or superseded by a newer edit; the same contract wraps every station editor.
+
+Sonic, Blueshift, Grace, Bingo, Eclipse, Odyssey, Gemini, Everest and Astra now always export two S4 workbook sheets: `SEA112 Sonic` (Salad Bar, Grill, Deli and their derivative programs) and `SEA106 Blueshift` (weekly or Daily Global). Both sheets remain present even when empty. Their combined Item + Waste value uses the same transfer-line builders as the page estimate; Leo hand fruit is now included in the page estimate so the totals reconcile.
+
+Gemini, Eclipse and Odyssey prescribed Daily Global cards show only the service menu date, without delivery wording. Nessie still exposes Global in Neighborhood Rotations but no longer requires it to submit. Balti Butter Chicken Sauce uses the authoritative 3/4-cup recipe yield as 6 fluid ounces per ordered plate, displays in always-up quarter gallons, and preserves its reviewed per-serving cost for rounded transfer valuation. Operational metadata is version 46. This release changes no Recipe Library item or Culinary Tags profile; shared-profile persistence is not applicable.

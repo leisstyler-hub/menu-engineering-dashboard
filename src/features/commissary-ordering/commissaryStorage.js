@@ -44,7 +44,8 @@ export async function saveCommissaryOrder(record) {
   });
   const payload = await readJson(response);
   if (!response.ok || payload.ok === false) throw new Error(payload.message || "Unable to save the commissary order.");
-  return payload;
+  const saved = Array.isArray(payload.records) ? payload.records.find((candidate) => candidate?.["Record ID"] === record["Record ID"]) : null;
+  return saved || record;
 }
 
 export async function saveCommissaryPrepProgress(record) {

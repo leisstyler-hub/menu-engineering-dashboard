@@ -8,6 +8,9 @@
 - [Dec 1, 8:39 AM] Show item Centric ID status beneath FIXY and retain full identifiers on hover.
 
 - [Dec 1, 8:16 AM] Restore saving for large SSMT workspaces with compressed requests while preserving menus, pricing and history.
+- [Dec 1, 6:27 PM] Preserve every Commissary draft until Supabase acknowledges it, with navigation safety and automatic retry.
+- [Dec 1, 6:27 PM] Split Eastside Commissary transfers into permanent SEA112 Sonic and SEA106 Blueshift sheets with reconciled totals.
+- [Dec 1, 6:27 PM] Show menu dates only for Gemini, Eclipse and Odyssey, make Nessie Global optional, and convert Balti Butter Chicken Sauce to gallons.
 
 ## 2026-11-30
 

@@ -9,7 +9,7 @@ import { commissaryWriteValidation } from "../api/storage/records.js";
 import { buildS4Rows, buildS4Workbook } from "../src/features/transfer-tool/transferExport.js";
 import { conciseS4Description } from "../src/features/transfer-tool/transferModel.js";
 import { COMMISSARY_LEGACY_ORDER_ITEMS, COMMISSARY_ORDER_ITEMS, COMMISSARY_PREVIOUS_ORDER_ITEMS, COMMISSARY_RETIRED_ORDER_ITEMS, SALAD_BAR_COST_SOURCE, commissaryItemMapForWeek, commissaryOrderItemsForWeek } from "../src/features/commissary-ordering/commissaryCatalog.js";
-import { buildCommissaryBomWorkbook, buildCommissaryTransfer, buildRoxanneDawsonTransfer } from "../src/features/commissary-ordering/commissaryExport.js";
+import { buildCommissaryBomWorkbook, buildCommissaryTransfer, buildEastsideSourceTransfers, buildEastsideSourceWorkbook, buildRoxanneDawsonTransfer, commissaryTransferValue } from "../src/features/commissary-ordering/commissaryExport.js";
 import { buildCommissaryMetadataRecord, DEFAULT_COMMISSARY_METADATA, isApprovedCommissaryMetadataRecord, resolveCommissaryMetadata } from "../src/features/commissary-ordering/commissaryMetadata.js";
 import { COMMISSARY_BREAKFAST_ORDER_VERSION, COMMISSARY_DELI_ORDER_VERSION, COMMISSARY_FINISHED_PREP_ITEM_IDS, COMMISSARY_GLOBAL_ORDER_VERSION, COMMISSARY_GRILL_ORDER_VERSION, COMMISSARY_ORDER_UNIT_VERSION, COMMISSARY_PACKOUT_PACKET_VERSION, COMMISSARY_PREP_BOARD_PILOT_WEEK, DELIVERY_KEYS, GLOBAL_UNIT_PREPARATION_NOTES, PRODUCTION_SECTION_ORDER, addDays, breakfastOrderLinesForCafe, breakfastPrepLinesForCafe, buildOrderRecord, buildPackoutPacketRecord, buildPrepProgressRecord, buildTabbedPrepBoard, dailyGlobalBuilderBlocksForWeek, dailyGlobalCycleForWeek, dailyGlobalOrderLinesForCafe, dailyGlobalPrepLinesForCafe, dailyGlobalTransferLinesForCafe, deliCycleForWeek, deliOrderLinesForCafe, deliPrepLinesForCafe, deliveriesForWeek, emptyBreakfastOrder, emptyDailyGlobalOrder, emptyDeliOrder, emptyEverestComposedSaladOrder, emptyFreshFiveOrder, emptyGlobalOrder, emptyGrillOrder, emptyQuantities, everestComposedSaladOrderLinesForCafe, firstOpenWeek, freshFiveOrderLinesForCafe, globalCycleForWeek, globalOrderLinesForCafe, globalPrepLinesForCafe, globalTransferLinesForCafe, grillCycleForWeek, grillOrderLinesForCafe, grillPrepLinesForCafe, grillTransferLinesForCafe, isGeneratedPrepCompletionId, isGrillCoreAvailable, isPrepBoardCompletionId, isTabbedPrepBoardForHub, isWeekLocked, latestPrepWeek, leoFreshFruitLinesForCafe, normalizeDailyGlobalOrder, normalizeDeliOrder, normalizePrepCompleted, normalizeQuantities, orderValue, prepDisplayQuantity, prepProductionType, rolledUpFinishedPrepItems, rolledUpPrepItems, roundedProductionEquivalentQuantity, standingOrderReductions, togglePrepCompleted, transferPeriod } from "../src/features/commissary-ordering/commissaryModel.js";
 import { prepareGlobalCommissaryComponents, prepareGlobalTransferComponents } from "../src/features/commissary-ordering/commissaryPrepPolicy.js";
@@ -255,6 +255,11 @@ assert.equal(transfer.transferDate, "2026-11-19");
 const geminiRecord = buildOrderRecord({ cafe: "Gemini", weekStart: "2026-11-16", quantities, now: new Date("2026-11-10T12:00:00Z") });
 const geminiTransfer = buildCommissaryTransfer(geminiRecord);
 assert.equal(geminiTransfer.receivingProfitCenter, "53169", "New Commissary recipients must resolve their S4 destination from shared metadata.");
+const geminiSources = buildEastsideSourceTransfers(geminiRecord);
+assert.deepEqual(geminiSources.map(({ sheetName }) => sheetName), ["SEA112 Sonic", "SEA106 Blueshift"]);
+assert.equal(geminiSources[0].transfer.departingProfitCenter, "62102");
+assert.equal(geminiSources[1].transfer.departingProfitCenter, "56746");
+assert.equal(geminiSources.reduce((sum, { transfer: sourceTransfer }) => sum + commissaryTransferValue(sourceTransfer), 0), orderValue(geminiRecord.quantities, geminiRecord.grill, geminiRecord.deli, geminiRecord.global, geminiRecord.cafe, geminiRecord.breakfast, geminiRecord.weekStart, geminiRecord.dailyGlobal, geminiRecord.roxanneDawson, geminiRecord.roxanneSoup, geminiRecord.roxanneFlatbreads, geminiRecord.freshFive, geminiRecord.everestComposedSalads), "The two source sheets must reconcile exactly to the ordering-page total.");
 
 const bomWorkbook = buildCommissaryBomWorkbook([record], "2026-11-16");
 assert.deepEqual(bomWorkbook.SheetNames, ["Friday Prep List", "Monday Prep List", "Wednesday Prep List", "Friday Delivery Map", "Monday Delivery Map", "Wednesday Delivery Map", "Power Automate"]);
@@ -301,6 +306,9 @@ assert.match(bomStyles, /fgColor rgb="FF17365D"/, "The serialized workbook shoul
 assert.match(bomStyles, /top style="medium"><color rgb="5B9BD5"/, "Cafe and category grouping borders must survive the download path.");
 
 const templateBytes = await readFile(new URL("../public/templates/ExpenseTransfer_Between_PC_Template.xlsx", import.meta.url));
+const geminiSourceBytes = await buildEastsideSourceWorkbook(templateBytes, geminiRecord);
+const geminiSourceWorkbook = XLSX.read(geminiSourceBytes, { type: "array" });
+assert.deepEqual(geminiSourceWorkbook.SheetNames, ["SEA112 Sonic", "SEA106 Blueshift"], "Eastside transfers must always contain both source sheets, including an empty source.");
 const exportedBytes = await buildS4Workbook(templateBytes, transfer);
 const exportedWorkbook = XLSX.read(exportedBytes, { type: "array" });
 const exportedRows = XLSX.utils.sheet_to_json(exportedWorkbook.Sheets[exportedWorkbook.SheetNames[0]], { header: 1, defval: "" });
@@ -550,7 +558,10 @@ balti.quantities[butterChicken.id] = { friday: 10, monday: 0, wednesday: 0 };
 const baltiRecord = buildOrderRecord({ cafe: "Day 1", weekStart: "2026-12-07", global: balti, now: new Date("2026-12-01T12:00:00Z") });
 const baltiPrep = globalPrepLinesForCafe(baltiRecord);
 assert.ok(baltiPrep.some(({ name, mrn }) => name === "Tikka Marinade" && mrn === "165741.29"));
-assert.ok(baltiPrep.some(({ name }) => name === "Butter Chicken Sauce"));
+const butterChickenSaucePrep = baltiPrep.find(({ name }) => name === "Butter Chicken Sauce");
+assert.deepEqual({ quantity: butterChickenSaucePrep.quantity, orderUnit: butterChickenSaucePrep.orderUnit }, { quantity: 60, orderUnit: "fluid ounce" }, "Butter Chicken Sauce must preserve the recipe's 3/4-cup (6-fl-oz) requirement per plate.");
+const butterChickenSauceDisplay = prepDisplayQuantity({ ...butterChickenSaucePrep, friday: butterChickenSaucePrep.quantity, monday: 0, wednesday: 0, total: butterChickenSaucePrep.quantity }, { quarterGallonProduction: true });
+assert.deepEqual({ total: butterChickenSauceDisplay.total, orderUnit: butterChickenSauceDisplay.orderUnit }, { total: 0.5, orderUnit: "gallon" }, "Balti sauce must display as quarter-gallon-rounded volume.");
 assert.equal(baltiPrep.some(({ name }) => /Chicken, Thigh/i.test(name)), false);
 assert.ok(globalTransferLinesForCafe(baltiRecord).some(({ name }) => name === "Butter Chicken Sauce"));
 

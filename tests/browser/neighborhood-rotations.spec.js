@@ -1506,6 +1506,23 @@ test("North cafes may select the same Global Menu without a district duplicate b
   expectNoUnexpectedPageErrors(pageErrors);
 });
 
+test("Nessie keeps Global visible but does not require it for submission", async ({ page }) => {
+  const pageErrors = collectUnexpectedPageErrors(page);
+  await stubEmptyRotationBackbone(page);
+  await openTool(page, /open rotations/i, /^Neighborhood Rotations$/);
+  await page.getByRole("button", { name: exactName("North") }).click();
+  await page.getByRole("button", { name: exactName("Nessie") }).click();
+  await expect(page.getByRole("heading", { name: "Global Station" })).toBeVisible();
+  const remote = page.getByLabel("Planner Remote Control");
+  await remote.getByRole("button", { name: "Expand", exact: true }).click();
+  const submitButton = remote.getByRole("button", { name: "Submit", exact: true });
+  await expect(submitButton).toHaveAttribute("aria-disabled", "true");
+  await expect(submitButton).toHaveAttribute("title", /required station/i);
+  await expect(submitButton).not.toHaveAttribute("title", /global menu/i);
+  await expectNoAppProtection(page);
+  expectNoUnexpectedPageErrors(pageErrors);
+});
+
 test("East Global Menu duplicate outside the 108th tower group does not block Grace alongside Eclipse", async ({ page }) => {
   const pageErrors = collectUnexpectedPageErrors(page);
   const week = futureWeeks[1];

@@ -2597,7 +2597,7 @@ function stationHasAnySelection(rotation, stationKey) {
 
 function rotationRequirements(rotation, cafe, week = "") {
   const stationKeys = cafeStationsForWeek(cafe, week);
-  const requiresGlobal = stationKeys.includes("global");
+  const requiresGlobal = stationKeys.includes("global") && cafe !== "Nessie";
   const globalReady = !requiresGlobal || stationComplete(rotation, "global", cafe, week);
   const optionalStations = optionalStationKeys(cafe);
   const incompleteStations = stationKeys.filter((stationKey) => stationKey !== "global" && !optionalStations.has(stationKey) && !stationComplete(rotation, stationKey, cafe, week));

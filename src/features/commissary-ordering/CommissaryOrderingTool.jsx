@@ -181,8 +181,8 @@ function DailyGlobalOrderingSection({ cafe, cycle, order, weekStart, disabled, o
   const selectable = SELECTABLE_DAILY_GLOBAL_CAFES.includes(cafe);
   return <div className="border-b-4 border-fuchsia-500 bg-fuchsia-50/40 p-3 md:p-4" data-testid="commissary-daily-global-order">
     <div className="mb-3"><p className="text-[11px] font-black uppercase tracking-[0.16em] text-fuchsia-800">Daily Global · Cycle Week {cycle.week}</p><h3 className="text-xl font-black">{selectable ? "Choose Global proteins, sides and extensions" : "Enter lunch and dinner plate forecasts"}</h3><p className="mt-1 text-xs font-semibold text-slate-600">{selectable ? "Enter a separate forecast for each selected protein; checked sides and extensions accompany that service day." : "Each weekday has a prescribed plate. Prep and transfers consolidate both meals; Packout keeps Lunch and Dinner separate."}</p></div>
-    <div className="grid gap-3 xl:grid-cols-2">{cycle.days.map((dayDefinition, dayIndex) => { const schedule = dailyGlobalDeliveryScheduleForServiceDay(weekStart, dayIndex, cafe); return <section key={dayDefinition.key} className="overflow-hidden rounded-xl border border-fuchsia-200 bg-white shadow-sm">
-      <div className="border-b border-fuchsia-100 bg-fuchsia-50 px-3 py-2"><div className="flex flex-wrap items-start justify-between gap-2"><div><h4 className="font-black">Delivery {schedule.deliveryLabel}</h4><p className="text-[11px] font-bold text-fuchsia-900">{schedule.serviceLabel}</p></div><span className="rounded-full bg-white px-2 py-1 text-[10px] font-black text-fuchsia-800">{dayDefinition.menu.replace(/^AMZ:\s*/, "")}</span></div></div>
+    <div className="grid gap-3 xl:grid-cols-2">{cycle.days.map((dayDefinition, dayIndex) => { const schedule = dailyGlobalDeliveryScheduleForServiceDay(weekStart, dayIndex, cafe); const menuDate = serviceDateLabel(weekStart, [dayIndex]).replace(/ service$/, ""); return <section key={dayDefinition.key} className="overflow-hidden rounded-xl border border-fuchsia-200 bg-white shadow-sm">
+      <div className="border-b border-fuchsia-100 bg-fuchsia-50 px-3 py-2"><div className="flex flex-wrap items-start justify-between gap-2"><div>{selectable ? <><h4 className="font-black">Delivery {schedule.deliveryLabel}</h4><p className="text-[11px] font-bold text-fuchsia-900">{schedule.serviceLabel}</p></> : <h4 className="font-black">{menuDate}</h4>}</div><span className="rounded-full bg-white px-2 py-1 text-[10px] font-black text-fuchsia-800">{dayDefinition.menu.replace(/^AMZ:\s*/, "")}</span></div></div>
       <div className="space-y-3 p-3">{selectable && <div className="rounded-lg border border-violet-200 bg-violet-50 p-2"><p className="text-[10px] font-black uppercase tracking-wide text-violet-800">{cafe === "Everest" ? "Prescribed hot-topping sides" : "Sides and extensions"}</p><div className={`mt-2 ${cafe === "Everest" ? "grid gap-2 sm:grid-cols-2" : "flex flex-wrap gap-2"}`}>{(dayDefinition.componentOptions || []).map((component) => { const snapshot = order.componentItems?.[`${dayDefinition.key}|${component.id}`]; return cafe === "Everest" ? <label key={component.id} className="grid grid-cols-[minmax(0,1fr)_5rem] items-center gap-2 rounded-lg border border-violet-200 bg-white px-2 py-1.5 text-xs font-bold"><span>{component.name}<span className="block font-semibold text-slate-500">MRN {component.mrn || "—"}{snapshot?.itemWasteCost > 0 ? ` · ${money(snapshot.itemWasteCost)}` : ""}</span></span><input aria-label={`${dayDefinition.label} ${component.name} side quantity`} type="number" min="0" step="1" disabled={disabled || !snapshot} value={order.componentQuantities?.[dayDefinition.key]?.[component.id] ?? 0} onChange={(event) => onComponentQuantity(dayDefinition.key, component.id, event.target.value)} className="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-center text-base font-black disabled:bg-slate-200" /></label> : <label key={component.id} className="flex items-center gap-2 rounded-lg border border-violet-200 bg-white px-2 py-1.5 text-xs font-bold"><input type="checkbox" disabled={disabled} checked={order.componentSelections?.[dayDefinition.key]?.includes(component.id) ?? false} onChange={(event) => onComponent(dayDefinition.key, component.id, event.target.checked)} /><span>{component.name}<span className="ml-1 font-semibold text-slate-500">MRN {component.mrn || "—"}{snapshot?.itemWasteCost > 0 ? ` · ${money(snapshot.itemWasteCost)}` : ""}</span></span></label>; })}</div></div>}{["animal", "vegetarian"].map((proteinType) => { const selectedId = order.proteinSelections?.[dayDefinition.key]?.[proteinType]; const option = selectable ? (dayDefinition.proteinOptions || []).find(({ id }) => id === selectedId) : dayDefinition[proteinType]; const item = order.items?.[`${dayDefinition.key}|${proteinType}`]; const selectedIds = new Set(order.componentSelections?.[dayDefinition.key] || []); const componentPool = selectable ? (dayDefinition.componentOptions || []) : [...dayDefinition.components, dayDefinition.garnish]; const plateContents = cafe === "Everest" ? [] : componentPool.filter(({ id }) => !selectable || selectedIds.has(id)).map(({ name }) => name); return <div key={proteinType} className="rounded-lg border border-slate-200 bg-slate-50 p-2 text-xs font-black"><span className="block text-[10px] uppercase tracking-wide text-slate-500">{selectable ? `Protein ${proteinType === "animal" ? "1" : "2"}` : proteinType === "animal" ? "Animal protein plate" : "Vegetarian protein plate"}</span>{selectable ? <select aria-label={`${dayDefinition.label} ${proteinType} protein`} value={selectedId || ""} disabled={disabled} onChange={(event) => onProtein(dayDefinition.key, proteinType, event.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm font-black disabled:bg-slate-200"><option value="">Select protein</option>{(dayDefinition.proteinOptions || []).filter(({ id }) => id === selectedId || id !== order.proteinSelections?.[dayDefinition.key]?.[proteinType === "animal" ? "vegetarian" : "animal"]).map((choice) => <option key={choice.id} value={choice.id}>{choice.name} · MRN {choice.mrn}</option>)}</select> : <span className="mt-1 block text-sm text-slate-950">{option?.name}</span>}<span className="block text-[11px] font-semibold text-slate-500">{option ? `MRN ${option.mrn} · ${item ? money(item.itemWasteCost) : "Cost unavailable"}` : "Choose a protein"}</span><span className="mt-2 block rounded-md border border-fuchsia-100 bg-white px-2 py-1.5 text-[11px] font-semibold leading-4 text-slate-700"><strong className="text-slate-950">Comes with:</strong> {plateContents.join(", ") || "Protein only; order prescribed sides separately above"}</span><div className={`mt-2 grid gap-2 ${selectable ? "grid-cols-1" : "grid-cols-2"}`}>{(selectable ? ["lunch"] : ["lunch", "dinner"]).map((meal) => <label key={meal} className={`rounded-lg border p-2 ${meal === "lunch" ? "border-amber-200 bg-amber-50" : "border-sky-200 bg-sky-50"}`}><span className="block text-[10px] uppercase tracking-wide">{selectable ? "Quantity" : meal}</span><input aria-label={`${dayDefinition.label} ${meal} ${proteinType} plate quantity`} type="number" min="0" step="1" disabled={disabled || !item} value={order.quantities?.[dayDefinition.key]?.[meal]?.[proteinType] ?? 0} onChange={(event) => onQuantity(dayDefinition.key, meal, proteinType, event.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-center text-lg font-black disabled:bg-slate-200" /></label>)}</div></div>; })}</div>
     </section>; })}</div>
   </div>;
@@ -268,6 +268,8 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
   const pendingAutosaveRef = useRef(null);
   const autosaveQueueRef = useRef(Promise.resolve());
   const latestRevisionByOrderRef = useRef(new Map());
+  const pendingOrderDraftsRef = useRef(new Map());
+  const autosaveRetryTimersRef = useRef(new Map());
   const pendingPrepProgressRef = useRef(new Map());
   const mountedRef = useRef(true);
   const activeEditorKeyRef = useRef("");
@@ -279,13 +281,18 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
   }, []);
   useEffect(() => {
     mountedRef.current = true;
-    return () => { mountedRef.current = false; };
+    return () => {
+      mountedRef.current = false;
+      autosaveRetryTimersRef.current.forEach((timer) => clearTimeout(timer));
+      autosaveRetryTimersRef.current.clear();
+    };
   }, []);
 
   const weeks = useMemo(() => weekOptions(), []);
   const locked = isWeekLocked(weekStart, now);
   const prepBoardPilot = isTabbedPrepBoardForHub(weekStart, activeView === "prep" ? prepHub : cafe);
-  const currentRecord = useMemo(() => orders.find((row) => recordKey(row.cafe, row.weekStart) === recordKey(cafe, weekStart)), [cafe, orders, weekStart]);
+  const savedRecord = useMemo(() => orders.find((row) => recordKey(row.cafe, row.weekStart) === recordKey(cafe, weekStart)), [cafe, orders, weekStart]);
+  const currentRecord = pendingOrderDraftsRef.current.get(recordKey(cafe, weekStart))?.record || savedRecord;
   activeEditorKeyRef.current = recordKey(cafe, weekStart);
   const weekRecords = useMemo(() => orders.filter((row) => row.weekStart === weekStart && metadata.receivingCafes.some(({ name }) => name === row.cafe)), [metadata.receivingCafes, orders, weekStart]);
   const prepProgressRecord = useMemo(() => prepProgressRecords.find((row) => row.weekStart === weekStart && row.hub === prepHub)
@@ -689,7 +696,11 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
       if (latestRevisionByOrderRef.current.get(job.key) !== job.revision) return;
       let record = job.record;
       const reductions = job.baseline ? standingOrderReductions(job.baseline, record) : [];
-      if (reductions.length) {
+      const approval = record.standingOrderChangeApproval;
+      const alreadyApproved = reductions.length > 0
+        && approval?.baselineUpdatedAt === job.baseline?.updatedAt
+        && Number(approval?.reductionCount) === reductions.length;
+      if (reductions.length && !alreadyApproved) {
         const approved = window.confirm(`This will reduce or remove ${reductions.length} saved standing-order quantit${reductions.length === 1 ? "y" : "ies"} for ${job.cafe}, week ${weekLabel(job.weekStart)}.\n\nOK: apply the changes.\nCancel: keep every standing order unchanged.`);
         if (!approved) {
           if (mountedRef.current && activeEditorKeyRef.current === job.key) {
@@ -707,6 +718,7 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
             confirmedAt: new Date().toISOString(),
           },
         };
+        job.record = record;
       }
       const isActive = activeEditorKeyRef.current === job.key;
       if (mountedRef.current && isActive) {
@@ -715,15 +727,26 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
         setAutosaveStatus({ state: "saving", message: "Saving automatically…" });
       }
       try {
-        await saveCommissaryOrder(record);
+        const saved = await saveCommissaryOrder(record);
         if (latestRevisionByOrderRef.current.get(job.key) === job.revision && mountedRef.current) {
-          setOrders((current) => [...current.filter((row) => recordKey(row.cafe, row.weekStart) !== job.key), record]);
+          const pendingDraft = pendingOrderDraftsRef.current.get(job.key);
+          if (pendingDraft?.revision === job.revision) pendingOrderDraftsRef.current.delete(job.key);
+          clearTimeout(autosaveRetryTimersRef.current.get(job.key));
+          autosaveRetryTimersRef.current.delete(job.key);
+          setOrders((current) => [...current.filter((row) => recordKey(row.cafe, row.weekStart) !== job.key), saved]);
           if (activeEditorKeyRef.current === job.key) setAutosaveStatus({ state: "saved", message: "Saved automatically" });
         }
       } catch (saveError) {
+        const attempt = Number(job.attempt || 0) + 1;
+        const retryDelay = Math.min(1000 * (2 ** Math.min(attempt - 1, 4)), 15000);
+        clearTimeout(autosaveRetryTimersRef.current.get(job.key));
+        autosaveRetryTimersRef.current.set(job.key, setTimeout(() => {
+          autosaveRetryTimersRef.current.delete(job.key);
+          if (mountedRef.current && latestRevisionByOrderRef.current.get(job.key) === job.revision) enqueueAutosave({ ...job, attempt });
+        }, retryDelay));
         if (mountedRef.current && activeEditorKeyRef.current === job.key) {
           setError(saveError.message);
-          setAutosaveStatus({ state: "error", message: "Autosave needs attention" });
+          setAutosaveStatus({ state: "error", message: "Autosave retrying automatically…" });
         }
       } finally {
         if (mountedRef.current && activeEditorKeyRef.current === job.key && latestRevisionByOrderRef.current.get(job.key) === job.revision) setSaving(false);
@@ -743,10 +766,13 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
       cafe,
       weekStart,
       revision: editRevision,
-      baseline: currentRecord,
+      baseline: savedRecord,
       record: buildOrderRecord({ cafe, weekStart, quantities, grill, deli, global, breakfast, dailyGlobal, freshFive, everestComposedSalads, roxanneDawson, roxanneSoup, roxanneFlatbreads }),
     };
     latestRevisionByOrderRef.current.set(key, editRevision);
+    clearTimeout(autosaveRetryTimersRef.current.get(key));
+    autosaveRetryTimersRef.current.delete(key);
+    pendingOrderDraftsRef.current.set(key, job);
     const previous = pendingAutosaveRef.current;
     if (autosaveTimerRef.current) clearTimeout(autosaveTimerRef.current);
     if (previous && previous.key !== key) enqueueAutosave(previous);

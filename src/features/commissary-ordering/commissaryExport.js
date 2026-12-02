@@ -11,6 +11,11 @@ import { roxanneFlatbreadOrderLines, roxanneSoupOrderLines } from "./roxanneCric
 
 const S4_TEMPLATE_URL = "/templates/ExpenseTransfer_Between_PC_Template.xlsx";
 const PREPARED_FOODS_GL = "4111011";
+const EASTSIDE_DUAL_SOURCE_CAFES = new Set(["Sonic", "Blueshift", "Grace", "Bingo", "Eclipse", "Odyssey", "Gemini", "Everest", "Astra"]);
+const EASTSIDE_TRANSFER_SOURCES = Object.freeze([
+  Object.freeze({ key: "sonic", sheetName: "SEA112 Sonic", departingUnit: "SEA112 Sonic", departingProfitCenter: "62102" }),
+  Object.freeze({ key: "blueshift", sheetName: "SEA106 Blueshift", departingUnit: "SEA106 Blueshift", departingProfitCenter: "56746" }),
+]);
 
 function downloadBytes(bytes, fileName, mimeType) {
   const url = URL.createObjectURL(new Blob([bytes], { type: mimeType }));
@@ -274,6 +279,7 @@ export function buildCommissaryTransfer(record, metadata = DEFAULT_COMMISSARY_ME
       ...orderLinesForCafe(record).map((line) => {
         const transferQuantity = roundedProductionEquivalentQuantity(line, null, "Salad Bar", record.weekStart);
         return {
+          sourceGroup: "sonic",
           catalogId: line.id,
           menu: "Commissary Salad Bar",
           item: `${line.name} (${transferQuantity} ${line.orderUnit}${transferQuantity === 1 ? "" : "s"})`,
@@ -289,6 +295,7 @@ export function buildCommissaryTransfer(record, metadata = DEFAULT_COMMISSARY_ME
         };
       }),
       ...grillTransferLinesForCafe(record).map((line) => ({
+        sourceGroup: "sonic",
         catalogId: line.id,
         menu: line.menu,
         item: `${line.name} for ${line.finishedDish}`,
@@ -304,6 +311,7 @@ export function buildCommissaryTransfer(record, metadata = DEFAULT_COMMISSARY_ME
         }],
       })),
       ...deliOrderLinesForCafe(record).map((line) => ({
+        sourceGroup: "sonic",
         catalogId: line.id,
         menu: line.menu,
         item: `${line.name} (${line.total} sandwich${line.total === 1 ? "" : "es"})`,
@@ -318,6 +326,7 @@ export function buildCommissaryTransfer(record, metadata = DEFAULT_COMMISSARY_ME
         }],
       })),
       ...leoFreshFruitLinesForCafe(record).map((line) => ({
+        sourceGroup: "sonic",
         catalogId: line.id,
         menu: line.menu,
         item: `${line.name} (${line.total} each)`,
@@ -332,6 +341,7 @@ export function buildCommissaryTransfer(record, metadata = DEFAULT_COMMISSARY_ME
         }],
       })),
       ...globalTransferLinesForCafe(record).map((line) => ({
+        sourceGroup: "blueshift",
         catalogId: line.id,
         menu: line.menu,
         item: `${line.name} for ${line.finishedDish}`,
@@ -347,6 +357,7 @@ export function buildCommissaryTransfer(record, metadata = DEFAULT_COMMISSARY_ME
         }],
       })),
       ...dailyGlobalTransferLinesForCafe(record).map((line) => ({
+        sourceGroup: "blueshift",
         catalogId: line.id,
         menu: line.menu,
         item: `${line.name} (${line.quantity} plate${line.quantity === 1 ? "" : "s"})`,
@@ -361,6 +372,7 @@ export function buildCommissaryTransfer(record, metadata = DEFAULT_COMMISSARY_ME
         }],
       })),
       ...breakfastOrderLinesForCafe(record).map((line) => ({
+        sourceGroup: "sonic",
         catalogId: line.id,
         menu: line.menu,
         item: `${line.name} (${line.total} item${line.total === 1 ? "" : "s"})`,
@@ -375,6 +387,7 @@ export function buildCommissaryTransfer(record, metadata = DEFAULT_COMMISSARY_ME
         }],
       })),
       ...roxanneSoupOrderLines(record).map((line) => ({
+        sourceGroup: "sonic",
         catalogId: line.id,
         menu: line.menu,
         item: `${line.name} (${line.total} × 6 qt bain)`,
@@ -385,6 +398,7 @@ export function buildCommissaryTransfer(record, metadata = DEFAULT_COMMISSARY_ME
         ingredientAllocations: [{ ingredientName: "Prepared Foods", ingredientMrn: line.mrn, glCode: PREPARED_FOODS_GL, allocationPerPortion: line.orderUnitCost }],
       })),
       ...roxanneFlatbreadOrderLines(record).map((line) => ({
+        sourceGroup: "sonic",
         catalogId: line.id,
         menu: line.menu,
         item: `${line.name} (${line.total} each)`,
@@ -395,6 +409,7 @@ export function buildCommissaryTransfer(record, metadata = DEFAULT_COMMISSARY_ME
         ingredientAllocations: [{ ingredientName: "Prepared Foods", ingredientMrn: line.mrn, glCode: PREPARED_FOODS_GL, allocationPerPortion: line.orderUnitCost }],
       })),
       ...freshFiveOrderLinesForCafe(record).map((line) => ({
+        sourceGroup: "sonic",
         catalogId: line.id,
         menu: line.menu,
         item: `${line.name} (${line.total} each)`,
@@ -405,6 +420,7 @@ export function buildCommissaryTransfer(record, metadata = DEFAULT_COMMISSARY_ME
         ingredientAllocations: [{ ingredientName: "Prepared Foods", ingredientMrn: line.mrn, glCode: PREPARED_FOODS_GL, allocationPerPortion: line.orderUnitCost }],
       })),
       ...everestComposedSaladOrderLinesForCafe(record).map((line) => ({
+        sourceGroup: "sonic",
         catalogId: line.id,
         menu: line.menu,
         item: `${line.name} (${line.total} finished salad${line.total === 1 ? "" : "s"})`,
@@ -416,6 +432,25 @@ export function buildCommissaryTransfer(record, metadata = DEFAULT_COMMISSARY_ME
       })),
     ],
   };
+}
+
+export function buildEastsideSourceTransfers(record, metadata = DEFAULT_COMMISSARY_METADATA) {
+  if (!EASTSIDE_DUAL_SOURCE_CAFES.has(record.cafe)) return [];
+  const combined = buildCommissaryTransfer(record, metadata);
+  return EASTSIDE_TRANSFER_SOURCES.map((source) => ({
+    sheetName: source.sheetName,
+    transfer: {
+      ...combined,
+      title: `${source.sheetName} · ${combined.title}`,
+      departingUnit: source.departingUnit,
+      departingProfitCenter: source.departingProfitCenter,
+      items: combined.items.filter(({ sourceGroup }) => sourceGroup === source.key),
+    },
+  }));
+}
+
+export function commissaryTransferValue(transfer = {}) {
+  return Number(((transfer.items || []).reduce((sum, item) => sum + Math.round(Number(item.quantity || 0) * Number(item.itemWasteCost || 0) * 100), 0) / 100).toFixed(2));
 }
 
 export function buildRoxanneDawsonTransfer(record, metadata = DEFAULT_COMMISSARY_METADATA) {
@@ -462,13 +497,26 @@ async function buildSourceSeparatedRoxanneWorkbook(templateBytes, cricketTransfe
   return XLSX.write(workbook, { type: "array", bookType: "xlsx", cellStyles: true });
 }
 
+export async function buildEastsideSourceWorkbook(templateBytes, record, metadata = DEFAULT_COMMISSARY_METADATA) {
+  const sources = buildEastsideSourceTransfers(record, metadata);
+  const workbook = XLSX.utils.book_new();
+  for (const { sheetName, transfer } of sources) {
+    const bytes = await buildS4Workbook(templateBytes, transfer);
+    const sourceWorkbook = XLSX.read(bytes, { type: "array", cellStyles: true });
+    XLSX.utils.book_append_sheet(workbook, sourceWorkbook.Sheets[sourceWorkbook.SheetNames[0]], sheetName);
+  }
+  return XLSX.write(workbook, { type: "array", bookType: "xlsx", cellStyles: true });
+}
+
 export async function exportCommissaryTransfer(record, metadata = DEFAULT_COMMISSARY_METADATA) {
   const response = await fetch(S4_TEMPLATE_URL);
   if (!response.ok) throw new Error("The required S4 transfer template is unavailable.");
   const transfer = buildCommissaryTransfer(record, metadata);
   const templateBytes = await response.arrayBuffer();
   const dawsonTransfer = buildRoxanneDawsonTransfer(record, metadata);
-  const bytes = record.cafe === "Roxanne Coffee" && dawsonTransfer.items.length
+  const bytes = EASTSIDE_DUAL_SOURCE_CAFES.has(record.cafe)
+    ? await buildEastsideSourceWorkbook(templateBytes, record, metadata)
+    : record.cafe === "Roxanne Coffee" && dawsonTransfer.items.length
     ? await buildSourceSeparatedRoxanneWorkbook(templateBytes, transfer, dawsonTransfer)
     : await buildS4Workbook(templateBytes, transfer);
   downloadBytes(bytes, transferExportFileName(transfer.title), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");

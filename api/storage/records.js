@@ -798,6 +798,7 @@ async function upsertRecords(req, res) {
     synced: rows.length,
     duplicateRowsSkipped: rawRows.length - rows.length,
     deletedStale,
+    records: rows.map((row) => row.record_payload),
     message: `Saved ${rows.length} row${rows.length === 1 ? "" : "s"} to Supabase${rawRows.length - rows.length ? ` after skipping ${rawRows.length - rows.length} duplicate row instance${rawRows.length - rows.length === 1 ? "" : "s"}` : ""}${deletedStale ? ` and removed ${deletedStale} stale row${deletedStale === 1 ? "" : "s"}` : ""}.`,
   });
 }
