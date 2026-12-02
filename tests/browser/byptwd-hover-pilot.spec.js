@@ -12,7 +12,7 @@ for(const width of [390,1440])test(`BYPTWD landing-only hover pilot at ${width}p
   });
   await page.goto('/');await expect(page.getByTestId('brand-entrance')).toHaveCount(0);
   const calendar=page.getByTestId(width<768?'mobile-landing-promotion-calendar':'landing-promotion-calendar');
-  const trigger=calendar.getByRole('button',{name:pilot.name,exact:true});
+  const trigger=calendar.getByRole('button',{name:new RegExp(`^${pilot.name}`)});
   if(width<768)await trigger.tap();else await trigger.hover();
   const popup=page.getByRole('dialog',{name:`${pilot.name} preview`});
   await expect(popup).toContainText('2026-10-09 to 2026-10-09');

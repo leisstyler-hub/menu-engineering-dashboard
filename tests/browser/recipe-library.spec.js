@@ -47,7 +47,7 @@ test("Menu Library opens without app protection or scoped-state crashes and show
   await expect(itemCard.getByText("36g", { exact: true })).toHaveCount(2);
   await expect(itemCard.getByText("36g protein")).toHaveCount(0);
   const propertyLabels = itemCard.locator("[data-library-property-label]");
-  await expect(propertyLabels).toHaveCount(5);
+  await expect(propertyLabels).toHaveCount(6);
   const labelsFit = await propertyLabels.evaluateAll((labels) => labels.every((label) => (
     label.scrollWidth <= label.clientWidth
     && label.scrollHeight <= label.clientHeight

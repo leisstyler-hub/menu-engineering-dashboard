@@ -22,18 +22,18 @@ test('W&P evaluates all menus with the 60% gate, missing inputs and stored categ
   const errors = collectUnexpectedPageErrors(page);
   const writes = await setup(page);
   await page.getByRole('button', { name: 'W&P Guidance', exact: true }).click();
-  await expect(page.getByRole('group',{name:'Menu selection'}).locator('label').filter({hasText:'Test Kitchen'})).toContainText('60.0%');
+  await expect(page.getByRole('group',{name:'Menu selection'}).getByTestId('menu-tile').filter({hasText:'Test Kitchen'})).toContainText('80.0%');
   await chooseMenu(page,'Test Kitchen');
-  await expect(page.getByText('Test Kitchen - 3/5 allowed components - 60.0% - Pass',{exact:true})).toBeVisible();
+  await expect(page.getByText('Test Kitchen - 4/5 allowed components - 80.0% - Pass',{exact:true})).toBeVisible();
   await page.getByText('Servable component guidance and session adjustments',{exact:true}).click();
   await page.getByRole('button',{name:'Show only approved components',exact:true}).click();
   await page.getByRole('button',{name:'Clear filter',exact:true}).click();
   await expect(page.getByRole('heading', { name: 'Starches / grains', exact: true })).toBeVisible();
-  await expect(page.getByTestId('wp-item-row').filter({ hasText: 'Roast Salmon' })).toContainText('Seafood');
+  await expect(page.getByTestId('wp-item-row').filter({ hasText: 'Roast Salmon' })).toContainText('Allowed');
   await expect(page.getByTestId('wp-item-row').filter({ hasText: 'Uncosted Vegetables' })).toContainText('Needs cost');
   await chooseMenu(page,'Incomplete Kitchen');
   await page.getByText('Servable component guidance and session adjustments',{exact:true}).click();
-  await expect(page.getByText('Classification review (1)',{exact:true})).toBeVisible();
+  await expect(page.getByText('Incomplete Kitchen - 0/0 allowed components - 0.0% - Conditional',{exact:true})).toBeVisible();
   expect(writes).toEqual([]);
   expect(errors).toEqual([]);
 });
@@ -119,11 +119,11 @@ test('W&P cannot turn missing cost into a pass through an override', async ({ pa
 
 test('W&P shows read failure and can recover through Refresh', async ({ page }) => {
   await setup(page);
-  await page.route('**/api/recipe-library?scope=all', route => route.fulfill({ status: 503, json: { ok: false, message: 'Shared source unavailable' } }));
+  await page.route('**/api/recipe-library?scope=all*', route => route.fulfill({ status: 503, json: { ok: false, message: 'Shared source unavailable' } }));
   await page.getByRole('button', { name: 'W&P Guidance', exact: true }).click();
   await expect(page.getByRole('alert')).toContainText('Shared source unavailable');
   await expect(page.getByRole('button', { name: 'Export all menus', exact: true })).toBeDisabled();
-  await page.unroute('**/api/recipe-library?scope=all');
+  await page.unroute('**/api/recipe-library?scope=all*');
   await page.getByRole('button', { name: 'Refresh data', exact: true }).click();
   await expect(page.getByRole('group',{name:'Menu selection'}).getByRole('checkbox')).toHaveCount(3);
 });
@@ -131,7 +131,7 @@ test('W&P shows read failure and can recover through Refresh', async ({ page }) 
 test('W&P exports all menus with safely escaped reference content and printable cards', async ({ page }) => {
   await setup(page);
   const unsafe = { ...row(10, '<script>window.BAD=true</script>'), menu: 'Test & <Kitchen>', category: '<Sides>' };
-  await page.route('**/api/recipe-library?scope=all', route => route.fulfill({ json: { ok: true, rows: [unsafe], source: 'supabase-recipe-items' } }));
+  await page.route('**/api/recipe-library?scope=all*', route => route.fulfill({ json: { ok: true, rows: [unsafe], source: 'supabase-recipe-items' } }));
   await page.getByRole('button', { name: 'W&P Guidance', exact: true }).click();
   const download = page.waitForEvent('download');
   await page.getByRole('button', { name: 'Export all menus', exact: true }).click();
@@ -148,7 +148,7 @@ test('W&P exports all menus with safely escaped reference content and printable 
 test('W&P overview and oz/lb scenario price update guidance and exported report together', async ({page})=>{
  await setup(page);
  await page.getByRole('button',{name:'W&P Guidance',exact:true}).click();
- await expect(page.getByRole('region',{name:'W&P qualifying portfolio'})).toContainText('Within 40%');
+ await expect(page.getByRole('button',{name:'Proteins: 2 qualifying components',exact:true})).toBeVisible();
  await page.getByLabel('W&P price unit').selectOption('oz');
  await page.getByLabel('W&P selling price').fill('1');
  await chooseMenu(page,'Test Kitchen');

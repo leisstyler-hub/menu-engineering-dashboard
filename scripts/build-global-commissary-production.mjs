@@ -17,8 +17,11 @@ const reviewedSupplementalOutputs = Object.freeze({
     type: "subrecipe",
     mrn: "165741.16-sauce",
     name: "Butter Chicken Sauce",
-    quantity: 1,
-    unit: "portion",
+    // The authoritative finished recipe yields 3/4 cup per serving. Keep the
+    // sauce's reviewed per-serving cost while exposing its 6-fl-oz production
+    // requirement so Prep, Assembly and Pack Out can display gallon volume.
+    quantity: 6,
+    unit: "fluid ounce",
     // EUR Butter Chicken cost $2.13 - 16 lb / 77 portions of chicken at $6.72/lb - Tikka Marinade $0.346667.
     costPerPortion: 0.38697,
     glCode: "4111011",

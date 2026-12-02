@@ -1,8 +1,11 @@
 // Private device recovery store. No recipe/workspace content goes to telemetry.
 const DB='ssmt-private-drafts-v1',STORE='drafts';
-export async function openDraftJournal(identity,{indexedDB=globalThis.indexedDB,locks=globalThis.navigator?.locks}={}){
- if(!indexedDB||!locks)throw new Error('Automatic draft protection is unavailable in this browser. Keep this tab open and download a private draft.');
- const db=await new Promise((resolve,reject)=>{const req=indexedDB.open(DB,1);req.onupgradeneeded=()=>req.result.createObjectStore(STORE,{keyPath:'id'});req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);req.onblocked=()=>reject(new Error('Draft storage is blocked.'));});
+export async function openDraftJournal(identity,{indexedDB=globalThis.indexedDB,locks=globalThis.navigator?.locks,onlyExisting=false}={}){
+ if(!indexedDB&&onlyExisting)return null;
+ if(!indexedDB||(!locks&&!onlyExisting))throw new Error('Automatic draft protection is unavailable in this browser. Keep this tab open and download a private draft.');
+ const db=await new Promise((resolve,reject)=>{const req=indexedDB.open(DB,1);req.onupgradeneeded=()=>{if(onlyExisting){req.transaction.abort();resolve(null);return;}req.result.createObjectStore(STORE,{keyPath:'id'});};req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);req.onblocked=()=>reject(new Error('Draft storage is blocked.'));});
+ if(!db)return null;
+ if(!locks){db.close();throw new Error('Protected drafts need browser recovery support. Use the original browser to resume your pending work.');}
  const identityKey=JSON.stringify([identity.id,identity.role,identity.isAdmin]);
  const releases=new Map();let closed=false;
  async function acquire(id){

@@ -47,6 +47,7 @@ import {OPENING_TYPE, stationRows, transitionMenu, patchOpeningItem} from "./ssm
 import {ssmtRequest} from "./ssmtClient.js";
 import {openDraftJournal} from "./ssmtDraftJournal.js";
 import {QuietSaveSession} from "./ssmtQuietSession.js";
+import {diffWorkspace} from "./ssmtQuietMerge.js";
 import SsmtSaveConflict from "./SsmtSaveConflict.jsx";
 import { ssmtTicketForPhase } from "./ssmtTicketForms.js";
 
@@ -956,23 +957,30 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
           const shared = await loadSsmtWorkspaceFromSharedStorage({ accounts: accountMode });
           if (cancelled) return;
           sharedWorkspace = shared.workspace;
-          if(accountMode&&shared.quietSave){
+          let pausedDraft=false;
+          if(accountMode){
             const expectedIdentity={id:accountMember.id,role:accountMember.role,isAdmin:accountMember.isAdmin};
-            const journal=await openDraftJournal(expectedIdentity);
-            if(cancelled){await journal.close();return;}
+            const journal=await openDraftJournal(expectedIdentity,{onlyExisting:!shared.quietSave});
+            if(cancelled){await journal?.close();return;}
+            let pendingDraft;
+            try{pendingDraft=journal?.recovered.some(row=>row.pending||row.recoveryConflicts?.length||!row.base||!row.draft||diffWorkspace(row.base,row.draft).length);}
+            catch(error){await journal?.close();throw error;}
+            if(journal&&(shared.quietSave||pendingDraft)){
             const quiet=new QuietSaveSession({identity:expectedIdentity,journal,request:pending=>{const {submitted,...body}=pending;return ssmtRequest("command",body);},reload:()=>loadSsmtWorkspaceFromSharedStorage({accounts:true})});
             quietSessionRef.current=quiet;
-            sharedWorkspace=await quiet.initialize(shared.workspace,shared.revision);
+            pausedDraft=!shared.quietSave;
+            sharedWorkspace=pausedDraft?await quiet.initializeOffline():await quiet.initialize(shared.workspace,shared.revision);
             if(cancelled){await quiet.close();return;}
             setDraftProtected(true);
             if(quiet.conflict)setShowSaveConflict(true);
+            }else await journal?.close();
           }
           setLastSavedAt(sharedWorkspace?.updatedAt || "");
           if (accountMode) accountRevisionRef.current = quietSessionRef.current?.revision || shared.revision;
           setWorkspaceSync(sharedWorkspace ? {
-            state: "synced",
+            state: pausedDraft ? "fallback" : "synced",
             source: shared.source || "supabase",
-            message: "Loaded shared SSMT workspace.",
+            message: pausedDraft ? "Saving is paused. Your pending edits are protected on this device." : "Loaded shared SSMT workspace.",
           } : {
             state: "local",
             source: shared.source || "supabase",
@@ -2943,7 +2951,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
                               readOnly={Boolean(item.lockedForCentric)}
                               className={`w-full rounded-md border border-slate-300 px-2 py-1 font-mono text-xs font-bold outline-none focus:border-emerald-500 ${item.lockedForCentric ? "cursor-copy bg-emerald-50 text-slate-950" : "bg-white"}`}
                             />
-                            {!item.lockedForCentric && matchingMrnItems(item.mrn, menus, selectedMenu.id, item.id).length > 0 && <div className="mt-1 space-y-1 text-xs text-sky-900">
+                            {!item.lockedForCentric && matchingMrnItems(item.mrn, menus, selectedMenu.id, item.id).length > 0 && <div className="mt-1 max-h-14 space-y-1 overflow-y-auto text-xs text-sky-900">
                               <p className="font-bold">Existing item found</p>
                               {matchingMrnItems(item.mrn, menus, selectedMenu.id, item.id).map(match => <button key={`${match.menuId}-${match.item.id}`} type="button" className="block text-left underline" onClick={() => setReusePanel({mode:"items", item, replaceItemId:item.id, matchMrn:item.mrn, initialSourceId:match.menuId, initialItemId:match.item.id})}>Import {match.item.label || match.item.name} from {match.menuName}</button>)}
                             </div>}

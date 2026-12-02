@@ -151,8 +151,10 @@ test("Menu Cross Utilization Tool pairwise matrix can expand to fill the browser
 
   let horizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(horizontalOverflow).toBeLessThanOrEqual(8);
-  let verticalOverflow = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
-  expect(verticalOverflow).toBeLessThanOrEqual(8);
+  expect(await page.evaluate(()=>document.body.style.overflow)).toBe("hidden");
+  const modalBox=await page.getByRole("dialog").boundingBox();
+  expect(modalBox.y).toBeGreaterThanOrEqual(0);
+  expect(modalBox.y+modalBox.height).toBeLessThanOrEqual(viewport.height);
 
   await page.getByTitle(/Andes × Cevicheria:/).click();
   const detail = page.getByTestId("pair-detail-panel");

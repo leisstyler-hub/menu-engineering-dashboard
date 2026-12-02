@@ -53,14 +53,17 @@ for(const width of [390,1440])test(`Station selection, projections and exact MRN
  expect(errors).toEqual([]);expect(writes).toEqual([]);
 });
 
-test('Narrowing menus cannot hide conflicts and refresh cannot retain stale costs',async({page})=>{
+test('Selected-menu source snapshot stays scoped and refresh clears the build',async({page})=>{
  let rows=[{menu:'Kitchen A',item:'Roasted carrots',mrn:'00012.30',portion:'4 oz',portionOz:4,trueCost:1},{menu:'Kitchen B',item:'Roasted carrots',mrn:'00012.30',portion:'4 oz',portionOz:4,trueCost:2}];
  await page.route('**/api/**',r=>r.fulfill({json:r.request().url().includes('recipe-library')?{ok:true,source:'supabase-recipe-items',rows}:{ok:true,rows:[],records:[]}}));
  await openTool(page,/open menu analysis/i,/Menu Engineering/);await page.getByRole('button',{name:'W&P Guidance',exact:true}).click();
  await page.getByRole('group',{name:'Menu selection'}).getByRole('checkbox',{name:/Kitchen A/}).check();
  const view=page.getByRole('region',{name:'W&P qualifying portfolio'}),build=page.getByRole('complementary',{name:'Station build'});
  await view.getByRole('button',{name:'Select Roasted carrots',exact:true}).click();
- await expect(build.getByTestId('station-planned-food-cost')).toHaveText('-');await expect(build).toContainText('Conflicting source variants');
+ await expect(build.getByTestId('station-planned-food-cost')).toHaveText('-');await expect(build).toContainText('Kitchen A | MRN 00012.30');
+ await build.getByRole('button',{name:'Details for Roasted carrots',exact:true}).click();
+ await expect(page.getByRole('dialog')).toContainText('$4.00/lb');
+ await page.getByRole('dialog').getByRole('button',{name:'Close details',exact:true}).click();
  rows=rows.slice(0,1);await page.getByRole('button',{name:'Refresh data',exact:true}).click();
  // A refresh remounts the workbench and clears its temporary plan, rather than retaining stale economics.
  await expect(build.getByTestId('station-food')).toHaveCount(0);

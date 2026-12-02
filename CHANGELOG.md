@@ -1,4 +1,14 @@
+## 2026-12-02
+
+- [Dec 2, 7:31 AM] Keep long MRN match lists scrollable so SSMT builder rows stay readable.
+
+- [Dec 2, 5:00 AM] Connect Cafe Tasting to every visible Supabase menu, restrict selectors by course and total target weight from selected item portions.
+- [Dec 2, 5:07 AM] Verify Cafe Tasting live with 53 Supabase menus and persist its shared operational contract as metadata version 47.
+- [Dec 2, 4:36 AM] Verify Commissary autosave recovery live and persist operational metadata version 46 in Supabase.
+
 ## 2026-12-01
+
+- [Dec 1, 7:41 PM] Keep protected SSMT edits visible and pending when background collaboration is paused.
 
 - [Dec 1, 5:27 PM] Protect pending SSMT edits automatically and reconcile independent menu changes in the background when collaboration is activated.
 
@@ -11,6 +21,9 @@
 - [Dec 1, 8:39 AM] Show item Centric ID status beneath FIXY and retain full identifiers on hover.
 
 - [Dec 1, 8:16 AM] Restore saving for large SSMT workspaces with compressed requests while preserving menus, pricing and history.
+- [Dec 1, 6:27 PM] Preserve every Commissary draft until Supabase acknowledges it, with navigation safety and automatic retry.
+- [Dec 1, 6:27 PM] Split Eastside Commissary transfers into permanent SEA112 Sonic and SEA106 Blueshift sheets with reconciled totals.
+- [Dec 1, 6:27 PM] Show menu dates only for Gemini, Eclipse and Odyssey, make Nessie Global optional, and convert Balti Butter Chicken Sauce to gallons.
 
 ## 2026-11-30
 

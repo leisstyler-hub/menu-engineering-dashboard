@@ -791,29 +791,31 @@ export function togglePrepCompleted(completed, delivery, itemId) {
 }
 
 export function orderValue(quantities = {}, grill = {}, deli = {}, global = {}, cafe = "", breakfast = {}, weekStart, dailyGlobal = {}, roxanneDawson = {}, roxanneSoup = {}, roxanneFlatbreads = {}, freshFive = {}, everestComposedSalads = {}) {
+  const lineValue = (quantity, cost) => Math.round(Number(quantity || 0) * Number(cost || 0) * 100) / 100;
   const saladValue = cafe && !isCafeStationEnabled(cafe, COMMISSARY_STATIONS.SALAD_BAR) ? 0 : orderLinesForCafe({ cafe, weekStart, quantities })
-    .reduce((sum, line) => sum + roundedProductionEquivalentQuantity(line, null, "Salad Bar", weekStart) * line.orderUnitCost, 0);
+    .reduce((sum, line) => sum + lineValue(roundedProductionEquivalentQuantity(line, null, "Salad Bar", weekStart), line.orderUnitCost), 0);
   const grillRecord = { cafe, weekStart, grill };
-  const grillValue = cafe && !isCafeStationEnabled(cafe, COMMISSARY_STATIONS.GRILL) ? 0 : grillTransferLinesForCafe(grillRecord).reduce((sum, line) => sum + line.itemWasteCost * line.quantity, 0);
+  const grillValue = cafe && !isCafeStationEnabled(cafe, COMMISSARY_STATIONS.GRILL) ? 0 : grillTransferLinesForCafe(grillRecord).reduce((sum, line) => sum + lineValue(line.quantity, line.itemWasteCost), 0);
   const deliValue = cafe && !isCafeStationEnabled(cafe, COMMISSARY_STATIONS.DELI) ? 0 : Object.entries(deli?.quantities || {}).reduce((sum, [mrn, values]) => {
     const item = deli?.items?.[mrn];
     const count = DELIVERY_KEYS.reduce((total, delivery) => total + wholeQuantity(values?.[delivery]), 0);
-    return sum + (Number(item?.itemWasteCost) > 0 ? Number(item.itemWasteCost) * count : 0);
+    return sum + (Number(item?.itemWasteCost) > 0 ? lineValue(count, item.itemWasteCost) : 0);
   }, 0);
-  const globalValue = cafe && !isCafeStationEnabled(cafe, COMMISSARY_STATIONS.GLOBAL) ? 0 : globalTransferLinesForCafe({ cafe, weekStart, global }).reduce((sum, line) => sum + line.itemWasteCost * line.quantity, 0);
+  const leoFreshFruitValue = leoFreshFruitLinesForCafe({ cafe, weekStart, deli }).reduce((sum, line) => sum + lineValue(line.total, line.orderUnitCost), 0);
+  const globalValue = cafe && !isCafeStationEnabled(cafe, COMMISSARY_STATIONS.GLOBAL) ? 0 : globalTransferLinesForCafe({ cafe, weekStart, global }).reduce((sum, line) => sum + lineValue(line.quantity, line.itemWasteCost), 0);
   const normalizedBreakfast = normalizeBreakfastOrder(breakfast, cafe);
   const breakfastValue = Object.entries(normalizedBreakfast.quantities).reduce((sum, [id, values]) => {
     const item = normalizedBreakfast.items[id];
     const count = DELIVERY_KEYS.reduce((total, delivery) => total + wholeQuantity(values?.[delivery]), 0);
-    return sum + (Number(item?.itemWasteCost) > 0 ? Number(item.itemWasteCost) * count : 0);
+    return sum + (Number(item?.itemWasteCost) > 0 ? lineValue(count, item.itemWasteCost) : 0);
   }, 0);
-  const dailyGlobalValue = dailyGlobalTransferLinesForCafe({ cafe, weekStart, dailyGlobal }).reduce((sum, line) => sum + line.itemWasteCost * line.quantity, 0);
-  const roxanneDawsonValue = roxanneDawsonOrderLines({ cafe, weekStart, roxanneDawson }).reduce((sum, line) => sum + line.total * line.orderUnitCost, 0);
-  const roxanneSoupValue = roxanneSoupOrderLines({ cafe, weekStart, roxanneSoup }).reduce((sum, line) => sum + line.total * line.orderUnitCost, 0);
-  const roxanneFlatbreadValue = roxanneFlatbreadOrderLines({ cafe, weekStart, roxanneFlatbreads }).reduce((sum, line) => sum + line.total * line.orderUnitCost, 0);
-  const freshFiveValue = freshFiveOrderLinesForCafe({ cafe, weekStart, freshFive }).reduce((sum, line) => sum + line.total * line.orderUnitCost, 0);
-  const everestSaladValue = everestComposedSaladOrderLinesForCafe({ cafe, weekStart, everestComposedSalads }).reduce((sum, line) => sum + line.total * line.orderUnitCost, 0);
-  return saladValue + grillValue + deliValue + globalValue + breakfastValue + dailyGlobalValue + roxanneDawsonValue + roxanneSoupValue + roxanneFlatbreadValue + freshFiveValue + everestSaladValue;
+  const dailyGlobalValue = dailyGlobalTransferLinesForCafe({ cafe, weekStart, dailyGlobal }).reduce((sum, line) => sum + lineValue(line.quantity, line.itemWasteCost), 0);
+  const roxanneDawsonValue = roxanneDawsonOrderLines({ cafe, weekStart, roxanneDawson }).reduce((sum, line) => sum + lineValue(line.total, line.orderUnitCost), 0);
+  const roxanneSoupValue = roxanneSoupOrderLines({ cafe, weekStart, roxanneSoup }).reduce((sum, line) => sum + lineValue(line.total, line.orderUnitCost), 0);
+  const roxanneFlatbreadValue = roxanneFlatbreadOrderLines({ cafe, weekStart, roxanneFlatbreads }).reduce((sum, line) => sum + lineValue(line.total, line.orderUnitCost), 0);
+  const freshFiveValue = freshFiveOrderLinesForCafe({ cafe, weekStart, freshFive }).reduce((sum, line) => sum + lineValue(line.total, line.orderUnitCost), 0);
+  const everestSaladValue = everestComposedSaladOrderLinesForCafe({ cafe, weekStart, everestComposedSalads }).reduce((sum, line) => sum + lineValue(line.total, line.orderUnitCost), 0);
+  return Number((saladValue + grillValue + deliValue + leoFreshFruitValue + globalValue + breakfastValue + dailyGlobalValue + roxanneDawsonValue + roxanneSoupValue + roxanneFlatbreadValue + freshFiveValue + everestSaladValue).toFixed(2));
 }
 
 export function rolledUpItems(records = [], options = {}) {

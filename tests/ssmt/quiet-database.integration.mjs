@@ -12,7 +12,18 @@ await db.query("insert into ssmt_members(user_id,email,work_role,is_admin) value
 const before={data:'preserved'},next={'Record ID':id,ssmtPayloadEncoding:'gzip-base64-json-v1',compressedWorkspace:'synthetic'};
 await db.query('insert into app_records(record_id,record_payload) values($1,$2)',[id,before]);
 await db.exec(readFileSync('supabase/ssmt-protect-workspace.sql','utf8'));
-if(!process.argv.includes('--baseline'))await db.exec(readFileSync('supabase/ssmt-quiet-save.sql','utf8'));
+if(!process.argv.includes('--baseline')){
+ const migration=readFileSync('supabase/ssmt-quiet-save.sql','utf8');
+ await db.exec(migration);
+ assert.deepEqual((await db.query('select record_payload from app_records where record_id=$1',[id])).rows[0].record_payload,before);
+ assert.equal((await db.query('select * from ssmt_workspace_backups')).rows.length,0);
+ assert.equal((await db.query('select * from ssmt_audit')).rows.length,0);
+ // Reapplying an interrupted deployment must not rewrite operational data.
+ await db.exec(migration);
+ assert.deepEqual((await db.query('select record_payload from app_records where record_id=$1',[id])).rows[0].record_payload,before);
+ assert.equal((await db.query('select * from ssmt_save_receipts')).rows.length,0);
+ assert.equal((await db.query('select * from ssmt_save_conflicts')).rows.length,0);
+}
 const result={commandId:command,revision:'new-revision',committedAt:'2026-12-01T22:00:00Z'};
 const args=[actor,command,hash,before,next,[{kind:'test',action:'edited'}],'Chef',true,result];
 const call=()=>db.query('select ssmt_commit_command($1,$2,$3,$4,$5,$6,$7,$8,$9) as result',args);

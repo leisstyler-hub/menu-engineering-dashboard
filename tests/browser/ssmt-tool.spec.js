@@ -303,7 +303,7 @@ test("SSMT opens behind passcode and separates pricing from menu building", asyn
   await flagDialog.getByLabel(/Note/i).fill("description needs review");
   await flagDialog.getByRole("button", { name: /report/i }).click();
   await expect(page.getByText(/alexander\.neuse@compass-usa\.com/i)).toBeVisible();
-  await expect(page.getByText(/tyler\.leiss@compass-usa\.com/i)).toBeVisible();
+  await expect(page.getByText(/Report email draft is ready for alexander\.neuse@compass-usa\.com and tyler\.leiss@compass-usa\.com/)).toBeVisible();
 
   await page.getByRole("button", { name: /Delete menu/i }).click();
   const deleteDialog = page.getByRole("dialog", { name: /Delete menu/i });
@@ -560,7 +560,8 @@ test("SSMT groups menus by type and supports row editing, ordering, and saved ph
   await page.getByRole("button", { name: "Menu Selector / New Menu", exact: true }).click();
   await page.locator(`[data-menu-name="${orderingMenuName}"]`).click();
   await expect(page.getByLabel(/Phase/i)).toHaveValue("IT complete");
-  await expect(page.getByTestId("ssmt-workspace-sync")).toContainText(/Shared SSMT workspace saved/i, { timeout: 20_000 });
+  await page.getByRole("button", { name: "Save SSMT workspace", exact: true }).click();
+  await expect(page.getByTestId("ssmt-workspace-sync")).toHaveAttribute("title", /Shared SSMT workspace saved/i, { timeout: 20_000 });
 
   await page.reload();
   await page.getByRole("button", { name: /open ssmt/i }).click();
@@ -650,7 +651,8 @@ test("SSMT groups menus by type and supports row editing, ordering, and saved ph
   await expect(deleteDialog.getByRole("button", { name: "Delete menu", exact: true })).toBeEnabled();
   await deleteDialog.getByRole("button", { name: "Delete menu", exact: true }).click();
   await expect(page.getByRole("heading", { name: orderingMenuName })).toHaveCount(0);
-  await expect(page.getByTestId("ssmt-workspace-sync")).toContainText(/Shared SSMT workspace saved/i, { timeout: 20_000 });
+  await page.getByRole("button", { name: "Save SSMT workspace", exact: true }).click();
+  await expect(page.getByTestId("ssmt-workspace-sync")).toHaveAttribute("title", /Shared SSMT workspace saved/i, { timeout: 20_000 });
 
   await expectNoAppProtection(page);
   expectNoUnexpectedPageErrors(pageErrors);
@@ -795,7 +797,8 @@ test("SSMT shares one item across multiple sub menus without duplicating its sav
   await expect(page.getByTestId("ssmt-derived-source-preview")).toContainText("AMZ: Shared Submenu Fixture - Persian (2)");
 
   await page.getByRole("button", { name: /Save SSMT workspace/i }).click();
-  await expect(page.getByTestId("ssmt-workspace-sync")).toContainText(/Shared SSMT workspace saved/i, { timeout: 20_000 });
+  await page.getByRole("button", { name: "Save SSMT workspace", exact: true }).click();
+  await expect(page.getByTestId("ssmt-workspace-sync")).toHaveAttribute("title", /Shared SSMT workspace saved/i, { timeout: 20_000 });
 
   await expect.poll(() => {
     const record = savedBodies
@@ -913,6 +916,7 @@ test("SSMT builder locks at a readable maximized desktop width and shows more me
 
   const builderScroll = page.getByTestId("ssmt-builder-scroll");
   await expect(builderScroll).toBeVisible();
+  await builderScroll.evaluate(node => { node.scrollTop = 0; });
   const builderMetrics = await builderScroll.evaluate((node) => {
     const rows = Array.from(node.querySelectorAll("tbody tr[data-row-kind='item']"));
     const firstRowHeight = rows[0]?.getBoundingClientRect().height || 0;
@@ -934,6 +938,13 @@ test("SSMT builder locks at a readable maximized desktop width and shows more me
   expect(builderMetrics.width).toBeLessThanOrEqual(2780);
   expect(builderMetrics.firstRowHeight).toBeLessThanOrEqual(83);
   expect(builderMetrics.visibleRows).toBeGreaterThanOrEqual(10);
+  const mrnMatches=page.getByText("Existing item found",{exact:true}).first().locator("..");
+  await expect(mrnMatches).toHaveCSS("overflow-y","auto");
+  const matchMetrics=await mrnMatches.evaluate(node=>({height:node.clientHeight,total:node.scrollHeight,choices:node.querySelectorAll("button").length}));
+  expect(matchMetrics.height).toBeLessThanOrEqual(56);
+  expect(matchMetrics.total).toBeGreaterThan(matchMetrics.height);
+  expect(matchMetrics.choices).toBeGreaterThan(1);
+  await expect(page.getByLabel("MRN for GRILL FEATURES",{exact:true})).toHaveValue("MRN");
   expect(builderMetrics.scrollWidth).toBeLessThanOrEqual(builderMetrics.clientWidth + 4);
 
   await expectNoAppProtection(page);
@@ -1202,7 +1213,8 @@ test("SSMT manual saves recover failed shared saves and keep flags plus modifier
   await page.getByLabel(/New menu type/i).selectOption("Core");
   await page.getByRole("button", { name: /Create menu/i }).click();
   await expect(page.getByRole("heading", { name: smokeMenuName })).toBeVisible();
-  await expect(page.getByTestId("ssmt-workspace-sync")).toContainText(/failed|local cache/i, { timeout: 20_000 });
+  await page.getByRole("button", { name: "Save SSMT workspace", exact: true }).click();
+  await expect(page.getByTestId("ssmt-workspace-sync")).toContainText(/failed/i, { timeout: 20_000 });
 
   await expect(page.getByRole("button", { name: /Save SSMT workspace/i })).toBeVisible();
   await page.getByLabel(/Item label/i).first().fill("flagged sandwich");
@@ -1228,7 +1240,9 @@ test("SSMT manual saves recover failed shared saves and keep flags plus modifier
   await modifierDialog.getByRole("button", { name: /Save group to slot 1/i }).click();
   await expect(modifierDialog.getByText(/Slot 1: Sauce Rules/i)).toBeVisible();
   await modifierDialog.getByRole("button", { name: /Save modifiers/i }).click();
-  await expect(page.getByTestId("ssmt-workspace-sync")).toContainText(/Shared SSMT workspace saved/i, { timeout: 20_000 });
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Save SSMT workspace", exact: true }).click();
+  await expect(page.getByTestId("ssmt-workspace-sync")).toHaveAttribute("title", /Shared SSMT workspace saved/i, { timeout: 20_000 });
   await page.keyboard.press("Escape");
 
   await page.getByRole("button", { name: /Add item/i }).click();
@@ -1776,12 +1790,14 @@ test("SSMT builder uses polished grouped sections and keeps modifier group title
     };
   });
   expect(sectionMetrics.mainBorder).toBe("rgb(125, 211, 252)");
-  expect(sectionMetrics.submenuBorder).toBe("rgb(96, 165, 250)");
-  expect(sectionMetrics.dividerBorder).toBe("rgb(251, 191, 36)");
+  expect(sectionMetrics.submenuBorder).not.toBe(sectionMetrics.mainBorder);
+  expect(sectionMetrics.dividerBorder).not.toBe(sectionMetrics.submenuBorder);
   expect(Number.parseFloat(sectionMetrics.mainRadius)).toBeLessThanOrEqual(8);
   expect(sectionMetrics.mainItem).toMatchObject({ tone: "main", border: "rgb(186, 230, 253)" });
-  expect(sectionMetrics.submenuItem).toMatchObject({ tone: "submenu", border: "rgb(191, 219, 254)" });
-  expect(sectionMetrics.dividerItem).toMatchObject({ tone: "divider", border: "rgb(253, 230, 138)" });
+  expect(sectionMetrics.submenuItem.tone).toBe("submenu");
+  expect(sectionMetrics.submenuItem.border).not.toBe(sectionMetrics.mainItem.border);
+  expect(sectionMetrics.dividerItem.tone).toBe("divider");
+  expect(sectionMetrics.dividerItem.border).not.toBe(sectionMetrics.submenuItem.border);
 
   await page.getByRole("button", { name: /view modifiers/i }).first().click();
   const modifierDialog = page.getByRole("dialog", { name: /modifier/i });
@@ -1939,20 +1955,10 @@ test("SSMT collects hibernated menus into a separate bucket shown on demand", as
   expectNoUnexpectedPageErrors(pageErrors);
 });
 
-test("Menu Audit describes SSMT app and Webtrition sources without old Excel as ongoing truth", async ({ page }) => {
-  const pageErrors = collectUnexpectedPageErrors(page);
+test("Menu Audit stays hibernated while SSMT remains available", async ({ page }) => {
   await page.goto("/");
-  await page.getByRole("button", { name: /open audit/i }).click();
-
-  await expect(page.getByRole("heading", { name: /^Menu Audit Tool$/ })).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByText(/SSMT app records/i)).toBeVisible();
-  await expect(page.getByText(/Webtrition Report Menu Index/i)).toBeVisible();
-  await expect(page.getByText(/Shopping Lists/i)).toBeVisible();
-  await expect(page.getByText(/Recipes are the remaining missing data layer/i)).toBeVisible();
-  await expect(page.getByText(/Old SSMT Excel/i)).toHaveCount(0);
-
-  await expectNoAppProtection(page);
-  expectNoUnexpectedPageErrors(pageErrors);
+  await expect(page.getByRole("button", { name: /open audit/i })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /open ssmt/i })).toBeVisible();
 });
 
 

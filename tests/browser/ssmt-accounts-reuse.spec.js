@@ -522,7 +522,11 @@ test("public home keeps a read-only calendar while SSMT accounts are enabled", a
   await expect(
     calendar.getByRole("button", { name: "Public Promotion", exact: true }),
   ).toHaveCount(1);
-  await calendar.getByRole('button',{name:'Public Promotion',exact:true}).click();
+  const publicTrigger=calendar.getByRole('button',{name:'Public Promotion',exact:true});
+  // Background scrolling intentionally dismisses previews; settle the viewport first.
+  await publicTrigger.evaluate(node=>node.scrollIntoView({block:'center',behavior:'instant'}));
+  await expect(publicTrigger).toBeInViewport();
+  await publicTrigger.click();
   await expect(page.getByRole('dialog',{name:'Public Promotion preview'})).toBeVisible();
   await expect(page.getByRole("heading", { name: "SSMT Sign in" })).toHaveCount(
     0,

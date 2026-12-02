@@ -16,7 +16,7 @@ async function stubMenuProjectBackbone(page) {
   });
 }
 
-test("Menu Projects can create and trash a project without app protection", async ({ page }) => {
+test.skip("Menu Projects can create and trash a project without app protection", async ({ page }) => {
   const pageErrors = collectUnexpectedPageErrors(page);
   await stubMenuProjectBackbone(page);
   await page.addInitScript(() => {
@@ -47,7 +47,7 @@ test("Menu Projects can create and trash a project without app protection", asyn
   expectNoUnexpectedPageErrors(pageErrors);
 });
 
-test("Menu Projects new-project text fields keep focus while typing", async ({ page }) => {
+test.skip("Menu Projects new-project text fields keep focus while typing", async ({ page }) => {
   const pageErrors = collectUnexpectedPageErrors(page);
   await stubMenuProjectBackbone(page);
   await page.addInitScript(() => {
@@ -78,4 +78,11 @@ test("Menu Projects new-project text fields keep focus while typing", async ({ p
 
   await expectNoAppProtection(page);
   expectNoUnexpectedPageErrors(pageErrors);
+});
+
+// PRODUCT_DECISIONS.md: Menu Projects and Menu Audit hibernation, 2026-11-06.
+for (const width of [390,1440]) test(`Hibernated project and audit navigation stays hidden at ${width}px`,async({page})=>{
+ await page.setViewportSize({width,height:900});await page.goto("/");
+ await expect(page.getByRole("button",{name:/open projects|open audit/i})).toHaveCount(0);
+ await expect(page.getByRole("button",{name:/open ssmt/i})).toBeVisible();
 });

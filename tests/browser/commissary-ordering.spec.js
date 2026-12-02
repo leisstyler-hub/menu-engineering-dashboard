@@ -12,8 +12,9 @@ import { BREAKFAST_ORDERING_PROGRAM } from "../../src/features/commissary-orderi
 import { DAILY_GLOBAL_PROGRAMS } from "../../src/features/commissary-ordering/dailyGlobalCatalog.js";
 import { collectUnexpectedPageErrors, expectNoAppProtection, expectNoUnexpectedPageErrors, openTool } from "./smoke-helpers.js";
 
-async function mockOrders(page, records = [], rotationRecords = []) {
+async function mockOrders(page, records = [], rotationRecords = [], options = {}) {
   const writes = [];
+  let failedOrderWritesRemaining = Number(options.failOrderWrites || 0);
   const grillItems = [...new Map([...GRILL_LTO_PROGRAM.cycleWeeks.flatMap((week) => [...week.setA, ...week.setB]), ...GRILL_LTO_PROGRAM.coreItems].map((item, index) => [item.mrn, {
     menu: GRILL_LTO_PROGRAM.menu,
     item: item.name,
@@ -43,7 +44,12 @@ async function mockOrders(page, records = [], rotationRecords = []) {
       const requestedRecords = new URL(route.request().url()).searchParams.get("tool") === "rotation" ? rotationRecords : records;
       return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, records: requestedRecords }) });
     }
-    writes.push(route.request().postDataJSON());
+    const body = route.request().postDataJSON();
+    if (failedOrderWritesRemaining > 0 && body.records?.[0]?.["Record Type"] === "Commissary Order") {
+      failedOrderWritesRemaining -= 1;
+      return route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ ok: false, message: "Temporary storage interruption" }) });
+    }
+    writes.push(body);
     return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, synced: 1 }) });
   });
   return writes;
@@ -233,6 +239,36 @@ test("Commissary Ordering Tool autosaves separate delivery quantities without a 
   expect(writes[1].records[0].packet.pages.length).toBeGreaterThan(0);
   expect(writes[1].records[0].packet.pages.every(({ cafe }) => cafe === "Cricket")).toBe(true);
   await expectNoAppProtection(page);
+  expectNoUnexpectedPageErrors(pageErrors);
+});
+
+test("Dawson keeps a pending autosave draft when the operator changes cafes and returns", async ({ page }) => {
+  const pageErrors = collectUnexpectedPageErrors(page);
+  const writes = await mockOrders(page, [buildCommissaryMetadataRecord()]);
+  await openTool(page, /open commissary ordering/i, /^Commissary Ordering Tool$/);
+  await page.getByLabel("Your cafe").selectOption("Dawson");
+  const mondayCucumber = page.getByLabel(/^(?:Delivery )?Monday \d+\/\d+ English Cucumbers, Fresh, Sliced, Half quantity$/);
+  await mondayCucumber.fill("2");
+  await page.getByLabel("Your cafe").selectOption("Cricket");
+  await page.getByLabel("Your cafe").selectOption("Dawson");
+  await expect(mondayCucumber).toHaveValue("2");
+  await expect(page.getByText("Saved automatically", { exact: true })).toBeVisible();
+  expect(writes.at(-1)?.records?.[0]?.cafe).toBe("Dawson");
+  expectNoUnexpectedPageErrors(pageErrors);
+});
+
+test("tool-wide autosave retries a failed Supabase write until the order is acknowledged", async ({ page }) => {
+  const pageErrors = collectUnexpectedPageErrors(page);
+  const writes = await mockOrders(page, [buildCommissaryMetadataRecord()], [], { failOrderWrites: 1 });
+  await openTool(page, /open commissary ordering/i, /^Commissary Ordering Tool$/);
+  await page.getByLabel("Your cafe").selectOption("Dawson");
+  const mondayCucumber = page.getByLabel(/^(?:Delivery )?Monday \d+\/\d+ English Cucumbers, Fresh, Sliced, Half quantity$/);
+  await mondayCucumber.fill("3");
+  await expect(page.getByText("Autosave retrying automatically…", { exact: true })).toBeVisible();
+  await expect(page.getByText("Saved automatically", { exact: true })).toBeVisible({ timeout: 5_000 });
+  expect(writes).toHaveLength(1);
+  expect(writes[0].records[0].cafe).toBe("Dawson");
+  expect(writes[0].records[0].quantities[COMMISSARY_ORDER_ITEMS.find(({ name }) => name === "English Cucumbers, Fresh, Sliced, Half").id].monday).toBe(3);
   expectNoUnexpectedPageErrors(pageErrors);
 });
 
@@ -539,12 +575,10 @@ test("Gemini, Eclipse and Odyssey use fixed weekday plates while selectable site
   await page.getByLabel("Service week").selectOption("2026-12-07");
   await page.getByLabel("Your cafe").selectOption("Gemini");
   await expect(page.getByTestId("commissary-daily-global-order")).toBeVisible();
-  await expect(page.getByTestId("commissary-daily-global-order").getByText("Delivery Friday 12/4", { exact: true }).first()).toBeVisible();
-  await expect(page.getByTestId("commissary-daily-global-order").getByText("Monday 12/7 service", { exact: true }).first()).toBeVisible();
-  await expect(page.getByTestId("commissary-daily-global-order").getByText("Delivery Thursday 12/10", { exact: true }).first()).toBeVisible();
-  await expect(page.getByTestId("commissary-daily-global-order").getByText("Friday 12/11 service", { exact: true }).first()).toBeVisible();
-  await expect(page.getByTestId("commissary-daily-global-order").getByText("Delivery Tuesday 12/8", { exact: true }).first()).toBeVisible();
-  await expect(page.getByTestId("commissary-daily-global-order").getByText("Wednesday 12/9 service", { exact: true }).first()).toBeVisible();
+  await expect(page.getByTestId("commissary-daily-global-order").getByText("Monday 12/7", { exact: true }).first()).toBeVisible();
+  await expect(page.getByTestId("commissary-daily-global-order").getByText("Wednesday 12/9", { exact: true }).first()).toBeVisible();
+  await expect(page.getByTestId("commissary-daily-global-order").getByText("Friday 12/11", { exact: true }).first()).toBeVisible();
+  await expect(page.getByTestId("commissary-daily-global-order").getByText(/^Delivery /)).toHaveCount(0);
   await expect(page.getByTestId("commissary-daily-global-order").getByText(/Saturday|Sunday/)).toHaveCount(0);
   await expect(page.getByTestId("commissary-global-order")).toHaveCount(0);
   await expect(page.getByTestId("commissary-daily-global-order").getByText("Comes with:")).toHaveCount(10);

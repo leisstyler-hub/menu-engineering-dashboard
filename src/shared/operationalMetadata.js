@@ -28,7 +28,7 @@ import { FRESH_FIVE_EFFECTIVE_WEEK, FRESH_FIVE_ITEMS, FRESH_FIVE_ORDER_VERSION, 
 import { EVEREST_COMPOSED_SALAD_ITEMS, EVEREST_COMPOSED_SALAD_ORDER_VERSION, EVEREST_COMPOSED_SALAD_PROGRAM } from "../features/commissary-ordering/everestComposedSaladCatalog.js";
 
 export const OPERATIONAL_METADATA_RECORD_ID = "platformMetadata|operations|current";
-export const OPERATIONAL_METADATA_VERSION = 45;
+export const OPERATIONAL_METADATA_VERSION = 47;
 
 const transferUnits = CAFE_UNITS.map(({ district, cafe }) => ({
   district,
@@ -60,6 +60,11 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
     culinaryProfilePersistence: "recipe-item-source-payload; reviewed profiles preserved; unresolved fields Needs review/Unknown",
   }),
   neighborhoodRotations: Object.freeze({
+    nessieGlobal: Object.freeze({
+      plannerVisibility: "available",
+      submissionRequirement: false,
+      effectiveDate: "2026-12-01",
+    }),
     dawsonMobyPopUp: Object.freeze({
       status: "retired",
       retiredVersion: "2026.11.20.001-dawson-moby-popup-retired",
@@ -86,10 +91,36 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
     menuItemSource: "supabase.recipe_items",
     ingredientAllocationSource: "supabase recipe components + Ingredient Costing snapshots",
   }),
+  cafeTasting: Object.freeze({
+    menuSource: "supabase.recipe_items through /api/recipe-library",
+    menuScope: "all visible menus",
+    entreeSelector: "Entree category only",
+    itemTwoThroughFourSelectors: "Side and Extension categories only",
+    targetWeight: "sum of selected Supabase portion weights in ounces",
+    incompleteWeightBehavior: "never present or submit a partial target weight",
+  }),
   commissaryOrdering: Object.freeze({
     departingUnit: COMMISSARY_DEPARTING_UNIT,
     receivingCafes: Object.freeze(commissaryReceivingCafes),
     deliveries: DEFAULT_COMMISSARY_METADATA.deliveries,
+    autosave: Object.freeze({
+      version: 2,
+      authoritativeStore: "supabase.app_records",
+      pendingDraftBehavior: "preserve-per-cafe-and-week-until-server-acknowledgement",
+      acknowledgement: "server-returned-record-payload",
+      navigationSafety: "pending-draft-survives-cafe-and-week-navigation",
+      retryPolicy: "automatic-exponential-backoff-until-acknowledged-or-superseded",
+    }),
+    eastsideTransferWorkbook: Object.freeze({
+      effectiveDate: "2026-12-01",
+      cafes: Object.freeze(["Sonic", "Blueshift", "Grace", "Bingo", "Eclipse", "Odyssey", "Gemini", "Everest", "Astra"]),
+      sheets: Object.freeze([
+        Object.freeze({ name: "SEA112 Sonic", profitCenter: "62102", stations: Object.freeze(["Salad Bar", "Grill", "Deli", "Fresh Five", "Breakfast", "Everest Composed Salads"]) }),
+        Object.freeze({ name: "SEA106 Blueshift", profitCenter: "56746", stations: Object.freeze(["Global", "Daily Global"]) }),
+      ]),
+      emptySheetPolicy: "always-include-both",
+      reconciliation: "combined-sheet-item-plus-waste-total-equals-ordering-page-total",
+    }),
     deliveryLabeling: Object.freeze({
       version: 2,
       effectiveWeek: "2026-12-07",
@@ -171,6 +202,7 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
       twoDayBuilderCafes: TWO_DAY_GLOBAL_BUILDER_CAFES,
       twoDayBuilderSlots: TWO_DAY_GLOBAL_BUILD_SLOTS,
       prescribedPlateCafes: PRESCRIBED_DAILY_GLOBAL_CAFES,
+      prescribedCardLabel: "service-menu-date-only; no delivery label",
       cycleAnchor: "2026-12-07",
       cycleLengthWeeks: 12,
       prescribedCycleAnchor: "2026-11-30",
@@ -193,6 +225,16 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
       serviceDays: Object.freeze(["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"]),
       mealHandling: Object.freeze({ prepAndTransfer: "consolidated", packout: "separate-lunch-dinner-pastel-coded", deliveryMapping: "business-day-prior" }),
       everest: Object.freeze({ program: EVEREST_DAILY_GLOBAL_PROGRAM, prescribedSides: EVEREST_HOT_TOPPER_SIDES, sideQuantityModel: "independent-whole-portions-per-service-day", prepHub: "Blueshift" }),
+    }),
+    baltiButterChickenSauce: Object.freeze({
+      effectiveWeek: "2026-12-07",
+      finishedMrn: "212486.1",
+      componentMrn: "165741.16-sauce",
+      quantityPerPlate: 6,
+      nativeUnit: "fluid ounce",
+      displayUnit: "gallon",
+      displayRounding: "always-up-to-0.25-gallon",
+      costBasis: "reviewed-per-serving-cost-preserved-and-scaled-with-rounded-production-yield",
     }),
     prepBoardProductionUnits: Object.freeze({
       version: 2,
@@ -413,6 +455,7 @@ const comparable = (record = {}) => ({
   sharedMenuSource: record.sharedMenuSource,
   neighborhoodRotations: record.neighborhoodRotations,
   transferTool: record.transferTool,
+  cafeTasting: record.cafeTasting,
   commissaryOrdering: record.commissaryOrdering,
 });
 

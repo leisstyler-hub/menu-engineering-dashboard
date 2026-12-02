@@ -4,15 +4,16 @@ import {mergeWorkspaceChanges,expandChanges} from '../../src/features/ssmt/ssmtQ
 import {gzipSync} from 'node:zlib';
 const fixture=()=>({menus:['A','B'].map(id=>({id,name:`Quiet ${id}`,type:'Core',phase:'Culinary draft',items:[{id:`item-${id}`,label:`DISH ${id}`,name:`DISH ${id}`,mrn:`000${id==='A'?'123.10':'456'}`,description:`Original ${id}`,modifierGroups:[],seaPrice:0}]})),modifierGroups:[],priceBook:[],deletedMenuKeys:[],priceBookArchives:[],seedMenuTypeCorrectionsApplied:true});
 function server(){
- let shared=fixture(),revision=1,lost=false,hold=null,commands=0,offline=false;const receipts=new Map();
+ let shared=fixture(),revision=1,lost=false,hold=null,commands=0,offline=false,enabled=true;const receipts=new Map();
  const reply=extra=>({ok:true,workspaceEncoding:'gzip-base64-json-v1',compressedWorkspace:gzipSync(JSON.stringify(shared)).toString('base64'),revision:String(revision),...extra});
- return {get shared(){return shared;},get commands(){return commands;},setOffline(value){offline=value;},loseNext(){lost=true;},holdNext(){return new Promise(resolve=>hold=resolve);},async attach(page,id='chef'){
+ return {get shared(){return shared;},get commands(){return commands;},get receipts(){return receipts.size;},setEnabled(value){enabled=value;},setOffline(value){offline=value;},loseNext(){lost=true;},holdNext(){return new Promise(resolve=>hold=resolve);},async attach(page,id='chef'){
   await page.route('**/api/**',async route=>{
    const req=route.request(),url=new URL(req.url());if(!url.pathname.endsWith('/ssmt'))return route.fulfill({json:{ok:true,records:[]}});
    const body=req.method()==='POST'?req.postDataJSON():null,action=body?.action||url.searchParams.get('action');
    if(offline&&['workspace','command'].includes(action))return route.abort('failed');
-   if(action==='workspace')return route.fulfill({json:reply({quietSave:true})});
+   if(action==='workspace')return route.fulfill({json:reply({quietSave:enabled})});
    if(action==='command'){
+    if(!enabled)return route.fulfill({status:503,json:{ok:false,message:'Background collaboration is not activated. Your draft remains protected on this device.'}});
     commands++;let result=receipts.get(body.commandId);
     if(!result){
      const merged=mergeWorkspaceChanges(shared,expandChanges(decodeSaveWorkspace(body)));
@@ -71,4 +72,42 @@ test('a different account cannot recover another account private draft',async({p
 });
 test('device quota failure blocks save and never claims the edits are protected',async({page})=>{
  const backend=server();await backend.attach(page);await open(page);await page.evaluate(()=>{IDBObjectStore.prototype.put=function(){throw new DOMException('Synthetic quota failure','QuotaExceededError');};});await page.getByLabel('Description',{exact:true}).first().fill('must stay visible');await expect(page.getByRole('alert')).toContainText('Automatic draft protection failed');await page.getByRole('button',{name:'Save SSMT workspace',exact:true}).click();expect(backend.commands).toBe(0);await expect(page.getByLabel('Description',{exact:true}).first()).toHaveValue('must stay visible');await expect(page.getByTestId('ssmt-workspace-sync').locator('span').first()).not.toHaveText('Saved');
+});
+
+test('activation pause retains an ambiguous save and later edits across reopening',async({page,context})=>{
+ const backend=server();await backend.attach(page);await open(page);
+ await page.getByLabel('Description',{exact:true}).first().fill('committed before lost response');await protectedDraft(page,'committed before lost response');
+ backend.loseNext();await page.getByRole('button',{name:'Save SSMT workspace',exact:true}).click();
+ await expect.poll(()=>backend.receipts).toBe(1);
+ backend.setEnabled(false);
+ await page.getByLabel('Description',{exact:true}).first().fill('later protected edit');await protectedDraft(page,'later protected edit');
+ await page.getByRole('button',{name:'Save SSMT workspace',exact:true}).click();
+ await expect(page.getByTestId('ssmt-workspace-sync').locator('span').first()).not.toHaveText('Saved');
+ await page.close();const paused=await context.newPage();await backend.attach(paused);await open(paused);
+ await expect(paused.getByLabel('Description',{exact:true}).first()).toHaveValue('later protected edit');
+ await expect(paused.getByTestId('ssmt-workspace-sync').locator('span').first()).not.toHaveText('Saved');
+ await protectedDraft(paused,'later protected edit');await paused.close();backend.setEnabled(true);
+ const resumed=await context.newPage();await backend.attach(resumed);await open(resumed);
+ await expect(resumed.getByLabel('Description',{exact:true}).first()).toHaveValue('later protected edit');
+ expect(backend.receipts).toBe(1);
+ await resumed.getByRole('button',{name:'Save SSMT workspace',exact:true}).click();
+ await expect.poll(()=>backend.shared.menus[0].items[0].description).toBe('later protected edit');
+ await expect(resumed.getByTestId('ssmt-workspace-sync').locator('span').first()).toHaveText('Saved');
+ expect(backend.receipts).toBe(2);expect(backend.shared.menus[0].items[0].mrn).toBe('000123.10');expect(backend.shared.menus[0].items[0].seaPrice).toBe(0);
+});
+
+test('disabled collaboration without a prior journal keeps the legacy editor and creates no draft database',async({page})=>{
+ const backend=server();backend.setEnabled(false);await backend.attach(page);await open(page);
+ await expect(page.getByLabel('Description',{exact:true}).first()).toHaveValue('Original A');
+ expect(await page.evaluate(async()=>(await indexedDB.databases()).some(db=>db.name==='ssmt-private-drafts-v1'))).toBe(false);
+});
+
+test('activation pause never exposes another account protected draft',async({page,context})=>{
+ const backend=server();await backend.attach(page,'leo');await open(page);
+ await page.getByLabel('Description',{exact:true}).first().fill('private paused leo');await protectedDraft(page,'private paused leo');await page.close();
+ backend.setEnabled(false);const other=await context.newPage();await backend.attach(other,'tyler');await open(other);
+ await expect(other.getByLabel('Description',{exact:true}).first()).toHaveValue('Original A');await other.close();
+ const owner=await context.newPage();await backend.attach(owner,'leo');await open(owner);
+ await expect(owner.getByLabel('Description',{exact:true}).first()).toHaveValue('private paused leo');
+ await expect(owner.getByTestId('ssmt-workspace-sync').locator('span').first()).not.toHaveText('Saved');
 });

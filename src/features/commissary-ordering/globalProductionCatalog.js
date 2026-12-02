@@ -1572,8 +1572,8 @@ export const GLOBAL_COMMISSARY_PRODUCTION = Object.freeze({
           "type": "subrecipe",
           "mrn": "165741.16-sauce",
           "name": "Butter Chicken Sauce",
-          "quantity": 1,
-          "unit": "portion",
+          "quantity": 6,
+          "unit": "fluid ounce",
           "costPerPortion": 0.38697,
           "glCode": "4111011",
           "sourceRecipeId": "BOOK_2-page-119"

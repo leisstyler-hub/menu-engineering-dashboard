@@ -1,1 +1,1 @@
-export const APP_VERSION_STAMP = "2026.12.01.005-ssmt-quiet-save";
+export const APP_VERSION_STAMP = "2026.12.02.002-ssmt-readiness-recovery";

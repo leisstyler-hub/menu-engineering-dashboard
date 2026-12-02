@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {openTool,collectUnexpectedPageErrors} from './smoke-helpers.js';
-const rows=[['AMZ: Andes','Roasted carrots','001'],['AMZ: Andes','Chicken salad','002'],['AMZ: Andes','Steamed rice','003'],['AMZ+RA: Oregano','Grilled chicken','004']].map(([menu,item,mrn])=>({menu,item,mrn,portion:'1/2 cup',portionOz:4,trueCost:.5}));
+const rows=[['AMZ: Balti','Roasted carrots','001'],['AMZ: Balti','Chicken salad','002'],['AMZ: Balti','Steamed rice','003'],['AMZ+RA: Oregano','Grilled chicken','004']].map(([menu,item,mrn])=>({menu,item,mrn,portion:'1/2 cup',portionOz:4,trueCost:.5}));
 for(const width of [390,1440])test(`planner fills slots without replacing choices at ${width}`,async({page})=>{
  const errors=collectUnexpectedPageErrors(page);await page.setViewportSize({width,height:950});
  await page.route('**/api/**',r=>r.fulfill({json:r.request().url().includes('recipe-library')?{ok:true,source:'supabase-recipe-items',rows}:{ok:true,rows:[],records:[]}}));

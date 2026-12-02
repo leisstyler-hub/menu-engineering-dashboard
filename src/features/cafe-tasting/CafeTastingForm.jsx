@@ -137,13 +137,13 @@ function itemCategoryLabel(row) {
   return "Other";
 }
 
-function groupVisibleMenuItems(rows) {
+function groupVisibleMenuItems(rows, allowedCategories = ITEM_CATEGORY_ORDER) {
   const visible = new Map();
   rows.forEach((row) => {
     const key = itemLabel(row).trim().toLowerCase();
     if (!visible.has(key)) visible.set(key, row);
   });
-  return ITEM_CATEGORY_ORDER.map((label) => ({ label, rows: Array.from(visible.values()).filter((row) => itemCategoryLabel(row) === label).sort((a, b) => itemLabel(a).localeCompare(itemLabel(b))) })).filter((group) => group.rows.length);
+  return allowedCategories.map((label) => ({ label, rows: Array.from(visible.values()).filter((row) => itemCategoryLabel(row) === label).sort((a, b) => itemLabel(a).localeCompare(itemLabel(b))) })).filter((group) => group.rows.length);
 }
 
 async function fetchJson(url, options) {
@@ -332,13 +332,19 @@ export default function CafeTastingForm({ onBackToPlatform }) {
   const tasterOptions = useMemo(() => columnByTitle.get("Taster")?.contactOptions || [], [columnByTitle]);
   const optionsFor = (title) => columnByTitle.get(title)?.options || [];
 
-  const targetPortion = useMemo(() => {
-    const total = slots.reduce((sum, slot) => {
-      const weight = Number(slot.raw?.portion_oz);
-      return Number.isFinite(weight) ? sum + weight : sum;
-    }, 0);
-    return total > 0 ? Math.round(total * 100) / 100 : "";
+  const targetPortionSummary = useMemo(() => {
+    const selectedRows = slots.map((slot) => slot.raw).filter(Boolean);
+    const missingRows = selectedRows.filter((row) => {
+      const weight = Number(row.portion_oz);
+      return !Number.isFinite(weight) || weight <= 0;
+    });
+    const total = selectedRows.reduce((sum, row) => sum + Number(row.portion_oz || 0), 0);
+    return {
+      value: selectedRows.length && !missingRows.length && total > 0 ? Math.round(total * 100) / 100 : "",
+      missingRows,
+    };
   }, [slots]);
+  const targetPortion = targetPortionSummary.value;
 
   const routingPreview = useMemo(() => {
     const normalizedCafe = cafeName.trim().toLowerCase();
@@ -348,7 +354,8 @@ export default function CafeTastingForm({ onBackToPlatform }) {
     return { found: true, chef: match["Chef Contact"] || "", director: match["Director Contact"] || "" };
   }, [cafeName, routes]);
 
-  const groupedMenuItems = useMemo(() => groupVisibleMenuItems(menuItems), [menuItems]);
+  const entreeMenuItems = useMemo(() => groupVisibleMenuItems(menuItems, ["Entree"]), [menuItems]);
+  const accompanimentMenuItems = useMemo(() => groupVisibleMenuItems(menuItems, ["Sides", "Extensions"]), [menuItems]);
 
   const autoDishName = useMemo(() => slots
     .filter((slot) => slot.raw)
@@ -421,6 +428,10 @@ export default function CafeTastingForm({ onBackToPlatform }) {
 
     if (!cafeName.trim() || !stationName || !dishName.trim() || !tasters.length) {
       setSubmitError("Cafe, Station, Dish, and at least one Taster are required.");
+      return;
+    }
+    if (targetPortionSummary.missingRows.length) {
+      setSubmitError("Target weight is unavailable because a selected item is missing its Supabase portion weight.");
       return;
     }
 
@@ -662,16 +673,20 @@ export default function CafeTastingForm({ onBackToPlatform }) {
             </div>
 
             <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
-              {slots.map((slot, index) => (
-                <Field key={index} label={index === 0 ? "Entree / Item 1" : `Item ${index + 1}`}>
+              {slots.map((slot, index) => {
+                const groups = index === 0 ? entreeMenuItems : accompanimentMenuItems;
+                const emptyLabel = index === 0 ? "Select an entree" : "Select a side or extension";
+                const unavailableLabel = index === 0 ? "No entrees available" : "No sides or extensions available";
+                return (
+                <Field key={index} label={index === 0 ? "Entree" : `Item ${index + 1} · Side / Extension`}>
                   <select
                     value={slot.itemKey}
                     onChange={(event) => updateSlot(index, event.target.value)}
                     className={inputClass}
                     disabled={!selectedMenu || menuItemsLoading}
                   >
-                    <option value="">{menuItemsLoading ? "Loading itemsâ€¦" : "None"}</option>
-                    {groupedMenuItems.map((group) => (
+                    <option value="">{menuItemsLoading ? "Loading items…" : groups.length ? emptyLabel : unavailableLabel}</option>
+                    {groups.map((group) => (
                       <optgroup key={group.label} label={group.label}>
                         {group.rows.map((row) => {
                           const key = String(row.item_key ?? row.id);
@@ -681,7 +696,8 @@ export default function CafeTastingForm({ onBackToPlatform }) {
                     ))}
                   </select>
                 </Field>
-              ))}
+                );
+              })}
             </div>
 
             {referencePhoto ? (
@@ -702,6 +718,7 @@ export default function CafeTastingForm({ onBackToPlatform }) {
             <div className="mt-3 grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field label="Target Weight (auto)">
                 <input type="text" value={targetPortion === "" ? "" : `${targetPortion} oz`} readOnly className={`${inputClass} bg-slate-100`} />
+                {targetPortionSummary.missingRows.length ? <p className="mt-1 text-xs font-bold text-amber-700">A selected item is missing its Supabase portion weight. Target weight will remain blank until the source is complete.</p> : null}
               </Field>
               <Field label="Actual Weight (weigh &amp; enter, number only)">
                 <input

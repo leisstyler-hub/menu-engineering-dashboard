@@ -3,9 +3,9 @@ import {openTool,collectUnexpectedPageErrors} from './smoke-helpers.js';
 import * as XLSX from 'xlsx';
 import {readFile} from 'node:fs/promises';
 const rows=[
- ['AMZ: Andes','Roasted carrots','0001',1.8],['AMZ: Andes','Roasted squash','0002',.3],
- ['AMZ: Andes','Grilled chicken','0003',.7],['AMZ: Andes','Steamed rice','0004',.2],
- ['AMZ: Andes','Cucumber salad','0005',.4],['AMZ: Andes','Chili Herb Crunch','0006',.2],
+ ['AMZ: Cevicheria','Roasted carrots','0001',1.8],['AMZ: Cevicheria','Roasted squash','0002',.3],
+ ['AMZ: Cevicheria','Grilled chicken','0003',.7],['AMZ: Cevicheria','Steamed rice','0004',.2],
+ ['AMZ: Cevicheria','Cucumber salad','0005',.4],['AMZ: Cevicheria','Chili Herb Crunch','0006',.2],
  ['AMZ: Balti','Roasted Salmon','0007',1.2]
 ].map(([menu,item,mrn,trueCost])=>({menu,item,mrn,trueCost,portion:'4 oz',portionOz:4}));
 for(const width of [390,1440])test(`Smart pillars, safe preview, pan plan and swaps at ${width}px`,async({page})=>{
@@ -13,7 +13,7 @@ for(const width of [390,1440])test(`Smart pillars, safe preview, pan plan and sw
  await page.route('**/api/**',r=>{if(r.request().method()!=='GET'&&!r.request().url().includes('/traffic/'))writes.push(r.request().url());return r.fulfill({json:r.request().url().includes('recipe-library')?{ok:true,source:'supabase-recipe-items',rows}:{ok:true,rows:[],records:[]}});});
  await page.setViewportSize({width,height:950});await openTool(page,/open menu analysis/i,/Menu Engineering/);await page.getByRole('button',{name:'W&P Guidance',exact:true}).click();
  const picker=page.getByRole('group',{name:'Menu selection'}),view=page.getByRole('region',{name:'W&P qualifying portfolio'}),smart=page.getByRole('region',{name:'Smart spread guidance'}),station=page.getByRole('complementary',{name:'Station build'});
- await picker.getByRole('button',{name:'Latin (1)',exact:true}).click();await expect(picker.getByRole('checkbox',{name:'AMZ: Andes',exact:true})).toBeChecked();await expect(picker.getByRole('checkbox',{name:'AMZ: Balti',exact:true})).not.toBeChecked();
+ await picker.getByRole('button',{name:'Latin (1)',exact:true}).click();await expect(picker.getByRole('checkbox',{name:'AMZ: Cevicheria',exact:true})).toBeChecked();await expect(picker.getByRole('checkbox',{name:'AMZ: Balti',exact:true})).not.toBeChecked();
  await view.getByRole('button',{name:'Select Roasted carrots',exact:true}).click();
  await view.getByText('Edit capacity',{exact:true}).click();
  await view.getByLabel('Hot full-pan spaces').fill('2');await view.getByLabel('Cold full-pan spaces').fill('1');await view.getByLabel('Ambient display positions').fill('1');
