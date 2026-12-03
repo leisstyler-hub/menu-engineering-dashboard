@@ -73,6 +73,10 @@ const deliPool = uniqueByName(rows.filter((row) =>
   /curated sandwiches/i.test(station(row)) &&
   isEntree(row)
 ));
+const deliCorePool = uniqueByName(rows.filter((row) =>
+  menu(row) === "AMZ: Deli Core" &&
+  isEntree(row)
+));
 
 const grillSpotlights = uniqueByName(rows.filter((row) =>
   menu(row) === "AMZ: Grill Core" &&
@@ -395,12 +399,14 @@ if (
   || !/Cricket: \{ deli: 6, freshFive: 5 \}/.test(source)
   || !/stationKey === "deli" && cafe === "Cricket"/.test(source)
   || !/ltoSelectedRows\(rotation, "deli", \{ unique: true \}\)\.length >= CRICKET_DELI_MIN_SELECTIONS/.test(source)
-  || !/poolOverride=\{cafe === "Cricket" \? stationPool\("deli"\)\.filter/.test(source)
-  || !/allowWriteIn=\{cafe !== "Cricket"\}/.test(source)
+  || !/function DeliLTOSection/.test(source)
+  || !/aria-label=\{`\$\{cafe\} Deli master menu`\}/.test(source)
+  || !/getMenuName\(row\) === selectedMenu/.test(source)
+  || !/allowWriteIn=\{false\}/.test(source)
   || !/ariaLabel=\{`\$\{cafe\} \$\{slot\}`\}/.test(source)
   || !/Select at least 3 distinct sandwiches to submit\. Up to 6 selections are available\./.test(source)
 ) {
-  fail("Cricket Deli must expose six accessible exact-menu slots, disable write-ins, and require three distinct sandwich selections for submission.");
+  fail("Deli LTOs must use exact master-menu choices, while Cricket retains six accessible slots and three distinct selections.");
 }
 
 if (!/function splitGlobalMenuOptionsForBlock/.test(source) || !/function duplicateSplitGlobalMenuIssues/.test(source) || !/splitGlobalMenuOptionsForBlock\(menuOptions, rotation, layout, blockInfo\.id\)/.test(source)) {
@@ -494,7 +500,11 @@ if (saladPool.some((row) => /burger|flatbread|sandwich|wrap/i.test(name(row)))) 
 }
 
 if (!deliPool.length || deliPool.some((row) => menu(row) !== "AMZ: Cafe Express Curated Sandwiches")) {
-  fail("Deli LTO pool is not constrained to AMZ: Cafe Express Curated Sandwiches.");
+  fail("Curated Sandwiches is missing from the Deli LTO master-menu pool.");
+}
+
+if (!deliCorePool.length || deliCorePool.some((row) => menu(row) !== "AMZ: Deli Core")) {
+  fail("Deli Core is missing from the Deli LTO master-menu pool.");
 }
 
 if (deliPool.some((row) => /AMZ: Carvery/i.test(menu(row)))) {

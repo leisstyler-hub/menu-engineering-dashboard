@@ -694,7 +694,7 @@ test("Zoka Coffee orders the Supabase-backed croissant through Cricket Breakfast
 
 test("locked Dawson recalls its ATX Burger order read-only and exposes only its exact-template S4 export", async ({ page }) => {
   const pageErrors = collectUnexpectedPageErrors(page);
-  await page.clock.install({ time: new Date("2026-11-12T20:00:00Z") });
+  await page.clock.install({ time: new Date("2026-11-19T20:00:00Z") });
   const lockedWeek = "2026-11-16";
   const quantities = emptyQuantities(lockedWeek);
   quantities[COMMISSARY_ORDER_ITEMS.find((row) => row.name === "English Cucumbers, Fresh, Sliced, Half").id] = { friday: 1, monday: 2, wednesday: 1 };
@@ -726,7 +726,7 @@ test("locked Dawson recalls its ATX Burger order read-only and exposes only its 
 
 test("Prep List View is vertical, touch friendly, translated, and saves hold-to-check progress", async ({ page }) => {
   const pageErrors = collectUnexpectedPageErrors(page);
-  await page.clock.install({ time: new Date("2026-11-12T20:00:00Z") });
+  await page.clock.install({ time: new Date("2026-11-19T20:00:00Z") });
   const lockedWeek = "2026-11-16";
   const cucumber = COMMISSARY_ORDER_ITEMS.find((row) => row.name === "English Cucumbers, Fresh, Sliced, Half");
   const quantities = emptyQuantities(lockedWeek);
@@ -900,7 +900,7 @@ test("Cricket preserves the legacy 11/30 board while Sonic and Blueshift use the
 });
 
 
-test("one-week reopening closes an already open tab at Thursday 5 PM and preserves next Wednesday", async ({ page }) => {
+test("the historical one-week reopening closes at Thursday 5 PM while later weeks close on the prior Wednesday", async ({ page }) => {
   await page.clock.install({ time: new Date("2026-10-29T23:59:58Z") });
   const writes = await mockOrders(page);
   await openTool(page, /open commissary ordering/i, /^Commissary Ordering Tool$/);

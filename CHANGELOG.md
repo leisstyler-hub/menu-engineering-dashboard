@@ -1,5 +1,11 @@
 ## 2026-12-02
 
+- [Dec 2, 9:45 PM] Reconcile the SSMT recovery candidate with current Commissary releases.
+
+- [Dec 2, 6:18 PM] Restore the Commissary cutoff to Wednesday before service week at 5 PM Pacific and lock Dec. 7 orders after preserving Brazil and Roxanne submissions.
+- [Dec 2, 6:07 PM] Preserve explicit Fresh Five orders, validate half-bain soups and restore Beef Chili costing from authoritative MenuWorks metadata.
+- [Dec 2, 5:38 PM] Add menu-scoped Deli LTOs and six-week Fresh Five and Composed Salad rotations.
+- [Dec 2, 5:38 PM] Date Roxanne soups, allow half-bains and keep Commissary orders open through service-week Wednesday at 5 PM Pacific.
 - [Dec 2, 7:31 AM] Keep long MRN match lists scrollable so SSMT builder rows stay readable.
 
 - [Dec 2, 5:00 AM] Connect Cafe Tasting to every visible Supabase menu, restrict selectors by course and total target weight from selected item portions.

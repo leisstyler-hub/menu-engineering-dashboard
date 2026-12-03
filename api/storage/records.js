@@ -15,7 +15,7 @@ import { DAILY_GLOBAL_ORDER_VERSION, DAILY_GLOBAL_PREP_ITEM_IDS, SELECTABLE_DAIL
 import { COMMISSARY_HUBS, COMMISSARY_STATIONS, isCafeStationEnabled } from "../../src/features/commissary-ordering/commissaryRouting.js";
 import { ROXANNE_DAWSON_EFFECTIVE_WEEK, ROXANNE_DAWSON_ORDER_VERSION } from "../../src/features/commissary-ordering/roxanneDawsonProjection.js";
 import { ROXANNE_CRICKET_EFFECTIVE_WEEK, ROXANNE_CRICKET_ORDER_VERSION, roxanneFlatbreadCycleForWeek } from "../../src/features/commissary-ordering/roxanneCricketPrograms.js";
-import { FRESH_FIVE_ORDER_VERSION, freshFiveCycleForWeek, isFreshFiveEligibleCafe } from "../../src/features/commissary-ordering/freshFiveCatalog.js";
+import { FRESH_FIVE_ITEMS, FRESH_FIVE_ORDER_VERSION, freshFiveCycleForWeek, isFreshFiveEligibleCafe } from "../../src/features/commissary-ordering/freshFiveCatalog.js";
 import { EVEREST_COMPOSED_SALAD_ORDER_VERSION, everestComposedSaladCycleForWeek } from "../../src/features/commissary-ordering/everestComposedSaladCatalog.js";
 import { DEFAULT_OPERATIONAL_METADATA, isApprovedOperationalMetadataRecord, OPERATIONAL_METADATA_RECORD_ID } from "../../src/shared/operationalMetadata.js";
 import { gzipSync, gunzipSync } from "node:zlib";
@@ -384,11 +384,11 @@ export function commissaryWriteValidation(records = [], context = {}) {
       if (Object.keys(soupQuantities).some((id) => !soupOrder.items[id])) return "The Roxanne Soup order contains an unknown item.";
       for (const [id, item] of Object.entries(soupOrder.items)) {
         if (!/^(?:roxanne|brazil)-soup\|/.test(String(id)) || item.menu !== "AMZ: Cafe Express Soup" || !String(item.name || "").trim() || !String(item.mrn || "").trim() || String(item.orderUnit) !== "6 qt bain" || Number(String(item.portion || "").match(/[\d.]+/)?.[0]) !== 190) return "Soup items require an exact 190-fl-oz bain identity.";
-        const sourceOunces = Number(String(item.sourcePortion || "").match(/([\d.]+)\s*(?:fl\s*)?oz/i)?.[1] || 0);
+        const sourceOunces = Number(String(item.sourcePortion || "").match(/([\d.]+)\s*(?:(?:fl\s*)?oz|ounces?)/i)?.[1] || 0);
         const expectedBainCost = sourceOunces > 0 ? Number((Number(item.sourceItemWasteCost || 0) * 190 / sourceOunces).toFixed(6)) : 0;
         if (!(sourceOunces > 0) || Number(item.itemWasteCost || 0) !== expectedBainCost) return "Soup bain cost must equal the recipe-native Item + Waste cost scaled to 190 fl oz.";
         const delivery = soupQuantities[id] || {};
-        if (DELIVERY_KEYS.some((key) => !Number.isInteger(Number(delivery[key] || 0)) || Number(delivery[key] || 0) < 0)) return "Soup quantities must be zero or positive whole bains.";
+        if (DELIVERY_KEYS.some((key) => !Number.isInteger(Number(delivery[key] || 0) * 2) || Number(delivery[key] || 0) < 0)) return "Soup quantities must be zero or positive half-bains.";
         if (DELIVERY_KEYS.some((key) => key !== item.delivery && Number(delivery[key] || 0) > 0)) return "Roxanne Soup quantities must use the delivery mapped from the service day.";
         const soupCount = DELIVERY_KEYS.reduce((sum, key) => sum + Number(delivery[key] || 0), 0);
         if (soupCount > 0 && !(Number(item.itemWasteCost) > 0)) return `Roxanne Soup ${item.name} cannot be ordered until definitive cost is available.`;
@@ -412,7 +412,14 @@ export function commissaryWriteValidation(records = [], context = {}) {
   if (hasFreshFiveQuantity && !isFreshFiveEligibleCafe(record.cafe, record.weekStart)) return "Fresh Five ordering is not enabled for this cafe and week.";
   if (isFreshFiveEligibleCafe(record.cafe, record.weekStart)) {
     if (Number(freshFiveOrder.version) !== FRESH_FIVE_ORDER_VERSION) return "The Fresh Five order version is invalid.";
-    const allowed = new Map((freshFiveCycleForWeek(record.cafe, record.weekStart)?.items || []).map((item) => [item.id, item]));
+    const current = freshFiveCycleForWeek(record.cafe, record.weekStart)?.items || [];
+    const catalogById = new Map(FRESH_FIVE_ITEMS.map((item) => [item.id, item]));
+    const retained = Object.keys(freshFiveOrder.quantities || {}).flatMap((id) => {
+      const item = catalogById.get(id);
+      const hasQuantity = DELIVERY_KEYS.some((key) => Number(freshFiveOrder.quantities?.[id]?.[key] || 0) > 0);
+      return item && hasQuantity ? [item] : [];
+    });
+    const allowed = new Map([...current, ...retained].map((item) => [item.id, item]));
     if (Object.keys(freshFiveOrder.quantities || {}).some((id) => !allowed.has(id))) return "The Fresh Five order contains an unknown item.";
     for (const [id, expected] of allowed) {
       const item = freshFiveOrder.items?.[id];

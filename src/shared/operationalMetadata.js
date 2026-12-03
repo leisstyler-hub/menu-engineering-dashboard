@@ -26,9 +26,10 @@ import { COMMISSARY_PREP_BOARD_START_WEEK, GLOBAL_UNIT_PREPARATION_NOTES, LEO_HA
 import { CRICKET_SOUP_ROUTING_EFFECTIVE_WEEK, ROXANNE_CRICKET_EFFECTIVE_WEEK, ROXANNE_CRICKET_ORDER_VERSION, ROXANNE_FLATBREAD_PROGRAM, SOUP_BAIN_FL_OZ } from "../features/commissary-ordering/roxanneCricketPrograms.js";
 import { FRESH_FIVE_EFFECTIVE_WEEK, FRESH_FIVE_ITEMS, FRESH_FIVE_ORDER_VERSION, FRESH_FIVE_PROGRAMS } from "../features/commissary-ordering/freshFiveCatalog.js";
 import { EVEREST_COMPOSED_SALAD_ITEMS, EVEREST_COMPOSED_SALAD_ORDER_VERSION, EVEREST_COMPOSED_SALAD_PROGRAM } from "../features/commissary-ordering/everestComposedSaladCatalog.js";
+import { COMPOSED_SALAD_ITEMS, COMPOSED_SALAD_ORDER_VERSION, COMPOSED_SALAD_PROGRAM } from "../features/commissary-ordering/composedSaladCatalog.js";
 
 export const OPERATIONAL_METADATA_RECORD_ID = "platformMetadata|operations|current";
-export const OPERATIONAL_METADATA_VERSION = 47;
+export const OPERATIONAL_METADATA_VERSION = 50;
 
 const transferUnits = CAFE_UNITS.map(({ district, cafe }) => ({
   district,
@@ -60,6 +61,12 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
     culinaryProfilePersistence: "recipe-item-source-payload; reviewed profiles preserved; unresolved fields Needs review/Unknown",
   }),
   neighborhoodRotations: Object.freeze({
+    deliLto: Object.freeze({
+      menuSelection: "required-before-sandwich-selection",
+      itemFiltering: "selected-Supabase-master-menu-only",
+      supportedMasterMenus: Object.freeze(["AMZ: Cafe Express Curated Sandwiches", "AMZ: Deli Core", "AMZ: Fresh Five"]),
+      standingSelectionCompatibility: "infer-master-menu-from-existing-selected-sandwich",
+    }),
     nessieGlobal: Object.freeze({
       plannerVisibility: "available",
       submissionRequirement: false,
@@ -115,7 +122,7 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
       effectiveDate: "2026-12-01",
       cafes: Object.freeze(["Sonic", "Blueshift", "Grace", "Bingo", "Eclipse", "Odyssey", "Gemini", "Everest", "Astra"]),
       sheets: Object.freeze([
-        Object.freeze({ name: "SEA112 Sonic", profitCenter: "62102", stations: Object.freeze(["Salad Bar", "Grill", "Deli", "Fresh Five", "Breakfast", "Everest Composed Salads"]) }),
+        Object.freeze({ name: "SEA112 Sonic", profitCenter: "62102", stations: Object.freeze(["Salad Bar", "Composed Salads", "Grill", "Deli", "Fresh Five", "Breakfast", "Everest Composed Salads"]) }),
         Object.freeze({ name: "SEA106 Blueshift", profitCenter: "56746", stations: Object.freeze(["Global", "Daily Global"]) }),
       ]),
       emptySheetPolicy: "always-include-both",
@@ -276,8 +283,9 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
         selectionRule: "every submitted Cricket Soup selection and service-day format automatically projects to both Roxanne and Brazil",
         destinationControls: "none",
         costUnavailableMrns: Object.freeze(["62071.1", "62082.2"]),
+        authoritativeCostFallbacks: Object.freeze({ "163498": Object.freeze({ portion: "12 ounce", itemWasteCost: 2.1039, source: "MenuWorks authoritative replacement 2026-11-25" }) }),
         costUnavailableBehavior: "visible-but-order-disabled; no invented transfer value",
-        orderingUnit: "whole-6-quart-bains",
+        orderingUnit: "6-quart-bains-in-0.5-bain-increments",
         bainFluidOunces: SOUP_BAIN_FL_OZ,
         costRule: "recipe-native-item-plus-waste-scaled-to-190-fl-oz",
         deliveryMapping: Object.freeze({ monday: "friday", tuesday: "monday", wednesday: "monday", thursday: "wednesday", friday: "wednesday" }),
@@ -297,6 +305,18 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
       tabbedPrepBoardProjection: "sandwiches-as-deli; salads-as-salad-bar; never-a-standalone-fresh-five-station",
       programs: FRESH_FIVE_PROGRAMS,
       items: FRESH_FIVE_ITEMS,
+    }),
+    composedSaladProgram: Object.freeze({
+      version: COMPOSED_SALAD_ORDER_VERSION,
+      effectiveWeek: COMPOSED_SALAD_PROGRAM.effectiveWeek,
+      eligibleCafes: COMPOSED_SALAD_PROGRAM.eligibleCafes,
+      prepHub: COMPOSED_SALAD_PROGRAM.prepHub,
+      stationProjection: "Sonic Salad Bar",
+      transferProjection: "SEA112 Sonic",
+      finishedItemRule: "whole finished salads by each",
+      costUnavailableBehavior: "visible-but-order-disabled; no invented transfer value",
+      program: COMPOSED_SALAD_PROGRAM,
+      items: COMPOSED_SALAD_ITEMS,
     }),
     everestComposedSaladProgram: Object.freeze({
       version: EVEREST_COMPOSED_SALAD_ORDER_VERSION,
@@ -347,7 +367,7 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
       globalExcludedSubrecipes: Object.freeze(["60487"]),
     }),
     prepInterface: Object.freeze({
-      stationOrder: Object.freeze(["Salad Bar", "Everest Composed Salads", "Soups", "Flatbreads", "Breakfast", "Deli", "Grill", "Daily Global", "Global"]),
+      stationOrder: Object.freeze(["Salad Bar", "Composed Salads", "Everest Composed Salads", "Soups", "Flatbreads", "Breakfast", "Deli", "Grill", "Daily Global", "Global"]),
       stationTabletFilter: Object.freeze({ enabled: true, includesAllStationsView: true }),
       productionGrouping: Object.freeze(["Vegetable Production", "Sauces", "Meat Production", "Stocking"]),
       familyAdjacency: true,
@@ -426,7 +446,7 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
       storageRecordType: "Commissary Packout Packet",
       emailDelivery: false,
     }),
-    cutoff: Object.freeze({ dayOffsetFromMonday: -5, hour: 17, timeZone: "America/Los_Angeles" }),
+    cutoff: Object.freeze({ dayOffsetFromMonday: -5, rule: "Wednesday before selected service week", hour: 17, timeZone: "America/Los_Angeles", futureWeeksRemainOpen: true, futureWeekRule: "open-until-own-cutoff" }),
     orderPersistence: Object.freeze({
       mode: "autosave",
       debounceMs: 500,

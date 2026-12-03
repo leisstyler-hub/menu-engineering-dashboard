@@ -1,6 +1,6 @@
 export const ROXANNE_CRICKET_EFFECTIVE_WEEK = "2026-11-30";
 export const CRICKET_SOUP_ROUTING_EFFECTIVE_WEEK = "2026-12-07";
-export const ROXANNE_CRICKET_ORDER_VERSION = 2;
+export const ROXANNE_CRICKET_ORDER_VERSION = 3;
 export const SOUP_BAIN_FL_OZ = 190;
 export const ROXANNE_FLATBREAD_CYCLE_ANCHOR = "2026-11-30";
 
@@ -45,7 +45,17 @@ const parentRecordId = (record) => text(record, ["Parent Record ID", "parentReco
 const freshness = (record) => Date.parse(text(record, ["Updated At", "Submitted At", "updatedAt", "submittedAt", "__supabaseUpdatedAt"])) || 0;
 const emptyDelivery = () => Object.fromEntries(DELIVERY_KEYS.map((key) => [key, 0]));
 const whole = (value) => Math.max(0, Math.floor(Number(value || 0)));
+const halfBain = (value) => Math.max(0, Math.round(Number(value || 0) * 2) / 2);
 const truthy = (entry) => entry === true || String(entry || "").toLowerCase() === "true";
+const addIsoDays = (isoDate, days) => {
+  const date = new Date(`${isoDate}T12:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+};
+const shortDate = (isoDate) => {
+  const [, month, day] = String(isoDate || "").split("-");
+  return `${Number(month)}/${Number(day)}`;
+};
 
 function latestRecords(records = []) {
   const latest = new Map();
@@ -74,7 +84,13 @@ const SOUP_DESTINATIONS = Object.freeze({
   "Brazil Coffee": Object.freeze({ id: "brazil" }),
 });
 
-const portionFluidOunces = (portion = "") => Number(String(portion).match(/([\d.]+)\s*(?:fl\s*)?oz/i)?.[1] || 0);
+// Authoritative MenuWorks replacement rows dated 2026-11-25. This fallback is
+// used only when a submitted Neighborhood Rotation child omits its cost.
+const SOUP_COST_FALLBACKS = Object.freeze({
+  "163498": Object.freeze({ portion: "12 ounce", itemWasteCost: 2.1039 }),
+});
+
+const portionFluidOunces = (portion = "") => Number(String(portion).match(/([\d.]+)\s*(?:(?:fl\s*)?oz|ounces?)/i)?.[1] || 0);
 const bainCost = (cost, portion) => {
   const ounces = portionFluidOunces(portion);
   return ounces > 0 ? Number((Number(cost || 0) * SOUP_BAIN_FL_OZ / ounces).toFixed(6)) : 0;
@@ -95,10 +111,13 @@ export function buildCricketSoupProjection(rotationRecords = [], weekStart = "",
     .map((record) => {
       const slot = Math.max(1, Number(text(record, ["Slot Number", "slotNumber"])) || 1);
       const day = SERVICE_DAYS[Math.min(SERVICE_DAYS.length - 1, Math.floor((slot - 1) / 2))];
+      const dayIndex = SERVICE_DAYS.findIndex(({ key }) => key === day.key);
+      const serviceDate = addIsoDays(weekStart, dayIndex);
       const mrn = text(record, ["MRN", "mrn"]);
       const name = text(record, ["Menu Item / Selection", "Menu Item Selection", "itemName", "menuItemSelection"]);
-      const sourceItemWasteCost = number(record, ["True Cost", "trueCost", "Item + Waste Cost", "itemWasteCost"]);
-      const sourcePortion = text(record, ["Portion", "portion"]) || "12 fl oz";
+      const fallback = SOUP_COST_FALLBACKS[mrn];
+      const sourceItemWasteCost = number(record, ["True Cost", "trueCost", "Item + Waste Cost", "itemWasteCost"]) || Number(fallback?.itemWasteCost || 0);
+      const sourcePortion = text(record, ["Portion", "portion"]) || fallback?.portion || "12 fl oz";
       if (!name || !mrn) return null;
       return {
         id: `${destination.id}-soup|${day.key}|${((slot - 1) % 2) + 1}|${mrn}`,
@@ -113,6 +132,8 @@ export function buildCricketSoupProjection(rotationRecords = [], weekStart = "",
         itemWasteCost: bainCost(sourceItemWasteCost, sourcePortion),
         serviceDay: day.key,
         serviceDayLabel: day.label,
+        serviceDate,
+        serviceDateLabel: `${day.label} ${shortDate(serviceDate)} service`,
         delivery: day.delivery,
         slot: ((slot - 1) % 2) + 1,
       };
@@ -134,7 +155,7 @@ export function normalizeRoxanneSoupOrder(source = {}, projection = null) {
   const existing = source && typeof source === "object" ? source : {};
   const projected = projection?.items || Object.values(existing.items || {});
   const items = Object.fromEntries(projected.map((item) => [item.id, { ...item, itemWasteCost: Number(item.itemWasteCost || 0) }]));
-  const quantities = Object.fromEntries(projected.map((item) => [item.id, { ...emptyDelivery(), [item.delivery]: whole(existing.quantities?.[item.id]?.[item.delivery]) }]));
+  const quantities = Object.fromEntries(projected.map((item) => [item.id, { ...emptyDelivery(), [item.delivery]: halfBain(existing.quantities?.[item.id]?.[item.delivery]) }]));
   return { version: ROXANNE_CRICKET_ORDER_VERSION, sourceSubmittedAt: projection?.submittedAt || existing.sourceSubmittedAt || "", items, quantities };
 }
 
@@ -157,7 +178,7 @@ export function roxanneSoupOrderLines(record = {}) {
   const order = normalizeRoxanneSoupOrder(record.roxanneSoup);
   return Object.values(order.items).map((item) => {
     const quantities = order.quantities[item.id] || emptyDelivery();
-    const total = DELIVERY_KEYS.reduce((sum, delivery) => sum + whole(quantities[delivery]), 0);
+    const total = DELIVERY_KEYS.reduce((sum, delivery) => sum + halfBain(quantities[delivery]), 0);
     return { ...item, ...quantities, total, orderUnit: "6 qt bain", orderUnitCost: Number(item.itemWasteCost || 0) };
   }).filter(({ total }) => total > 0);
 }
