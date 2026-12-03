@@ -8,6 +8,7 @@ export const COMMISSARY_STATIONS = Object.freeze({
   SOUPS: "soups",
   FLATBREADS: "flatbreads",
   FRESH_FIVE: "freshFive",
+  COMPOSED_SALADS: "composedSalads",
   EVEREST_COMPOSED_SALADS: "everestComposedSalads",
 });
 
@@ -24,18 +25,18 @@ export function isCommissaryHub(cafe) {
 const ALL_CURRENT_STATIONS = Object.freeze([COMMISSARY_STATIONS.SALAD_BAR, COMMISSARY_STATIONS.GRILL, COMMISSARY_STATIONS.DELI, COMMISSARY_STATIONS.GLOBAL]);
 
 export const COMMISSARY_CAFE_STATION_ACCESS = Object.freeze({
-  Cricket: ALL_CURRENT_STATIONS,
+  Cricket: Object.freeze([...ALL_CURRENT_STATIONS, COMMISSARY_STATIONS.FRESH_FIVE]),
   Nessie: ALL_CURRENT_STATIONS,
   Dawson: ALL_CURRENT_STATIONS,
   Bingo: Object.freeze([COMMISSARY_STATIONS.GLOBAL, COMMISSARY_STATIONS.DAILY_GLOBAL, COMMISSARY_STATIONS.SALAD_BAR, COMMISSARY_STATIONS.GRILL]),
-  Grace: Object.freeze([COMMISSARY_STATIONS.GLOBAL, COMMISSARY_STATIONS.DAILY_GLOBAL, COMMISSARY_STATIONS.GRILL, COMMISSARY_STATIONS.DELI]),
+  Grace: Object.freeze([COMMISSARY_STATIONS.GLOBAL, COMMISSARY_STATIONS.DAILY_GLOBAL, COMMISSARY_STATIONS.GRILL, COMMISSARY_STATIONS.DELI, COMMISSARY_STATIONS.COMPOSED_SALADS]),
   Sonic: Object.freeze([COMMISSARY_STATIONS.GLOBAL, COMMISSARY_STATIONS.SALAD_BAR, COMMISSARY_STATIONS.GRILL, COMMISSARY_STATIONS.DELI, COMMISSARY_STATIONS.DAILY_GLOBAL]),
-  Blueshift: Object.freeze([COMMISSARY_STATIONS.GLOBAL, COMMISSARY_STATIONS.SALAD_BAR, COMMISSARY_STATIONS.GRILL, COMMISSARY_STATIONS.DELI, COMMISSARY_STATIONS.DAILY_GLOBAL]),
+  Blueshift: Object.freeze([COMMISSARY_STATIONS.GLOBAL, COMMISSARY_STATIONS.GRILL, COMMISSARY_STATIONS.DELI, COMMISSARY_STATIONS.DAILY_GLOBAL, COMMISSARY_STATIONS.COMPOSED_SALADS]),
   "105": ALL_CURRENT_STATIONS,
   Everest: Object.freeze([COMMISSARY_STATIONS.GLOBAL, COMMISSARY_STATIONS.DAILY_GLOBAL, COMMISSARY_STATIONS.SALAD_BAR, COMMISSARY_STATIONS.FRESH_FIVE, COMMISSARY_STATIONS.EVEREST_COMPOSED_SALADS]),
   Dynamo: Object.freeze([COMMISSARY_STATIONS.DELI]),
   Gemini: Object.freeze([COMMISSARY_STATIONS.DAILY_GLOBAL, COMMISSARY_STATIONS.DELI]),
-  Astra: Object.freeze([COMMISSARY_STATIONS.GLOBAL, COMMISSARY_STATIONS.DAILY_GLOBAL, COMMISSARY_STATIONS.SALAD_BAR, COMMISSARY_STATIONS.GRILL]),
+  Astra: Object.freeze([COMMISSARY_STATIONS.GLOBAL, COMMISSARY_STATIONS.DAILY_GLOBAL, COMMISSARY_STATIONS.GRILL, COMMISSARY_STATIONS.COMPOSED_SALADS]),
   Eclipse: Object.freeze([COMMISSARY_STATIONS.DAILY_GLOBAL, COMMISSARY_STATIONS.DELI]),
   Odyssey: Object.freeze([COMMISSARY_STATIONS.DAILY_GLOBAL, COMMISSARY_STATIONS.DELI]),
   Doppler: Object.freeze([COMMISSARY_STATIONS.SALAD_BAR, COMMISSARY_STATIONS.DELI, COMMISSARY_STATIONS.GLOBAL]),
@@ -73,12 +74,13 @@ export const COMMISSARY_HUB_ROUTING = Object.freeze({
     breakfast: Object.freeze(["Brazil Coffee", "Roxanne Coffee", "Zoka Coffee"]),
     soups: Object.freeze(["Roxanne Coffee", "Brazil Coffee"]),
     flatbreads: Object.freeze(["Roxanne Coffee", "Brazil Coffee"]),
-    freshFive: Object.freeze(["Brazil Coffee", "Roxanne Coffee"]),
+    freshFive: Object.freeze(["Cricket", "Brazil Coffee", "Roxanne Coffee"]),
+    composedSalads: Object.freeze([]),
     everestComposedSalads: Object.freeze([]),
     dailyGlobal: Object.freeze([]),
   }),
   Sonic: Object.freeze({
-    saladBar: Object.freeze(["Bingo", "Sonic", "Blueshift", "105", "Everest", "Astra"]),
+    saladBar: Object.freeze(["Bingo", "Sonic", "105", "Everest"]),
     grill: Object.freeze(["Bingo", "Grace", "Sonic", "Blueshift", "105", "Astra"]),
     deli: Object.freeze(["Sonic", "Blueshift", "105", "Dynamo", "Gemini", "Eclipse", "Odyssey", "Grace"]),
     global: Object.freeze([]),
@@ -86,6 +88,7 @@ export const COMMISSARY_HUB_ROUTING = Object.freeze({
     soups: Object.freeze([]),
     flatbreads: Object.freeze([]),
     freshFive: Object.freeze(["Sonic", "Blueshift", "Bingo", "Grace", "Everest", "Gemini", "Astra", "Odyssey", "Eclipse"]),
+    composedSalads: Object.freeze(["Blueshift", "Grace", "Astra"]),
     everestComposedSalads: Object.freeze([]),
     dailyGlobal: Object.freeze([]),
   }),
@@ -99,6 +102,7 @@ export const COMMISSARY_HUB_ROUTING = Object.freeze({
     flatbreads: Object.freeze([]),
     dailyGlobal: Object.freeze(["Gemini", "Eclipse", "Odyssey", "Sonic", "Bingo", "Grace", "Blueshift", "Astra", "Everest"]),
     freshFive: Object.freeze([]),
+    composedSalads: Object.freeze([]),
     everestComposedSalads: Object.freeze(["Everest"]),
   }),
 });

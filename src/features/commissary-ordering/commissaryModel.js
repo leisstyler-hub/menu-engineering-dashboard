@@ -12,6 +12,7 @@ import { normalizeRoxanneDawsonOrder, roxanneDawsonOrderLines } from "./roxanneD
 import { normalizeRoxanneFlatbreadOrder, normalizeRoxanneSoupOrder, roxanneFlatbreadOrderLines, roxanneSoupOrderLines } from "./roxanneCricketPrograms.js";
 import { FRESH_FIVE_ORDER_VERSION, freshFiveCycleForWeek, isFreshFiveEligibleCafe } from "./freshFiveCatalog.js";
 import { EVEREST_COMPOSED_SALAD_ORDER_VERSION, everestComposedSaladCycleForWeek } from "./everestComposedSaladCatalog.js";
+import { COMPOSED_SALAD_ORDER_VERSION, composedSaladCycleForWeek, isComposedSaladEligibleCafe } from "./composedSaladCatalog.js";
 import { FLATBREAD_PREP_COMPONENTS } from "./flatbreadPrepCatalog.js";
 
 export const PACIFIC_TIME_ZONE = "America/Los_Angeles";
@@ -22,7 +23,7 @@ export const COMMISSARY_DELI_ORDER_VERSION = 2;
 export const COMMISSARY_GLOBAL_ORDER_VERSION = 3;
 export const COMMISSARY_BREAKFAST_ORDER_VERSION = 1;
 export const COMMISSARY_PACKOUT_PACKET_VERSION = 2;
-export const COMMISSARY_STATION_ORDER = Object.freeze(["Salad Bar", "Everest Composed Salads", "Fresh Five", "Soups", "Flatbreads", "Breakfast", "Deli", "Grill", "Daily Global", "Global"]);
+export const COMMISSARY_STATION_ORDER = Object.freeze(["Salad Bar", "Composed Salads", "Everest Composed Salads", "Fresh Five", "Soups", "Flatbreads", "Breakfast", "Deli", "Grill", "Daily Global", "Global"]);
 export const COMMISSARY_PREP_BOARD_PILOT_WEEK = "2027-01-04";
 export const COMMISSARY_PREP_BOARD_START_WEEK = "2026-11-30";
 export const COMMISSARY_PREP_BOARD_PHASES = Object.freeze(["production", "assembly", "packout"]);
@@ -105,7 +106,7 @@ export function pacificParts(now = new Date()) {
 export function cutoffDateForWeek(weekStart) {
   // Tyler's one-week exception: Buzz c57d644dd0f1ced70681453e0570970f3b03692454a7ebe64eb1717ff4295ab2.
   if (weekStart === "2026-11-02") return "2026-10-29";
-  return addDays(weekStart, -5);
+  return addDays(weekStart, 2);
 }
 
 export function cutoffLabelForWeek(weekStart) {
@@ -442,6 +443,34 @@ export function freshFiveOrderLinesForCafe(record = {}) {
   }).filter(({ total }) => total > 0);
 }
 
+export function emptyComposedSaladOrder(cafe = "", weekStart = "") {
+  const items = composedSaladCycleForWeek(cafe, weekStart)?.items || [];
+  return {
+    version: COMPOSED_SALAD_ORDER_VERSION,
+    quantities: Object.fromEntries(items.map(({ id }) => [id, Object.fromEntries(DELIVERY_KEYS.map((delivery) => [delivery, 0]))])),
+    items: Object.fromEntries(items.map((item) => [item.id, item])),
+  };
+}
+
+export function normalizeComposedSaladOrder(source = {}, cafe = "", weekStart = "") {
+  const empty = emptyComposedSaladOrder(cafe, weekStart);
+  if (!isComposedSaladEligibleCafe(cafe, weekStart)) return empty;
+  return {
+    ...empty,
+    quantities: Object.fromEntries(Object.keys(empty.items).map((id) => [id, Object.fromEntries(DELIVERY_KEYS.map((delivery) => [delivery, wholeQuantity(source?.quantities?.[id]?.[delivery])]))])),
+  };
+}
+
+export function composedSaladOrderLinesForCafe(record = {}) {
+  if (!isComposedSaladEligibleCafe(record.cafe, record.weekStart)) return [];
+  const order = normalizeComposedSaladOrder(record.composedSalads, record.cafe, record.weekStart);
+  return Object.values(order.items).map((item) => {
+    const quantities = order.quantities[item.id];
+    const total = DELIVERY_KEYS.reduce((sum, delivery) => sum + quantities[delivery], 0);
+    return { ...item, ...quantities, total, station: "Salad Bar", orderUnit: "finished salad", orderUnitCost: Number(item.itemWasteCost || 0) };
+  }).filter(({ total }) => total > 0);
+}
+
 const everestDeliveryForDay = (day) => day === "monday" ? "friday" : ["tuesday", "wednesday"].includes(day) ? "monday" : "wednesday";
 
 export function emptyEverestComposedSaladOrder(weekStart = "", cafe = "") {
@@ -723,7 +752,7 @@ export function invalidWholeUnitSaladQuantities(quantities = {}, weekStart) {
   });
 }
 
-export function buildOrderRecord({ cafe, weekStart, quantities, grill, deli, global, breakfast, dailyGlobal, freshFive, everestComposedSalads, roxanneDawson, roxanneSoup, roxanneFlatbreads, standingOrderChangeApproval = null, now = new Date() }) {
+export function buildOrderRecord({ cafe, weekStart, quantities, grill, deli, global, breakfast, dailyGlobal, freshFive, composedSalads, everestComposedSalads, roxanneDawson, roxanneSoup, roxanneFlatbreads, standingOrderChangeApproval = null, now = new Date() }) {
   const normalized = isCafeStationEnabled(cafe, COMMISSARY_STATIONS.SALAD_BAR) ? normalizeQuantities(quantities, { weekStart }) : emptyQuantities(weekStart);
   const normalizedGrill = normalizeGrillOrder(grill, weekStart, cafe);
   const normalizedDeli = normalizeDeliOrder(deli, weekStart, cafe);
@@ -749,6 +778,7 @@ export function buildOrderRecord({ cafe, weekStart, quantities, grill, deli, glo
     breakfast: normalizedBreakfast,
     dailyGlobal: normalizedDailyGlobal,
     freshFive: normalizeFreshFiveOrder(freshFive, cafe, weekStart),
+    composedSalads: normalizeComposedSaladOrder(composedSalads, cafe, weekStart),
     everestComposedSalads: normalizeEverestComposedSaladOrder(everestComposedSalads, weekStart, cafe),
     roxanneDawson: normalizeRoxanneDawsonOrder(roxanneDawson),
     roxanneSoup: normalizeRoxanneSoupOrder(roxanneSoup),
@@ -790,7 +820,7 @@ export function togglePrepCompleted(completed, delivery, itemId) {
   return { ...normalized, [delivery]: [...current] };
 }
 
-export function orderValue(quantities = {}, grill = {}, deli = {}, global = {}, cafe = "", breakfast = {}, weekStart, dailyGlobal = {}, roxanneDawson = {}, roxanneSoup = {}, roxanneFlatbreads = {}, freshFive = {}, everestComposedSalads = {}) {
+export function orderValue(quantities = {}, grill = {}, deli = {}, global = {}, cafe = "", breakfast = {}, weekStart, dailyGlobal = {}, roxanneDawson = {}, roxanneSoup = {}, roxanneFlatbreads = {}, freshFive = {}, composedSalads = {}, everestComposedSalads = {}) {
   const lineValue = (quantity, cost) => Math.round(Number(quantity || 0) * Number(cost || 0) * 100) / 100;
   const saladValue = cafe && !isCafeStationEnabled(cafe, COMMISSARY_STATIONS.SALAD_BAR) ? 0 : orderLinesForCafe({ cafe, weekStart, quantities })
     .reduce((sum, line) => sum + lineValue(roundedProductionEquivalentQuantity(line, null, "Salad Bar", weekStart), line.orderUnitCost), 0);
@@ -814,8 +844,9 @@ export function orderValue(quantities = {}, grill = {}, deli = {}, global = {}, 
   const roxanneSoupValue = roxanneSoupOrderLines({ cafe, weekStart, roxanneSoup }).reduce((sum, line) => sum + lineValue(line.total, line.orderUnitCost), 0);
   const roxanneFlatbreadValue = roxanneFlatbreadOrderLines({ cafe, weekStart, roxanneFlatbreads }).reduce((sum, line) => sum + lineValue(line.total, line.orderUnitCost), 0);
   const freshFiveValue = freshFiveOrderLinesForCafe({ cafe, weekStart, freshFive }).reduce((sum, line) => sum + lineValue(line.total, line.orderUnitCost), 0);
+  const composedSaladValue = composedSaladOrderLinesForCafe({ cafe, weekStart, composedSalads }).reduce((sum, line) => sum + lineValue(line.total, line.orderUnitCost), 0);
   const everestSaladValue = everestComposedSaladOrderLinesForCafe({ cafe, weekStart, everestComposedSalads }).reduce((sum, line) => sum + lineValue(line.total, line.orderUnitCost), 0);
-  return Number((saladValue + grillValue + deliValue + leoFreshFruitValue + globalValue + breakfastValue + dailyGlobalValue + roxanneDawsonValue + roxanneSoupValue + roxanneFlatbreadValue + freshFiveValue + everestSaladValue).toFixed(2));
+  return Number((saladValue + grillValue + deliValue + leoFreshFruitValue + globalValue + breakfastValue + dailyGlobalValue + roxanneDawsonValue + roxanneSoupValue + roxanneFlatbreadValue + freshFiveValue + composedSaladValue + everestSaladValue).toFixed(2));
 }
 
 export function rolledUpItems(records = [], options = {}) {
@@ -1357,6 +1388,22 @@ export function freshFivePrepLinesForCafe(record = {}) {
   })).filter(({ quantity }) => quantity > 0));
 }
 
+export function composedSaladPrepLinesForCafe(record = {}) {
+  return composedSaladOrderLinesForCafe(record).flatMap((line) => DELIVERY_KEYS.map((delivery) => ({
+    id: `prep-finished|composed-salad|${line.mrn}`,
+    type: "finished",
+    mrn: line.mrn,
+    name: line.name,
+    category: "Composed salad",
+    station: "Salad Bar",
+    orderUnit: "finished salad",
+    cafe: record.cafe,
+    finishedDish: line.name,
+    delivery,
+    quantity: Number(line[delivery] || 0),
+  })).filter(({ quantity }) => quantity > 0));
+}
+
 export function everestComposedSaladPrepLinesForCafe(record = {}) {
   return everestComposedSaladOrderLinesForCafe(record).map((line) => ({
     id: `prep-finished|everest-composed-salad|${line.mrn}`,
@@ -1384,6 +1431,7 @@ export function hasCommissaryOrder(record = {}) {
     || roxanneSoupOrderLines(record).length > 0
     || roxanneFlatbreadOrderLines(record).length > 0
     || freshFiveOrderLinesForCafe(record).length > 0
+    || composedSaladOrderLinesForCafe(record).length > 0
     || everestComposedSaladOrderLinesForCafe(record).length > 0;
 }
 
@@ -1433,6 +1481,7 @@ export function rolledUpPrepItems(records = [], options = {}) {
     ...(options.hub && !cafeRoutesToHub(record.cafe, COMMISSARY_STATIONS.SOUPS, options.hub) ? [] : roxanneSoupPrepLinesForCafe(record)),
     ...(options.hub && !cafeRoutesToHub(record.cafe, COMMISSARY_STATIONS.FLATBREADS, options.hub) ? [] : roxanneFlatbreadPrepLinesForCafe(record)),
     ...(options.hub && !cafeRoutesToHub(record.cafe, COMMISSARY_STATIONS.FRESH_FIVE, options.hub) ? [] : freshFivePrepLinesForCafe(record)),
+    ...(options.hub && !cafeRoutesToHub(record.cafe, COMMISSARY_STATIONS.COMPOSED_SALADS, options.hub) ? [] : composedSaladPrepLinesForCafe(record)),
     ...(options.hub && !cafeRoutesToHub(record.cafe, COMMISSARY_STATIONS.EVEREST_COMPOSED_SALADS, options.hub) ? [] : everestComposedSaladPrepLinesForCafe(record)),
   ]).forEach((line) => {
     const mrn = String(line.mrn || "").trim();
@@ -1523,6 +1572,7 @@ function prepBoardOrderLinesForRecord(record, hub) {
     ["Soups", COMMISSARY_STATIONS.SOUPS, roxanneSoupOrderLines],
     ["Flatbreads", COMMISSARY_STATIONS.FLATBREADS, roxanneFlatbreadOrderLines],
     ["Fresh Five", COMMISSARY_STATIONS.FRESH_FIVE, freshFiveOrderLinesForCafe],
+    ["Salad Bar", COMMISSARY_STATIONS.COMPOSED_SALADS, composedSaladOrderLinesForCafe],
   ];
   return stationLines.flatMap(([station, stationKey, lineBuilder]) => {
     if (hub && !cafeRoutesToHub(record.cafe, stationKey, hub)) return [];

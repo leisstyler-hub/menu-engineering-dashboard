@@ -694,7 +694,7 @@ test("Zoka Coffee orders the Supabase-backed croissant through Cricket Breakfast
 
 test("locked Dawson recalls its ATX Burger order read-only and exposes only its exact-template S4 export", async ({ page }) => {
   const pageErrors = collectUnexpectedPageErrors(page);
-  await page.clock.install({ time: new Date("2026-11-12T20:00:00Z") });
+  await page.clock.install({ time: new Date("2026-11-19T20:00:00Z") });
   const lockedWeek = "2026-11-16";
   const quantities = emptyQuantities(lockedWeek);
   quantities[COMMISSARY_ORDER_ITEMS.find((row) => row.name === "English Cucumbers, Fresh, Sliced, Half").id] = { friday: 1, monday: 2, wednesday: 1 };
@@ -726,7 +726,7 @@ test("locked Dawson recalls its ATX Burger order read-only and exposes only its 
 
 test("Prep List View is vertical, touch friendly, translated, and saves hold-to-check progress", async ({ page }) => {
   const pageErrors = collectUnexpectedPageErrors(page);
-  await page.clock.install({ time: new Date("2026-11-12T20:00:00Z") });
+  await page.clock.install({ time: new Date("2026-11-19T20:00:00Z") });
   const lockedWeek = "2026-11-16";
   const cucumber = COMMISSARY_ORDER_ITEMS.find((row) => row.name === "English Cucumbers, Fresh, Sliced, Half");
   const quantities = emptyQuantities(lockedWeek);
@@ -900,7 +900,7 @@ test("Cricket preserves the legacy 11/30 board while Sonic and Blueshift use the
 });
 
 
-test("one-week reopening closes an already open tab at Thursday 5 PM and preserves next Wednesday", async ({ page }) => {
+test("the historical one-week reopening closes at Thursday 5 PM while later weeks close on their service-week Wednesday", async ({ page }) => {
   await page.clock.install({ time: new Date("2026-10-29T23:59:58Z") });
   const writes = await mockOrders(page);
   await openTool(page, /open commissary ordering/i, /^Commissary Ordering Tool$/);
@@ -913,7 +913,7 @@ test("one-week reopening closes an already open tab at Thursday 5 PM and preserv
   await expect(page.getByText("Ordering closed", { exact: true })).toBeVisible();
   await expect(page.getByLabel(/^(?:Delivery )?Friday \d+\/\d+ English Cucumbers, Fresh, Sliced, Half quantity$/)).toBeDisabled();
   await page.getByLabel("Service week").selectOption("2026-11-09");
-  await expect(page.getByText("Cutoff: Wednesday 11/4 at 5:00 PM Pacific.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Cutoff: Wednesday 11/11 at 5:00 PM Pacific.", { exact: true })).toBeVisible();
   await expect(page.getByLabel(/^(?:Delivery )?Friday \d+\/\d+ English Cucumbers, Fresh, Sliced, Half quantity$/)).toBeEnabled();
   expect(writes).toHaveLength(0);
 });

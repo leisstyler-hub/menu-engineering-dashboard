@@ -1,4 +1,4 @@
-export const FRESH_FIVE_ORDER_VERSION = 2;
+export const FRESH_FIVE_ORDER_VERSION = 3;
 export const FRESH_FIVE_EFFECTIVE_WEEK = "2026-11-30";
 
 const rows = [
@@ -54,16 +54,18 @@ export const EASTSIDE_FRESH_FIVE_PROGRAM = Object.freeze({
 
 export const CRICKET_FRESH_FIVE_PROGRAM = Object.freeze({
   key: "cricket",
-  anchorWeekStart: "2026-11-23",
-  effectiveWeek: "2026-11-30",
-  cycleLengthWeeks: 4,
-  eligibleCafes: Object.freeze(["Brazil Coffee", "Roxanne Coffee", "Atlas"]),
+  anchorWeekStart: "2026-11-16",
+  effectiveWeek: "2026-12-07",
+  cycleLengthWeeks: 6,
+  eligibleCafes: Object.freeze(["Cricket", "Brazil Coffee", "Roxanne Coffee", "Atlas"]),
   prepHub: "Cricket",
   cycleWeeks: Object.freeze([
-    cycleWeek(1, ["159013.1", "1424.40", "119416.1", "132011.3", "198522"]),
+    cycleWeek(1, ["159013.1", "133954.1", "64175.3", "217792", "198522"]),
     cycleWeek(2, ["9268.7", "1424.40", "119416.1", "132011.3", "198522"]),
     cycleWeek(3, ["159013.1", "79691.32", "83821.10", "217792.1", "78426.3"]),
     cycleWeek(4, ["9268.7", "133954.1", "64175.3", "217792", "198522"]),
+    cycleWeek(5, ["159013.1", "1424.40", "119416.1", "132011.3", "198522"]),
+    cycleWeek(6, ["9268.7", "79691.32", "83821.10", "217792.1", "78426.3"]),
   ]),
 });
 

@@ -53,11 +53,13 @@ assert(
 );
 assert(
   source.includes('const options = cafe === "Doppler" ? stationPool("grillFreshFive")') &&
-    source.includes('cafe === "Doppler" ? stationPool("deliFreshFive") : null') &&
+    source.includes('const freshFiveEntrees = uniqueOptionRows([') &&
+    source.includes('function DeliLTOSection') &&
+    source.includes('getMenuName(row) === selectedMenu') &&
     source.includes('poolOverride={stationPool("grillFreshFive")}') &&
     source.includes('poolOverride={stationPool("saladFreshFive")}') &&
     !/stationKey="salad"[\s\S]{0,700}poolOverride=\{cafe === "Doppler" \? stationPool\("saladFreshFive"\) : null\}/.test(source),
-  "Neighborhood selectors must keep Fresh Five pools station-specific while Zane's Salad uses the full salad library pool."
+  "Neighborhood selectors must keep Fresh Five pools station-specific, expose it through Deli master-menu scope, and keep Zane's Salad on the full salad library pool."
 );
 
 const sauceSignal = /sauce choice|sauce option for protein|sauce|dressing|condiment|spread|dip|salsa|chutney|preserve|preserves|vinaigrette|aioli|mustard|mayonnaise|mayo|hummus|gravy|jus/i;

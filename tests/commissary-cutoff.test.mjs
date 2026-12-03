@@ -13,12 +13,14 @@ test("November 2 exception closes exactly Thursday October 29 at 5 PM Pacific", 
   assert.equal(firstOpenWeek(new Date("2026-10-30T00:00:00Z")), "2026-11-09");
 });
 
-test("November 9 retains Wednesday November 4 at 5 PM Pacific after DST ends", () => {
-  assert.equal(cutoffDateForWeek("2026-11-09"), "2026-11-04");
-  assert.equal(isWeekLocked("2026-11-09", new Date("2026-11-05T00:59:59.999Z")), false);
-  assert.equal(isWeekLocked("2026-11-09", new Date("2026-11-05T01:00:00Z")), true);
-  assert.equal(cutoffDateForWeek("2026-10-26"), "2026-10-21");
-  assert.equal(cutoffDateForWeek("2026-11-16"), "2026-11-11");
+test("orders close Wednesday at 5 PM Pacific during the selected service week", () => {
+  assert.equal(cutoffDateForWeek("2026-11-09"), "2026-11-11");
+  assert.equal(isWeekLocked("2026-11-09", new Date("2026-11-12T00:59:59.999Z")), false);
+  assert.equal(isWeekLocked("2026-11-09", new Date("2026-11-12T01:00:00Z")), true);
+  assert.equal(cutoffDateForWeek("2026-12-07"), "2026-12-09");
+  assert.equal(isWeekLocked("2026-12-07", new Date("2026-12-10T00:59:59.999Z")), false);
+  assert.equal(isWeekLocked("2026-12-07", new Date("2026-12-10T01:00:00Z")), true);
+  assert.equal(isWeekLocked("2026-12-14", new Date("2026-12-10T01:00:00Z")), false);
 });
 
 
@@ -29,9 +31,9 @@ test("server rejects direct order writes at each effective cutoff", (t) => {
   t.mock.timers.setTime(new Date("2026-10-30T00:00:00Z").getTime());
   assert.match(commissaryWriteValidation([record], { tool: "commissaryOrders" }), /order is locked/i);
   const next = buildOrderRecord({ cafe: "Nessie", weekStart: "2026-11-09", quantities: emptyQuantities() });
-  t.mock.timers.setTime(new Date("2026-11-05T00:59:59.999Z").getTime());
+  t.mock.timers.setTime(new Date("2026-11-12T00:59:59.999Z").getTime());
   assert.equal(commissaryWriteValidation([next], { tool: "commissaryOrders" }), "");
-  t.mock.timers.setTime(new Date("2026-11-05T01:00:00Z").getTime());
+  t.mock.timers.setTime(new Date("2026-11-12T01:00:00Z").getTime());
   assert.match(commissaryWriteValidation([next], { tool: "commissaryOrders" }), /order is locked/i);
 });
 

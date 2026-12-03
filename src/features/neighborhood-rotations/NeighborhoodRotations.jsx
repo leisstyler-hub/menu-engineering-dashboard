@@ -329,6 +329,7 @@ function normalizeMobyPopUpPromotionOverride(source = {}) {
 const EMPTY_ROTATION = {
   menu: "",
   station: "",
+  deliMenu: "",
   entrees: ["", "", ""],
   sides: ["", "", "", ""],
   subRecipes: ["", "", "", ""],
@@ -494,6 +495,7 @@ function buildDatabaseRecordsForRotation({ week, district, cafe, rotation }) {
     [SMARTSHEET_COLUMNS.historyInclude]: true,
     "Roxanne Pop-Up Global": Boolean(rotation.roxannePopUp?.global),
     "Roxanne Pop-Up Carvery": Boolean(rotation.roxannePopUp?.carvery),
+    "Deli Master Menu": rotation.deliMenu || "",
   };
 
   const cycleConfig = globalCycleConfig(cafe, week);
@@ -929,6 +931,7 @@ function normalizeLoadedRotationRecord(record = {}) {
     promotionDays: String(firstLoadedRecordValue(record, [SMARTSHEET_COLUMNS.promotionDays, "promotionDays"])).split(",").map((value) => value.trim()).filter(Boolean),
     roxannePopUpGlobal: firstLoadedRecordValue(record, ["Roxanne Pop-Up Global", "roxannePopUpGlobal"]) === true || String(firstLoadedRecordValue(record, ["Roxanne Pop-Up Global", "roxannePopUpGlobal"])).toLowerCase() === "true",
     roxannePopUpCarvery: firstLoadedRecordValue(record, ["Roxanne Pop-Up Carvery", "roxannePopUpCarvery"]) === true || String(firstLoadedRecordValue(record, ["Roxanne Pop-Up Carvery", "roxannePopUpCarvery"])).toLowerCase() === "true",
+    deliMenu: String(firstLoadedRecordValue(record, ["Deli Master Menu", "deliMenu", "deli_menu"])),
     roxanneSoup: firstLoadedRecordValue(record, ["Roxanne Soup", "roxanneSoup"]) === true || String(firstLoadedRecordValue(record, ["Roxanne Soup", "roxanneSoup"])).toLowerCase() === "true",
     brazilSoup: firstLoadedRecordValue(record, ["Brazil Soup", "brazilSoup"]) === true || String(firstLoadedRecordValue(record, ["Brazil Soup", "brazilSoup"])).toLowerCase() === "true",
     cycleSourceCafeUnit: String(cycleSourceCafeUnit),
@@ -1222,6 +1225,7 @@ function recordsToRotations(records = []) {
         global: Boolean(record.roxannePopUpGlobal),
         carvery: Boolean(record.roxannePopUpCarvery),
       };
+      rotation.deliMenu = record.deliMenu || rotation.deliMenu || "";
       return;
     }
 
@@ -1812,6 +1816,7 @@ function stationPool(stationKey) {
   const scoped = (strictRows, fallbackRows = []) => uniqueOptionRows(strictRows.length ? strictRows : fallbackRows);
   const cafeExpressSalads = all.filter((row) => getMenuName(row) === "AMZ: Cafe Express Curated Salads" && /curated salads/i.test(getStationName(row)));
   const cafeExpressSandwiches = all.filter((row) => getMenuName(row) === "AMZ: Cafe Express Curated Sandwiches" && /curated sandwiches/i.test(getStationName(row)));
+  const deliCoreSandwiches = all.filter((row) => getMenuName(row) === "AMZ: Deli Core" && isEntree(row));
   const grillSpotlights = all.filter((row) => isGrillSpotlightRow(row) && isEntree(row));
   const freshFiveRows = all.filter((row) => getMenuName(row) === "AMZ: Fresh Five");
   const freshFiveStationRows = (stationName) => freshFiveRows.filter((row) => getStationName(row).toLowerCase() === stationName.toLowerCase());
@@ -1836,7 +1841,11 @@ function stationPool(stationKey) {
       ...saladRequestedOptions
     ]),
     pizza: scoped([...byMenuPattern(/pizza|flatbread/i), ...byStationPattern(/pizza|flatbread/i)], byText(/pizza|flatbread/)).filter((row) => isEntree(row)),
-    deli: scoped(cafeExpressSandwiches, byText(/sandwich|deli|wrap|naanwich|banh mi/)).filter((row) => isEntree(row)),
+    deli: uniqueOptionRows([
+      ...cafeExpressSandwiches.filter((row) => isEntree(row)),
+      ...deliCoreSandwiches,
+      ...freshFiveStationRows("Deli").filter((row) => isEntree(row)),
+    ]),
     fishMarket: scoped([...byMenuPattern(/fish market/i), ...byStationPattern(/fish market/i)])
       .filter((row) => (getMenuName(row).toLowerCase().includes("fish market") || getStationName(row).toLowerCase().includes("fish market")) && isEntree(row)),
     grillSpotlight: scoped(grillSpotlights, byText(/burger|sandwich|wrap|hot dog|cod|salmon|steelhead/)).filter((row) => isEntree(row)),
@@ -5585,7 +5594,7 @@ function CafeStationSection(props) {
   if (stationKey === "grill") content = <GrillSection cafe={cafe} week={week} rotation={rotation} updateGrill={updateGrill} />;
   if (stationKey === "salad") content = <SimpleLTOSection cafe={cafe} week={week} stationKey="salad" title={cafe === "Doppler" ? "Zane's Salad" : "Salad LTOs"} slots={Array.from({ length: stationSlots(cafe, "salad") }, (_, i) => cafe === "Doppler" ? `Fresh Five Salad ${i + 1}` : `Salad LTO ${i + 1}`)} values={rotation.ltos?.salad || EMPTY_ROTATION.ltos.salad} uploaded={rotation.uploadedLtos?.salad || []} updateLto={updateLto} complete={stationComplete(rotation, "salad")} />;
   if (stationKey === "pizza") content = <SimpleLTOSection cafe={cafe} week={week} stationKey="pizza" title={cafe === "Doppler" ? "Pizza LTOs" : "Pizza / Flatbread LTOs"} slots={cafe === "Doppler" ? ["Pizza LTO 1", "Pizza LTO 2"] : Array.from({ length: stationSlots(cafe, "pizza") }, (_, i) => `Pizza/Flatbread LTO ${i + 1}`)} values={rotation.ltos?.pizza || EMPTY_ROTATION.ltos.pizza} uploaded={rotation.uploadedLtos?.pizza || []} updateLto={updateLto} complete={stationComplete(rotation, "pizza")} slotPoolOverrides={cafe === "Doppler" ? [stationPool("pizza"), stationPool("pizza")] : null} optional={cafe === "Doppler"} />;
-  if (stationKey === "deli") content = <SimpleLTOSection cafe={cafe} week={week} stationKey="deli" title={cafe === "Doppler" ? "Paninoteca Deli" : "Deli LTOs"} slots={Array.from({ length: stationSlots(cafe, "deli") }, (_, i) => cafe === "Doppler" ? "Fresh Five Deli Selection" : `Deli LTO ${i + 1}`)} values={rotation.ltos?.deli || EMPTY_ROTATION.ltos.deli} uploaded={rotation.uploadedLtos?.deli || []} updateLto={updateLto} complete={stationComplete(rotation, "deli", cafe, week)} poolOverride={cafe === "Cricket" ? stationPool("deli").filter((row) => getMenuName(row) === REFERENCE_MENU_BY_STATION.deli && /curated sandwiches/i.test(getStationName(row))) : cafe === "Doppler" ? stationPool("deliFreshFive") : null} allowWriteIn={cafe !== "Cricket"} requirementNote={cafe === "Cricket" ? "Select at least 3 distinct sandwiches to submit. Up to 6 selections are available." : ""} />;
+  if (stationKey === "deli") content = <DeliLTOSection cafe={cafe} week={week} rotation={rotation} updateLto={updateLto} updateRotation={updateRotation} />;
   if (stationKey === "fishMarket") content = <SimpleLTOSection cafe={cafe} week={week} stationKey="fishMarket" title="Fish Market LTO" slots={Array.from({ length: stationSlots(cafe, "fishMarket") }, (_, i) => `Fish Market LTO ${i + 1}`)} values={rotation.ltos?.fishMarket || EMPTY_ROTATION.ltos.fishMarket} uploaded={rotation.uploadedLtos?.fishMarket || []} updateLto={updateLto} complete={stationComplete(rotation, "fishMarket")} />;
   if (stationKey === "noodles") content = <SecondaryGlobalSection blockId="noodles" title="Noodle Station" eyebrow="Secondary Global" cafe={cafe} week={week} rotation={rotation} menuOptions={menuOptions} updateRotation={updateRotation} />;
   if (stationKey === "freshFive") content = <SimpleLTOSection cafe={cafe} week={week} stationKey="freshFive" title="Fresh $5" slots={Array.from({ length: stationSlots(cafe, "freshFive") }, (_, i) => `Fresh $5 Option ${i + 1}`)} values={rotation.ltos?.freshFive || EMPTY_ROTATION.ltos.freshFive} uploaded={rotation.uploadedLtos?.freshFive || []} updateLto={updateLto} complete={stationComplete(rotation, "freshFive")} />;
@@ -6794,6 +6803,54 @@ function SimpleLTOSection({ cafe, week, stationKey, title, slots, values = [], u
       />
       <StationSelectedList title="Items Description" items={selected} complete={complete} />
     </CollapsibleStation>
+  );
+}
+
+function DeliLTOSection({ cafe, week, rotation, updateLto, updateRotation }) {
+  const allDeliRows = stationPool("deli");
+  const selectedValues = rotation.ltos?.deli || EMPTY_ROTATION.ltos.deli;
+  const inferredMenu = selectedValues.map((value) => selectedRowForName(value, allDeliRows)).find(Boolean);
+  const selectedMenu = rotation.deliMenu || getMenuName(inferredMenu) || "";
+  const menuOptions = [...new Set(allDeliRows.map(getMenuName).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const menuRows = selectedMenu ? allDeliRows.filter((row) => getMenuName(row) === selectedMenu) : [];
+  const slots = Array.from({ length: stationSlots(cafe, "deli") }, (_, index) => `Deli LTO ${index + 1}`);
+  const title = cafe === "Doppler" ? "Paninoteca Deli" : "Deli LTOs";
+  const requirementNote = cafe === "Cricket" ? "Select at least 3 distinct sandwiches to submit. Up to 6 selections are available." : "";
+  return (
+    <div>
+      <div className="mb-3 rounded-3xl border-2 border-sky-200 bg-white p-4 shadow-sm">
+        <label className="block text-xs font-black uppercase tracking-[0.12em] text-sky-800">
+          Sandwich master menu
+          <select
+            aria-label={`${cafe} Deli master menu`}
+            value={selectedMenu}
+            onChange={(event) => updateRotation({
+              deliMenu: event.target.value,
+              ltos: { ...(rotation.ltos || EMPTY_ROTATION.ltos), deli: Array(stationSlots(cafe, "deli")).fill("") },
+            })}
+            className="mt-1 block w-full rounded-2xl border-2 border-sky-200 bg-white px-4 py-3 text-sm font-black normal-case tracking-normal text-slate-950"
+          >
+            <option value="">Select sandwich menu</option>
+            {menuOptions.map((menu) => <option key={menu} value={menu}>{menu}</option>)}
+          </select>
+        </label>
+        <p className="mt-2 text-xs font-semibold text-slate-600">Sandwich choices below are limited to the selected Supabase master menu.</p>
+      </div>
+      <SimpleLTOSection
+        cafe={cafe}
+        week={week}
+        stationKey="deli"
+        title={title}
+        slots={slots}
+        values={selectedValues}
+        uploaded={rotation.uploadedLtos?.deli || []}
+        updateLto={updateLto}
+        complete={stationComplete(rotation, "deli", cafe, week)}
+        poolOverride={menuRows}
+        allowWriteIn={false}
+        requirementNote={requirementNote || "Choose a master menu, then select sandwiches from that menu."}
+      />
+    </div>
   );
 }
 

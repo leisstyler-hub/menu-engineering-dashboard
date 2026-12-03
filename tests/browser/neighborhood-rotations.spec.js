@@ -49,6 +49,9 @@ const smokeMenuItems = [
   { menu: "AMZ: Cafe Express Curated Sandwiches", station: "Curated Sandwiches", item: "Chicken Caesar Wrap", category: "entree", price: 9.9 },
   { menu: "AMZ: Cafe Express Curated Sandwiches", station: "Curated Sandwiches", item: "Caprese Sandwich", category: "entree", price: 9.9 },
   { menu: "AMZ: Cafe Express Curated Sandwiches", station: "Curated Sandwiches", item: "Turkey Avocado Sandwich", category: "entree", price: 9.9 },
+  { menu: "AMZ: Deli Core", station: "Deli Core", item: "Mediterranean Turkey Wrap", category: "entree", price: 9.9 },
+  { menu: "AMZ: Deli Core", station: "Deli Core", item: "Italian Grinder", category: "entree", price: 9.9 },
+  { menu: "AMZ: Deli Core", station: "Deli Core", item: "Chicken Artichoke Pesto Ciabatta", category: "entree", price: 9.9 },
   { menu: "AMZ: Carvery", station: "Deli", item: "Carvery Turkey Sandwich", category: "entree", price: 10.5 },
   { menu: "AMZ: Cafe Express Soup", station: "Soup", item: "Tomato Basil Soup", category: "entree", portion: "12 floz", portionOz: 11.71, price: 5.15, trueCost: 1.2, calories: 180, enticingDescription: "Creamy tomato soup with basil." },
   { menu: "AMZ: Cafe Express Soup", station: "Soup", item: "Chicken Noodle Soup", category: "entree", portion: "12 floz", price: 5.15, trueCost: 0.9, calories: 160, enticingDescription: "Chicken and noodles in a savory broth." },
@@ -964,6 +967,14 @@ test("Cricket Deli offers six slots and requires three distinct sandwiches", asy
   await page.getByRole("button", { name: exactName("Cricket") }).click();
   await expect(page.getByRole("heading", { name: exactName("Cricket") })).toBeVisible({ timeout: 20_000 });
 
+  const masterMenu = page.getByLabel("Cricket Deli master menu");
+  await expect(masterMenu).toContainText("AMZ: Deli Core");
+  await expect(masterMenu).toContainText("AMZ: Cafe Express Curated Sandwiches");
+  await masterMenu.selectOption("AMZ: Deli Core");
+  const deliCoreOptions = await page.getByLabel("Cricket Deli LTO 1").evaluate((select) => Array.from(select.options).map((option) => option.value));
+  expect(deliCoreOptions.filter(Boolean).length).toBeGreaterThanOrEqual(3);
+  await masterMenu.selectOption("AMZ: Cafe Express Curated Sandwiches");
+
   const deli = page.getByRole("heading", { name: "Deli LTOs" }).locator("xpath=ancestor::div[contains(@class,'rounded-lg')][1]");
   await expect(deli).toContainText("Select at least 3 distinct sandwiches to submit. Up to 6 selections are available.");
   const deliSelects = deli.locator("select");
@@ -1009,6 +1020,7 @@ test("Cricket Deli offers six slots and requires three distinct sandwiches", asy
   await expect(recalledSelects.nth(5)).toHaveValue(sandwichValues[2]);
 
   await page.getByRole("button", { name: exactName("Moby") }).click();
+  await page.getByLabel("Moby Deli master menu").selectOption("AMZ: Cafe Express Curated Sandwiches");
   const mobyDeli = page.getByRole("heading", { name: "Deli LTOs" }).locator("xpath=ancestor::div[contains(@class,'rounded-lg')][1]");
   const mobyDeliSelects = mobyDeli.locator("select");
   await expect(mobyDeliSelects).toHaveCount(4);
