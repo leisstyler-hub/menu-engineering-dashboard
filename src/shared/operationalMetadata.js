@@ -29,7 +29,7 @@ import { EVEREST_COMPOSED_SALAD_ITEMS, EVEREST_COMPOSED_SALAD_ORDER_VERSION, EVE
 import { COMPOSED_SALAD_ITEMS, COMPOSED_SALAD_ORDER_VERSION, COMPOSED_SALAD_PROGRAM } from "../features/commissary-ordering/composedSaladCatalog.js";
 
 export const OPERATIONAL_METADATA_RECORD_ID = "platformMetadata|operations|current";
-export const OPERATIONAL_METADATA_VERSION = 49;
+export const OPERATIONAL_METADATA_VERSION = 50;
 
 const transferUnits = CAFE_UNITS.map(({ district, cafe }) => ({
   district,
@@ -446,7 +446,7 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
       storageRecordType: "Commissary Packout Packet",
       emailDelivery: false,
     }),
-    cutoff: Object.freeze({ dayOffsetFromMonday: 2, rule: "Wednesday of selected service week", hour: 17, timeZone: "America/Los_Angeles", futureWeeksRemainOpen: true }),
+    cutoff: Object.freeze({ dayOffsetFromMonday: -5, rule: "Wednesday before selected service week", hour: 17, timeZone: "America/Los_Angeles", futureWeeksRemainOpen: true, futureWeekRule: "open-until-own-cutoff" }),
     orderPersistence: Object.freeze({
       mode: "autosave",
       debounceMs: 500,

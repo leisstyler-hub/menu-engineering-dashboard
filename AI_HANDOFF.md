@@ -1,4 +1,12 @@
-# Brazil and Roxanne December 7 order support - 2026-12-02
+# Brazil and Roxanne December 7 orders and prior-week cutoff - 2026-12-02
+
+Candidate `2026.12.02.004-commissary-prior-week-cutoff` preserves two independently sourced production orders for service week `2026-12-07`: Brazil Coffee is populated only from the supplied screenshots plus the explicit one-bain Beef Chili amendment, while Roxanne Coffee is populated only from the written order. Both records passed the same server validator used by operators, were saved to Supabase as separate `Commissary Order` records and passed production readback assertions before the cutoff was restored.
+
+The normal Commissary cutoff is again Wednesday before the selected service week at 5:00 PM America/Los_Angeles (`dayOffsetFromMonday: -5`). Therefore service week `2026-12-07` locked on `2026-12-02` at 5:00 PM Pacific, displays the existing contact-the-commissary-executive-chef message and rejects late direct API writes. Future service weeks remain open only until their own prior-Wednesday cutoff. The isolated historical `2026-11-02` Thursday exception remains unchanged. Operational metadata version 50 publishes this shared rule for all platform consumers.
+
+The prior supporting release remains part of this delivery: half-bain soup validation, saved Fresh Five preservation and the authoritative Beef Chili cost fallback. Existing Culinary Tags profile identity and reviewed fields are unchanged; shared-profile persistence remains intact and no candidate profile rewrite was required.
+
+## Brazil and Roxanne December 7 order support - 2026-12-02
 
 Candidate `2026.12.02.003-commissary-order-submission` fixes the server/UI mismatch for half-bain soup orders, preserves explicitly saved Fresh Five items when an authorized standing order differs from the current rotation, and restores Beef Chili MRN `163498` from the existing authoritative MenuWorks replacement row (`12 ounce`, Item + Waste `$2.1039`) when a submitted Cricket rotation child omits its cost. The resulting 190-fl-oz bain cost is derived, never invented. This intermediate release exists so the separately scoped Brazil Coffee screenshot order and Roxanne Coffee written order for service week `2026-12-07` can pass the same production validation used by operators. Operational metadata version 49 records the fallback evidence. Existing Culinary Tags profile identity and reviewed fields are unchanged; shared-profile persistence remains intact and no profile rewrite was required.
 

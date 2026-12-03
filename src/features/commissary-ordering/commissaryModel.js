@@ -106,7 +106,7 @@ export function pacificParts(now = new Date()) {
 export function cutoffDateForWeek(weekStart) {
   // Tyler's one-week exception: Buzz c57d644dd0f1ced70681453e0570970f3b03692454a7ebe64eb1717ff4295ab2.
   if (weekStart === "2026-11-02") return "2026-10-29";
-  return addDays(weekStart, 2);
+  return addDays(weekStart, -5);
 }
 
 export function cutoffLabelForWeek(weekStart) {

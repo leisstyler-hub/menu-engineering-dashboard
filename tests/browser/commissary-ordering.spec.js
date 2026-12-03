@@ -900,7 +900,7 @@ test("Cricket preserves the legacy 11/30 board while Sonic and Blueshift use the
 });
 
 
-test("the historical one-week reopening closes at Thursday 5 PM while later weeks close on their service-week Wednesday", async ({ page }) => {
+test("the historical one-week reopening closes at Thursday 5 PM while later weeks close on the prior Wednesday", async ({ page }) => {
   await page.clock.install({ time: new Date("2026-10-29T23:59:58Z") });
   const writes = await mockOrders(page);
   await openTool(page, /open commissary ordering/i, /^Commissary Ordering Tool$/);
@@ -913,7 +913,7 @@ test("the historical one-week reopening closes at Thursday 5 PM while later week
   await expect(page.getByText("Ordering closed", { exact: true })).toBeVisible();
   await expect(page.getByLabel(/^(?:Delivery )?Friday \d+\/\d+ English Cucumbers, Fresh, Sliced, Half quantity$/)).toBeDisabled();
   await page.getByLabel("Service week").selectOption("2026-11-09");
-  await expect(page.getByText("Cutoff: Wednesday 11/11 at 5:00 PM Pacific.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Cutoff: Wednesday 11/4 at 5:00 PM Pacific.", { exact: true })).toBeVisible();
   await expect(page.getByLabel(/^(?:Delivery )?Friday \d+\/\d+ English Cucumbers, Fresh, Sliced, Half quantity$/)).toBeEnabled();
   expect(writes).toHaveLength(0);
 });
