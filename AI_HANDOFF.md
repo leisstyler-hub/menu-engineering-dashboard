@@ -1,4 +1,8 @@
-# Deli LTO, Fresh Five, Composed Salad and Soup ordering - 2026-12-02
+# Brazil and Roxanne December 7 order support - 2026-12-02
+
+Candidate `2026.12.02.003-commissary-order-submission` fixes the server/UI mismatch for half-bain soup orders, preserves explicitly saved Fresh Five items when an authorized standing order differs from the current rotation, and restores Beef Chili MRN `163498` from the existing authoritative MenuWorks replacement row (`12 ounce`, Item + Waste `$2.1039`) when a submitted Cricket rotation child omits its cost. The resulting 190-fl-oz bain cost is derived, never invented. This intermediate release exists so the separately scoped Brazil Coffee screenshot order and Roxanne Coffee written order for service week `2026-12-07` can pass the same production validation used by operators. Operational metadata version 49 records the fallback evidence. Existing Culinary Tags profile identity and reviewed fields are unchanged; shared-profile persistence remains intact and no profile rewrite was required.
+
+## Deli LTO, Fresh Five, Composed Salad and Soup ordering - 2026-12-02
 
 Candidate `2026.12.02.002-deli-composed-soup-cycle` adds a required master-menu selector to every Neighborhood Rotation Deli station. Deli LTO sandwich choices now come from the selected shared Supabase master menu, including `AMZ: Deli Core`, `AMZ: Cafe Express Curated Sandwiches` and `AMZ: Fresh Five`; switching the master menu clears incompatible selections, while saved legacy selections infer their original menu for recall. Cricket retains six slots and its three-distinct-sandwich submission requirement.
 

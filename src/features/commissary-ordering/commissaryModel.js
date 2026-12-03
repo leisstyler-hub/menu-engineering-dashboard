@@ -10,7 +10,7 @@ import { COMMISSARY_STATIONS, cafeRoutesToHub, isCafeStationEnabled } from "./co
 import { filterCommissaryComponents, filterGrillCommissaryComponents, isExcludedLoosePrepItem, isGlobalInUnitRiceComponent, prepareCommissaryComponents, prepareGlobalCommissaryComponents, prepareGlobalTransferComponents } from "./commissaryPrepPolicy.js";
 import { normalizeRoxanneDawsonOrder, roxanneDawsonOrderLines } from "./roxanneDawsonProjection.js";
 import { normalizeRoxanneFlatbreadOrder, normalizeRoxanneSoupOrder, roxanneFlatbreadOrderLines, roxanneSoupOrderLines } from "./roxanneCricketPrograms.js";
-import { FRESH_FIVE_ORDER_VERSION, freshFiveCycleForWeek, isFreshFiveEligibleCafe } from "./freshFiveCatalog.js";
+import { FRESH_FIVE_ITEMS, FRESH_FIVE_ORDER_VERSION, freshFiveCycleForWeek, isFreshFiveEligibleCafe } from "./freshFiveCatalog.js";
 import { EVEREST_COMPOSED_SALAD_ORDER_VERSION, everestComposedSaladCycleForWeek } from "./everestComposedSaladCatalog.js";
 import { COMPOSED_SALAD_ORDER_VERSION, composedSaladCycleForWeek, isComposedSaladEligibleCafe } from "./composedSaladCatalog.js";
 import { FLATBREAD_PREP_COMPONENTS } from "./flatbreadPrepCatalog.js";
@@ -430,7 +430,16 @@ export function emptyFreshFiveOrder(cafe = "", weekStart = "") {
 export function normalizeFreshFiveOrder(source = {}, cafe = "", weekStart = "") {
   const empty = emptyFreshFiveOrder(cafe, weekStart);
   if (!isFreshFiveEligibleCafe(cafe, weekStart)) return empty;
-  return { ...empty, quantities: Object.fromEntries(Object.keys(empty.items).map((id) => [id, Object.fromEntries(DELIVERY_KEYS.map((delivery) => [delivery, wholeQuantity(source?.quantities?.[id]?.[delivery])]))])) };
+  const catalogById = new Map(FRESH_FIVE_ITEMS.map((item) => [item.id, item]));
+  const retained = Object.keys(source?.quantities || {}).filter((id) => !empty.items[id]
+    && catalogById.has(id)
+    && DELIVERY_KEYS.some((delivery) => wholeQuantity(source?.quantities?.[id]?.[delivery]) > 0));
+  const items = { ...empty.items, ...Object.fromEntries(retained.map((id) => [id, catalogById.get(id)])) };
+  return {
+    ...empty,
+    items,
+    quantities: Object.fromEntries(Object.keys(items).map((id) => [id, Object.fromEntries(DELIVERY_KEYS.map((delivery) => [delivery, wholeQuantity(source?.quantities?.[id]?.[delivery])]))])),
+  };
 }
 
 export function freshFiveOrderLinesForCafe(record = {}) {

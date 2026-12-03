@@ -3,6 +3,7 @@ import { test } from "node:test";
 
 import { composedSaladCycleForWeek } from "../src/features/commissary-ordering/composedSaladCatalog.js";
 import { freshFiveCycleForWeek } from "../src/features/commissary-ordering/freshFiveCatalog.js";
+import { normalizeFreshFiveOrder } from "../src/features/commissary-ordering/commissaryModel.js";
 import { buildCricketSoupProjection, normalizeRoxanneSoupOrder, roxanneSoupOrderLines } from "../src/features/commissary-ordering/roxanneCricketPrograms.js";
 import { COMMISSARY_STATIONS, commissaryHubFor, isCafeStationEnabled } from "../src/features/commissary-ordering/commissaryRouting.js";
 
@@ -33,4 +34,23 @@ test("submitted Cricket soups project dated service labels and preserve half-bai
   const order = normalizeRoxanneSoupOrder({ quantities: { [projection.items[0].id]: { friday: 0.5 } } }, projection);
   assert.equal(order.quantities[projection.items[0].id].friday, 0.5);
   assert.equal(roxanneSoupOrderLines({ cafe: "Roxanne Coffee", weekStart: "2026-12-07", roxanneSoup: order })[0].total, 0.5);
+});
+
+test("Beef Chili uses its authoritative MenuWorks cost when the submitted rotation omits cost", () => {
+  const parentId = "rotation|2026-12-07|North|Cricket";
+  const records = [
+    { "Record ID": parentId, "Record Type": "Rotation Header", Status: "Submitted", "Submitted At": "2026-12-02T18:00:00.000Z" },
+    { "Record ID": `${parentId}|soup|5`, "Parent Record ID": parentId, "Record Type": "Station Selection", Status: "Submitted", "Station Key": "soup", "Slot Number": 5, "Menu Item / Selection": "Beef Chili", MRN: "163498", Portion: "12 ounce", "True Cost": 0 },
+  ];
+  const item = buildCricketSoupProjection(records, "2026-12-07", "Brazil Coffee").items[0];
+  assert.equal(item.sourceItemWasteCost, 2.1039);
+  assert.equal(item.itemWasteCost, 33.31175);
+});
+
+test("explicit saved Fresh Five items remain attached to their locked-week order", () => {
+  const order = normalizeFreshFiveOrder({
+    quantities: { "fresh-five|83821.10": { friday: 5, monday: 10, wednesday: 10 } },
+  }, "Roxanne Coffee", "2026-12-07");
+  assert.equal(order.items["fresh-five|83821.10"].mrn, "83821.10");
+  assert.deepEqual(order.quantities["fresh-five|83821.10"], { friday: 5, monday: 10, wednesday: 10 });
 });

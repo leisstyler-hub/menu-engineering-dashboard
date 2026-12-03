@@ -29,7 +29,7 @@ import { EVEREST_COMPOSED_SALAD_ITEMS, EVEREST_COMPOSED_SALAD_ORDER_VERSION, EVE
 import { COMPOSED_SALAD_ITEMS, COMPOSED_SALAD_ORDER_VERSION, COMPOSED_SALAD_PROGRAM } from "../features/commissary-ordering/composedSaladCatalog.js";
 
 export const OPERATIONAL_METADATA_RECORD_ID = "platformMetadata|operations|current";
-export const OPERATIONAL_METADATA_VERSION = 48;
+export const OPERATIONAL_METADATA_VERSION = 49;
 
 const transferUnits = CAFE_UNITS.map(({ district, cafe }) => ({
   district,
@@ -283,6 +283,7 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
         selectionRule: "every submitted Cricket Soup selection and service-day format automatically projects to both Roxanne and Brazil",
         destinationControls: "none",
         costUnavailableMrns: Object.freeze(["62071.1", "62082.2"]),
+        authoritativeCostFallbacks: Object.freeze({ "163498": Object.freeze({ portion: "12 ounce", itemWasteCost: 2.1039, source: "MenuWorks authoritative replacement 2026-11-25" }) }),
         costUnavailableBehavior: "visible-but-order-disabled; no invented transfer value",
         orderingUnit: "6-quart-bains-in-0.5-bain-increments",
         bainFluidOunces: SOUP_BAIN_FL_OZ,

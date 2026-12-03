@@ -84,7 +84,13 @@ const SOUP_DESTINATIONS = Object.freeze({
   "Brazil Coffee": Object.freeze({ id: "brazil" }),
 });
 
-const portionFluidOunces = (portion = "") => Number(String(portion).match(/([\d.]+)\s*(?:fl\s*)?oz/i)?.[1] || 0);
+// Authoritative MenuWorks replacement rows dated 2026-11-25. This fallback is
+// used only when a submitted Neighborhood Rotation child omits its cost.
+const SOUP_COST_FALLBACKS = Object.freeze({
+  "163498": Object.freeze({ portion: "12 ounce", itemWasteCost: 2.1039 }),
+});
+
+const portionFluidOunces = (portion = "") => Number(String(portion).match(/([\d.]+)\s*(?:(?:fl\s*)?oz|ounces?)/i)?.[1] || 0);
 const bainCost = (cost, portion) => {
   const ounces = portionFluidOunces(portion);
   return ounces > 0 ? Number((Number(cost || 0) * SOUP_BAIN_FL_OZ / ounces).toFixed(6)) : 0;
@@ -109,8 +115,9 @@ export function buildCricketSoupProjection(rotationRecords = [], weekStart = "",
       const serviceDate = addIsoDays(weekStart, dayIndex);
       const mrn = text(record, ["MRN", "mrn"]);
       const name = text(record, ["Menu Item / Selection", "Menu Item Selection", "itemName", "menuItemSelection"]);
-      const sourceItemWasteCost = number(record, ["True Cost", "trueCost", "Item + Waste Cost", "itemWasteCost"]);
-      const sourcePortion = text(record, ["Portion", "portion"]) || "12 fl oz";
+      const fallback = SOUP_COST_FALLBACKS[mrn];
+      const sourceItemWasteCost = number(record, ["True Cost", "trueCost", "Item + Waste Cost", "itemWasteCost"]) || Number(fallback?.itemWasteCost || 0);
+      const sourcePortion = text(record, ["Portion", "portion"]) || fallback?.portion || "12 fl oz";
       if (!name || !mrn) return null;
       return {
         id: `${destination.id}-soup|${day.key}|${((slot - 1) % 2) + 1}|${mrn}`,

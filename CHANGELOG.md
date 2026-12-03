@@ -1,5 +1,6 @@
 ## 2026-12-02
 
+- [Dec 2, 6:07 PM] Preserve explicit Fresh Five orders, validate half-bain soups and restore Beef Chili costing from authoritative MenuWorks metadata.
 - [Dec 2, 5:38 PM] Add menu-scoped Deli LTOs and six-week Fresh Five and Composed Salad rotations.
 - [Dec 2, 5:38 PM] Date Roxanne soups, allow half-bains and keep Commissary orders open through service-week Wednesday at 5 PM Pacific.
 - [Dec 2, 5:00 AM] Connect Cafe Tasting to every visible Supabase menu, restrict selectors by course and total target weight from selected item portions.
