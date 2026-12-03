@@ -191,12 +191,12 @@ assert.deepEqual(DEFAULT_COMMISSARY_METADATA.receivingCafes.find(({ name }) => n
 assert.equal(commissaryWriteValidation([metadataRecord], { tool: "commissaryOrders" }), "");
 assert.match(commissaryWriteValidation([{ ...metadataRecord, receivingCafes: metadataRecord.receivingCafes.map((row) => row.name === "Dawson" ? { ...row, profitCenter: "incorrect" } : row) }], { tool: "commissaryOrders" }), /approved release configuration/i);
 
-assert.equal(isWeekLocked("2026-10-12", new Date("2026-10-14T23:59:00Z")), false, "4:59 PM Pacific Wednesday of service week should remain open.");
-assert.equal(isWeekLocked("2026-10-12", new Date("2026-10-15T00:00:00Z")), true, "5:00 PM Pacific Wednesday of service week should be locked.");
-assert.equal(isWeekLocked("2026-10-12", new Date("2026-10-14T12:00:00Z")), false);
+assert.equal(isWeekLocked("2026-10-12", new Date("2026-10-07T23:59:00Z")), false, "4:59 PM Pacific Wednesday before service week should remain open.");
+assert.equal(isWeekLocked("2026-10-12", new Date("2026-10-08T00:00:00Z")), true, "5:00 PM Pacific Wednesday before service week should be locked.");
+assert.equal(isWeekLocked("2026-10-12", new Date("2026-10-14T12:00:00Z")), true);
 assert.deepEqual(transferPeriod("2026-10-12"), { start: "2026-10-09", end: "2026-10-15" });
-assert.equal(firstOpenWeek(new Date("2026-10-03T15:00:00Z")), "2026-10-05");
-assert.equal(latestPrepWeek(new Date("2026-10-15T12:00:00Z")), "2026-10-12", "Prep View should default to the most recently locked service week.");
+assert.equal(firstOpenWeek(new Date("2026-10-03T15:00:00Z")), "2026-10-12");
+assert.equal(latestPrepWeek(new Date("2026-10-15T12:00:00Z")), "2026-10-19", "Prep View should default to the most recently locked service week.");
 assert.ok([...COMMISSARY_LEGACY_ORDER_ITEMS, ...COMMISSARY_ORDER_ITEMS].every((row) => COMMISSARY_SPANISH.items[row.name]), "Spanish translation coverage must follow both service-week catalogs.");
 const firstPrepItem = COMMISSARY_ORDER_ITEMS[0].id;
 const completed = togglePrepCompleted({}, "monday", firstPrepItem);
