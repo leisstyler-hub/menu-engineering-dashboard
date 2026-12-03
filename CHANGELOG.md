@@ -1,3 +1,7 @@
+## 2026-12-03
+
+- [Dec 3, 1:00 PM] Add Fresh Five ordering to Nessie and route its sandwiches and salads to Cricket Deli and Salad Bar.
+
 ## 2026-12-02
 
 - [Dec 2, 9:45 PM] Reconcile the SSMT recovery candidate with current Commissary releases.

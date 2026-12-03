@@ -563,6 +563,14 @@ test("each cafe sees only its assigned commissary stations", async ({ page }) =>
   await expect(page.getByTestId("commissary-global-order")).toBeVisible();
   await expect(page.getByText("Salad bar", { exact: true })).toBeVisible();
   await expect(page.getByTestId("commissary-grill-order")).toHaveCount(0);
+
+  await page.getByLabel("Service week").selectOption("2026-12-07");
+  await page.getByLabel("Your cafe").selectOption("Nessie");
+  const freshFive = page.getByTestId("fresh-five-order");
+  await expect(freshFive).toBeVisible();
+  await expect(freshFive).toContainText("Nessie Fresh Five · Cycle Week 4");
+  await expect(freshFive).toContainText("Fresh Five Sandwiches · Cricket Deli");
+  await expect(freshFive).toContainText("Fresh Five Salads · Cricket Salad Bar");
   await expectNoAppProtection(page);
   expectNoUnexpectedPageErrors(pageErrors);
 });

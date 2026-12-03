@@ -128,6 +128,8 @@ assert.equal(isTabbedPrepBoardForHub("2026-12-07", "Cricket"), true);
 assert.deepEqual([COMMISSARY_STATIONS.GLOBAL, COMMISSARY_STATIONS.SALAD_BAR].map((station) => isCafeStationEnabled("Frontier", station)), [true, true]);
 assert.equal(isCafeStationEnabled("Atlas", COMMISSARY_STATIONS.SALAD_BAR), false);
 assert.equal(isCafeStationEnabled("Atlas", COMMISSARY_STATIONS.FRESH_FIVE), false, "Atlas Fresh Five must remain wired but hidden from operators.");
+assert.equal(isCafeStationEnabled("Nessie", COMMISSARY_STATIONS.FRESH_FIVE), true, "Nessie Fresh Five must be operator-visible.");
+assert.equal(commissaryHubFor("Nessie", COMMISSARY_STATIONS.FRESH_FIVE), "Cricket");
 assert.deepEqual(["Brazil Coffee", "Roxanne Coffee", "Arizona Coffee", "Zoka Coffee"].map((cafe) => isCafeStationEnabled(cafe, COMMISSARY_STATIONS.BREAKFAST)), [true, true, true, true]);
 assert.equal(commissaryHubFor("Zoka Coffee", COMMISSARY_STATIONS.BREAKFAST), "Cricket");
 assert.equal(commissaryHubFor("Zoka Coffee", COMMISSARY_STATIONS.DELI), "Cricket");
@@ -974,6 +976,19 @@ const freshFiveBoard = buildTabbedPrepBoard([freshFiveRecord], { hub: "Cricket" 
 assert.equal([...freshFiveBoard.production, ...freshFiveBoard.assembly, ...freshFiveBoard.packout].some(({ station }) => String(station).split(";").map((value) => value.trim()).includes("Fresh Five")), false, "Fresh Five must never appear as its own tabbed-board station.");
 assert.ok(freshFiveBoard.packout.some(({ station }) => station === "Deli"));
 assert.ok(freshFiveBoard.packout.some(({ station }) => station === "Salad Bar"));
+
+const nessieFreshFive = emptyFreshFiveOrder("Nessie", "2026-12-07");
+assert.deepEqual(Object.values(nessieFreshFive.items).map(({ mrn }) => mrn), ["9268.7", "133954.1", "64175.3", "217792", "198522"]);
+const nessieSandwich = Object.values(nessieFreshFive.items).find(({ family }) => family === "sandwich");
+const nessieSalad = Object.values(nessieFreshFive.items).find(({ family }) => family === "salad");
+nessieFreshFive.quantities[nessieSandwich.id].friday = 3;
+nessieFreshFive.quantities[nessieSalad.id].monday = 4;
+const nessieFreshFiveRecord = buildOrderRecord({ cafe: "Nessie", weekStart: "2026-12-07", freshFive: nessieFreshFive, now: new Date("2026-12-01T12:00:00Z") });
+assert.deepEqual(freshFiveOrderLinesForCafe(nessieFreshFiveRecord).map(({ station }) => station).sort(), ["Deli", "Salad Bar"]);
+assert.equal(buildCommissaryTransfer(nessieFreshFiveRecord).departingProfitCenter, "22472");
+const nessieFreshFiveBoard = buildTabbedPrepBoard([nessieFreshFiveRecord], { hub: "Cricket" });
+assert.ok(nessieFreshFiveBoard.packout.some(({ station }) => station === "Deli"));
+assert.ok(nessieFreshFiveBoard.packout.some(({ station }) => station === "Salad Bar"));
 
 const everestSalads = emptyEverestComposedSaladOrder("2026-12-07", "Everest");
 assert.equal(everestSalads.items[Object.keys(everestSalads.items).find((id) => id.includes("31447.8"))].scaledRecipe.components.length, 7, "Everest Caprese must retain the scaled recipe component evidence.");

@@ -57,7 +57,7 @@ export const CRICKET_FRESH_FIVE_PROGRAM = Object.freeze({
   anchorWeekStart: "2026-11-16",
   effectiveWeek: "2026-12-07",
   cycleLengthWeeks: 6,
-  eligibleCafes: Object.freeze(["Cricket", "Brazil Coffee", "Roxanne Coffee", "Atlas"]),
+  eligibleCafes: Object.freeze(["Cricket", "Nessie", "Brazil Coffee", "Roxanne Coffee", "Atlas"]),
   prepHub: "Cricket",
   cycleWeeks: Object.freeze([
     cycleWeek(1, ["159013.1", "133954.1", "64175.3", "217792", "198522"]),

@@ -26,7 +26,7 @@ const ALL_CURRENT_STATIONS = Object.freeze([COMMISSARY_STATIONS.SALAD_BAR, COMMI
 
 export const COMMISSARY_CAFE_STATION_ACCESS = Object.freeze({
   Cricket: Object.freeze([...ALL_CURRENT_STATIONS, COMMISSARY_STATIONS.FRESH_FIVE]),
-  Nessie: ALL_CURRENT_STATIONS,
+  Nessie: Object.freeze([...ALL_CURRENT_STATIONS, COMMISSARY_STATIONS.FRESH_FIVE]),
   Dawson: ALL_CURRENT_STATIONS,
   Bingo: Object.freeze([COMMISSARY_STATIONS.GLOBAL, COMMISSARY_STATIONS.DAILY_GLOBAL, COMMISSARY_STATIONS.SALAD_BAR, COMMISSARY_STATIONS.GRILL]),
   Grace: Object.freeze([COMMISSARY_STATIONS.GLOBAL, COMMISSARY_STATIONS.DAILY_GLOBAL, COMMISSARY_STATIONS.GRILL, COMMISSARY_STATIONS.DELI, COMMISSARY_STATIONS.COMPOSED_SALADS]),
@@ -74,7 +74,7 @@ export const COMMISSARY_HUB_ROUTING = Object.freeze({
     breakfast: Object.freeze(["Brazil Coffee", "Roxanne Coffee", "Zoka Coffee"]),
     soups: Object.freeze(["Roxanne Coffee", "Brazil Coffee"]),
     flatbreads: Object.freeze(["Roxanne Coffee", "Brazil Coffee"]),
-    freshFive: Object.freeze(["Cricket", "Brazil Coffee", "Roxanne Coffee"]),
+    freshFive: Object.freeze(["Cricket", "Nessie", "Brazil Coffee", "Roxanne Coffee"]),
     composedSalads: Object.freeze([]),
     everestComposedSalads: Object.freeze([]),
     dailyGlobal: Object.freeze([]),

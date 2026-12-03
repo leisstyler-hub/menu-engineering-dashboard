@@ -11,6 +11,10 @@ test("Cricket-region Fresh Five anchors December 7 as cycle week 4", () => {
   const cycle = freshFiveCycleForWeek("Cricket", "2026-12-07");
   assert.equal(cycle.week, 4);
   assert.deepEqual(cycle.items.map(({ mrn }) => mrn), ["9268.7", "133954.1", "64175.3", "217792", "198522"]);
+  assert.deepEqual(freshFiveCycleForWeek("Nessie", "2026-12-07").items.map(({ mrn }) => mrn), cycle.items.map(({ mrn }) => mrn));
+  assert.equal(freshFiveCycleForWeek("Nessie", "2026-11-30"), null);
+  assert.equal(isCafeStationEnabled("Nessie", COMMISSARY_STATIONS.FRESH_FIVE), true);
+  assert.equal(commissaryHubFor("Nessie", COMMISSARY_STATIONS.FRESH_FIVE), "Cricket");
   assert.equal(freshFiveCycleForWeek("Roxanne Coffee", "2026-12-14").week, 5);
 });
 

@@ -1,8 +1,14 @@
+# Nessie Fresh Five through Cricket - 2026-12-03
+
+Candidate `2026.12.03.001-nessie-fresh-five` adds the existing Cricket-region Fresh Five station to Nessie beginning with service week `2026-12-07`. Nessie uses the exact same six-week program, anchor and current Supabase-backed Fresh Five item identities/costs as Cricket, Roxanne Coffee and Brazil Coffee. Sandwiches project to Cricket Deli; salads project to Cricket Salad Bar. Prep Board and Packout retain those Deli/Salad Bar station labels, and the S4 transfer departs from Cricket profit center `22472`.
+
+Operational metadata version 51 publishes Nessie eligibility and Cricket routing for cross-platform reuse. No Recipe Library item, costing row or Culinary Tags profile is added or changed. Existing Fresh Five profiles and source provenance remain authoritative and shared-profile persistence is unchanged. Locked standing orders are not rewritten; the new station becomes visible read-only for locked weeks and editable for future weeks until each normal cutoff.
+
 ## SSMT upstream reconciliation - 2026-12-02
 
 Chief continues Tyler event `565e549b5bafe5cbb9d96f5b6a3e7e245c41e81c7f349873a097771c6bf11634` solo. Candidate `2026.12.02.005-ssmt-readiness-recovery` incorporates upstream `a2a2d3b` without modifying its Commissary behavior. Quiet-save SQL remains unchanged. Full verification must be refreshed for this combined state; previous results apply only to bdc1bc2. No push, deployment, migration, activation or production write is authorized by this reconciliation.
 
-# Brazil and Roxanne December 7 orders and prior-week cutoff - 2026-12-02
+## Brazil and Roxanne December 7 orders and prior-week cutoff - 2026-12-02
 
 Candidate `2026.12.02.004-commissary-prior-week-cutoff` preserves two independently sourced production orders for service week `2026-12-07`: Brazil Coffee is populated only from the supplied screenshots plus the explicit one-bain Beef Chili amendment, while Roxanne Coffee is populated only from the written order. Both records passed the same server validator used by operators, were saved to Supabase as separate `Commissary Order` records and passed production readback assertions before the cutoff was restored.
 
