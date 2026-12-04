@@ -1,3 +1,15 @@
+# Commissary performance and resilient autosave - 2026-12-04
+
+Candidate `2026.12.04.001-commissary-performance-autosave` reduces the Commissary Ordering Tool's initial and recurring data work without weakening shared persistence. Neighborhood Rotation projection reads are scoped to the selected service week, Commissary operational metadata reads return only the receiving-cafe, delivery and Grill interface domains, and Prep Board refreshes use a lightweight shared revision check before downloading full records. The page clock now updates only at minute and cutoff boundaries instead of rerendering the complete ordering interface every second.
+
+Order autosave remains mandatory after every selection and quantity edit. Changes are debounced for 800 ms, sent as top-level patches, reconstructed and fully validated against the current Supabase record on the server, and acknowledged with a compact response. Pending edits remain keyed by cafe and service week, survive navigation, retry automatically with exponential backoff and flush with keepalive during unmount. A successful acknowledgement updates the optimistic local record without rehydrating every station form.
+
+Prep Board task completion remains mandatory shared state. Task clicks update optimistically, debounce for 350 ms, serialize per progress record, supersede stale revisions and retry automatically without rolling the cook's checkmark back. The Board checks a compact Supabase revision every 15 seconds and reloads complete shared orders/progress only when another writer changes them.
+
+Operational metadata version 52 publishes the partial-order transport, compact acknowledgement, order/prep debounce, shared retry and revision-refresh contracts for cross-platform reuse. This release changes no Recipe Library item, costing row or Culinary Tags profile; shared-profile persistence is not applicable.
+
+Verification: ten focused Commissary persistence/cutoff checks, operational metadata validation, Commissary model verification, production build and all 20 Commissary browser flows pass. Full repository verification and production readback evidence follow during authorized publication.
+
 # Protect The Plate numbered evidence slots and hidden timer - 2026-12-03
 
 Candidate `2026.12.03.004-protect-plate-numbered-logs` gives the pastel-red upload tiles neutral visible labels `Required Log #1` through `Required Log #4` and the pastel-green tiles `Supplementary Log #1` through `Supplementary Log #3`. The labels do not disclose the expected document type or purpose. Backend document-type mapping, secure upload state and submission completeness rules remain unchanged.

@@ -27,6 +27,10 @@ async function syncRecordsToSupabase(records = [], context = {}) {
 async function loadRecordsFromSupabase(context = {}) {
   const params = new URLSearchParams();
   if (context.tool) params.set("tool", context.tool);
+  if (context.weekStart) params.set("weekStart", context.weekStart);
+  if (context.scope) params.set("scope", context.scope);
+  if (context.revisionOnly) params.set("revision", "1");
+  if (context.includeHidden) params.set("includeHidden", "1");
   const response = await fetch(`/api/storage/records${params.toString() ? `?${params.toString()}` : ""}`);
   const payload = await readJson(response);
   if (!response.ok || payload.ok === false) {

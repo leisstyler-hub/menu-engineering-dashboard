@@ -3,7 +3,8 @@ import { test } from "node:test";
 
 import { composedSaladCycleForWeek } from "../src/features/commissary-ordering/composedSaladCatalog.js";
 import { freshFiveCycleForWeek } from "../src/features/commissary-ordering/freshFiveCatalog.js";
-import { normalizeFreshFiveOrder } from "../src/features/commissary-ordering/commissaryModel.js";
+import { buildOrderRecord, emptyQuantities, normalizeFreshFiveOrder } from "../src/features/commissary-ordering/commissaryModel.js";
+import { buildCommissaryOrderPatch } from "../src/features/commissary-ordering/commissaryStorage.js";
 import { buildCricketSoupProjection, normalizeRoxanneSoupOrder, roxanneSoupOrderLines } from "../src/features/commissary-ordering/roxanneCricketPrograms.js";
 import { COMMISSARY_STATIONS, commissaryHubFor, isCafeStationEnabled } from "../src/features/commissary-ordering/commissaryRouting.js";
 
@@ -57,4 +58,35 @@ test("explicit saved Fresh Five items remain attached to their locked-week order
   }, "Roxanne Coffee", "2026-12-07");
   assert.equal(order.items["fresh-five|83821.10"].mrn, "83821.10");
   assert.deepEqual(order.quantities["fresh-five|83821.10"], { friday: 5, monday: 10, wednesday: 10 });
+});
+
+test("Commissary autosave patches only changed top-level order sections", () => {
+  const baseline = buildOrderRecord({
+    cafe: "Dawson",
+    weekStart: "2026-12-14",
+    quantities: emptyQuantities("2026-12-14"),
+    now: new Date("2026-12-01T18:00:00.000Z"),
+  });
+  const quantities = structuredClone(baseline.quantities);
+  quantities[Object.keys(quantities)[0]].monday = 1;
+  const next = buildOrderRecord({
+    cafe: "Dawson",
+    weekStart: "2026-12-14",
+    quantities,
+    grill: baseline.grill,
+    deli: baseline.deli,
+    global: baseline.global,
+    breakfast: baseline.breakfast,
+    dailyGlobal: baseline.dailyGlobal,
+    freshFive: baseline.freshFive,
+    composedSalads: baseline.composedSalads,
+    everestComposedSalads: baseline.everestComposedSalads,
+    roxanneDawson: baseline.roxanneDawson,
+    roxanneSoup: baseline.roxanneSoup,
+    roxanneFlatbreads: baseline.roxanneFlatbreads,
+    now: new Date("2026-12-01T18:01:00.000Z"),
+  });
+  const patch = buildCommissaryOrderPatch(baseline, next);
+  assert.deepEqual(Object.keys(patch).sort(), ["quantities", "updatedAt"]);
+  assert.equal(patch.quantities[Object.keys(quantities)[0]].monday, 1);
 });

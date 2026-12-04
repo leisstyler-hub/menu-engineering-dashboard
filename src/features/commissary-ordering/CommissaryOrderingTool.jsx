@@ -2,7 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, CheckCircle2, Cloud, Download, FileDown, FileSpreadsheet, LoaderCircle, LockKeyhole, PackageCheck, Truck } from "lucide-react";
 
 import { money } from "../../shared/formatting.js";
-import { loadOperationalMetadata } from "../../shared/operationalMetadataStorage.js";
+import { loadCommissaryOperationalMetadata } from "../../shared/operationalMetadataStorage.js";
 import { loadRecordsFromBackbone } from "../../integrations/storage/backboneClient.js";
 import { refreshTransferCatalogCosts } from "../transfer-tool/transferStorage.js";
 import PlatformSettings from "../../shared/ui/PlatformSettings.jsx";
@@ -68,7 +68,7 @@ import {
   GLOBAL_UNIT_PREPARATION_NOTES,
   DELIVERY_KEYS,
 } from "./commissaryModel.js";
-import { loadCommissaryRecords, mergePendingPrepProgress, prepProgressKey, saveCommissaryOrder, saveCommissaryPackoutPacket, saveCommissaryPrepProgress } from "./commissaryStorage.js";
+import { loadCommissaryRecords, loadCommissaryRevision, mergePendingPrepProgress, prepProgressKey, saveCommissaryOrder, saveCommissaryPackoutPacket, saveCommissaryPrepProgress } from "./commissaryStorage.js";
 import { COMMISSARY_HUBS, COMMISSARY_STATIONS, isCafeStationEnabled, isCommissaryHub } from "./commissaryRouting.js";
 import { buildPackoutPacket, buildPackoutPdfBytes, downloadPackoutPdf } from "./commissaryPackout.js";
 import { BREAKFAST_ORDERING_PROGRAM } from "./breakfastCatalog.js";
@@ -81,6 +81,9 @@ import { everestComposedSaladCycleForWeek } from "./everestComposedSaladCatalog.
 import { SELECTABLE_DAILY_GLOBAL_CAFES, TWO_DAY_GLOBAL_BUILDER_CAFES } from "./dailyGlobalCatalog.js";
 
 const recordKey = (cafe, weekStart) => `${cafe}|${weekStart}`;
+const ORDER_AUTOSAVE_DEBOUNCE_MS = 800;
+const PREP_AUTOSAVE_DEBOUNCE_MS = 350;
+const PREP_REVISION_POLL_MS = 15000;
 
 function GrillSetOrder({ setKey, options, selectedMrn, quantities, deliveries, catalogByMrn, disabled, onSelect, onQuantity }) {
   const selected = catalogByMrn.get(selectedMrn);
@@ -279,20 +282,36 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
   const pendingOrderDraftsRef = useRef(new Map());
   const autosaveRetryTimersRef = useRef(new Map());
   const pendingPrepProgressRef = useRef(new Map());
+  const prepAutosaveTimerRef = useRef(null);
+  const pendingPrepAutosaveJobRef = useRef(null);
+  const prepAutosaveQueueRef = useRef(Promise.resolve());
+  const prepAutosaveRevisionRef = useRef(new Map());
+  const prepAutosaveRetryTimersRef = useRef(new Map());
+  const latestCommissaryRevisionRef = useRef("");
+  const skipLocalSaveHydrationRef = useRef(null);
   const mountedRef = useRef(true);
   const activeEditorKeyRef = useRef("");
 
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
-    const timer = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(timer);
-  }, []);
+    if (isWeekLocked(weekStart, now)) return undefined;
+    const delay = Math.max(250, ((60 - now.getSeconds()) * 1000) - now.getMilliseconds() + 25);
+    const timer = setTimeout(() => setNow(new Date()), delay);
+    return () => clearTimeout(timer);
+  }, [now, weekStart]);
   useEffect(() => {
     mountedRef.current = true;
     return () => {
       mountedRef.current = false;
+      if (autosaveTimerRef.current) clearTimeout(autosaveTimerRef.current);
+      if (prepAutosaveTimerRef.current) clearTimeout(prepAutosaveTimerRef.current);
       autosaveRetryTimersRef.current.forEach((timer) => clearTimeout(timer));
       autosaveRetryTimersRef.current.clear();
+      prepAutosaveRetryTimersRef.current.forEach((timer) => clearTimeout(timer));
+      prepAutosaveRetryTimersRef.current.clear();
+      const pendingOrder = pendingAutosaveRef.current;
+      if (pendingOrder) saveCommissaryOrder(pendingOrder.record, pendingOrder.baseline, { keepalive: true }).catch(() => {});
+      pendingPrepProgressRef.current.forEach((record) => saveCommissaryPrepProgress(record).catch(() => {}));
     };
   }, []);
 
@@ -351,11 +370,10 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
   useEffect(() => {
     let mounted = true;
     const liveGrillCatalog = refreshTransferCatalogCosts().catch((catalogError) => ({ items: [], catalogError }));
-    Promise.all([loadCommissaryRecords(), loadOperationalMetadata(), liveGrillCatalog, loadRecordsFromBackbone({ tool: "rotation" })]).then(([records, operationalMetadata, liveCatalog, rotationPayload]) => {
+    Promise.all([loadCommissaryRecords(), loadCommissaryOperationalMetadata(), liveGrillCatalog]).then(([records, operationalMetadata, liveCatalog]) => {
       if (mounted) {
         setOrders(records.filter((record) => record["Record Type"] === "Commissary Order"));
         setPrepProgressRecords(mergePendingPrepProgress(records.filter((record) => record["Record Type"] === "Commissary Prep Progress"), pendingPrepProgressRef.current));
-        setRotationRecords(rotationPayload.records || []);
         const legacyMetadata = resolveCommissaryMetadata(records);
         const shared = operationalMetadata.commissaryOrdering;
         setMetadata({
@@ -379,6 +397,21 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
+    loadRecordsFromBackbone({ tool: "rotation", weekStart, fallbackOnEmpty: false }).then((rotationPayload) => {
+      if (!cancelled) setRotationRecords(rotationPayload.records || []);
+    }).catch((rotationError) => {
+      if (!cancelled) setError(`Neighborhood Rotation projections need attention: ${rotationError.message}`);
+    });
+    return () => { cancelled = true; };
+  }, [weekStart]);
+
+  useEffect(() => {
+    const hydrationSkip = skipLocalSaveHydrationRef.current;
+    if (hydrationSkip?.key === recordKey(cafe, weekStart) && hydrationSkip.updatedAt === currentRecord?.updatedAt) {
+      skipLocalSaveHydrationRef.current = null;
+      return;
+    }
     setQuantities(saladBarAvailable ? normalizeQuantities(currentRecord?.quantities || {}, {
       orderUnitVersion: currentRecord ? currentRecord.orderUnitVersion ?? 1 : undefined,
       weekStart,
@@ -743,12 +776,13 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
         setAutosaveStatus({ state: "saving", message: "Saving automatically…" });
       }
       try {
-        const saved = await saveCommissaryOrder(record);
+        const saved = await saveCommissaryOrder(record, job.baseline);
         if (latestRevisionByOrderRef.current.get(job.key) === job.revision && mountedRef.current) {
           const pendingDraft = pendingOrderDraftsRef.current.get(job.key);
           if (pendingDraft?.revision === job.revision) pendingOrderDraftsRef.current.delete(job.key);
           clearTimeout(autosaveRetryTimersRef.current.get(job.key));
           autosaveRetryTimersRef.current.delete(job.key);
+          skipLocalSaveHydrationRef.current = { key: job.key, updatedAt: saved.updatedAt };
           setOrders((current) => [...current.filter((row) => recordKey(row.cafe, row.weekStart) !== job.key), saved]);
           if (activeEditorKeyRef.current === job.key) setAutosaveStatus({ state: "saved", message: "Saved automatically" });
         }
@@ -796,7 +830,7 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
     autosaveTimerRef.current = setTimeout(() => {
       if (pendingAutosaveRef.current === job) pendingAutosaveRef.current = null;
       enqueueAutosave(job);
-    }, 500);
+    }, ORDER_AUTOSAVE_DEBOUNCE_MS);
   }, [editRevision]);
 
   const runExport = async (work) => {
@@ -843,23 +877,58 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
     setError("");
   };
 
+  const enqueuePrepAutosave = (job) => {
+    prepAutosaveQueueRef.current = prepAutosaveQueueRef.current.catch(() => {}).then(async () => {
+      if (prepAutosaveRevisionRef.current.get(job.key) !== job.revision) return;
+      if (mountedRef.current) setPrepSaving(true);
+      try {
+        await saveCommissaryPrepProgress(job.record);
+        if (prepAutosaveRevisionRef.current.get(job.key) === job.revision) {
+          clearTimeout(prepAutosaveRetryTimersRef.current.get(job.key));
+          prepAutosaveRetryTimersRef.current.delete(job.key);
+          if (pendingPrepProgressRef.current.get(job.key) === job.record) pendingPrepProgressRef.current.delete(job.key);
+        }
+      } catch (saveError) {
+        const attempt = Number(job.attempt || 0) + 1;
+        const retryDelay = Math.min(1000 * (2 ** Math.min(attempt - 1, 4)), 15000);
+        clearTimeout(prepAutosaveRetryTimersRef.current.get(job.key));
+        prepAutosaveRetryTimersRef.current.set(job.key, setTimeout(() => {
+          prepAutosaveRetryTimersRef.current.delete(job.key);
+          if (mountedRef.current && prepAutosaveRevisionRef.current.get(job.key) === job.revision) enqueuePrepAutosave({ ...job, attempt });
+        }, retryDelay));
+        if (mountedRef.current) setError(`${saveError.message} Prep task completion will retry automatically.`);
+      } finally {
+        if (mountedRef.current && prepAutosaveRevisionRef.current.get(job.key) === job.revision) setPrepSaving(false);
+      }
+    });
+  };
+
   useEffect(() => {
     if (activeView !== "prep") return undefined;
     let cancelled = false;
-    const reload = async () => {
+    const checkForUpdates = async () => {
       try {
+        const revision = await loadCommissaryRevision();
+        if (cancelled) return;
+        if (!latestCommissaryRevisionRef.current) {
+          latestCommissaryRevisionRef.current = revision;
+          return;
+        }
+        if (!revision || revision === latestCommissaryRevisionRef.current) return;
         const records = await loadCommissaryRecords();
         if (cancelled) return;
         setOrders(records.filter((record) => record["Record Type"] === "Commissary Order"));
         setPrepProgressRecords(mergePendingPrepProgress(records.filter((record) => record["Record Type"] === "Commissary Prep Progress"), pendingPrepProgressRef.current));
+        latestCommissaryRevisionRef.current = revision;
         setPrepReloadedAt(new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }));
       } catch (reloadError) {
         if (!cancelled) setError(`Prep List auto-refresh needs attention: ${reloadError.message}`);
       }
     };
-    const interval = window.setInterval(reload, 15000);
-    const onFocus = () => reload();
-    const onVisibility = () => { if (document.visibilityState === "visible") reload(); };
+    checkForUpdates();
+    const interval = window.setInterval(checkForUpdates, PREP_REVISION_POLL_MS);
+    const onFocus = () => checkForUpdates();
+    const onVisibility = () => { if (document.visibilityState === "visible") checkForUpdates(); };
     window.addEventListener("focus", onFocus);
     document.addEventListener("visibilitychange", onVisibility);
     return () => {
@@ -870,24 +939,27 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
     };
   }, [activeView]);
 
-  const togglePrepItem = async (delivery, itemId) => {
-    if ((!locked && !prepBoardPilot) || prepSaving) return;
+  const togglePrepItem = (delivery, itemId) => {
+    if (!locked && !prepBoardPilot) return;
     const previous = prepProgressRecord || buildPrepProgressRecord({ weekStart, hub: prepHub, completed: {} });
     const next = buildPrepProgressRecord({ weekStart, hub: prepHub, completed: togglePrepCompleted(previous.completed, delivery, itemId) });
     const progressKey = prepProgressKey(next);
+    const revision = Number(prepAutosaveRevisionRef.current.get(progressKey) || 0) + 1;
+    prepAutosaveRevisionRef.current.set(progressKey, revision);
     pendingPrepProgressRef.current.set(progressKey, next);
     setPrepProgressRecords((current) => [...current.filter((row) => !(row.weekStart === weekStart && (row.hub || "Cricket") === prepHub)), next]);
-    setPrepSaving(true);
     setError("");
-    try {
-      await saveCommissaryPrepProgress(next);
-    } catch (saveError) {
-      pendingPrepProgressRef.current.delete(progressKey);
-      setPrepProgressRecords((current) => [...current.filter((row) => !(row.weekStart === weekStart && (row.hub || "Cricket") === prepHub)), ...(prepProgressRecord ? [prepProgressRecord] : [])]);
-      setError(saveError.message);
-    } finally {
-      setPrepSaving(false);
-    }
+    clearTimeout(prepAutosaveRetryTimersRef.current.get(progressKey));
+    prepAutosaveRetryTimersRef.current.delete(progressKey);
+    const job = { key: progressKey, revision, record: next };
+    const previousJob = pendingPrepAutosaveJobRef.current;
+    if (prepAutosaveTimerRef.current) clearTimeout(prepAutosaveTimerRef.current);
+    if (previousJob && previousJob.key !== progressKey) enqueuePrepAutosave(previousJob);
+    pendingPrepAutosaveJobRef.current = job;
+    prepAutosaveTimerRef.current = setTimeout(() => {
+      if (pendingPrepAutosaveJobRef.current === job) pendingPrepAutosaveJobRef.current = null;
+      enqueuePrepAutosave(job);
+    }, PREP_AUTOSAVE_DEBOUNCE_MS);
   };
 
   return (
@@ -922,14 +994,14 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
         <section className={`rounded-2xl border p-4 ${locked ? "border-slate-300 bg-slate-200 text-slate-700" : "border-emerald-200 bg-emerald-50 text-emerald-950"}`}>
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-start gap-3">{locked ? <LockKeyhole className="mt-0.5" size={21} /> : <PackageCheck className="mt-0.5" size={21} />}<div><p className="font-black">{activeView === "prep" ? (prepBoardPilot ? "Tabbed Prep Board ready" : locked ? "Prep list ready" : "Waiting for order cutoff") : (locked ? "Ordering closed" : `Ordering open for week ${weekLabel(weekStart)}`)}</p><p className="text-sm font-semibold">Cutoff: {cutoffLabelForWeek(weekStart)}.</p>{activeView === "prep" && prepBoardPilot && <p className="mt-1 font-black">Live tabbed production board for {prepHub}.</p>}{activeView === "prep" && !prepBoardPilot && prepHub === "Cricket" && weekStart === "2026-11-30" && <p className="mt-1 font-black">Preserved legacy Cricket board for this locked service week.</p>}{activeView === "orders" && locked && <p className="mt-1 font-black">Please contact commissary executive chef to adjust pars.</p>}</div></div>
-            <div className="text-right"><p className="text-xs font-black uppercase tracking-[0.12em]">{activeView === "prep" ? "Shared production view" : "Transfer period"}</p><p className="font-black">{activeView === "prep" ? prepDeliveries.map(({ title }) => title).join(" · ") : `Friday ${formatShortDate(period.start)} – Thursday ${formatShortDate(period.end)}`}</p>{activeView === "prep" && <p className="mt-1 text-xs font-bold opacity-70">Auto-refreshes every 15 seconds{prepReloadedAt ? ` · updated ${prepReloadedAt}` : ""}</p>}</div>
+            <div className="text-right"><p className="text-xs font-black uppercase tracking-[0.12em]">{activeView === "prep" ? "Shared production view" : "Transfer period"}</p><p className="font-black">{activeView === "prep" ? prepDeliveries.map(({ title }) => title).join(" · ") : `Friday ${formatShortDate(period.start)} – Thursday ${formatShortDate(period.end)}`}</p>{activeView === "prep" && <p className="mt-1 text-xs font-bold opacity-70">{prepSaving ? "Saving task completion…" : "Checks for shared updates every 15 seconds"}{prepReloadedAt ? ` · updated ${prepReloadedAt}` : ""}</p>}</div>
           </div>
         </section>
 
         {activeView === "prep" ? (
           prepBoardPilot
-            ? <TabbedPrepBoard records={weekRecords} weekStart={weekStart} hub={prepHub} completed={prepCompleted} saving={prepSaving} onToggle={togglePrepItem} deliveries={prepDeliveries} />
-            : <PrepListView records={weekRecords} weekStart={weekStart} hub={prepHub} hubs={COMMISSARY_HUBS.filter(({ key }) => key === prepHub)} onHubChange={setPrepHub} completed={prepCompleted} saving={prepSaving || !locked} onToggle={togglePrepItem} deliveries={prepDeliveries} />
+            ? <TabbedPrepBoard records={weekRecords} weekStart={weekStart} hub={prepHub} completed={prepCompleted} saving={false} onToggle={togglePrepItem} deliveries={prepDeliveries} />
+            : <PrepListView records={weekRecords} weekStart={weekStart} hub={prepHub} hubs={COMMISSARY_HUBS.filter(({ key }) => key === prepHub)} onHubChange={setPrepHub} completed={prepCompleted} saving={!locked} onToggle={togglePrepItem} deliveries={prepDeliveries} />
         ) : !cafe ? (
           <section className="rounded-2xl border-2 border-dashed border-sky-200 bg-white p-10 text-center"><Truck className="mx-auto text-sky-600" size={34} /><h2 className="mt-3 text-2xl font-black">Select your cafe to begin</h2><p className="mt-1 text-sm font-semibold text-slate-600">The cafe-first step prevents an order from being entered on another unit’s line.</p></section>
         ) : (

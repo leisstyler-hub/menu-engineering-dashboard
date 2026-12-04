@@ -29,7 +29,7 @@ import { EVEREST_COMPOSED_SALAD_ITEMS, EVEREST_COMPOSED_SALAD_ORDER_VERSION, EVE
 import { COMPOSED_SALAD_ITEMS, COMPOSED_SALAD_ORDER_VERSION, COMPOSED_SALAD_PROGRAM } from "../features/commissary-ordering/composedSaladCatalog.js";
 
 export const OPERATIONAL_METADATA_RECORD_ID = "platformMetadata|operations|current";
-export const OPERATIONAL_METADATA_VERSION = 51;
+export const OPERATIONAL_METADATA_VERSION = 52;
 
 const transferUnits = CAFE_UNITS.map(({ district, cafe }) => ({
   district,
@@ -111,12 +111,17 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
     receivingCafes: Object.freeze(commissaryReceivingCafes),
     deliveries: DEFAULT_COMMISSARY_METADATA.deliveries,
     autosave: Object.freeze({
-      version: 2,
+      version: 3,
       authoritativeStore: "supabase.app_records",
       pendingDraftBehavior: "preserve-per-cafe-and-week-until-server-acknowledgement",
-      acknowledgement: "server-returned-record-payload",
+      acknowledgement: "compact-server-acknowledgement-with-optimistic-local-record",
+      transport: "changed-top-level-order-sections-only",
+      orderDebounceMs: 800,
+      prepTaskDebounceMs: 350,
       navigationSafety: "pending-draft-survives-cafe-and-week-navigation",
       retryPolicy: "automatic-exponential-backoff-until-acknowledged-or-superseded",
+      prepTaskCompletion: "optimistic-shared-autosave-with-automatic-retry",
+      sharedRefresh: "lightweight-revision-check-before-full-record-reload",
     }),
     eastsideTransferWorkbook: Object.freeze({
       effectiveDate: "2026-12-01",
@@ -337,7 +342,7 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
         sourceEvidence: Object.freeze({ file: "EastSide Commissary Recipes.pdf", reportSha256: "c3b16e5424c01dcbd6f5a770589897a3d93bdb2707c05bc032f6301be92acc3f" }),
       }))),
     }),
-    prepBoard: Object.freeze({ version: 3, activeFromServiceWeek: COMMISSARY_PREP_BOARD_START_WEEK, hubs: Object.freeze(["Cricket", "Sonic", "Blueshift"]), cricketLegacyExceptionWeek: "2026-11-30", completionPersistence: "supabase-shared" }),
+    prepBoard: Object.freeze({ version: 3, activeFromServiceWeek: COMMISSARY_PREP_BOARD_START_WEEK, hubs: Object.freeze(["Cricket", "Sonic", "Blueshift"]), cricketLegacyExceptionWeek: "2026-11-30", completionPersistence: "supabase-shared-autosave-with-retry" }),
     stationAccess: COMMISSARY_CAFE_STATION_ACCESS,
     hiddenStationAccess: COMMISSARY_HIDDEN_CAFE_STATION_ACCESS,
     prepHubs: COMMISSARY_HUBS,
@@ -449,7 +454,8 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
     cutoff: Object.freeze({ dayOffsetFromMonday: -5, rule: "Wednesday before selected service week", hour: 17, timeZone: "America/Los_Angeles", futureWeeksRemainOpen: true, futureWeekRule: "open-until-own-cutoff" }),
     orderPersistence: Object.freeze({
       mode: "autosave",
-      debounceMs: 500,
+      debounceMs: 800,
+      transport: "top-level-patch",
       trigger: "every-selection-and-quantity-edit",
       partialDrafts: true,
       standingOrderReductionConfirmation: true,

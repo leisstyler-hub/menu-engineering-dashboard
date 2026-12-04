@@ -1,3 +1,7 @@
+## 2026-12-04
+
+- [Dec 4, 4:36 AM] Speed up Commissary loading and autosave while preserving shared order drafts and Prep Board task completion.
+
 ## 2026-12-03
 
 - [Dec 3, 6:45 PM] Protect The Plate now numbers required and supplementary logs while keeping its speed timer invisible to operators.

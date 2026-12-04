@@ -679,17 +679,30 @@ async function loadRecords(req, res) {
   const tool = getBackboneToolFromContext({ tool: req.query?.tool || "" });
   const databaseTool = getBackboneDatabaseToolFromContext({ tool });
   const healthOnly = String(req.query?.health || "") === "1";
+  const revisionOnly = String(req.query?.revision || "") === "1";
   const includeHidden = String(req.query?.includeHidden || "") === "1";
+  const weekStart = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query?.weekStart || "")) ? String(req.query.weekStart) : "";
+  const scope = String(req.query?.scope || "");
+  const scopedRecordId = tool === "rotation" && weekStart ? `like.rotation|${weekStart}|*` : undefined;
   const params = {
-    select: "record_id,updated_at,retain_until,record_payload",
+    select: revisionOnly ? "record_id,updated_at" : "record_id,updated_at,retain_until,record_payload",
     tool: `eq.${databaseTool}`,
-    record_id: tool === "ssmt" ? `eq.${SSMT_WORKSPACE_RECORD_ID}` : tool === "transfers" ? "like.transfer|*" : tool === "commissaryOrders" ? "like.commissaryOrder|*" : tool === "operationalMetadata" ? `eq.${OPERATIONAL_METADATA_RECORD_ID}` : undefined,
+    record_id: tool === "ssmt" ? `eq.${SSMT_WORKSPACE_RECORD_ID}` : tool === "transfers" ? "like.transfer|*" : tool === "commissaryOrders" ? "like.commissaryOrder|*" : tool === "operationalMetadata" ? `eq.${OPERATIONAL_METADATA_RECORD_ID}` : scopedRecordId,
     visible_in_dashboard: includeHidden ? undefined : "eq.true",
     order: "updated_at.desc",
   };
-  const rows = healthOnly
+  const rows = healthOnly || revisionOnly
     ? await supabaseFetch(`app_records?${queryString({ ...params, limit: "1" })}`)
     : await loadAllSupabaseRows("app_records", params);
+  if (revisionOnly) {
+    return res.status(200).json({
+      ok: true,
+      source: "supabase",
+      tool,
+      revision: String(rows?.[0]?.updated_at || ""),
+      message: "Latest shared revision loaded.",
+    });
+  }
   const records = normalizeBackboneRows(rows || []).map(expandSsmtWorkspaceRecord).filter((record) => {
     if (tool === "menuProjects") {
       return String(record["Record Type"] || "") === "Menu Project" || String(record["Record ID"] || "").startsWith("menuProject|");
@@ -708,6 +721,25 @@ async function loadRecords(req, res) {
     if (ssmtAccountsEnabled() && String(record["Record ID"] || record.__supabaseRecordId || "").startsWith("ssmt|")) return false;
     return true;
   });
+  if (tool === "operationalMetadata" && scope === "commissaryOrdering") {
+    const approved = records[0];
+    return res.status(200).json({
+      ok: true,
+      source: "supabase",
+      tool,
+      scope,
+      operationalMetadata: approved ? {
+        metadataVersion: approved.metadataVersion,
+        commissaryOrdering: {
+          receivingCafes: approved.commissaryOrdering?.receivingCafes || [],
+          deliveries: approved.commissaryOrdering?.deliveries || [],
+          grillInterface: approved.commissaryOrdering?.grillInterface || null,
+        },
+      } : null,
+      count: approved ? 1 : 0,
+      message: approved ? "Loaded Commissary operational metadata from Supabase." : "Approved Commissary operational metadata is unavailable.",
+    });
+  }
   const toolLabel = tool === "lean" ? "Lean" : tool === "menuProjects" ? "Menu Project" : tool === "ssmt" ? "SSMT" : tool === "commissaryOrders" ? "commissary order" : "rotation";
 
   return res.status(200).json({
@@ -810,6 +842,60 @@ async function upsertRecords(req, res) {
   });
 }
 
+async function patchCommissaryOrder(req, res) {
+  const { recordId = "", patch = {}, context = {} } = req.body || {};
+  if (getBackboneToolFromContext(context) !== "commissaryOrders"
+    || !String(recordId).startsWith("commissaryOrder|")
+    || !patch || typeof patch !== "object" || Array.isArray(patch)) {
+    return res.status(400).json({ ok: false, message: "A valid Commissary order patch is required." });
+  }
+
+  const existingRows = await supabaseFetch(`app_records?${queryString({ select: "record_payload", record_id: `eq.${recordId}`, limit: "1" })}`);
+  const existing = existingRows?.[0]?.record_payload || null;
+  const merged = {
+    ...(existing || {}),
+    ...patch,
+    "Record ID": recordId,
+  };
+  const validationError = commissaryWriteValidation([merged], context);
+  if (validationError) return res.status(400).json({ ok: false, message: validationError });
+
+  const fractionalWholeUnitKeys = invalidWholeUnitSaladQuantities(merged.quantities, merged.weekStart);
+  const changedFractionalKeys = fractionalWholeUnitKeys.filter((key) => {
+    const [itemId, delivery] = key.split("|");
+    return Number(merged.quantities?.[itemId]?.[delivery] || 0) !== Number(existing?.quantities?.[itemId]?.[delivery] || 0);
+  });
+  if (changedFractionalKeys.length) {
+    return res.status(400).json({ ok: false, message: "Salad dressings, vinaigrettes, spring mix, spinach, and arugula must be ordered in whole units. Existing split quantities remain grandfathered until an operator changes them." });
+  }
+
+  const reductions = existing ? standingOrderReductions(existing, merged) : [];
+  if (reductions.length) {
+    const approval = merged.standingOrderChangeApproval;
+    if (!approval || approval.baselineUpdatedAt !== existing.updatedAt || Number(approval.reductionCount) !== reductions.length) {
+      return res.status(409).json({ ok: false, message: "Saved standing orders would be reduced or removed. Reload the order and explicitly confirm what should happen to the standing quantities." });
+    }
+  }
+
+  const rows = buildBackboneRows([merged], context);
+  if (rows.length !== 1) return res.status(400).json({ ok: false, message: "The Commissary order patch could not be prepared." });
+  await supabaseFetch("app_records?on_conflict=record_id", {
+    method: "POST",
+    headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
+    body: JSON.stringify(rows),
+  }, DEFAULT_SUPABASE_WRITE_TIMEOUT_MS);
+
+  return res.status(200).json({
+    ok: true,
+    source: "supabase",
+    tool: "commissaryOrders",
+    recordId,
+    updatedAt: merged.updatedAt || "",
+    patchedFields: Object.keys(patch).length,
+    message: "Saved Commissary order changes to Supabase.",
+  });
+}
+
 async function createTransfer(req, res) {
   const { records = [], context = {} } = req.body || {};
   if (!Array.isArray(records)) return res.status(400).json({ ok: false, message: "A single transfer record is required." });
@@ -903,6 +989,7 @@ export default async function handler(req, res) {
     }
 
     if (req.body?.action === "cleanupExpiredRecords") return await cleanupExpiredRecords(res);
+    if (req.body?.action === "patchCommissaryOrder") return await patchCommissaryOrder(req, res);
     if (req.body?.action === "deleteTransfer") return await deleteTransfer(req, res);
     if (req.body?.action === "deleteRecords") return await deleteRecords(req, res);
     if (req.body?.action === "createTransfer") return await createTransfer(req, res);

@@ -14,6 +14,7 @@ import { collectUnexpectedPageErrors, expectNoAppProtection, expectNoUnexpectedP
 
 async function mockOrders(page, records = [], rotationRecords = [], options = {}) {
   const writes = [];
+  const storedRecords = new Map(records.map((record) => [record["Record ID"], record]));
   let failedOrderWritesRemaining = Number(options.failOrderWrites || 0);
   const grillItems = [...new Map([...GRILL_LTO_PROGRAM.cycleWeeks.flatMap((week) => [...week.setA, ...week.setB]), ...GRILL_LTO_PROGRAM.coreItems].map((item, index) => [item.mrn, {
     menu: GRILL_LTO_PROGRAM.menu,
@@ -45,12 +46,17 @@ async function mockOrders(page, records = [], rotationRecords = [], options = {}
       return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, records: requestedRecords }) });
     }
     const body = route.request().postDataJSON();
-    if (failedOrderWritesRemaining > 0 && body.records?.[0]?.["Record Type"] === "Commissary Order") {
+    const patchedRecord = body.action === "patchCommissaryOrder"
+      ? { ...(storedRecords.get(body.recordId) || {}), ...(body.patch || {}), "Record ID": body.recordId }
+      : null;
+    const writtenRecords = patchedRecord ? [patchedRecord] : (body.records || []);
+    if (failedOrderWritesRemaining > 0 && writtenRecords[0]?.["Record Type"] === "Commissary Order") {
       failedOrderWritesRemaining -= 1;
       return route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ ok: false, message: "Temporary storage interruption" }) });
     }
-    writes.push(body);
-    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, synced: 1 }) });
+    writtenRecords.forEach((record) => storedRecords.set(record["Record ID"], record));
+    writes.push({ ...body, records: writtenRecords });
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, synced: 1, recordId: body.recordId, updatedAt: patchedRecord?.updatedAt }) });
   });
   return writes;
 }
@@ -225,6 +231,7 @@ test("Commissary Ordering Tool autosaves separate delivery quantities without a 
   expect(mondayRows).toContainEqual(expect.arrayContaining(["Cricket", "Salad Bar", "Green Peas", "62341", 1.5]));
   expect(wednesdayRows).toContainEqual(expect.arrayContaining(["Cricket", "Salad Bar", "English Cucumbers, Fresh, Sliced, Half", cucumber.mrn, 1]));
   expect(writes).toHaveLength(1);
+  expect(writes[0].action).toBe("patchCommissaryOrder");
   expect(writes[0].context.tool).toBe("commissaryOrders");
   expect(writes[0].records[0].orderUnitVersion).toBe(2);
   expect(writes[0].records[0].commissaryMetadataVersion).toBe(7);
