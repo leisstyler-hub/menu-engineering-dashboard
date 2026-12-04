@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { normalizeFreshFiveOrder } from "../src/features/commissary-ordering/commissaryModel.js";
 
 const recordId = "commissaryOrder|nessie|2026-12-07";
+const migrationBaselineUpdatedAt = "2026-12-01T22:18:10.971Z";
 const appBaseUrl = String(process.env.APP_BASE_URL || "https://project-d8v25.vercel.app").replace(/\/$/, "");
 const apply = process.argv.includes("--apply");
 const serviceDays = Object.freeze({ monday: 1, tuesday: 1, wednesday: 1, thursday: 1, friday: 1 });
@@ -24,6 +25,27 @@ freshFive.serviceDayQuantities["fresh-five|9268.7"] = Object.fromEntries(Object.
 const normalizedFreshFive = normalizeFreshFiveOrder(freshFive, "Nessie", "2026-12-07");
 assert.deepEqual(normalizedFreshFive.quantities["fresh-five|217792"], { friday: 3, monday: 6, wednesday: 6 });
 assert.deepEqual(normalizedFreshFive.quantities["fresh-five|9268.7"], { friday: 8, monday: 16, wednesday: 16 });
+
+const alreadyApplied = (() => {
+  try {
+    assert.deepEqual(existing.freshFive?.serviceDayQuantities?.["fresh-five|217792"], { monday: 3, tuesday: 3, wednesday: 3, thursday: 3, friday: 3 });
+    assert.deepEqual(existing.freshFive?.serviceDayQuantities?.["fresh-five|9268.7"], { monday: 8, tuesday: 8, wednesday: 8, thursday: 8, friday: 8 });
+    assert.deepEqual(existing.freshFive?.quantities?.["fresh-five|217792"], { friday: 3, monday: 6, wednesday: 6 });
+    assert.deepEqual(existing.freshFive?.quantities?.["fresh-five|9268.7"], { friday: 8, monday: 16, wednesday: 16 });
+    return true;
+  } catch {
+    return false;
+  }
+})();
+
+if (apply && alreadyApplied) {
+  console.log(JSON.stringify({ ok: true, recordId, alreadyApplied: true, updatedAt: existing.updatedAt }, null, 2));
+  process.exit(0);
+}
+
+if (apply) {
+  assert.equal(existing.updatedAt, migrationBaselineUpdatedAt, "The Nessie standing order changed after the approved baseline; aborting without writing.");
+}
 
 const updated = structuredClone(existing);
 for (const key of ["__supabaseRecordId", "__supabaseUpdatedAt", "__supabaseRetainUntil"]) delete updated[key];
