@@ -518,7 +518,8 @@ test("Global Taco prep displays approved cut produce as rounded volume", async (
 
 test("each cafe sees only its assigned commissary stations", async ({ page }) => {
   const pageErrors = collectUnexpectedPageErrors(page);
-  await mockOrders(page);
+  await page.clock.install({ time: new Date("2026-12-01T20:00:00Z") });
+  const writes = await mockOrders(page);
   await openTool(page, /open commissary ordering/i, /^Commissary Ordering Tool$/);
   await page.getByLabel("Service week").selectOption("2026-11-16");
 
@@ -578,6 +579,16 @@ test("each cafe sees only its assigned commissary stations", async ({ page }) =>
   await expect(freshFive).toContainText("Nessie Fresh Five · Cycle Week 4");
   await expect(freshFive).toContainText("Fresh Five Sandwiches · Cricket Deli");
   await expect(freshFive).toContainText("Fresh Five Salads · Cricket Salad Bar");
+  await expect(freshFive).toContainText("Enter each service day separately");
+  await page.getByLabel("Blackened Chicken Caesar Wrap Monday service quantity").fill("8");
+  await page.getByLabel("Blackened Chicken Caesar Wrap Tuesday service quantity").fill("8");
+  await page.getByLabel("Blackened Chicken Caesar Wrap Wednesday service quantity").fill("8");
+  await page.getByLabel("Blackened Chicken Caesar Wrap Thursday service quantity").fill("8");
+  await page.getByLabel("Blackened Chicken Caesar Wrap Friday service quantity").fill("8");
+  await expect.poll(() => writes.length).toBeGreaterThan(0);
+  const savedFreshFive = writes.at(-1).records[0].freshFive;
+  expect(savedFreshFive.serviceDayQuantities["fresh-five|9268.7"]).toEqual({ monday: 8, tuesday: 8, wednesday: 8, thursday: 8, friday: 8 });
+  expect(savedFreshFive.quantities["fresh-five|9268.7"]).toEqual({ friday: 8, monday: 16, wednesday: 16 });
   await expectNoAppProtection(page);
   expectNoUnexpectedPageErrors(pageErrors);
 });

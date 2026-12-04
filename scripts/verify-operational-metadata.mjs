@@ -11,7 +11,7 @@ assert.equal(isApprovedOperationalMetadataRecord(record), true);
 assert.equal(resolveOperationalMetadata([record]).source, "supabase");
 assert.equal(resolveOperationalMetadata([]).source, "fallback");
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.orderItems.length, 41);
-assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 52);
+assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 53);
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.cafeTasting, {
   menuSource: "supabase.recipe_items through /api/recipe-library",
   menuScope: "all visible menus",
@@ -95,7 +95,7 @@ assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalInterface
   subrecipes: "automatic-from-recipe",
   deliveryQuantities: "whole-portions",
 });
-assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 52);
+assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 53);
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalProductionPolicy.version, 1);
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalProductionPolicy.rules["global|amz-porto|121026|1-piece"].outputs[0].mrn, "120715");
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalProductionPolicy.rules["global|amz-smokehouse-bbq|5365.6|5-ounce"].mode, "in-unit");
@@ -113,6 +113,20 @@ assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepBoard.version, 
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepBoard.cricketLegacyExceptionWeek, "2026-11-30");
 assert.match(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.roxanneCricketPrograms.prepProjection, /recipe-components.*assembly.*each-packout/i);
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.freshFiveProgram.tabbedPrepBoardProjection, "sandwiches-as-deli; salads-as-salad-bar; never-a-standalone-fresh-five-station");
+assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.freshFiveProgram.dailyServiceCadence, {
+  effectiveWeek: "2026-12-07",
+  cafes: ["Cricket", "Nessie", "Brazil Coffee", "Roxanne Coffee"],
+  serviceDays: [
+    { key: "monday", label: "Monday", delivery: "friday" },
+    { key: "tuesday", label: "Tuesday", delivery: "monday" },
+    { key: "wednesday", label: "Wednesday", delivery: "monday" },
+    { key: "thursday", label: "Thursday", delivery: "wednesday" },
+    { key: "friday", label: "Friday", delivery: "wednesday" },
+  ],
+  physicalDeliveryRuns: ["Friday", "Monday", "Wednesday"],
+  aggregationRule: "Monday service to Friday delivery; Tuesday-Wednesday service to Monday delivery; Thursday-Friday service to Wednesday delivery",
+  packoutDisplay: "delivery total with service-day quantities in parenthetical subtext",
+});
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.orderPersistence, { mode: "autosave", debounceMs: 800, transport: "top-level-patch", trigger: "every-selection-and-quantity-edit", partialDrafts: true, standingOrderReductionConfirmation: true, manualSaveRequired: false });
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.productionVolumeRounding, {
   incrementGallons: 0.25,

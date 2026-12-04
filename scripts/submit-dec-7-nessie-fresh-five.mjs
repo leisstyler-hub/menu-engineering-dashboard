@@ -1,0 +1,77 @@
+import assert from "node:assert/strict";
+
+import { normalizeFreshFiveOrder } from "../src/features/commissary-ordering/commissaryModel.js";
+
+const recordId = "commissaryOrder|nessie|2026-12-07";
+const appBaseUrl = String(process.env.APP_BASE_URL || "https://project-d8v25.vercel.app").replace(/\/$/, "");
+const apply = process.argv.includes("--apply");
+const serviceDays = Object.freeze({ monday: 1, tuesday: 1, wednesday: 1, thursday: 1, friday: 1 });
+
+const jsonFetch = async (url, options = {}) => {
+  const response = await fetch(url, options);
+  const payload = await response.json().catch(() => ({}));
+  if (!response.ok || payload?.ok === false) throw new Error(`${response.status} ${payload?.message || url}`);
+  return payload;
+};
+
+const orderPayload = await jsonFetch(`${appBaseUrl}/api/storage/records?tool=commissaryOrders&includeHidden=1`);
+const existing = (orderPayload.records || []).find((record) => record["Record ID"] === recordId);
+assert(existing, `Missing ${recordId}.`);
+
+const freshFive = normalizeFreshFiveOrder(existing.freshFive, "Nessie", "2026-12-07");
+freshFive.serviceDayQuantities["fresh-five|217792"] = Object.fromEntries(Object.keys(serviceDays).map((day) => [day, 3]));
+freshFive.serviceDayQuantities["fresh-five|9268.7"] = Object.fromEntries(Object.keys(serviceDays).map((day) => [day, 8]));
+const normalizedFreshFive = normalizeFreshFiveOrder(freshFive, "Nessie", "2026-12-07");
+assert.deepEqual(normalizedFreshFive.quantities["fresh-five|217792"], { friday: 3, monday: 6, wednesday: 6 });
+assert.deepEqual(normalizedFreshFive.quantities["fresh-five|9268.7"], { friday: 8, monday: 16, wednesday: 16 });
+
+const updated = structuredClone(existing);
+for (const key of ["__supabaseRecordId", "__supabaseUpdatedAt", "__supabaseRetainUntil"]) delete updated[key];
+updated.freshFive = normalizedFreshFive;
+updated.updatedAt = new Date().toISOString();
+
+const untouchedKeys = Object.keys(updated).filter((key) => !["freshFive", "updatedAt"].includes(key));
+for (const key of untouchedKeys) assert.deepEqual(updated[key], existing[key], `Unexpected change outside Fresh Five: ${key}`);
+
+if (!apply) {
+  console.log(JSON.stringify({
+    ok: true,
+    dryRun: true,
+    recordId,
+    preservedUpdatedAt: existing.updatedAt,
+    freshFive: {
+      californiaChickenPastaSalad: normalizedFreshFive.serviceDayQuantities["fresh-five|217792"],
+      blackenedChickenCaesarWrap: normalizedFreshFive.serviceDayQuantities["fresh-five|9268.7"],
+      deliveryRollup: {
+        "217792": normalizedFreshFive.quantities["fresh-five|217792"],
+        "9268.7": normalizedFreshFive.quantities["fresh-five|9268.7"],
+      },
+    },
+  }, null, 2));
+  process.exit(0);
+}
+
+const supabaseUrl = String(process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || "").replace(/\/$/, "");
+const serviceKey = String(process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_KEY || "");
+assert(supabaseUrl && serviceKey, "Apply requires the production Supabase URL and service-role key in the environment.");
+const headers = { apikey: serviceKey, Authorization: `Bearer ${serviceKey}`, "Content-Type": "application/json" };
+const rowQuery = `record_id=eq.${encodeURIComponent(recordId)}&select=record_id,record_payload,updated_at`;
+const beforeRows = await jsonFetch(`${supabaseUrl}/rest/v1/app_records?${rowQuery}`, { headers });
+assert.equal(beforeRows.length, 1, "The production Nessie row is missing or duplicated.");
+assert.equal(beforeRows[0].record_payload.updatedAt, existing.updatedAt, "The Nessie order changed after dry-run preparation; aborting without writing.");
+
+await jsonFetch(`${supabaseUrl}/rest/v1/app_records?record_id=eq.${encodeURIComponent(recordId)}`, {
+  method: "PATCH",
+  headers: { ...headers, Prefer: "return=representation" },
+  body: JSON.stringify({ record_payload: updated, status: updated.Status, updated_at_text: updated.updatedAt }),
+});
+
+const afterRows = await jsonFetch(`${supabaseUrl}/rest/v1/app_records?${rowQuery}`, { headers });
+assert.equal(afterRows.length, 1, "The updated production Nessie row did not read back.");
+const saved = afterRows[0].record_payload;
+assert.deepEqual(saved.freshFive.serviceDayQuantities["fresh-five|217792"], { monday: 3, tuesday: 3, wednesday: 3, thursday: 3, friday: 3 });
+assert.deepEqual(saved.freshFive.serviceDayQuantities["fresh-five|9268.7"], { monday: 8, tuesday: 8, wednesday: 8, thursday: 8, friday: 8 });
+assert.deepEqual(saved.freshFive.quantities["fresh-five|217792"], { friday: 3, monday: 6, wednesday: 6 });
+assert.deepEqual(saved.freshFive.quantities["fresh-five|9268.7"], { friday: 8, monday: 16, wednesday: 16 });
+for (const key of untouchedKeys) assert.deepEqual(saved[key], existing[key], `Production readback changed outside Fresh Five: ${key}`);
+console.log(JSON.stringify({ ok: true, recordId, previousUpdatedAt: existing.updatedAt, updatedAt: saved.updatedAt }, null, 2));

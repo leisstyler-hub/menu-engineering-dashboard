@@ -1,5 +1,7 @@
 ## 2026-12-04
 
+- [Dec 4, 5:02 AM] Make district Fresh Five ordering daily while keeping existing prep runs and showing service-day Pack Out splits.
+
 - [Dec 4, 4:36 AM] Speed up Commissary loading and autosave while preserving shared order drafts and Prep Board task completion.
 
 ## 2026-12-03

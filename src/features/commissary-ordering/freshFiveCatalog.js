@@ -1,5 +1,14 @@
-export const FRESH_FIVE_ORDER_VERSION = 3;
+export const FRESH_FIVE_ORDER_VERSION = 4;
 export const FRESH_FIVE_EFFECTIVE_WEEK = "2026-11-30";
+export const DAILY_FRESH_FIVE_EFFECTIVE_WEEK = "2026-12-07";
+export const DAILY_FRESH_FIVE_CAFES = Object.freeze(["Cricket", "Nessie", "Brazil Coffee", "Roxanne Coffee"]);
+export const FRESH_FIVE_SERVICE_DAYS = Object.freeze([
+  Object.freeze({ key: "monday", label: "Monday", delivery: "friday" }),
+  Object.freeze({ key: "tuesday", label: "Tuesday", delivery: "monday" }),
+  Object.freeze({ key: "wednesday", label: "Wednesday", delivery: "monday" }),
+  Object.freeze({ key: "thursday", label: "Thursday", delivery: "wednesday" }),
+  Object.freeze({ key: "friday", label: "Friday", delivery: "wednesday" }),
+]);
 
 const rows = [
   ["9888.16", "Balsamic Tofu Quinoa Lentil Salad", "1 serving(s)", "salad", 2.6062],
@@ -94,4 +103,8 @@ export function freshFiveCycleForWeek(cafe = "", weekStart = "") {
 
 export function isFreshFiveEligibleCafe(cafe = "", weekStart = "") {
   return Boolean(freshFiveProgramForCafe(cafe, weekStart));
+}
+
+export function usesDailyFreshFiveCadence(cafe = "", weekStart = "") {
+  return DAILY_FRESH_FIVE_CAFES.includes(cafe) && String(weekStart) >= DAILY_FRESH_FIVE_EFFECTIVE_WEEK;
 }

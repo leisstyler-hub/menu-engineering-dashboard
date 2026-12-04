@@ -10,7 +10,7 @@ import { COMMISSARY_STATIONS, cafeRoutesToHub, isCafeStationEnabled } from "./co
 import { filterCommissaryComponents, filterGrillCommissaryComponents, isExcludedLoosePrepItem, isGlobalInUnitRiceComponent, prepareCommissaryComponents, prepareGlobalCommissaryComponents, prepareGlobalTransferComponents } from "./commissaryPrepPolicy.js";
 import { normalizeRoxanneDawsonOrder, roxanneDawsonOrderLines } from "./roxanneDawsonProjection.js";
 import { normalizeRoxanneFlatbreadOrder, normalizeRoxanneSoupOrder, roxanneFlatbreadOrderLines, roxanneSoupOrderLines } from "./roxanneCricketPrograms.js";
-import { FRESH_FIVE_ITEMS, FRESH_FIVE_ORDER_VERSION, freshFiveCycleForWeek, isFreshFiveEligibleCafe } from "./freshFiveCatalog.js";
+import { FRESH_FIVE_ITEMS, FRESH_FIVE_ORDER_VERSION, FRESH_FIVE_SERVICE_DAYS, freshFiveCycleForWeek, isFreshFiveEligibleCafe, usesDailyFreshFiveCadence } from "./freshFiveCatalog.js";
 import { EVEREST_COMPOSED_SALAD_ORDER_VERSION, everestComposedSaladCycleForWeek } from "./everestComposedSaladCatalog.js";
 import { COMPOSED_SALAD_ORDER_VERSION, composedSaladCycleForWeek, isComposedSaladEligibleCafe } from "./composedSaladCatalog.js";
 import { FLATBREAD_PREP_COMPONENTS } from "./flatbreadPrepCatalog.js";
@@ -22,7 +22,7 @@ export const COMMISSARY_GRILL_ORDER_VERSION = 2;
 export const COMMISSARY_DELI_ORDER_VERSION = 2;
 export const COMMISSARY_GLOBAL_ORDER_VERSION = 3;
 export const COMMISSARY_BREAKFAST_ORDER_VERSION = 1;
-export const COMMISSARY_PACKOUT_PACKET_VERSION = 2;
+export const COMMISSARY_PACKOUT_PACKET_VERSION = 3;
 export const COMMISSARY_STATION_ORDER = Object.freeze(["Salad Bar", "Composed Salads", "Everest Composed Salads", "Fresh Five", "Soups", "Flatbreads", "Breakfast", "Deli", "Grill", "Daily Global", "Global"]);
 export const COMMISSARY_PREP_BOARD_PILOT_WEEK = "2027-01-04";
 export const COMMISSARY_PREP_BOARD_START_WEEK = "2026-11-30";
@@ -424,21 +424,58 @@ export function isBreakfastEligibleCafe(cafe) {
 
 export function emptyFreshFiveOrder(cafe = "", weekStart = "") {
   const items = freshFiveCycleForWeek(cafe, weekStart)?.items || [];
-  return { version: FRESH_FIVE_ORDER_VERSION, quantities: Object.fromEntries(items.map(({ id }) => [id, Object.fromEntries(DELIVERY_KEYS.map((delivery) => [delivery, 0]))])), items: Object.fromEntries(items.map((item) => [item.id, item])) };
+  const dailyCadence = usesDailyFreshFiveCadence(cafe, weekStart);
+  return {
+    version: FRESH_FIVE_ORDER_VERSION,
+    cadence: dailyCadence ? "daily-service-with-existing-delivery-runs" : "delivery-run",
+    quantities: Object.fromEntries(items.map(({ id }) => [id, Object.fromEntries(DELIVERY_KEYS.map((delivery) => [delivery, 0]))])),
+    serviceDayQuantities: dailyCadence ? Object.fromEntries(items.map(({ id }) => [id, Object.fromEntries(FRESH_FIVE_SERVICE_DAYS.map(({ key }) => [key, 0]))])) : {},
+    items: Object.fromEntries(items.map((item) => [item.id, item])),
+  };
+}
+
+const legacyFreshFiveDailySplit = (delivery = {}) => {
+  const split = (value) => {
+    const total = wholeQuantity(value);
+    return [Math.ceil(total / 2), Math.floor(total / 2)];
+  };
+  const [tuesday, wednesday] = split(delivery.monday);
+  const [thursday, friday] = split(delivery.wednesday);
+  return { monday: wholeQuantity(delivery.friday), tuesday, wednesday, thursday, friday };
+};
+
+export function freshFiveDeliveryQuantities(serviceDays = {}) {
+  return {
+    friday: wholeQuantity(serviceDays.monday),
+    monday: wholeQuantity(serviceDays.tuesday) + wholeQuantity(serviceDays.wednesday),
+    wednesday: wholeQuantity(serviceDays.thursday) + wholeQuantity(serviceDays.friday),
+  };
 }
 
 export function normalizeFreshFiveOrder(source = {}, cafe = "", weekStart = "") {
   const empty = emptyFreshFiveOrder(cafe, weekStart);
   if (!isFreshFiveEligibleCafe(cafe, weekStart)) return empty;
+  const dailyCadence = usesDailyFreshFiveCadence(cafe, weekStart);
   const catalogById = new Map(FRESH_FIVE_ITEMS.map((item) => [item.id, item]));
-  const retained = Object.keys(source?.quantities || {}).filter((id) => !empty.items[id]
+  const retained = [...new Set([...Object.keys(source?.quantities || {}), ...Object.keys(source?.serviceDayQuantities || {})])].filter((id) => !empty.items[id]
     && catalogById.has(id)
-    && DELIVERY_KEYS.some((delivery) => wholeQuantity(source?.quantities?.[id]?.[delivery]) > 0));
+    && (DELIVERY_KEYS.some((delivery) => wholeQuantity(source?.quantities?.[id]?.[delivery]) > 0)
+      || FRESH_FIVE_SERVICE_DAYS.some(({ key }) => wholeQuantity(source?.serviceDayQuantities?.[id]?.[key]) > 0)));
   const items = { ...empty.items, ...Object.fromEntries(retained.map((id) => [id, catalogById.get(id)])) };
+  const serviceDayQuantities = dailyCadence ? Object.fromEntries(Object.keys(items).map((id) => {
+    const saved = source?.serviceDayQuantities?.[id];
+    const values = saved && Number(source?.version) >= FRESH_FIVE_ORDER_VERSION
+      ? Object.fromEntries(FRESH_FIVE_SERVICE_DAYS.map(({ key }) => [key, wholeQuantity(saved[key])]))
+      : legacyFreshFiveDailySplit(source?.quantities?.[id]);
+    return [id, values];
+  })) : {};
   return {
     ...empty,
     items,
-    quantities: Object.fromEntries(Object.keys(items).map((id) => [id, Object.fromEntries(DELIVERY_KEYS.map((delivery) => [delivery, wholeQuantity(source?.quantities?.[id]?.[delivery])]))])),
+    serviceDayQuantities,
+    quantities: Object.fromEntries(Object.keys(items).map((id) => [id, dailyCadence
+      ? freshFiveDeliveryQuantities(serviceDayQuantities[id])
+      : Object.fromEntries(DELIVERY_KEYS.map((delivery) => [delivery, wholeQuantity(source?.quantities?.[id]?.[delivery])]))])),
   };
 }
 
@@ -448,7 +485,11 @@ export function freshFiveOrderLinesForCafe(record = {}) {
   return Object.values(order.items).map((item) => {
     const quantities = order.quantities[item.id];
     const total = DELIVERY_KEYS.reduce((sum, delivery) => sum + quantities[delivery], 0);
-    return { ...item, ...quantities, total, orderUnit: item.family === "sandwich" ? "sandwich" : "finished salad", orderUnitCost: item.itemWasteCost, station: item.family === "sandwich" ? "Deli" : "Salad Bar" };
+    const serviceDays = order.serviceDayQuantities?.[item.id] || {};
+    const serviceDayBreakdown = usesDailyFreshFiveCadence(record.cafe, record.weekStart)
+      ? Object.fromEntries(DELIVERY_KEYS.map((delivery) => [delivery, FRESH_FIVE_SERVICE_DAYS.filter((day) => day.delivery === delivery).map((day) => ({ key: day.key, label: day.label, quantity: wholeQuantity(serviceDays[day.key]) }))]))
+      : {};
+    return { ...item, ...quantities, serviceDayQuantities: serviceDays, serviceDayBreakdown, total, orderUnit: item.family === "sandwich" ? "sandwich" : "finished salad", orderUnitCost: item.itemWasteCost, station: item.family === "sandwich" ? "Deli" : "Salad Bar" };
   }).filter(({ total }) => total > 0);
 }
 
@@ -1394,6 +1435,7 @@ export function freshFivePrepLinesForCafe(record = {}) {
     finishedDish: line.name,
     delivery,
     quantity: Number(line[delivery] || 0),
+    serviceDayBreakdown: line.serviceDayBreakdown?.[delivery] || [],
   })).filter(({ quantity }) => quantity > 0));
 }
 
@@ -1652,6 +1694,7 @@ export function buildTabbedPrepBoard(records = [], options = {}) {
       orderUnit: line.orderUnit,
       assemblyKey,
       directProductionDependencyIds: dependencyIds,
+      serviceDayBreakdown: line.serviceDayBreakdown || {},
       ...Object.fromEntries(PREP_DELIVERY_KEYS.map((delivery) => [delivery, 0])),
     };
     PREP_DELIVERY_KEYS.forEach((delivery) => { packout[delivery] = Number((packout[delivery] + Number(line[delivery] || 0)).toFixed(4)); });

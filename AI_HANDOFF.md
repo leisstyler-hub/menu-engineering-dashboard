@@ -1,3 +1,15 @@
+# District daily Fresh Five service ordering - 2026-12-04
+
+Candidate `2026.12.04.002-daily-fresh-five-packout` changes Fresh Five ordering for Cricket, Nessie, Roxanne Coffee and Brazil Coffee beginning with service week `2026-12-07`. Operators enter whole finished-item quantities independently for Monday through Friday service. The district exception does not add or change physical delivery days: Monday service remains on Friday production/assembly/packout, Tuesday and Wednesday remain on Monday, and Thursday and Friday remain on Wednesday.
+
+Each existing Friday/Monday/Wednesday Fresh Five delivery total is derived from its daily service quantities. Tablet Pack Out and generated PDF packet rows retain the delivery total and show the service-day split in parenthetical subtext. Fresh Five sandwiches remain Deli work and salads remain Salad Bar work at Cricket; production, assembly, hub routing, Recipe Library identities, Item + Waste costs and transfer valuation are unchanged. Saved version-3 Fresh Five delivery batches migrate deterministically into daily service values while preserving each exact batch total, including odd totals.
+
+Operational metadata version 53 publishes the four-cafe scope, effective week, daily-to-delivery mapping and Pack Out display contract for every platform consumer. This release changes no Recipe Library item, Culinary Tags profile or reviewed classification; shared-profile persistence is not applicable.
+
+The requested Nessie `2026-12-07` locked order has a guarded production patch prepared from the current shared record (`updatedAt 2026-12-01T22:18:10.971Z`). It sets California Chicken Pasta Salad MRN `217792` to `3` each Monday-Friday and Blackened Chicken Caesar Wrap MRN `9268.7` to `8` each Monday-Friday. Expected delivery rollups are `3/6/6` and `8/16/16` for Friday/Monday/Wednesday. The patch asserts the production row has not changed and preserves every non-Fresh-Five field byte-for-byte before it can write; final write/readback evidence follows publication.
+
+Verification is green: focused model/cutoff checks, operational metadata verification, the full repository gate, production build and all 20 Commissary browser flows pass. Publication, production metadata readback and the guarded Nessie write/readback remain to be completed in this release turn.
+
 # Commissary performance and resilient autosave - 2026-12-04
 
 Candidate `2026.12.04.001-commissary-performance-autosave` reduces the Commissary Ordering Tool's initial and recurring data work without weakening shared persistence. Neighborhood Rotation projection reads are scoped to the selected service week, Commissary operational metadata reads return only the receiving-cafe, delivery and Grill interface domains, and Prep Board refreshes use a lightweight shared revision check before downloading full records. The page clock now updates only at minute and cutoff boundaries instead of rerendering the complete ordering interface every second.

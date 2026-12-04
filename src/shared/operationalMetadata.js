@@ -24,12 +24,12 @@ import { GLOBAL_PREP_DISPLAY_POLICY } from "../features/commissary-ordering/glob
 import { COMMISSARY_CAFE_STATION_ACCESS, COMMISSARY_HIDDEN_CAFE_STATION_ACCESS, COMMISSARY_HIDDEN_HUB_ROUTING, COMMISSARY_HUB_ROUTING, COMMISSARY_HUBS, COMMISSARY_PACKOUT_HUB_ROUTING } from "../features/commissary-ordering/commissaryRouting.js";
 import { COMMISSARY_PREP_BOARD_START_WEEK, GLOBAL_UNIT_PREPARATION_NOTES, LEO_HAND_FRUIT, LEO_SITE_CAFES } from "../features/commissary-ordering/commissaryModel.js";
 import { CRICKET_SOUP_ROUTING_EFFECTIVE_WEEK, ROXANNE_CRICKET_EFFECTIVE_WEEK, ROXANNE_CRICKET_ORDER_VERSION, ROXANNE_FLATBREAD_PROGRAM, SOUP_BAIN_FL_OZ } from "../features/commissary-ordering/roxanneCricketPrograms.js";
-import { FRESH_FIVE_EFFECTIVE_WEEK, FRESH_FIVE_ITEMS, FRESH_FIVE_ORDER_VERSION, FRESH_FIVE_PROGRAMS } from "../features/commissary-ordering/freshFiveCatalog.js";
+import { DAILY_FRESH_FIVE_CAFES, DAILY_FRESH_FIVE_EFFECTIVE_WEEK, FRESH_FIVE_EFFECTIVE_WEEK, FRESH_FIVE_ITEMS, FRESH_FIVE_ORDER_VERSION, FRESH_FIVE_PROGRAMS, FRESH_FIVE_SERVICE_DAYS } from "../features/commissary-ordering/freshFiveCatalog.js";
 import { EVEREST_COMPOSED_SALAD_ITEMS, EVEREST_COMPOSED_SALAD_ORDER_VERSION, EVEREST_COMPOSED_SALAD_PROGRAM } from "../features/commissary-ordering/everestComposedSaladCatalog.js";
 import { COMPOSED_SALAD_ITEMS, COMPOSED_SALAD_ORDER_VERSION, COMPOSED_SALAD_PROGRAM } from "../features/commissary-ordering/composedSaladCatalog.js";
 
 export const OPERATIONAL_METADATA_RECORD_ID = "platformMetadata|operations|current";
-export const OPERATIONAL_METADATA_VERSION = 52;
+export const OPERATIONAL_METADATA_VERSION = 53;
 
 const transferUnits = CAFE_UNITS.map(({ district, cafe }) => ({
   district,
@@ -302,6 +302,14 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
     freshFiveProgram: Object.freeze({
       version: FRESH_FIVE_ORDER_VERSION,
       effectiveWeek: FRESH_FIVE_EFFECTIVE_WEEK,
+      dailyServiceCadence: Object.freeze({
+        effectiveWeek: DAILY_FRESH_FIVE_EFFECTIVE_WEEK,
+        cafes: DAILY_FRESH_FIVE_CAFES,
+        serviceDays: FRESH_FIVE_SERVICE_DAYS,
+        physicalDeliveryRuns: Object.freeze(["Friday", "Monday", "Wednesday"]),
+        aggregationRule: "Monday service to Friday delivery; Tuesday-Wednesday service to Monday delivery; Thursday-Friday service to Wednesday delivery",
+        packoutDisplay: "delivery total with service-day quantities in parenthetical subtext",
+      }),
       sourceVersion: "menuworks-fresh-five-2026-11-27",
       sourceSha256: "61855481d6a2eac946facf245c267e652779f493ada616d425ca2b7cef96e858",
       inactiveSourceRule: "Hibernate and Do Not Use rows remain protected metadata references and are excluded from every user-facing picker and order surface",

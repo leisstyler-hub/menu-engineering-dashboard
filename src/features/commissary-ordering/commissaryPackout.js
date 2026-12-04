@@ -109,6 +109,7 @@ function rollupPackoutLines(lines = [], delivery) {
       quantity: 0,
       meal: line.meal || "",
       serviceDay: line.serviceDay || "",
+      serviceDayBreakdown: line.serviceDayBreakdown || [],
     };
     current.finishedDishes.add(line.finishedDish || line.name);
     current.quantity = Number((current.quantity + Number(line.quantity || 0)).toFixed(4));
@@ -132,6 +133,7 @@ function rollupPackoutLines(lines = [], delivery) {
       finishedDish: display.finishedDish,
       meal: line.meal,
       serviceDay: line.serviceDay,
+      serviceDayBreakdown: line.serviceDayBreakdown,
     };
   }).sort((a, b) => COMMISSARY_STATION_ORDER.indexOf(a.station) - COMMISSARY_STATION_ORDER.indexOf(b.station)
     || a.name.localeCompare(b.name));
@@ -276,7 +278,9 @@ function drawRows(commands, rows) {
     const usedIn = wrap(row.finishedDish || row.name, 24).slice(0, 2);
     itemLines.forEach((value, lineIndex) => { commands += text(value, MARGIN + 105, y + 17 - (lineIndex * 10), 7.5, lineIndex === 0, "0.12 0.18 0.27"); });
     usedIn.forEach((value, lineIndex) => { commands += text(value, MARGIN + 337, y + 17 - (lineIndex * 10), 7, false, "0.27 0.34 0.42"); });
-    commands += text(`${quantityText(row.quantity)} ${row.orderUnit}`, MARGIN + 477, y + 11, 8, true, "0.03 0.40 0.30");
+    const serviceDayDetail = (row.serviceDayBreakdown || []).filter(({ quantity }) => Number(quantity) > 0).map(({ label, quantity }) => `${label} ${quantityText(quantity)}`).join(" / ");
+    commands += text(`${quantityText(row.quantity)} ${row.orderUnit}`, MARGIN + 477, y + (serviceDayDetail ? 16 : 11), 8, true, "0.03 0.40 0.30");
+    if (serviceDayDetail) commands += text(`(${serviceDayDetail})`, MARGIN + 477, y + 5, 5.5, false, "0.27 0.34 0.42");
     commands += line(MARGIN, y, PAGE_WIDTH - MARGIN, y, "0.82 0.86 0.90");
   });
   return commands;

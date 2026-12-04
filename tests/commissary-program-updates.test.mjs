@@ -3,7 +3,7 @@ import { test } from "node:test";
 
 import { composedSaladCycleForWeek } from "../src/features/commissary-ordering/composedSaladCatalog.js";
 import { freshFiveCycleForWeek } from "../src/features/commissary-ordering/freshFiveCatalog.js";
-import { buildOrderRecord, emptyQuantities, normalizeFreshFiveOrder } from "../src/features/commissary-ordering/commissaryModel.js";
+import { buildOrderRecord, buildTabbedPrepBoard, emptyQuantities, freshFiveOrderLinesForCafe, normalizeFreshFiveOrder } from "../src/features/commissary-ordering/commissaryModel.js";
 import { buildCommissaryOrderPatch } from "../src/features/commissary-ordering/commissaryStorage.js";
 import { buildCricketSoupProjection, normalizeRoxanneSoupOrder, roxanneSoupOrderLines } from "../src/features/commissary-ordering/roxanneCricketPrograms.js";
 import { COMMISSARY_STATIONS, commissaryHubFor, isCafeStationEnabled } from "../src/features/commissary-ordering/commissaryRouting.js";
@@ -58,6 +58,41 @@ test("explicit saved Fresh Five items remain attached to their locked-week order
   }, "Roxanne Coffee", "2026-12-07");
   assert.equal(order.items["fresh-five|83821.10"].mrn, "83821.10");
   assert.deepEqual(order.quantities["fresh-five|83821.10"], { friday: 5, monday: 10, wednesday: 10 });
+});
+
+test("district Fresh Five migrates legacy delivery batches into daily service without changing totals", () => {
+  const order = normalizeFreshFiveOrder({
+    version: 3,
+    quantities: { "fresh-five|83821.10": { friday: 5, monday: 9, wednesday: 7 } },
+  }, "Roxanne Coffee", "2026-12-07");
+  assert.equal(order.version, 4);
+  assert.equal(order.cadence, "daily-service-with-existing-delivery-runs");
+  assert.deepEqual(order.serviceDayQuantities["fresh-five|83821.10"], { monday: 5, tuesday: 5, wednesday: 4, thursday: 4, friday: 3 });
+  assert.deepEqual(order.quantities["fresh-five|83821.10"], { friday: 5, monday: 9, wednesday: 7 });
+});
+
+test("Nessie daily Fresh Five rolls into existing deliveries and Pack Out service-day subtext", () => {
+  const freshFive = normalizeFreshFiveOrder({
+    version: 4,
+    serviceDayQuantities: {
+      "fresh-five|217792": { monday: 3, tuesday: 3, wednesday: 3, thursday: 3, friday: 3 },
+      "fresh-five|9268.7": { monday: 8, tuesday: 8, wednesday: 8, thursday: 8, friday: 8 },
+    },
+  }, "Nessie", "2026-12-07");
+  assert.deepEqual(freshFive.quantities["fresh-five|217792"], { friday: 3, monday: 6, wednesday: 6 });
+  assert.deepEqual(freshFive.quantities["fresh-five|9268.7"], { friday: 8, monday: 16, wednesday: 16 });
+
+  const record = buildOrderRecord({ cafe: "Nessie", weekStart: "2026-12-07", freshFive, quantities: emptyQuantities("2026-12-07") });
+  const lines = freshFiveOrderLinesForCafe(record);
+  assert.equal(lines.find(({ mrn }) => mrn === "217792").total, 15);
+  assert.equal(lines.find(({ mrn }) => mrn === "9268.7").total, 40);
+  const board = buildTabbedPrepBoard([record], { hub: "Cricket" });
+  const caesarPackout = board.packout.find(({ cafe, mrn }) => cafe === "Nessie" && mrn === "9268.7");
+  assert.equal(caesarPackout.monday, 16);
+  assert.deepEqual(caesarPackout.serviceDayBreakdown.monday, [
+    { key: "tuesday", label: "Tuesday", quantity: 8 },
+    { key: "wednesday", label: "Wednesday", quantity: 8 },
+  ]);
 });
 
 test("Commissary autosave patches only changed top-level order sections", () => {

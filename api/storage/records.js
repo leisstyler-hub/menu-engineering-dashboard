@@ -6,7 +6,7 @@ import {
   normalizeBackboneRows,
 } from "../../src/integrations/storage/backboneRecords.js";
 import { isApprovedCommissaryMetadataRecord } from "../../src/features/commissary-ordering/commissaryMetadata.js";
-import { COMMISSARY_BREAKFAST_ORDER_VERSION, COMMISSARY_DELI_ORDER_VERSION, COMMISSARY_FINISHED_PREP_ITEM_IDS, COMMISSARY_GLOBAL_ORDER_VERSION, COMMISSARY_GRILL_ORDER_VERSION, COMMISSARY_ORDER_UNIT_VERSION, COMMISSARY_PACKOUT_PACKET_VERSION, COMMISSARY_STATION_ORDER, DELIVERY_KEYS, dailyGlobalCycleForWeek, deliCycleForWeek, deliveryDateForWeek, globalCycleForWeek, grillCycleForWeek, invalidWholeUnitSaladQuantities, isBreakfastEligibleCafe, isDailyGlobalEligibleCafe, isDeliEligibleCafe, isGeneratedPrepCompletionId, isGlobalEligibleCafe, isGrillCoreAvailable, isGrillEligibleCafe, isPrepBoardCompletionId, isTabbedPrepBoardWeek, isWeekLocked, standingOrderReductions } from "../../src/features/commissary-ordering/commissaryModel.js";
+import { COMMISSARY_BREAKFAST_ORDER_VERSION, COMMISSARY_DELI_ORDER_VERSION, COMMISSARY_FINISHED_PREP_ITEM_IDS, COMMISSARY_GLOBAL_ORDER_VERSION, COMMISSARY_GRILL_ORDER_VERSION, COMMISSARY_ORDER_UNIT_VERSION, COMMISSARY_PACKOUT_PACKET_VERSION, COMMISSARY_STATION_ORDER, DELIVERY_KEYS, dailyGlobalCycleForWeek, deliCycleForWeek, deliveryDateForWeek, freshFiveDeliveryQuantities, globalCycleForWeek, grillCycleForWeek, invalidWholeUnitSaladQuantities, isBreakfastEligibleCafe, isDailyGlobalEligibleCafe, isDeliEligibleCafe, isGeneratedPrepCompletionId, isGlobalEligibleCafe, isGrillCoreAvailable, isGrillEligibleCafe, isPrepBoardCompletionId, isTabbedPrepBoardWeek, isWeekLocked, standingOrderReductions } from "../../src/features/commissary-ordering/commissaryModel.js";
 import { GRILL_LTO_PREP_ITEM_IDS, GRILL_LTO_PROGRAM } from "../../src/features/commissary-ordering/grillLtoCatalog.js";
 import { DELI_ORDERING_PREP_ITEM_IDS, DELI_ORDERING_PROGRAM } from "../../src/features/commissary-ordering/deliCycleCatalog.js";
 import { GLOBAL_ORDERING_PREP_ITEM_IDS } from "../../src/features/commissary-ordering/globalCycleCatalog.js";
@@ -15,7 +15,7 @@ import { DAILY_GLOBAL_ORDER_VERSION, DAILY_GLOBAL_PREP_ITEM_IDS, SELECTABLE_DAIL
 import { COMMISSARY_HUBS, COMMISSARY_STATIONS, isCafeStationEnabled } from "../../src/features/commissary-ordering/commissaryRouting.js";
 import { ROXANNE_DAWSON_EFFECTIVE_WEEK, ROXANNE_DAWSON_ORDER_VERSION } from "../../src/features/commissary-ordering/roxanneDawsonProjection.js";
 import { ROXANNE_CRICKET_EFFECTIVE_WEEK, ROXANNE_CRICKET_ORDER_VERSION, roxanneFlatbreadCycleForWeek } from "../../src/features/commissary-ordering/roxanneCricketPrograms.js";
-import { FRESH_FIVE_ITEMS, FRESH_FIVE_ORDER_VERSION, freshFiveCycleForWeek, isFreshFiveEligibleCafe } from "../../src/features/commissary-ordering/freshFiveCatalog.js";
+import { FRESH_FIVE_ITEMS, FRESH_FIVE_ORDER_VERSION, FRESH_FIVE_SERVICE_DAYS, freshFiveCycleForWeek, isFreshFiveEligibleCafe, usesDailyFreshFiveCadence } from "../../src/features/commissary-ordering/freshFiveCatalog.js";
 import { EVEREST_COMPOSED_SALAD_ORDER_VERSION, everestComposedSaladCycleForWeek } from "../../src/features/commissary-ordering/everestComposedSaladCatalog.js";
 import { DEFAULT_OPERATIONAL_METADATA, isApprovedOperationalMetadataRecord, OPERATIONAL_METADATA_RECORD_ID } from "../../src/shared/operationalMetadata.js";
 import { gzipSync, gunzipSync } from "node:zlib";
@@ -408,24 +408,36 @@ export function commissaryWriteValidation(records = [], context = {}) {
     }
   }
   const freshFiveOrder = record.freshFive || {};
-  const hasFreshFiveQuantity = Object.values(freshFiveOrder.quantities || {}).some((delivery) => DELIVERY_KEYS.some((key) => Number(delivery?.[key] || 0) > 0));
+  const hasFreshFiveQuantity = Object.values(freshFiveOrder.quantities || {}).some((delivery) => DELIVERY_KEYS.some((key) => Number(delivery?.[key] || 0) > 0))
+    || Object.values(freshFiveOrder.serviceDayQuantities || {}).some((days) => FRESH_FIVE_SERVICE_DAYS.some(({ key }) => Number(days?.[key] || 0) > 0));
   if (hasFreshFiveQuantity && !isFreshFiveEligibleCafe(record.cafe, record.weekStart)) return "Fresh Five ordering is not enabled for this cafe and week.";
   if (isFreshFiveEligibleCafe(record.cafe, record.weekStart)) {
     if (Number(freshFiveOrder.version) !== FRESH_FIVE_ORDER_VERSION) return "The Fresh Five order version is invalid.";
     const current = freshFiveCycleForWeek(record.cafe, record.weekStart)?.items || [];
     const catalogById = new Map(FRESH_FIVE_ITEMS.map((item) => [item.id, item]));
-    const retained = Object.keys(freshFiveOrder.quantities || {}).flatMap((id) => {
+    const retained = [...new Set([...Object.keys(freshFiveOrder.quantities || {}), ...Object.keys(freshFiveOrder.serviceDayQuantities || {})])].flatMap((id) => {
       const item = catalogById.get(id);
-      const hasQuantity = DELIVERY_KEYS.some((key) => Number(freshFiveOrder.quantities?.[id]?.[key] || 0) > 0);
+      const hasQuantity = DELIVERY_KEYS.some((key) => Number(freshFiveOrder.quantities?.[id]?.[key] || 0) > 0)
+        || FRESH_FIVE_SERVICE_DAYS.some(({ key }) => Number(freshFiveOrder.serviceDayQuantities?.[id]?.[key] || 0) > 0);
       return item && hasQuantity ? [item] : [];
     });
     const allowed = new Map([...current, ...retained].map((item) => [item.id, item]));
     if (Object.keys(freshFiveOrder.quantities || {}).some((id) => !allowed.has(id))) return "The Fresh Five order contains an unknown item.";
+    if (Object.keys(freshFiveOrder.serviceDayQuantities || {}).some((id) => !allowed.has(id))) return "The Fresh Five daily order contains an unknown item.";
+    const dailyCadence = usesDailyFreshFiveCadence(record.cafe, record.weekStart);
+    if (freshFiveOrder.cadence !== (dailyCadence ? "daily-service-with-existing-delivery-runs" : "delivery-run")) return "The Fresh Five delivery cadence is invalid.";
     for (const [id, expected] of allowed) {
       const item = freshFiveOrder.items?.[id];
       const delivery = freshFiveOrder.quantities?.[id] || {};
       if (!item || String(item.mrn) !== expected.mrn || item.name !== expected.name || Number(item.itemWasteCost) !== expected.itemWasteCost || item.family !== expected.family) return "The Fresh Five cost snapshot is invalid.";
       if (DELIVERY_KEYS.some((key) => !Number.isInteger(Number(delivery[key] || 0)) || Number(delivery[key] || 0) < 0)) return "Fresh Five quantities must be zero or positive whole items.";
+      if (dailyCadence) {
+        const serviceDays = freshFiveOrder.serviceDayQuantities?.[id] || {};
+        const allowedDays = new Set(FRESH_FIVE_SERVICE_DAYS.map(({ key }) => key));
+        if (Object.keys(serviceDays).some((key) => !allowedDays.has(key)) || FRESH_FIVE_SERVICE_DAYS.some(({ key }) => !Number.isInteger(Number(serviceDays[key] || 0)) || Number(serviceDays[key] || 0) < 0)) return "Fresh Five service-day quantities must be zero or positive whole items.";
+        const expectedDelivery = freshFiveDeliveryQuantities(serviceDays);
+        if (DELIVERY_KEYS.some((key) => Number(delivery[key] || 0) !== expectedDelivery[key])) return "Fresh Five delivery totals must equal the saved daily service quantities.";
+      }
     }
   }
   const everestSaladOrder = record.everestComposedSalads || {};

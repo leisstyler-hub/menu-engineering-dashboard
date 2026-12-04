@@ -36,6 +36,11 @@ function BoardRow({ row, delivery, checked, disabled, onToggle, productionById, 
         ? { label: `${completeDependencies}/${dependencyIds.length} inputs ready`, style: "bg-amber-100 text-amber-950" }
         : { label: "Waiting on production", style: "bg-rose-100 text-rose-900" };
   const uses = row.uses || [];
+  const serviceDayBreakdown = Array.isArray(row.serviceDayBreakdown) ? row.serviceDayBreakdown : row.serviceDayBreakdown?.[delivery] || [];
+  const serviceDayDetail = serviceDayBreakdown
+    .filter(({ quantity }) => Number(quantity) > 0)
+    .map(({ label, quantity }) => `${label} ${quantityText(quantity)}`)
+    .join(" · ");
   return (
     <article className={`grid min-h-28 grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-x-4 gap-y-3 px-4 py-4 transition sm:grid-cols-[3.5rem_minmax(0,1fr)_auto] md:px-6 ${checked ? "bg-emerald-50" : "bg-white"}`} data-testid={`prep-board-row-${row.id}`}>
       <PrepCheck checked={checked} disabled={disabled} label={`Touch and hold to change: ${row.name}`} onToggle={onToggle} />
@@ -55,6 +60,7 @@ function BoardRow({ row, delivery, checked, disabled, onToggle, productionById, 
       </div>
       <div className="col-start-2 min-w-0 text-left sm:col-start-3 sm:row-start-1 sm:max-w-[22rem] sm:text-right">
         <p className="flex flex-wrap items-baseline gap-x-1 text-3xl font-black tabular-nums text-slate-950 sm:justify-end">{quantityText(row[delivery])} <span className="text-xl">{row.orderUnit}</span></p>
+        {serviceDayDetail && <p className="mt-1 text-sm font-bold text-slate-500">({serviceDayDetail})</p>}
         <CafeBreakdown cafes={row.cafes} delivery={delivery} />
       </div>
     </article>
