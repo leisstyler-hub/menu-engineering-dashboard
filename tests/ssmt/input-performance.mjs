@@ -14,7 +14,7 @@ test('JSON equality preserves omitted values, array positions and exact identifi
  ])assert.equal(equalJson(a,b),equal);
 });
 
-test('large-workspace character edits capture every draft with session CPU below 50ms',async()=>{
+test('large-workspace character edits capture every draft with session CPU below 16ms',async()=>{
  const workspace={menus:Array.from({length:102},(_,m)=>({id:`menu-${m}`,name:`Menu ${m}`,items:Array.from({length:25},(_,i)=>({id:`item-${m}-${i}`,mrn:`000${m}${i}`,description:'Synthetic description '.repeat(12),modifiers:Array.from({length:5},(_,j)=>({id:`modifier-${m}-${i}-${j}`,name:'Synthetic option',mrn:`000${j}`,price:'1.00'}))}))})),priceBook:[],modifierGroups:[]};
  let protectedDraft;
  const session=new QuietSaveSession({identity:{id:'synthetic'},journal:{recovered:[],put:async row=>{protectedDraft=row;},removeRecovered:async()=>{}},request:()=>{throw Error('Must not send while typing');}});
@@ -27,5 +27,5 @@ test('large-workspace character edits capture every draft with session CPU below
   assert.equal(protectedDraft.draft.menus[101].items[24].mrn,'00010124');
  }
  const median=times.sort((a,b)=>a-b)[4];
- assert.ok(median<50,`Median synchronous edit ${median.toFixed(1)}ms exceeds 50ms input budget`);
+ assert.ok(median<16,`Median synchronous edit ${median.toFixed(1)}ms exceeds 16ms input budget`);
 });

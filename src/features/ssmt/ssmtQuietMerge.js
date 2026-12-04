@@ -1,5 +1,23 @@
 // Shared pure logic. JSON values only; IDs and MRNs are never normalized.
 const roots=new Set(['menus','deletedMenuKeys','priceBook','priceBookEffectiveFrom','plannedPriceBook','priceBookArchives','modifierGroups','modifierClipboardSlots','seedMenuTypeCorrectionsApplied']);
+// Ignore editor-only selection/timestamps when checking whether a save rebased the draft.
+export function sameWorkspaceContent(a,b){
+ return [...roots].every(root=>equalJson(a?.[root]===undefined?defaults[root]:a[root],b?.[root]===undefined?defaults[root]:b[root]));
+}
+export function snapshotWorkspaceContent(current,next){
+ const snapshot={...current};
+ for(const root of roots){
+  const before=current?.[root]===undefined?defaults[root]:current[root],after=next?.[root]===undefined?defaults[root]:next[root];
+  if(!equalJson(before,after))snapshot[root]=snapshotJson(before,after);
+ }
+ return snapshot;
+}
+function snapshotJson(before,after){
+ if(equalJson(before,after))return before;
+ if(Array.isArray(before)&&Array.isArray(after))return after.map((value,index)=>snapshotJson(before[index],value));
+ if(object(before)&&object(after))return Object.fromEntries(Object.entries(after).map(([key,value])=>[key,snapshotJson(before[key],value)]));
+ return structuredClone(after);
+}
 const forbidden=new Set(['__proto__','prototype','constructor']);
 const defaults={deletedMenuKeys:[],priceBook:[],priceBookEffectiveFrom:'',plannedPriceBook:null,priceBookArchives:[],modifierGroups:[],modifierClipboardSlots:[],seedMenuTypeCorrectionsApplied:false};
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);

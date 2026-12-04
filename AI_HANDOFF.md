@@ -1,3 +1,9 @@
+# Remaining SSMT typing delay - 2026-12-04
+
+Chief owns the follow-up after Tyler reported continued lag on deployed 97f9e66. Candidate 2026.12.04.004-ssmt-typing-branches takes independent snapshots of changed branches for ordinary edits and retains the existing guarded merge when the draft diverges during an acknowledgment. Every edit still starts native draft protection immediately; network saves still wait for durability. The save-status render compares shared content instead of serializing the full workspace. Source identity, guards, schema, activation and canonical data remain unchanged.
+
+The previous 100ms browser acceptance bound was too loose for typing; this candidate requires below 35ms median input-to-next-frame on the same synthetic large fixture, and below 16ms session CPU without storage. Device latency remains unmeasured. Full browser, package verification, independent persistence review and exact commit evidence are recorded in workspace WORK_LOGS/SSMT_REMAINING_TYPING_LAG_2026_12_04.md. Candidate only, no production publication. Revert only this application change while retaining recovery-capable code, schema, receipts and device drafts.
+
 # SSMT typing and touch responsiveness - 2026-12-04
 
 Candidate `2026.12.04.003-ssmt-input-performance` reduces per-edit work without delaying draft protection. JSON comparison no longer sorts, rebuilds and serializes complete menu trees. IndexedDB captures each protected record synchronously and preserves transaction order, removing a redundant pre-write clone; network saves still wait for durable protection. Internal draft-protection bookkeeping uses a ref so it does not rerender the entire editor. Storage failures retain the existing focused warning and block saving.

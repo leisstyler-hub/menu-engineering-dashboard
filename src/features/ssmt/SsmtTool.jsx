@@ -47,7 +47,7 @@ import {OPENING_TYPE, stationRows, transitionMenu, patchOpeningItem} from "./ssm
 import {ssmtRequest} from "./ssmtClient.js";
 import {openDraftJournal} from "./ssmtDraftJournal.js";
 import {QuietSaveSession} from "./ssmtQuietSession.js";
-import {diffWorkspace} from "./ssmtQuietMerge.js";
+import {diffWorkspace,sameWorkspaceContent} from "./ssmtQuietMerge.js";
 import SsmtSaveConflict from "./SsmtSaveConflict.jsx";
 import { ssmtTicketForPhase } from "./ssmtTicketForms.js";
 
@@ -2345,7 +2345,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
             }`}
           >
             <span className="truncate">{workspaceSync.state === "saving" ? "Saving..."
-              : quietSessionRef.current ? (quietSessionRef.current.conflict || quietSessionRef.current.recoveryConflicts.length ? "Needs your choice" : workspaceSync.state === "fallback" ? (navigator.onLine ? "Save pending" : "Offline") : quietSessionRef.current.pending || workspaceSharedSignature(latestWorkspaceRef.current)!==lastSharedSaveSignatureRef.current ? "Saving pending changes" : "Saved")
+              : quietSessionRef.current ? (quietSessionRef.current.conflict || quietSessionRef.current.recoveryConflicts.length ? "Needs your choice" : workspaceSync.state === "fallback" ? (navigator.onLine ? "Save pending" : "Offline") : quietSessionRef.current.pending || !sameWorkspaceContent(quietSessionRef.current.base,latestWorkspaceRef.current) ? "Saving pending changes" : "Saved")
               : workspaceSync.state === "fallback" ? "Save failed: see details"
               : workspaceSync.state === "local" ? "Not saved yet"
               : lastSavedAt && Number.isFinite(Date.parse(lastSavedAt))

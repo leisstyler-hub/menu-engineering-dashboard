@@ -1,4 +1,4 @@
-import {diffWorkspace,mergeWorkspaceChanges,equalJson,compactChanges} from './ssmtQuietMerge.js';
+import {diffWorkspace,mergeWorkspaceChanges,equalJson,compactChanges,sameWorkspaceContent,snapshotWorkspaceContent} from './ssmtQuietMerge.js';
 export class QuietSaveSession {
  constructor({identity,journal,request,reload,newId=()=>crypto.randomUUID()}){Object.assign(this,{identity,journal,request,reload,newId});this.base=null;this.draft=null;this.pending=null;this.inFlight=false;this.closed=false;this.recoveryConflicts=[];this.resolvedDrafts=[];this.writeChain=Promise.resolve();}
  async protect(){
@@ -71,12 +71,20 @@ export class QuietSaveSession {
    this.draft=restored.workspace;this.recoveryConflicts.shift();
   }
  }
- present(){this.presentedDraft=structuredClone(this.draft);return this.draft;}
+ // The editor gets its own copy; retained snapshot branches stay private.
+ present(){this.presentedDraft=structuredClone(this.draft);return structuredClone(this.draft);}
  async edit(workspace){
   if(this.closed)return;
   // The editor may still display the pre-acknowledgment snapshot while a
   // journal write is in flight. Apply only its new edits to the rebased draft.
   const before=this.presentedDraft||this.draft;
+  // Ordinary typing has nothing to rebase. Copy only changed workspace roots;
+  // keep independent snapshots so later caller mutations cannot alter a draft.
+  if(sameWorkspaceContent(before,this.draft)){
+   this.draft=snapshotWorkspaceContent(this.draft,workspace);
+   this.presentedDraft=snapshotWorkspaceContent(before,workspace);
+   await this.protect();return;
+  }
   const merged=mergeWorkspaceChanges(this.draft,diffWorkspace(before,workspace));
   this.presentedDraft=structuredClone(workspace);
   if(merged.conflicts.length){this.recoveryConflicts.push({base:before,draft:structuredClone(workspace),conflicts:merged.conflicts});this.offerRecovery();}

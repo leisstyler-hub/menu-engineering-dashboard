@@ -54,3 +54,45 @@ test('typing while acknowledgment is being protected cannot delete a concurrentl
  await s.initialize(base,'base');await s.edit(local);const saving=s.save();await entered;const later=structuredClone(local);later.menus[0].items[0].description='Typed during acknowledgment';const editing=s.edit(later);release();await editing;await saving;
  assert.equal(s.draft.menus.length,2);assert.equal(s.draft.menus[0].items[0].description,'Typed during acknowledgment');
 });
+
+
+test('ordinary edits isolate caller mutations and retain independent presented snapshots',async()=>{
+ const j=journal(),s=new QuietSaveSession({identity,journal:j,request:()=>{throw Error('must not send');}});
+ await s.initialize(fixture(),'base');
+ const input=fixture();input.menus[0].items[0].description='typed';
+ await s.edit(input);input.menus[0].items[0].mrn='caller mutation';
+ assert.equal(s.draft.menus[0].items[0].mrn,'000123');
+ s.draft.menus[0].name='rebased shared';
+ const next=fixture();next.menus[0].items[0].description='typed again';
+ await s.edit(next);
+ assert.equal(s.draft.menus[0].name,'rebased shared');
+ assert.equal(s.draft.menus[0].items[0].description,'typed again');
+ assert.equal(j.rows.at(-1).draft.menus[0].name,'rebased shared');
+});
+
+
+test('ordinary snapshots preserve root edits, row order and removed fields through save',async()=>{
+ const base={...fixture(),extension:{authority:'preserved'},priceBook:[{id:'price',price:'1.00'}],modifierGroups:[{id:'group',choices:[{id:'choice',mrn:'0009',label:'old'}]}]};
+ let submitted;
+ const s=new QuietSaveSession({identity,journal:journal(),request:async p=>{submitted=mergeWorkspaceChanges(base,expandChanges(p.workspace)).workspace;return receipt(p,submitted);}});
+ await s.initialize(base,'base');
+ const next=structuredClone(base);next.menus.unshift({id:'new',items:[],name:'new'});delete next.menus[1].items[0].description;
+ next.modifierGroups[0].choices[0].label='new';next.priceBook=[];next.extension={authority:'editor-only change ignored'};
+ await s.edit(next);const result=await s.save();
+ assert.deepEqual(result.workspace.menus,next.menus);
+ assert.deepEqual(result.workspace.modifierGroups,next.modifierGroups);
+ assert.deepEqual(result.workspace.priceBook,[]);
+ assert.deepEqual(result.workspace.extension,base.extension);
+ assert.equal(result.clean,true);
+});
+
+
+test('workspace returned to the editor cannot mutate retained branches after a shallow edit',async()=>{
+ const s=new QuietSaveSession({identity,journal:journal(),request:()=>{throw Error('must not send');}});
+ const shown=await s.initialize(fixture(),'base');
+ const next={...shown,menus:shown.menus.map(menu=>({...menu,name:'changed name'}))};
+ await s.edit(next);
+ next.menus[0].items[0].mrn='caller changed retained item';
+ assert.equal(s.draft.menus[0].items[0].mrn,'000123');
+ assert.equal(s.presentedDraft.menus[0].items[0].mrn,'000123');
+});
