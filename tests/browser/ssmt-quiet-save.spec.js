@@ -3,8 +3,8 @@ import {decodeSaveWorkspace} from '../../lib/ssmtSaveTransport.js';
 import {mergeWorkspaceChanges,expandChanges} from '../../src/features/ssmt/ssmtQuietMerge.js';
 import {gzipSync} from 'node:zlib';
 const fixture=()=>({menus:['A','B'].map(id=>({id,name:`Quiet ${id}`,type:'Core',phase:'Culinary draft',items:[{id:`item-${id}`,label:`DISH ${id}`,name:`DISH ${id}`,mrn:`000${id==='A'?'123.10':'456'}`,description:`Original ${id}`,modifierGroups:[],seaPrice:0}]})),modifierGroups:[],priceBook:[],deletedMenuKeys:[],priceBookArchives:[],seedMenuTypeCorrectionsApplied:true});
-function server(){
- let shared=fixture(),revision=1,lost=false,hold=null,commands=0,offline=false,enabled=true;const receipts=new Map();
+function server(initial=fixture()){
+ let shared=initial,revision=1,lost=false,hold=null,commands=0,offline=false,enabled=true;const receipts=new Map();
  const reply=extra=>({ok:true,workspaceEncoding:'gzip-base64-json-v1',compressedWorkspace:gzipSync(JSON.stringify(shared)).toString('base64'),revision:String(revision),...extra});
  return {get shared(){return shared;},get commands(){return commands;},get receipts(){return receipts.size;},setEnabled(value){enabled=value;},setOffline(value){offline=value;},loseNext(){lost=true;},holdNext(){return new Promise(resolve=>hold=resolve);},async attach(page,id='chef'){
   await page.route('**/api/**',async route=>{
@@ -29,7 +29,7 @@ function server(){
  }};
 }
 async function open(page,name='Quiet A'){
- await page.goto('/');await page.getByRole('button',{name:/open ssmt/i}).click();await page.getByRole('button',{name:'Menu Selector / New Menu',exact:true}).click();await page.locator(`[data-menu-name="${name}"]`).click();await expect(page.getByLabel('Description',{exact:true}).first()).toBeVisible();
+ await page.goto('/');await page.getByRole('button',{name:/open ssmt/i}).click();await page.getByRole('button',{name:'Menu Selector / New Menu',exact:true}).click();await page.locator(`[data-menu-name="${name}"]`).click();await expect(page.locator('textarea[aria-label="Description"]').first()).toBeVisible();
 }
 async function protectedDraft(page,text){
  await expect.poll(()=>page.evaluate(async text=>{
@@ -110,4 +110,66 @@ test('activation pause never exposes another account protected draft',async({pag
  const owner=await context.newPage();await backend.attach(owner,'leo');await open(owner);
  await expect(owner.getByLabel('Description',{exact:true}).first()).toHaveValue('private paused leo');
  await expect(owner.getByTestId('ssmt-workspace-sync').locator('span').first()).not.toHaveText('Saved');
+});
+
+for(const width of [1440,390])test(`large workspace typing and touch remain responsive and protected at ${width}px`,async({browser,baseURL})=>{
+ const context=await browser.newContext({baseURL,viewport:{width,height:900},hasTouch:true});
+ const page=await context.newPage(),initial=fixture();
+ try{
+ initial.menus=Array.from({length:102},(_,m)=>({...initial.menus[0],id:`large-${m}`,name:`Large ${m}`,items:Array.from({length:25},(_,i)=>({...initial.menus[0].items[0],id:`large-${m}-${i}`,mrn:`000${m}.${i}`,description:'Synthetic description '.repeat(12),notes:'Synthetic option '.repeat(22)}))}));
+ initial.modifierGroups=Array.from({length:100},(_,g)=>({id:`group-${g}`,name:`Synthetic group ${g}`,choices:Array.from({length:25},(_,i)=>({id:`choice-${g}-${i}`,label:`Synthetic choice ${i}`,mrn:`000${g}.${i}`,price:'1.00',description:'Synthetic modifier description '.repeat(20),notes:'Synthetic option '.repeat(22)}))}));
+ const backend=server(initial);await backend.attach(page);await open(page,'Large 0');
+ const input=page.locator('textarea[aria-label="Description"]').first();await input.tap();
+ await page.evaluate(()=>{
+  window.inputFrames=[];
+  document.addEventListener('input',()=>{const start=performance.now();requestAnimationFrame(()=>window.inputFrames.push(performance.now()-start));},true);
+ });
+ await input.press('ControlOrMeta+A');await input.pressSequentially('typing stays responsive',{delay:35});
+ await protectedDraft(page,'typing stays responsive');
+ const frames=await page.evaluate(()=>window.inputFrames);
+ const median=frames.sort((a,b)=>a-b)[Math.floor(frames.length/2)];
+ console.log(JSON.stringify({width,fixtureBytes:JSON.stringify(initial).length,inputFrames:frames.length,medianInputToFrameMs:median,p95InputToFrameMs:frames[Math.floor((frames.length-1)*.95)],maxInputToFrameMs:frames.at(-1)}));
+ expect(frames.length).toBeGreaterThan(15);expect(median).toBeLessThan(100);
+ await page.getByRole('button',{name:'Save SSMT workspace',exact:true}).tap();
+ await expect.poll(()=>backend.shared.menus[0].items[0].description).toBe('typing stays responsive');
+ expect(backend.shared.menus[101].items[24].mrn).toBe('000101.24');
+ const expected=structuredClone(initial.menus);expected[0].items[0].description='typing stays responsive';expect(backend.shared.menus).toEqual(expected);
+ expect(backend.shared.modifierGroups).toEqual(initial.modifierGroups);
+ await page.reload();await page.getByRole('button',{name:/open ssmt/i}).click();await page.getByRole('button',{name:'Menu Selector / New Menu',exact:true}).click();await page.locator('[data-menu-name="Large 0"]').click();await expect(page.locator('textarea[aria-label="Description"]').first()).toHaveValue('typing stays responsive');
+ }finally{await context.close();}
+});
+
+
+// Use the production modules with native browser IndexedDB, isolated from app data.
+test('native journal captures queued draft snapshots immediately and storage failure blocks saves',async({page})=>{
+ const {readFile}=await import('node:fs/promises');
+ const modules=['ssmtDraftJournal.js','ssmtQuietSession.js','ssmtQuietMerge.js'];
+ for(const name of modules)await page.route(`**/__ssmt-test/${name}`,async route=>route.fulfill({contentType:'text/javascript',body:await readFile(new URL(`../../src/features/ssmt/${name}`,import.meta.url),'utf8')}));
+ const backend=server();await backend.attach(page);await page.goto('/');
+ const result=await page.evaluate(async()=>{
+  const {openDraftJournal}=await import('/__ssmt-test/ssmtDraftJournal.js');
+  const {QuietSaveSession}=await import('/__ssmt-test/ssmtQuietSession.js');
+  const journal=await openDraftJournal({id:'native-regression',role:'Chef',isAdmin:false});
+  let requests=0;
+  const session=new QuietSaveSession({identity:{id:'native-regression'},journal,request:async()=>{requests++;throw Error('must not send');}});
+  await session.initialize({menus:[{id:'m',name:'initial',items:[]}],priceBook:[],modifierGroups:[]},'base');
+  const db=await new Promise((resolve,reject)=>{const r=indexedDB.open('ssmt-private-drafts-v1');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});
+  const read=()=>new Promise((resolve,reject)=>{const r=db.transaction('drafts').objectStore('drafts').get(journal.id);r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});
+  session.draft.menus[0].name='first queued draft';
+  session.resolvedDrafts.push({draft:'first history'});
+  const first=session.protect(),firstSnapshot=read();
+  session.draft.menus[0].name='second queued draft';
+  session.resolvedDrafts.push({draft:'second history'});
+  const second=session.protect();
+  await Promise.all([first,second]);
+  const earlier=await firstSnapshot,latest=await read();
+  const originalPut=IDBObjectStore.prototype.put;
+  let failed=false,tagged=false;
+  try{
+   IDBObjectStore.prototype.put=function(){throw new DOMException('synthetic quota failure','QuotaExceededError');};
+   try{await session.save();}catch(error){failed=true;tagged=error.draftProtectionFailed===true;}
+  }finally{IDBObjectStore.prototype.put=originalPut;db.close();await session.close();}
+  return {earlierName:earlier.draft.menus[0].name,earlierHistory:earlier.resolvedDrafts.length,latestName:latest.draft.menus[0].name,latestHistory:latest.resolvedDrafts.length,failed,tagged,requests};
+ });
+ expect(result).toEqual({earlierName:'first queued draft',earlierHistory:1,latestName:'second queued draft',latestHistory:2,failed:true,tagged:true,requests:0});
 });

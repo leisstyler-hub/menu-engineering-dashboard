@@ -2,8 +2,9 @@ import {diffWorkspace,mergeWorkspaceChanges,equalJson,compactChanges} from './ss
 export class QuietSaveSession {
  constructor({identity,journal,request,reload,newId=()=>crypto.randomUUID()}){Object.assign(this,{identity,journal,request,reload,newId});this.base=null;this.draft=null;this.pending=null;this.inFlight=false;this.closed=false;this.recoveryConflicts=[];this.resolvedDrafts=[];this.writeChain=Promise.resolve();}
  async protect(){
-  const record=structuredClone({base:this.base,draft:this.draft,pending:this.pending,revision:this.revision,recoveryConflicts:this.recoveryConflicts,resolvedDrafts:this.resolvedDrafts});
-  const write=this.writeChain.then(()=>this.journal.put(record));this.writeChain=write.catch(()=>{});try{await write;}catch(error){throw Object.assign(error,{draftProtectionFailed:true});}
+  const record={base:this.base,draft:this.draft,pending:this.pending,revision:this.revision,recoveryConflicts:this.recoveryConflicts,resolvedDrafts:this.resolvedDrafts};
+  // IndexedDB captures the snapshot synchronously and orders transactions itself.
+  const write=Promise.all([this.writeChain,this.journal.put(record)]);this.writeChain=write.catch(()=>{});try{await write;}catch(error){throw Object.assign(error,{draftProtectionFailed:true});}
  }
  async initializeOffline(){
   const rows=this.journal.recovered;

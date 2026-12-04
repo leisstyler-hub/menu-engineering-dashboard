@@ -1,3 +1,11 @@
+# SSMT typing and touch responsiveness - 2026-12-04
+
+Candidate `2026.12.04.003-ssmt-input-performance` reduces per-edit work without delaying draft protection. JSON comparison no longer sorts, rebuilds and serializes complete menu trees. IndexedDB captures each protected record synchronously and preserves transaction order, removing a redundant pre-write clone; network saves still wait for durable protection. Internal draft-protection bookkeeping uses a ref so it does not rerender the entire editor. Storage failures retain the existing focused warning and block saving.
+
+The candidate includes upstream through `47140dc`, preserving the newer Commissary, Fresh Five and Protect The Plate work. No schema, activation, source-authority, production operational record or recipe-profile change is included. Local tests cover exact values, native IndexedDB snapshot/order/failure behavior, large-workspace typing and tap workflows, save/reload and existing recovery cases. Input timing is an event-to-next-frame proxy on synthetic data, not physical-device touch latency. Final exact-commit checks and independent review evidence are recorded in `WORK_LOGS/SSMT_INPUT_LAG_REPAIR_2026_12_04.md` in the coordination workspace.
+
+Status: local candidate only; production deployment requires explicit authorization. The recovery-capable prior app, schema, receipts and device drafts must be retained during any pause or rollback.
+
 # District daily Fresh Five service ordering - 2026-12-04
 
 The protected production migration for `commissaryOrder|nessie|2026-12-07` is baseline-locked to `updatedAt` `2026-12-01T22:18:10.971Z` and changes only `freshFive` plus its record `updatedAt`. It enters California Chicken Pasta Salad MRN `217792` at 3 each Monday-Friday and Blackened Chicken Caesar Wrap MRN `9268.7` at 8 each Monday-Friday. The derived delivery totals remain Friday `3/8`, Monday `6/16`, Wednesday `6/16`, preserving the established Friday/Monday/Wednesday Production, Assembly and Pack Out paths. The migration is production-build-only, idempotent after exact readback and refuses to overwrite any later operator edit.

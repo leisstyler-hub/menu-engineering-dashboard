@@ -3,8 +3,21 @@ const roots=new Set(['menus','deletedMenuKeys','priceBook','priceBookEffectiveFr
 const forbidden=new Set(['__proto__','prototype','constructor']);
 const defaults={deletedMenuKeys:[],priceBook:[],priceBookEffectiveFrom:'',plannedPriceBook:null,priceBookArchives:[],modifierGroups:[],modifierClipboardSlots:[],seedMenuTypeCorrectionsApplied:false};
 const object=v=>v!==null&&typeof v==='object'&&!Array.isArray(v);
-export const equalJson=(a,b)=>JSON.stringify(canonical(a))===JSON.stringify(canonical(b));
-function canonical(v){return Array.isArray(v)?v.map(canonical):object(v)?Object.fromEntries(Object.keys(v).sort().map(k=>[k,canonical(v[k])])):v;}
+// Compare JSON values without rebuilding and serializing entire menus per keystroke.
+export function equalJson(a,b){
+ if(a===b)return true;
+ if(typeof a==='number'&&!Number.isFinite(a))a=null;
+ if(typeof b==='number'&&!Number.isFinite(b))b=null;
+ if(a===b)return true;
+ if(Array.isArray(a)||Array.isArray(b)){
+  if(!Array.isArray(a)||!Array.isArray(b)||a.length!==b.length)return false;
+  for(let i=0;i<a.length;i++)if(!equalJson(a[i]===undefined?null:a[i],b[i]===undefined?null:b[i]))return false;
+  return true;
+ }
+ if(!object(a)||!object(b))return false;
+ const ak=Object.keys(a).filter(k=>a[k]!==undefined),bk=Object.keys(b).filter(k=>b[k]!==undefined);
+ return ak.length===bk.length&&ak.every(k=>Object.hasOwn(b,k)&&equalJson(a[k],b[k]));
+}
 const value=v=>v===undefined?{exists:false}:{exists:true,value:structuredClone(v)};
 function keyed(rows){
  if(!Array.isArray(rows)||!rows.length)return false;

@@ -749,7 +749,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
   const mountedRef = useRef(true);
   const accountRevisionRef = useRef("");
   const quietSessionRef = useRef(null);
-  const [draftProtected,setDraftProtected]=useState(false);
+  const draftProtectedRef=useRef(false);
   const [showSaveConflict,setShowSaveConflict]=useState(false);
   const [loadError,setLoadError]=useState("");
   const retryStateRef=useRef({attempt:0,timer:null});
@@ -876,7 +876,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
         lastSharedSaveSignatureRef.current=workspaceSharedSignature(quiet.base);
         applyQuietWorkspace(result.workspace);
         setLastSavedAt(result.committedAt || quiet.base.updatedAt || "");
-        setDraftProtected(true);
+        draftProtectedRef.current=true;
         const pending=quiet.dirty;
         setWorkspaceSync({state:pending?"local":"synced",source:"supabase",message:pending?"Newer changes are protected and waiting to save.":"Your latest changes are saved."});
         retryStateRef.current.attempt=0;
@@ -894,12 +894,12 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
     } catch (error) {
       if (error.status === 409 && !quietSessionRef.current) conflictRef.current = true;
       if(quietSessionRef.current){
-        if(error.draftProtectionFailed)setDraftProtected(false);
+        if(error.draftProtectionFailed)draftProtectedRef.current=false;
         if(quietSessionRef.current.conflict)setShowSaveConflict(true);
         const transient=!error.status||[408,429,500,502,503,504].includes(error.status);
         const retry=retryStateRef.current;
         if(transient&&retry.attempt<5&&!sessionGuard?.blocked){clearTimeout(retry.timer);retry.timer=setTimeout(()=>{retry.attempt++;void periodicSaveRef.current?.();},Math.min(60000,2000*2**retry.attempt)+Math.random()*500);}
-        setWorkspaceSync({state:"fallback",source:"unsaved",message:error.draftProtectionFailed?"Automatic draft protection failed. Keep this tab open and download a private draft.":error.status===409?"Some changes need your choice. Both versions are protected.":`${error.message || "Save not yet confirmed."} ${draftProtected?"Your draft is protected on this device.":"Keep this tab open until draft protection is confirmed."}`});
+        setWorkspaceSync({state:"fallback",source:"unsaved",message:error.draftProtectionFailed?"Automatic draft protection failed. Keep this tab open and download a private draft.":error.status===409?"Some changes need your choice. Both versions are protected.":`${error.message || "Save not yet confirmed."} ${draftProtectedRef.current?"Your draft is protected on this device.":"Keep this tab open until draft protection is confirmed."}`});
         return false;
       }
       if(error.status===403&&accountMode)window.dispatchEvent(new CustomEvent("ssmt-session-recheck"));
@@ -971,7 +971,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
             pausedDraft=!shared.quietSave;
             sharedWorkspace=pausedDraft?await quiet.initializeOffline():await quiet.initialize(shared.workspace,shared.revision);
             if(cancelled){await quiet.close();return;}
-            setDraftProtected(true);
+            draftProtectedRef.current=true;
             if(quiet.conflict)setShowSaveConflict(true);
             }else await journal?.close();
           }
@@ -998,7 +998,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
             sharedWorkspace=await quiet.initializeOffline();
             if(cancelled){await quiet.close();return;}
             accountRevisionRef.current=quiet.revision;
-            setDraftProtected(true);
+            draftProtectedRef.current=true;
             setWorkspaceSync({state:"fallback",source:"unsaved",message:"Offline. Your draft is protected on this device and will sync after reconnecting."});
           }else setWorkspaceSync({
             state: "fallback",
@@ -1061,8 +1061,8 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
   useEffect(()=>{
     const quiet=quietSessionRef.current;
     if(!quiet||dataStatus!=="ready")return;
-    let active=true;setDraftProtected(false);
-    quiet.edit(buildWorkspaceSnapshot()).then(()=>{if(active)setDraftProtected(true);}).catch(()=>{if(active){setDraftProtected(false);setWorkspaceSync({state:"fallback",source:"unsaved",message:"Automatic draft protection failed. Keep this tab open and download a private draft."});}});
+    let active=true;draftProtectedRef.current=false;
+    quiet.edit(buildWorkspaceSnapshot()).then(()=>{if(active)draftProtectedRef.current=true;}).catch(()=>{if(active){draftProtectedRef.current=false;setWorkspaceSync({state:"fallback",source:"unsaved",message:"Automatic draft protection failed. Keep this tab open and download a private draft."});}});
     return()=>{active=false;};
   },[dataStatus,menus,ssmtData.priceBook,ssmtData.priceBookEffectiveFrom,ssmtData.plannedPriceBook,ssmtData.priceBookArchives,ssmtData.modifierGroups,modifierClipboardSlots,deletedMenuKeys]);
 

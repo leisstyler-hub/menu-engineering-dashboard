@@ -23,6 +23,7 @@ export async function openDraftJournal(identity,{indexedDB=globalThis.indexedDB,
  const id=crypto.randomUUID();await acquire(id);
  return {
   id,recovered,
+  // Start immediately: put() snapshots its input before returning; transactions commit in order.
   async put(record){await transaction('readwrite',s=>s.put({...record,id,identityKey,updatedAt:new Date().toISOString()}));},
   async removeRecovered(){for(const row of recovered){await transaction('readwrite',s=>s.delete(row.id));releases.get(row.id)?.();releases.delete(row.id);}recovered.length=0;},
   async close(){closed=true;for(const release of releases.values())release();db.close();},

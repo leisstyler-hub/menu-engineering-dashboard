@@ -49,7 +49,7 @@ test('reopening a known conflict preserves every older retained recovery draft',
 test('typing while acknowledgment is being protected cannot delete a concurrently added menu',async()=>{
  const j=journal(),base=fixture(),local=fixture();local.menus[0].name='Saved local';let release,protecting;
  const entered=new Promise(r=>protecting=r),originalPut=j.put.bind(j);
- j.put=async record=>{if(record.base?.menus.length===2&&!record.pending&&!release){await new Promise(r=>{release=r;protecting();});}await originalPut(record);};
+ j.put=async record=>{const snapshot=structuredClone(record);if(record.base?.menus.length===2&&!record.pending&&!release){await new Promise(r=>{release=r;protecting();});}await originalPut(snapshot);};
  const s=new QuietSaveSession({identity,journal:j,request:async p=>receipt(p,{...structuredClone(local),menus:[...local.menus,{id:'other',name:'Another user',items:[]}]})});
  await s.initialize(base,'base');await s.edit(local);const saving=s.save();await entered;const later=structuredClone(local);later.menus[0].items[0].description='Typed during acknowledgment';const editing=s.edit(later);release();await editing;await saving;
  assert.equal(s.draft.menus.length,2);assert.equal(s.draft.menus[0].items[0].description,'Typed during acknowledgment');
