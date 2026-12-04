@@ -1,3 +1,15 @@
+# Protect The Plate internal draft - 2026-12-03
+
+Candidate `2026.12.03.002-protect-plate-draft` adds a visible `Draft Apps` home tile protected by the existing SSMT account session. The server admits only verified SSMT members whose registered display identity begins with Alex, Natasha, Tyler or Chandon. The directory exposes `Protect The Plate` only after that check. The app itself is not registered in normal navigation, tool discovery, operator search or a public URL route.
+
+`PROTECT_THE_PLATE_ENABLED` remains exactly `false` in `config/protectThePlate.js`. While disabled, Protect The Plate server endpoints return `404` to unsigned and ordinary operator identities. Named Draft Apps reviewers are the deliberate internal-testing exception. The API independently verifies the HttpOnly SSMT session for challenge reads, upload writes, document removal and submission; frontend visibility is never treated as authorization.
+
+The isolated feature module implements the complete Chicken Sandwich Incident preview: fictional/clearly labeled arcade leaderboard, challenge timer and evidence guidance, four required and three suggested independent QA slots, drag/drop and browse, file validation, secure upload/replace/remove state, required progress, duplicate-safe submission and a pending grading result. The grading service remains modular and deliberately awards no mock score. The configurable formula suppresses speed points below the accuracy threshold.
+
+The internal preview persists submission/document metadata through the existing private Supabase `app_records` backbone and creates the private `protect-the-plate-qa` bucket through the service-role boundary on first upload. `supabase/protect-the-plate-schema.sql` remains an unapplied future dedicated-schema candidate; current preview operation does not depend on it. Shared Culinary Tags profiles and existing Recipe Library identities are unchanged; shared-profile persistence is not applicable.
+
+Verification completed locally: seven focused model/security checks, production build, one end-to-end Protect The Plate browser flow, and seven affected landing-page desktop/mobile checks. No Supabase migration occurred; publication evidence follows after the authorized release.
+
 # Nessie Fresh Five through Cricket - 2026-12-03
 
 Candidate `2026.12.03.001-nessie-fresh-five` adds the existing Cricket-region Fresh Five station to Nessie beginning with service week `2026-12-07`. Nessie uses the exact same six-week program, anchor and current Supabase-backed Fresh Five item identities/costs as Cricket, Roxanne Coffee and Brazil Coffee. Sandwiches project to Cricket Deli; salads project to Cricket Salad Bar. Prep Board and Packout retain those Deli/Salad Bar station labels, and the S4 transfer departs from Cricket profit center `22472`.

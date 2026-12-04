@@ -1,5 +1,7 @@
 ## 2026-12-03
 
+- [Dec 3, 1:51 PM] Add password-protected Draft Apps and a disabled Protect The Plate QA challenge preview.
+
 - [Dec 3, 1:00 PM] Add Fresh Five ordering to Nessie and route its sandwiches and salads to Cricket Deli and Salad Bar.
 
 ## 2026-12-02

@@ -1,1 +1,1 @@
-export const APP_VERSION_STAMP = "2026.12.03.001-nessie-fresh-five";
+export const APP_VERSION_STAMP = "2026.12.03.002-protect-plate-draft";

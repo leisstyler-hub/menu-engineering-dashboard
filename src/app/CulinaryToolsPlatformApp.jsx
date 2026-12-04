@@ -43,6 +43,8 @@ const SsmtTool = lazyWithStaleBundleReload(() => import("../features/ssmt/SsmtTo
 const TransferTool = lazyWithStaleBundleReload(() => import("../features/transfer-tool/TransferTool.jsx"));
 const CafeTastingForm = lazyWithStaleBundleReload(() => import("../features/cafe-tasting/CafeTastingForm.jsx"));
 const CommissaryOrderingTool = lazyWithStaleBundleReload(() => import("../features/commissary-ordering/CommissaryOrderingTool.jsx"));
+const DraftApps = lazyWithStaleBundleReload(() => import("../features/draft-apps/DraftApps.jsx"));
+const ProtectThePlate = lazyWithStaleBundleReload(() => import("../features/protect-the-plate/ProtectThePlate.jsx"));
 
 export default function CulinaryToolsPlatformApp() {
   const [activeTool, setActiveTool] = useState(() => {
@@ -171,6 +173,22 @@ function PlatformContent({ activeTool, setActiveTool, openSmartsheetHealth }) {
     );
   }
 
+  if (activeTool === "draftApps") {
+    return (
+      <Suspense fallback={<ToolLoading title="Opening Draft Apps" />}>
+        <DraftApps onBackToPlatform={() => setActiveTool("home")} onOpenProtectThePlate={() => setActiveTool("protectThePlate")} />
+      </Suspense>
+    );
+  }
+
+  if (activeTool === "protectThePlate") {
+    return (
+      <Suspense fallback={<ToolLoading title="Opening Protect The Plate" />}>
+        <ProtectThePlate onBackToDraftApps={() => setActiveTool("draftApps")} />
+      </Suspense>
+    );
+  }
+
   if (activeTool === "ladleCompliance") {
     return (
       <>
@@ -226,6 +244,8 @@ function PlatformContent({ activeTool, setActiveTool, openSmartsheetHealth }) {
       onOpenMenuCrossUtilization={() => setActiveTool("menuCrossUtilization")}
       onOpenTransferTool={() => setActiveTool("transferTool")}
       onOpenCommissaryOrdering={() => setActiveTool("commissaryOrdering")}
+      onOpenDraftApps={() => setActiveTool("draftApps")}
+      onOpenProtectThePlate={() => setActiveTool("protectThePlate")}
       onOpenSmartsheetHealth={openSmartsheetHealth}
     />
   );

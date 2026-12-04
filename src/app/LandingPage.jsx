@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { ArrowRight, ArrowRightLeft, BarChart3, BookOpen, CalendarRange, ChevronDown, Camera, ClipboardCheck, Database, FileSpreadsheet, FolderKanban, Home, ListChecks, PackageCheck, PieChart, Settings, Shuffle, Smartphone, Sparkles, Utensils, Wrench } from "lucide-react";
+import { ArrowRight, ArrowRightLeft, BarChart3, BookOpen, CalendarRange, ChevronDown, Camera, ClipboardCheck, Database, FileSpreadsheet, FolderKanban, Home, ListChecks, LockKeyhole, PackageCheck, PieChart, Settings, Shuffle, Smartphone, Sparkles, Utensils, Wrench } from "lucide-react";
 
 import CHANGELOG_TEXT from "../../CHANGELOG.md?raw";
 import DASHBOARD_SUMMARY from "../data/dashboardSummary.json";
@@ -10,6 +10,7 @@ import MenuReadiness, { useMenuReadiness } from './MenuReadiness.jsx';
 import PromotionCalendar from "../features/ssmt/PromotionCalendar.jsx";
 import { loadSsmtPublicCalendar } from "../features/ssmt/ssmtWorkspaceStorage.js";
 import { money } from "../shared/formatting.js";
+import { PROTECT_THE_PLATE_ENABLED } from "../../config/protectThePlate.js";
 
 const CHANGELOG_SUMMARY_MAX_LENGTH = 146;
 const CHANGELOG_AUDIT_MARKERS = [
@@ -216,7 +217,7 @@ function downloadTrustLayerGapList(rows) {
   URL.revokeObjectURL(url);
 }
 
-export default function LandingPage({ onOpenMenuEngineering, onOpenNeighborhoodRotations, onOpenRecipeDatabase, onOpenMenuProjects, onOpenMenuAuditTool, onOpenSsmtTool, onOpenLeanTool, onOpenMenuCrossUtilization, onOpenTransferTool, onOpenCommissaryOrdering, onOpenCafeTasting, onOpenSmartsheetHealth }) {
+export default function LandingPage({ onOpenMenuEngineering, onOpenNeighborhoodRotations, onOpenRecipeDatabase, onOpenMenuProjects, onOpenMenuAuditTool, onOpenSsmtTool, onOpenLeanTool, onOpenMenuCrossUtilization, onOpenTransferTool, onOpenCommissaryOrdering, onOpenCafeTasting, onOpenDraftApps, onOpenProtectThePlate, onOpenSmartsheetHealth }) {
   const [promotionMenus, setPromotionMenus] = useState([]);
 
   useEffect(() => {
@@ -387,6 +388,26 @@ export default function LandingPage({ onOpenMenuEngineering, onOpenNeighborhoodR
       icon: PackageCheck,
       tone: "emerald",
       meta: "Commissary pars"
+    },
+    draftApps: {
+      title: "Draft Apps",
+      eyebrow: "Restricted",
+      description: "Open password-protected internal previews and unreleased tools.",
+      action: "Open Draft Apps",
+      onOpen: onOpenDraftApps,
+      icon: LockKeyhole,
+      tone: "violet",
+      meta: "Named reviewers only"
+    },
+    protectThePlate: {
+      title: "Protect The Plate",
+      eyebrow: "Food Safety",
+      description: "Investigate food safety claims using the right QA documentation.",
+      action: "Open Challenge",
+      onOpen: onOpenProtectThePlate,
+      icon: LockKeyhole,
+      tone: "sky",
+      meta: "QA training challenge"
     }
   };
   const toolSections = [
@@ -408,6 +429,8 @@ export default function LandingPage({ onOpenMenuEngineering, onOpenNeighborhoodR
         toolMap.ssmt,
         toolMap.leanTool,
         toolMap.cafeTasting,
+        toolMap.draftApps,
+        ...(PROTECT_THE_PLATE_ENABLED ? [toolMap.protectThePlate] : []),
       ],
     },
   ];
