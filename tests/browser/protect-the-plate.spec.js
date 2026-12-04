@@ -42,17 +42,20 @@ test("Draft Apps requires SSMT sign-in and opens the complete Protect The Plate 
   await expect(page.getByRole("heading", { name: "The Chicken Sandwich Incident" })).toBeVisible();
   await expect(page.locator(".ptp-upload-tile.required")).toHaveCount(4);
   await expect(page.locator(".ptp-upload-tile.suggested")).toHaveCount(3);
+  await expect(page.getByText("Receiving Temperature Log", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Preparation / Handling Log", { exact: true })).toHaveCount(0);
   await expect(page.getByRole("button", { name: "SUBMIT CHALLENGE" })).toBeDisabled();
 
   const required = CHICKEN_SANDWICH_CHALLENGE.requiredDocuments;
-  for (const [index, document] of required.entries()) {
-    const tile = page.locator(".ptp-upload-tile").filter({ hasText: document.name });
+  for (const [index] of required.entries()) {
+    const tile = page.locator(".ptp-upload-tile.required").nth(index);
     await tile.locator('input[type="file"]').setInputFiles({ name: `qa-${index + 1}.pdf`, mimeType: "application/pdf", buffer: Buffer.from(`qa-${index + 1}`) });
     await expect(tile.getByText("Upload complete", { exact: false })).toBeVisible();
   }
   await expect(page.locator(".ptp-progress-copy")).toContainText("4 / 4 COMPLETE");
   await page.getByRole("button", { name: "SUBMIT CHALLENGE" }).click();
   await expect(page.getByRole("heading", { name: "Documentation secured" })).toBeVisible();
-  await expect(page.getByText("No mock score has been awarded.", { exact: false })).toBeVisible();
+  await expect(page.getByText("Their decision will return through the Culinary Platform.", { exact: false })).toBeVisible();
+  await expect(page.locator(".ptp-score-placeholders")).toHaveCount(0);
 });
 

@@ -1,3 +1,13 @@
+# Protect The Plate evidence challenge refinement - 2026-12-03
+
+Candidate `2026.12.03.003-protect-plate-evidence` removes every operator-facing required/suggested document name, purpose and missing-document name from the challenge. The four pastel-red and three pastel-green dotted upload slots remain independently mapped to their original backend document types, but color and slot count are now the only visual hints before upload. Uploaded filenames, secure replace/remove controls, validation and the four-slot submission requirement are unchanged.
+
+Leaderboard metric labels and values are larger on desktop and mobile. The current first-place row receives a gold 8-bit star treatment that follows the selected sort metric. The former bottom accuracy/speed/bonus/overall placeholders are removed; the bottom state now describes the future QA Champion review-and-return workflow without fabricating judging scores.
+
+`PROTECT_THE_PLATE_ENABLED` remains `false`. Draft Apps access, SSMT authentication, named-reviewer authorization, private upload storage, duplicate-safe submission and the modular grading integration boundary are unchanged. No Supabase item/profile row or Culinary Tags classification changed; shared-profile persistence is not applicable.
+
+Verification: seven focused Protect The Plate security/model checks passed, the production build passed, and the complete protected browser flow passed with assertions that document labels and bottom score placeholders are absent.
+
 # Protect The Plate internal draft - 2026-12-03
 
 Candidate `2026.12.03.002-protect-plate-draft` adds a visible `Draft Apps` home tile protected by the existing SSMT account session. The server admits only verified SSMT members whose registered display identity begins with Alex, Natasha, Tyler or Chandon. The directory exposes `Protect The Plate` only after that check. The app itself is not registered in normal navigation, tool discovery, operator search or a public URL route.
