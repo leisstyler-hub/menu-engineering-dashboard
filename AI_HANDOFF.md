@@ -1,3 +1,13 @@
+# Protect The Plate numbered evidence slots and hidden timer - 2026-12-03
+
+Candidate `2026.12.03.004-protect-plate-numbered-logs` gives the pastel-red upload tiles neutral visible labels `Required Log #1` through `Required Log #4` and the pastel-green tiles `Supplementary Log #1` through `Supplementary Log #3`. The labels do not disclose the expected document type or purpose. Backend document-type mapping, secure upload state and submission completeness rules remain unchanged.
+
+The elapsed timer continues to start, update and persist for future speed scoring, but its visual element is explicitly hidden and excluded from assistive output so it cannot create operator pressure. Browser coverage asserts both invisibility and retained elapsed-seconds state.
+
+Email capability audit: current production code supports Supabase Auth email for SSMT account setup/reset only. Bug reports, Menu Projects and SSMT operational notices open user-reviewed `mailto:` drafts; Commissary explicitly has no automated sender. The repository records Resend as a previously discussed no-subscription option, but no transactional provider credential or sender is connected. Protect The Plate submission currently stores the evidence package and review state without sending email. A future QA Champion notification needs a server-side transactional provider, verified sender/domain, recipient routing and delivery/audit handling; no fake send-success state is authorized.
+
+`PROTECT_THE_PLATE_ENABLED` remains `false`. No Supabase item/profile row or Culinary Tags classification changed; shared-profile persistence is not applicable. Seven focused security/model checks, production build and the complete protected browser flow pass.
+
 # Protect The Plate evidence challenge refinement - 2026-12-03
 
 Candidate `2026.12.03.003-protect-plate-evidence` removes every operator-facing required/suggested document name, purpose and missing-document name from the challenge. The four pastel-red and three pastel-green dotted upload slots remain independently mapped to their original backend document types, but color and slot count are now the only visual hints before upload. Uploaded filenames, secure replace/remove controls, validation and the four-slot submission requirement are unchanged.

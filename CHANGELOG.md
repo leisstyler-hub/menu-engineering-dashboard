@@ -1,5 +1,7 @@
 ## 2026-12-03
 
+- [Dec 3, 6:45 PM] Protect The Plate now numbers required and supplementary logs while keeping its speed timer invisible to operators.
+
 - [Dec 3, 6:36 PM] Protect The Plate now hides evidence labels, enlarges arcade scores, stars first place and routes submissions to QA Champion review.
 
 - [Dec 3, 1:51 PM] Add password-protected Draft Apps and a disabled Protect The Plate QA challenge preview.

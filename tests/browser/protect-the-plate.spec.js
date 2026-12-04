@@ -44,6 +44,12 @@ test("Draft Apps requires SSMT sign-in and opens the complete Protect The Plate 
   await expect(page.locator(".ptp-upload-tile.suggested")).toHaveCount(3);
   await expect(page.getByText("Receiving Temperature Log", { exact: true })).toHaveCount(0);
   await expect(page.getByText("Preparation / Handling Log", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Required Log #1", { exact: true })).toBeVisible();
+  await expect(page.getByText("Required Log #4", { exact: true })).toBeVisible();
+  await expect(page.getByText("Supplementary Log #1", { exact: true })).toBeVisible();
+  await expect(page.getByText("Supplementary Log #3", { exact: true })).toBeVisible();
+  await expect(page.locator(".ptp-timer")).toBeHidden();
+  await expect(page.locator(".ptp-timer")).toHaveAttribute("data-elapsed-seconds", /\d+/);
   await expect(page.getByRole("button", { name: "SUBMIT CHALLENGE" })).toBeDisabled();
 
   const required = CHICKEN_SANDWICH_CHALLENGE.requiredDocuments;
