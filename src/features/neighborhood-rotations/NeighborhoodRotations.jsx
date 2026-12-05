@@ -3928,6 +3928,7 @@ function RotationPlannerCard({ cafe, district, menuOptions, rotation, presentati
     <div className="rounded-lg bg-white border border-slate-200 p-6 shadow-sm">
       <PlannerControlsPanel
         cafe={cafe}
+        district={district}
         copiedRotation={copiedRotation}
         onCopy={copyCurrentRotation}
         onLoad={loadCopiedRotation}
@@ -4985,11 +4986,13 @@ function StationCostOverview({ rows }) {
 }
 
 
-function PlannerControlsPanel({ cafe, copiedRotation, onCopy, onLoad, preview, setPreview, applyPreview, week, previousWeek, previousRotation, printRows, rotation, requirements, submitIssues = [], canSubmit, isSubmitting = false, onSaveDraft, onSubmit }) {
+function PlannerControlsPanel({ cafe, district, copiedRotation, onCopy, onLoad, preview, setPreview, applyPreview, week, previousWeek, previousRotation, printRows, rotation, requirements, submitIssues = [], canSubmit, isSubmitting = false, onSaveDraft, onSubmit }) {
   const [isExpanded, setIsExpanded] = useState(false);
   const [showPrintPreview, setShowPrintPreview] = useState(false);
   const [showMenuPacket, setShowMenuPacket] = useState(false);
   const menuPacket = cafe === "Doppler" ? buildDopplerMenuPacket({ rotation, previousRotation, week, previousWeek }) : null;
+  const dawsonMenuConnected = district === "North" && cafe === "Dawson" && parseWeekStart(week) === "2026-12-07";
+  const menuGenerationAvailable = Boolean(menuPacket) || dawsonMenuConnected;
   const copiedSummary = copiedRotation?.menu
     ? `${copiedRotation.menu}${copiedRotation.station ? ` • ${copiedRotation.station}` : ""}`
     : "No copy loaded";
@@ -5014,12 +5017,33 @@ function PlannerControlsPanel({ cafe, copiedRotation, onCopy, onLoad, preview, s
   }, [isSubmitting]);
 
   const generateMenu = async () => {
-    if (!menuPacket) return;
+    if (!menuGenerationAvailable) return;
     try {
-      await downloadDopplerTemplatePowerPoint(menuPacket);
-      setShowMenuPacket(true);
+      if (dawsonMenuConnected) {
+        const response = await fetch("/api/neighborhood-rotations/dawson-menu", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ district, cafe, weekStart: "2026-12-07" }),
+        });
+        if (!response.ok) {
+          const payload = await response.json().catch(() => ({}));
+          throw new Error(payload.message || "Dawson PowerPoint generation failed.");
+        }
+        const blob = await response.blob();
+        const url = URL.createObjectURL(blob);
+        const anchor = document.createElement("a");
+        anchor.href = url;
+        anchor.download = "Dawson-menu-December-7-11-2026.pptx";
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      } else {
+        await downloadDopplerTemplatePowerPoint(menuPacket);
+        setShowMenuPacket(true);
+      }
     } catch (error) {
-      window.alert(error?.message || "Doppler PowerPoint generation failed.");
+      window.alert(error?.message || "PowerPoint generation failed.");
     }
   };
 
@@ -5043,7 +5067,7 @@ function PlannerControlsPanel({ cafe, copiedRotation, onCopy, onLoad, preview, s
           <RemoteButton icon={Clipboard} label="Copy" onClick={onCopy} showLabel={isExpanded} />
           <RemoteButton icon={ChevronDown} label="Load" onClick={onLoad} disabled={!copiedRotation} showLabel={isExpanded} />
           <RemoteUploadButton onChange={handleUpload} showLabel={isExpanded} />
-          <RemoteButton icon={FileText} label="Generate Menu" onClick={generateMenu} blocked={cafe !== "Doppler"} title={cafe === "Doppler" ? "Download a Doppler PowerPoint from the live template." : "Menu generation is being built first for Doppler."} tone="light" showLabel={isExpanded} />
+          <RemoteButton icon={FileText} label="Generate Menu" onClick={generateMenu} blocked={!menuGenerationAvailable} title={dawsonMenuConnected ? "Download Dawson’s executive Warehouse menu packet." : cafe === "Doppler" ? "Download a Doppler PowerPoint from the live template." : "No menu template is connected to this cafe and week."} tone="light" showLabel={isExpanded} />
           <RemoteButton icon={Printer} label={showPrintPreview ? "Hide View" : "View/Print"} onClick={() => setShowPrintPreview((value) => !value)} tone="light" showLabel={isExpanded} />
           <RemoteButton icon={Save} label="Save Draft" onClick={onSaveDraft} tone="light" showLabel={isExpanded} />
           <RemoteButton icon={Send} label={isSubmitting ? "Submitting..." : "Submit"} onClick={onSubmit} disabled={isSubmitting} blocked={!canSubmit} title={isSubmitting ? "Submitting to live database. Keep this tab open until this finishes." : submitHelp} tone="go" showLabel={isExpanded} />

@@ -273,6 +273,41 @@ test("Planner Remote Control keeps expanded labels inside every button", async (
   await expectExpandedRemoteLabelsContained(page, { width: 360, height: 800 });
 });
 
+test("Dawson Dec 7 uses its single connected Warehouse menu generator", async ({ page }) => {
+  const pageErrors = collectUnexpectedPageErrors(page);
+  let generatorRequest = null;
+  await stubEmptyRotationBackbone(page);
+  await page.route("**/api/neighborhood-rotations/dawson-menu", async (route) => {
+    generatorRequest = route.request().postDataJSON();
+    await route.fulfill({
+      status: 200,
+      headers: {
+        "Content-Type": "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+        "Content-Disposition": 'attachment; filename="Dawson-menu-December-7-11-2026.pptx"',
+      },
+      body: "menu-packet",
+    });
+  });
+
+  await openTool(page, /open rotations/i, /^Neighborhood Rotations$/);
+  const weekSelect = page.locator("select").first();
+  const connectedWeek = await weekSelect.locator("option").evaluateAll((options) => options.find((option) => option.textContent.includes("Dec 7, 2026"))?.value || "");
+  expect(connectedWeek).not.toBe("");
+  await weekSelect.selectOption(connectedWeek);
+  await page.getByRole("button", { name: exactName("North") }).click();
+  await page.getByRole("button", { name: exactName("Dawson") }).click();
+
+  const generate = page.getByLabel("Planner Remote Control").getByRole("button", { name: "Generate Menu", exact: true });
+  await expect(generate).toHaveAttribute("aria-disabled", "false");
+  const download = page.waitForEvent("download");
+  await generate.click();
+  await expect.poll(() => generatorRequest).toEqual({ district: "North", cafe: "Dawson", weekStart: "2026-12-07" });
+  expect((await download).suggestedFilename()).toBe("Dawson-menu-December-7-11-2026.pptx");
+
+  await expectNoAppProtection(page);
+  expectNoUnexpectedPageErrors(pageErrors);
+});
+
 test("North Commissary cafe label stays inside its selector button", async ({ page }) => {
   await stubEmptyRotationBackbone(page);
   for (const width of [240, 1024]) {

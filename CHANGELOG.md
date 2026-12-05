@@ -1,3 +1,7 @@
+## 2026-12-05
+
+- [Dec 5, 6:37 AM] Connect Dawson’s Dec. 7 Neighborhood Rotation to its Warehouse menu template with exact-MRN SEA pricing.
+
 ## 2026-12-04
 
 - [Dec 4, 5:41 PM] Complete Commissary recipe components, standardize board units, remove a la carte Basmati Rice and add TEST WEEK.

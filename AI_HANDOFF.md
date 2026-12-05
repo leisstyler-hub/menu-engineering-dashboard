@@ -1,3 +1,13 @@
+# Dawson Warehouse menu template - 2026-12-05
+
+Candidate `2026.12.05.001-dawson-menu-template` connects the supplied six-slide Warehouse PowerPoint only to North District / Dawson Cafe / service week `2026-12-07`. The original binary and its source-file identity are held in server-only Neighborhood Rotation metadata; no public asset, general tool registry entry or reusable client-side template reference is created. Every other cafe and week retains its existing Generate Menu behavior.
+
+The existing expandable action calls a same-origin POST only when the operator clicks Generate Menu. The server then reads Dawson's submitted rotation and the protected SSMT workspace, replaces the original template's menu text with the 19 submitted Grill, Carvery, Fresh Five, Salad and Global selections, and returns a six-slide executive packet. Item descriptions use the saved rotation description unless it is a known placeholder, in which case one unique exact-name SSMT description may fill the text. Pricing is stricter: a price appears only when the rotation has an exact MRN, that MRN resolves to one unambiguous SSMT menu price selector, and the selected price row has a positive SEA value. Rotation-saved prices, names and fuzzy matches never create a menu price. The three submitted Carvery selections without verified MRNs therefore remain unpriced.
+
+The integration preserves the Dec. 3-4 performance work: it adds no startup request, no recurring query, no shared-record subscription and no new client bundle dependency. The protected rotation and full SSMT reads happen concurrently only on the one connected button click. The template is not exposed through `public/` or a download endpoint.
+
+Verification includes focused exact-MRN/template and endpoint-visibility tests, a clean production build, visual rendering of all six slides and both required Neighborhood Rotation browser suites: 52 passed with only two intentionally skipped historical cases. Publication and production packet/readback evidence remain to be completed.
+
 # Commissary recipe completeness, measurement standardization and TEST WEEK - 2026-12-04
 
 Candidate `2026.12.04.005-commissary-recipe-test-week` keeps the Dec. 3 performance/autosave release intact. Deli, Fresh Five and composed-salad recipe expansion comes from a generated build-time catalog sourced from `Ingredient_Costing_9.19.26.xlsx`; it adds zero recurring Recipe Library or Supabase reads, does not enlarge the initial shared-record query and does not alter the 800 ms patch autosave, compact acknowledgement, optimistic state or 15-second revision-only Prep Board poll.
