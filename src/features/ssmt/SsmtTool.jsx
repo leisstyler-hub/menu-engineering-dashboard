@@ -1,7 +1,7 @@
 import { categoryPriceOptions, categoryPriceLabel } from "./ssmtPriceCategories.js";
 import { GUIDE_COLUMNS, isWorkbookPrice, isStarredPrice, guideColumnLabel } from "./ssmtPriceGuide.js";
 import { FREE_MODIFIER_PRICE_ID, selectModifierType, resizeModifierGroup } from "./ssmtModifierDefaults.js";
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
   CalendarDays,
@@ -9,19 +9,19 @@ import {
   Copy,
   Download,
   DollarSign,
-  Flag,
-  GripVertical,
+  Flag as FlagIcon,
+  GripVertical as GripVerticalIcon,
   ListChecks,
-  Lock,
+  Lock as LockIcon,
   Mail,
   Pencil,
   Plus,
   Save,
   Search,
   ShieldCheck,
-  Tags,
-  Trash2,
-  Unlock,
+  Tags as TagsIcon,
+  Trash2 as Trash2Icon,
+  Unlock as UnlockIcon,
   X,
 } from "lucide-react";
 import CompassOneLogo from "../../shared/ui/CompassOneLogo.jsx";
@@ -47,13 +47,20 @@ import {OPENING_TYPE, stationRows, transitionMenu, patchOpeningItem} from "./ssm
 import {ssmtRequest} from "./ssmtClient.js";
 import {openDraftJournal} from "./ssmtDraftJournal.js";
 import {QuietSaveSession} from "./ssmtQuietSession.js";
-import {diffWorkspace,sameWorkspaceContent} from "./ssmtQuietMerge.js";
+import {diffWorkspace,sameWorkspaceContent,equalJson} from "./ssmtQuietMerge.js";
 import SsmtSaveConflict from "./SsmtSaveConflict.jsx";
 import { ssmtTicketForPhase } from "./ssmtTicketForms.js";
 
 export default function SsmtTool(props) {
   return <SsmtAccessGate onBack={props.onBackToPlatform}>{(member, onOpenUserAdmin,sessionGuard) => <SsmtEditor key={member?.id || "legacy"} {...props} accountMember={member} sessionGuard={sessionGuard} onBackToPlatform={()=>sessionGuard?sessionGuard.leave(props.onBackToPlatform):props.onBackToPlatform()} onOpenUserAdmin={onOpenUserAdmin} onOpenSmartsheetHealth={()=>sessionGuard?sessionGuard.leave(props.onOpenSmartsheetHealth):props.onOpenSmartsheetHealth()} />}</SsmtAccessGate>;
 }
+
+const GripVertical = React.memo(GripVerticalIcon);
+const Tags = React.memo(TagsIcon);
+const Lock = React.memo(LockIcon);
+const Unlock = React.memo(UnlockIcon);
+const Flag = React.memo(FlagIcon);
+const Trash2 = React.memo(Trash2Icon);
 
 const PASSCODE = "0411";
 const UNLOCKED_KEY = "culinaryToolsSsmtUnlocked";
@@ -261,6 +268,244 @@ const EMPTY_SSMT_DATA = {
 function normalizeLabel(value) {
   return String(value || "").toUpperCase();
 }
+
+const ItemAreaPrices = React.memo(function ItemAreaPrices({label,locked,prices,areaOrder,onCopy}) {
+  return (
+    <div aria-label={`Area prices for ${label}`} className={SSMT_AREA_PRICE_GRID_CLASS}>
+      {areaOrder.map((area) => (
+        <button
+          key={area}
+          type="button"
+          aria-label={`Copy ${area} price for ${label}`}
+          disabled={!locked || (prices?.[area] !== 0 && !prices?.[area])}
+          onClick={() => onCopy(priceDigitsOnly(prices?.[area]), `${area} price`)}
+          className="flex min-w-0 flex-col items-center rounded border border-slate-300 bg-white px-1 py-0.5 text-center disabled:cursor-not-allowed disabled:text-slate-700 disabled:opacity-100 enabled:cursor-copy enabled:border-emerald-400 enabled:bg-emerald-50 enabled:hover:bg-emerald-100"
+        >
+          <span className="font-black text-slate-500">{area}</span>
+          <span>{prices?.[area] === 0 ? 0 : prices?.[area] || "TBD"}</span>
+        </button>
+      ))}
+    </div>
+  );
+}, (before,after) => before.label===after.label && before.locked===after.locked && before.areaOrder===after.areaOrder && before.onCopy===after.onCopy && equalJson(before.prices,after.prices));
+
+// Skip unchanged rows while keeping every value and action in the comparison.
+const BuilderItemRow = React.memo(function BuilderItemRow({item,sectionToneName,sectionTone,selectedMenu,showItDietaryNames,needsReview,mrnMatches,submenuCount,membershipCount,modifierGroupIndex,flagged,itemPriceOptions,areaOrder,draggedRowIdRef,updateItem,moveRow,copyLockedField,assignItemPrice,setReusePanel,setSubmenuMembershipItemId,openModifierDialog,openFlagForItem,requestDelete,copyForCentric}) {
+  const builderCellClass = `border-b ${sectionTone.itemCellBorderClass} px-2 py-1`;
+  return (
+    <tr
+      key={item._renderKey || item.id}
+      data-testid={`ssmt-row-item-${item.id}`}
+      data-row-kind="item"
+      data-section-tone={sectionToneName}
+      draggable={!item._sharedTargetSubmenuId}
+      onDragStart={() => { if (!item._sharedTargetSubmenuId) draggedRowIdRef.current = item.id; }}
+      onDragOver={(event) => event.preventDefault()}
+      onDrop={() => moveRow(draggedRowIdRef.current, item.id)}
+      className={`align-top ${sectionTone.itemRowClass} ${item.lockedForCentric ? "outline outline-1 -outline-offset-1 outline-emerald-500" : ""}`}
+    >
+      <td className={`${builderCellClass} ${sectionTone.itemHandleClass}`}><GripVertical size={16} /></td>
+      <td className={`${builderCellClass} text-center`}>
+        {item.dietaryPreference ? (
+          <span
+            aria-label={`Dietary tag for ${item.label || item.name || "item"}: ${item.dietaryPreference}`}
+            title={item.dietaryPreference}
+            className={`inline-flex min-h-7 ${showItDietaryNames ? "px-2" : "w-7"} items-center justify-center rounded-full border-2 text-[10px] font-black ${item.dietaryPreference === "Vegan" ? "border-emerald-800 bg-emerald-600 text-white" : "border-lime-700 bg-lime-300 text-lime-950"}`}
+          >
+            {showItDietaryNames ? item.dietaryPreference : item.dietaryPreference === "Vegan" ? "VN" : "V"}
+          </span>
+        ) : null}
+      </td>
+      <td className={builderCellClass}>
+        <input
+          aria-label={`Fixy for ${item.label || item.name || "item"}`}
+          value={item.fohColumn || ""}
+          onChange={(event) => updateItem(item.id, { fohColumn: event.target.value })}
+          onClick={() => copyLockedField(item, item.fohColumn, "Fixy")}
+          readOnly={Boolean(item.lockedForCentric)}
+          className={`w-full rounded-md border border-slate-300 px-2 py-1 text-xs font-bold outline-none focus:border-emerald-500 ${item.lockedForCentric ? "cursor-copy bg-emerald-50 text-slate-950" : "bg-white"}`}
+        />
+        <CentricIdBadge menu={selectedMenu} type="Items" localId={item.id} />
+      </td>
+      <td className={builderCellClass}>
+        <input
+          aria-label="Item label"
+          value={item.label}
+          onChange={(event) => updateItem(item.id, { label: normalizeLabel(event.target.value) })}
+          onClick={() => copyLockedField(item, item.label, "Label")}
+          readOnly={Boolean(item.lockedForCentric)}
+          className={`w-full rounded-md border border-slate-300 px-2 py-1 text-xs font-black outline-none focus:border-emerald-500 ${item.lockedForCentric ? "cursor-copy bg-emerald-50 text-slate-950" : "bg-white"}`}
+        />
+      <ItemRotationDetails item={item} menu={selectedMenu} onChange={patch=>updateItem(item.id,patch)}/></td>
+      <td className={builderCellClass}>
+        <textarea
+          aria-label="Description"
+          value={item.description}
+          onChange={(event) => updateItem(item.id, { description: normalizeDescription(event.target.value) })}
+          onClick={() => copyLockedField(item, item.description, "Description")}
+          readOnly={Boolean(item.lockedForCentric)}
+          className={`h-14 w-full resize-y rounded-md border border-slate-300 px-2 py-1 text-xs font-semibold leading-4 outline-none focus:border-emerald-500 ${item.lockedForCentric ? "cursor-copy bg-emerald-50 text-slate-950" : "bg-white"}`}
+        />
+        {needsReview && <span className="text-xs font-bold text-amber-800">Needs review</span>}
+      </td>
+      <td className={builderCellClass}>
+        <input
+          aria-label={`MRN for ${item.label || item.name || "item"}`}
+          value={item.mrn || ""}
+          onChange={(event) => updateItem(item.id, { mrn: event.target.value })}
+          onClick={() => copyLockedField(item, item.mrn, "MRN")}
+          readOnly={Boolean(item.lockedForCentric)}
+          className={`w-full rounded-md border border-slate-300 px-2 py-1 font-mono text-xs font-bold outline-none focus:border-emerald-500 ${item.lockedForCentric ? "cursor-copy bg-emerald-50 text-slate-950" : "bg-white"}`}
+        />
+        {!item.lockedForCentric && mrnMatches.length > 0 && <div className="mt-1 max-h-14 space-y-1 overflow-y-auto text-xs text-sky-900">
+          <p className="font-bold">Existing item found</p>
+          {mrnMatches.map(match => <button key={`${match.menuId}-${match.item.id}`} type="button" className="block text-left underline" onClick={() => setReusePanel({mode:"items", item, replaceItemId:item.id, matchMrn:item.mrn, initialSourceId:match.menuId, initialItemId:match.item.id})}>Import {match.item.label || match.item.name} from {match.menuName}</button>)}
+        </div>}
+      </td>
+      <td className={`${builderCellClass} font-bold text-slate-700`}>
+        {selectedMenu.type === "Promotion" ? (
+          <input
+            aria-label={`Calories for ${item.label || item.name || "item"}`}
+            value={item.calories || ""}
+            onChange={(event) => updateItem(item.id, { calories: event.target.value })}
+            onClick={() => copyLockedField(item, item.calories, "Calories")}
+            readOnly={Boolean(item.lockedForCentric)}
+            placeholder="TBD"
+            className={`w-full rounded-md border border-slate-300 px-2 py-1 text-xs font-bold outline-none focus:border-emerald-500 ${item.lockedForCentric ? "cursor-copy bg-emerald-50 text-slate-950" : "bg-white"}`}
+          />
+        ) : (
+          "N/A"
+        )}
+      </td>
+      <td className={builderCellClass}>
+        <select
+          aria-label={`SEA price for ${item.label || item.name || "item"}`}
+          value={item.priceSelectorId || ""}
+          onChange={(event) => assignItemPrice(item.id, event.target.value)}
+          disabled={Boolean(item.lockedForCentric)}
+          className="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-black text-slate-900"
+        >
+          <option value="">Select SEA price (star = workbook or approved no-side)</option>
+          {categoryPriceOptions(itemPriceOptions, item.priceSelectorId).map((price) => (
+            <option key={price.id} value={price.id}>{categoryPriceLabel(price)}</option>
+          ))}
+        </select>
+        {item.workbookSeaPrice && item.priceReviewStatus === "Needs pricing structure match" && (
+          <p className="mt-1 text-[10px] font-bold leading-3 text-amber-700">Workbook value needs pricing structure match.</p>
+        )}
+      </td>
+      <td className={builderCellClass}>
+        <select
+          aria-label={`Category for ${item.label || item.name || "item"}`}
+          value={item.category || ""}
+          onChange={(event) => updateItem(item.id, { category: event.target.value })}
+          onClick={() => copyLockedField(item, item.category, "Category")}
+          disabled={Boolean(item.lockedForCentric)}
+          className="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-slate-900 disabled:cursor-not-allowed disabled:bg-emerald-50 disabled:text-slate-950"
+        >
+          <option value=""></option>
+          {["Food", "Beverage", "Retail"].map((category) => <option key={category} value={category}>{category}</option>)}
+          {item.category && !["Food", "Beverage", "Retail"].includes(item.category) && (
+            <option value={item.category}>{item.category} (Legacy value)</option>
+          )}
+        </select>
+      </td>
+      <td className={builderCellClass}>
+        <select
+          aria-label={`Secondary category for ${item.label || item.name || "item"}`}
+          value={item.secondaryCategory || item.reportingCategorySecondary || ""}
+          onChange={(event) => updateItem(item.id, { secondaryCategory: event.target.value, reportingCategorySecondary: event.target.value })}
+          onClick={() => copyLockedField(item, item.secondaryCategory || item.reportingCategorySecondary, "Secondary category")}
+          disabled={Boolean(item.lockedForCentric)}
+          className="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-slate-900 disabled:cursor-not-allowed disabled:bg-emerald-50 disabled:text-slate-950"
+        >
+          <option value=""></option>
+          {SECONDARY_CATEGORY_OPTIONS.map((option) => (
+            <option key={option} value={option}>{option}</option>
+          ))}
+          {(item.secondaryCategory || item.reportingCategorySecondary)
+            && !SECONDARY_CATEGORY_OPTIONS.includes(item.secondaryCategory || item.reportingCategorySecondary) && (
+              <option value={item.secondaryCategory || item.reportingCategorySecondary}>
+                {item.secondaryCategory || item.reportingCategorySecondary} (Legacy value)
+              </option>
+            )}
+        </select>
+      </td>
+      <td className={builderCellClass}>
+        <select
+          aria-label={`Vegan or vegetarian for ${item.label || item.name || "item"}`}
+          value={item.dietaryPreference || ""}
+          onChange={(event) => updateItem(item.id, { dietaryPreference: event.target.value })}
+          disabled={Boolean(item.lockedForCentric)}
+          className="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-slate-900 disabled:cursor-not-allowed disabled:bg-emerald-50 disabled:text-slate-950"
+        >
+          <option value=""></option>
+          <option value="Vegan">Vegan</option>
+          <option value="Vegetarian">Vegetarian</option>
+        </select>
+      </td>
+      <td className={builderCellClass}>
+        <input
+          aria-label={`Scan and Pay UPC for ${item.label || item.name || "item"}`}
+          value={item.scanPayUpc || ""}
+          onChange={(event) => updateItem(item.id, { scanPayUpc: event.target.value })}
+          onClick={() => copyLockedField(item, item.scanPayUpc, "Scan & Pay UPC")}
+          readOnly={Boolean(item.lockedForCentric)}
+          placeholder="UPC"
+          className={`w-full rounded-md border border-slate-300 px-2 py-1 font-mono text-xs font-bold outline-none focus:border-emerald-500 ${item.lockedForCentric ? "cursor-copy bg-emerald-50 text-slate-950" : "bg-white"}`}
+        />
+      </td>
+      <td className={builderCellClass}>
+        <input
+          aria-label={`Photo link for ${item.label || item.name || "item"}`}
+          value={item.photoLink || ""}
+          onChange={(event) => updateItem(item.id, { photoLink: event.target.value })}
+          placeholder="Link to source photo"
+          className="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-semibold outline-none focus:border-emerald-500"
+        />
+      </td>
+      <td className={builderCellClass}>
+        <ItemAreaPrices label={item.label || item.name || "item"} locked={Boolean(item.lockedForCentric)} prices={item.areaPrices} areaOrder={areaOrder} onCopy={copyForCentric}/>
+      </td>
+      <td className={builderCellClass}>
+        <div className="grid grid-cols-2 gap-1">
+          {submenuCount > 1 && (
+            <button
+              type="button"
+              aria-label={`Also in for ${item.label || item.name || "item"}`}
+              onClick={() => setSubmenuMembershipItemId(item.id)}
+              className="col-span-2 inline-flex items-center justify-center gap-1 rounded-md border border-indigo-300 bg-indigo-50 px-2 py-1.5 text-xs font-black text-indigo-900 hover:bg-indigo-100"
+            >
+              <ListChecks size={14} /> Also in ({membershipCount})
+            </button>
+          )}
+          {(() => {
+            const matchedGroups = matchedModifierGroupsForItemIndexed(item, modifierGroupIndex);
+            const modsCount = matchedGroups.length;
+            const modsReady = matchedGroups.every((group) => Boolean(group.lockedForCentric));
+            const lockBlocked = !item.lockedForCentric && !modsReady;
+            return (
+              <>
+                <button type="button" aria-label={`View modifiers Mods (${modsCount}), ${modsReady ? "all locked" : "not all locked"}`} onClick={() => openModifierDialog(item)} className={`inline-flex items-center justify-center gap-1 rounded-md border px-2 py-1.5 text-xs font-black text-white shadow-sm ${modsReady ? "border-green-800 bg-green-700 hover:bg-green-800" : "border-red-800 bg-red-600 hover:bg-red-700"}`}>
+                  <Tags size={14} /> Mods ({modsCount})
+                </button>
+                <button type="button" onClick={() => updateItem(item.id, { lockedForCentric: !item.lockedForCentric })} disabled={lockBlocked} title={lockBlocked ? "Lock all modifier groups for this item first" : undefined} className={`inline-flex items-center justify-center gap-1 rounded-md border px-2 py-1.5 text-xs font-black ${item.lockedForCentric ? "border-emerald-700 bg-emerald-700 text-white hover:bg-emerald-800" : "border-slate-300 bg-slate-50 text-slate-800 hover:bg-slate-100"} disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400`} aria-label={`${item.lockedForCentric ? "Unlock" : "Lock"} item ${item.label || item.name || "item"}${lockBlocked ? " (locked out until all modifier groups are locked)" : ""}`}>
+                  {item.lockedForCentric ? <Lock size={14} /> : <Unlock size={14} />} {item.lockedForCentric ? "Locked" : "Lock"}
+                </button>
+              </>
+            );
+          })()}
+          <button type="button" aria-label={flagged ? `Edit or clear flag for ${item.label || item.name || "item"}` : "Flag for change"} onClick={() => openFlagForItem(item)} className={`inline-flex items-center justify-center gap-1 rounded-md border px-2 py-1.5 text-xs font-black ${flagged ? "border-amber-600 bg-amber-500 text-white hover:bg-amber-600" : "border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100"}`}>
+            <Flag size={14} /> {flagged ? "Flagged" : "Flag"}
+          </button>
+          <button type="button" onClick={() => requestDelete({ type: "item", id: item.id, name: item.label || item.name || "item" })} disabled={Boolean(item.lockedForCentric)} className="inline-flex items-center justify-center gap-1 rounded-md border border-red-200 bg-red-50 px-2 py-1.5 text-xs font-black text-red-800 hover:bg-red-100 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400" aria-label={`Delete item ${item.label || item.name || "item"}`}>
+            <Trash2 size={14} /> Del
+          </button>
+        </div>
+      </td>
+    </tr>
+  );
+}, (before,after) => Object.keys(after).every(key => key==="item" || key==="mrnMatches" ? equalJson(before[key],after[key]) : before[key]===after[key]));
 
 function normalizeDescription(value) {
   return String(value || "").toLowerCase();
@@ -1119,6 +1364,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
 
   const savedSelectedMenu = menus.find((menu) => menu.id === selectedMenuId) || menus[0] || { id: "loading", name: "Loading SSMT", type: "Core", phase: "Culinary draft", items: [] };
   const selectedMenu = useMemo(() => resolveSsmtMenuPrices(savedSelectedMenu, ssmtData.priceBook), [savedSelectedMenu, ssmtData.priceBook]);
+  const builderMenu = useMemo(() => ({id:selectedMenu.id,type:selectedMenu.type,stations:selectedMenu.stations,centricLink:selectedMenu.centricLink}), [selectedMenu.id,selectedMenu.type,selectedMenu.stations,selectedMenu.centricLink]);
   const pricedModifierGroups = useMemo(() => resolveSsmtModifierPrices(ssmtData.modifierGroups, ssmtData.priceBook), [ssmtData.modifierGroups, ssmtData.priceBook]);
   useEffect(() => {
     if (dataStatus !== "ready" || accountMember?.role === "Experience" || !ssmtData.plannedPriceBook?.effectiveDate) return;
@@ -1137,11 +1383,12 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
   const deletePriceUsage = priceRowUsage(latestWorkspaceRef.current, deletePriceId);
   const priceMenuItemCounts = useMemo(() => {
     const counts = new Map();
+    if (activeView !== "pricing") return counts;
     for (const menu of menus) for (const item of menu.items || []) {
       if (item.priceSelectorId) counts.set(item.priceSelectorId, (counts.get(item.priceSelectorId) || 0) + 1);
     }
     return counts;
-  }, [menus]);
+  }, [menus,activeView]);
   const replacementPrice = ssmtData.priceBook.filter(row => row.id === replacementPriceId && row.id !== deletePriceId);
   const canDeletePrice = Boolean(priceToDelete) && (deletePriceUsage.total === 0 || replacementPrice.length === 1) && ssmtData.priceBook.filter(row => row.id === deletePriceId).length === 1;
   const confirmDeletePrice = () => {
@@ -1176,11 +1423,12 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
   const plannedPricingNotice = ssmtData.plannedPriceBook ? `New pricing launches ${ssmtData.plannedPriceBook.effectiveDate || "after a date is set"}${ssmtData.plannedPriceBook.effectiveDate ? ` � ${pricingCountdown(ssmtData.plannedPriceBook.effectiveDate)}` : ""}.` : "";
   const modifierGroupIndex = useMemo(() => buildModifierGroupIndex(pricedModifierGroups), [pricedModifierGroups]);
   const visibleMenus = useMemo(() => {
+    if (activeView !== "menus") return [];
     const query = search.trim().toLowerCase();
     const availableMenus = menus.filter((menu) => menuIsVisible(menu, showHiddenMenus));
     if (!query) return availableMenus;
     return availableMenus.filter((menu) => `${menu.name} ${menu.type}`.toLowerCase().includes(query));
-  }, [menus, search, showHiddenMenus]);
+  }, [menus, search, showHiddenMenus, activeView]);
   const menuGroups = useMemo(() => groupMenusByType(visibleMenus, false), [visibleMenus, showHiddenMenus]);
 
   const downstreamReadyCount = menus.filter((menu) => ["Core", "Global"].includes(menu.type) && menu.phase === "IT complete").length;
@@ -1245,7 +1493,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
     setActiveView("home");
   };
 
-  const updateItem = (itemId, patch) => {
+  const updateItem = useCallback((itemId, patch) => {
     setMenus((current) => current.map((menu) => {
       if (menu.id !== selectedMenu.id) return menu;
       return {
@@ -1253,7 +1501,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
         items: menu.items.map((item) => (item.id === itemId ? { ...patchOpeningItem(item,patch), ...(Object.hasOwn(patch, "description") && item.importSource && item.importSource.description === undefined ? {importSource:{...item.importSource, description:item.description || ""}} : {}), ...patch } : item)),
       };
     }));
-  };
+  }, [selectedMenu.id]);
 
   const toggleAdditionalSubmenu = (itemId, submenuId, checked) => {
     const item = selectedItemRows.find((candidate) => candidate.id === itemId);
@@ -1277,7 +1525,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
     }));
   };
 
-  const assignItemPrice = (itemId, priceId) => {
+  const assignItemPrice = useCallback((itemId, priceId) => {
     const priceRow = ssmtData.priceBook.find((row) => row.id === priceId);
     updateItem(itemId, {
       priceSelectorId: priceRow?.id || "",
@@ -1285,7 +1533,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
       areaPrices: priceRow?.areas || blankAreaPrices(ssmtData.areaOrder),
       priceReviewStatus: priceRow ? "Pricing structure match" : "Unpriced",
     });
-  };
+  }, [updateItem,ssmtData.priceBook,ssmtData.areaOrder]);
 
   const updateSelectedMenu = (patch) => {
     setMenus((current) => current.map((menu) => (menu.id === selectedMenu.id ? { ...menu, ...patch } : menu)));
@@ -1355,7 +1603,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
     });
   };
 
-  const copyForCentric = async (value, label) => {
+  const copyForCentric = useCallback(async (value, label) => {
     const text = String(value || "").trim();
     if (!text) return;
     try {
@@ -1364,12 +1612,12 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
     } catch {
       setCopiedFieldNotice(`${label} ready for Centric copy: ${text}`);
     }
-  };
+  }, []);
 
-  const copyLockedField = (item, value, label) => {
+  const copyLockedField = useCallback((item, value, label) => {
     if (!item.lockedForCentric) return;
     copyForCentric(value, label);
-  };
+  }, [copyForCentric]);
 
   const exportSelectedMenuForCentric = () => {
     if (selectedMenu.type === OPENING_TYPE && !activeStation) {setPhaseBlocker("Select one station before exporting SSMT.");return;}
@@ -1632,11 +1880,11 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
     }));
   };
 
-  const requestDelete = (request) => {
+  const requestDelete = useCallback((request) => {
     setDeleteRequest(request);
     setDeleteConfirmed(false);
     setDeleteConfirmText("");
-  };
+  }, []);
 
   const moveMenuToType = (menuId, type) => {
     if (!menuId || !type) return;
@@ -1650,7 +1898,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
     setMenus((current) => current.map((menu) => (menu.id === menuId ? { ...menu, hidden: true } : menu)));
   };
 
-  const moveRow = (sourceId, targetId) => {
+  const moveRow = useCallback((sourceId, targetId) => {
     if (!sourceId || !targetId || sourceId === targetId) return;
     setMenus((current) => current.map((menu) => {
       if (menu.id !== selectedMenu.id) return menu;
@@ -1663,7 +1911,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
       return { ...menu, items: nextItems };
     }));
     draggedRowIdRef.current = "";
-  };
+  }, [selectedMenu.id]);
 
   const deleteSelectedMenu = (menuId) => {
     setMenus((current) => {
@@ -1679,14 +1927,14 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
     setActiveView("menus");
   };
 
-  const openModifierDialog = (item) => {
+  const openModifierDialog = useCallback((item) => {
     setCopiedModifierNotice("");
     const matchedGroups = matchedModifierGroupsForItem(item, pricedModifierGroups);
     setModifierDialog({
       item,
       groups: matchedGroups.map((group) => normalizeModifierGroup(group, ssmtData.areaOrder, ssmtData.priceBook)),
     });
-  };
+  }, [pricedModifierGroups,ssmtData.areaOrder,ssmtData.priceBook]);
 
   const saveModifierGroupToClipboardSlot = (groupOrId, slotIndex = 0) => {
     const groupId = typeof groupOrId === "string" ? groupOrId : groupOrId?.id;
@@ -1826,6 +2074,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
 
   // Spreadsheet actions stay inside the current group and never edit locked groups.
   const builderGridKeyDown = event => {
+    if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(event.key)) return;
     const field=event.target;
     if(!field.matches('input, textarea') || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
     const row=field.closest('tr'), cell=field.closest('td');
@@ -1992,14 +2241,14 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
   };
 
   // Return the saved flag for an item on the current menu, if any.
-  const existingFlagForItem = (item) =>
+  const existingFlagForItem = useCallback((item) =>
     (Array.isArray(selectedMenu?.flags) ? selectedMenu.flags : []).find(
       (flag) => flag.itemId && item?.id && flag.itemId === item.id,
-    ) || null;
+    ) || null, [selectedMenu.flags]);
 
   // Clicking Flag on an already-flagged item asks whether to edit or clear it;
   // clicking Flag on an unflagged item opens a fresh flag dialog as before.
-  const openFlagForItem = (item) => {
+  const openFlagForItem = useCallback((item) => {
     const existing = existingFlagForItem(item);
     if (existing) {
       setFlagActionDialog({ item, flag: existing });
@@ -2008,7 +2257,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
     setFlagReason("Description correction");
     setFlagNote("");
     setFlagDialog({ item });
-  };
+  }, [existingFlagForItem]);
 
   const editExistingFlag = () => {
     const { item, flag } = flagActionDialog || {};
@@ -2109,7 +2358,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
       )}
   </>;
 
-  const menuSelector = (
+  const renderMenuSelector = () => (
 <section data-testid="ssmt-menu-selector" className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
               <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
                 <div>
@@ -2246,7 +2495,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
   if (cleanReview) return <CleanMenuReview key={selectedMenu.id} menu={selectedMenu} menus={menus} groups={ssmtData.modifierGroups} onBack={()=>{setCleanReview(false);setActiveView(accountMember?.isAdmin?"assignments":"menus");}} backLabel={accountMember?.isAdmin?"Back to Menu Assignments":"Back to Menu Selector"}/>;
   if (activeView === "assignments" && accountMember?.isAdmin) return <div className="mx-auto max-w-6xl p-4">{quietNotices}<SsmtAssignments isPast={m=>!!m.hidden||m.phase==="Hibernated"||menuIsAutoHibernated(m)} onReview={id=>{setSelectedMenuId(id);setActiveView("editor");setCleanReview(id);}} menus={menus} onBaseline={initializeReviewBaseline} baselineRecorded={!!loadedWorkspaceRef.current.reviewBaseline} onOpen={id=>{setSelectedMenuId(id);setActiveView("editor");}} onAssign={assignMenu} onCreate={createAssignedMenu} onBack={()=>setActiveView("home")}/><button className="rounded border bg-sky-700 p-3 text-white" onClick={()=>manualSaveWorkspace()}>Save SSMT workspace</button></div>;
   if (accountMember?.role === "Experience" && activeView === "menus") {
-    return <div className="mx-auto max-w-[1800px] space-y-4 p-4 text-slate-950"><button type="button" onClick={onBackToPlatform}>Back to Platform</button><h1 className="text-2xl font-black">SSMT - Experience</h1>{quietNotices}<nav aria-label="SSMT sections" className="flex flex-wrap gap-3"><button type="button" onClick={()=>setActiveView("home")}>Back to SSMT</button><button type="button" onClick={()=>setActiveView("pricing")}>Pricing Structure</button><button type="button" onClick={()=>setActiveView("menus")}>Menu Selector</button></nav>{dataStatus === "ready" ? menuSelector : <p role="status">{dataStatus === "error" ? "Shared workspace could not be loaded." : "Loading shared SSMT workspace..."}</p>}</div>;
+    return <div className="mx-auto max-w-[1800px] space-y-4 p-4 text-slate-950"><button type="button" onClick={onBackToPlatform}>Back to Platform</button><h1 className="text-2xl font-black">SSMT - Experience</h1>{quietNotices}<nav aria-label="SSMT sections" className="flex flex-wrap gap-3"><button type="button" onClick={()=>setActiveView("home")}>Back to SSMT</button><button type="button" onClick={()=>setActiveView("pricing")}>Pricing Structure</button><button type="button" onClick={()=>setActiveView("menus")}>Menu Selector</button></nav>{dataStatus === "ready" ? renderMenuSelector() : <p role="status">{dataStatus === "error" ? "Shared workspace could not be loaded." : "Loading shared SSMT workspace..."}</p>}</div>;
   }
 
   if ((accountMember?.role === "Experience" && activeView === "editor") || (canPreviewExperience && experiencePreview)) {
@@ -2555,7 +2804,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
 
         {activeView === "menus" && (
           <main className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_380px]">
-            {menuSelector}
+            {renderMenuSelector()}
 
             <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
               <p className="text-xs font-black uppercase tracking-[0.2em] text-sky-600">Create record</p>
@@ -2887,233 +3136,33 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
                         (() => {
                           const sectionToneName = activeSectionTone;
                           const sectionTone = activePalette;
-                          const builderCellClass = `border-b ${sectionTone.itemCellBorderClass} px-2 py-1`;
                           return (
-                        <tr
-                          key={item._renderKey || item.id}
-                          data-testid={`ssmt-row-item-${item.id}`}
-                          data-row-kind="item"
-                          data-section-tone={sectionToneName}
-                          draggable={!item._sharedTargetSubmenuId}
-                          onDragStart={() => { if (!item._sharedTargetSubmenuId) draggedRowIdRef.current = item.id; }}
-                          onDragOver={(event) => event.preventDefault()}
-                          onDrop={() => moveRow(draggedRowIdRef.current, item.id)}
-                          className={`align-top ${sectionTone.itemRowClass} ${item.lockedForCentric ? "outline outline-1 -outline-offset-1 outline-emerald-500" : ""}`}
-                        >
-                          <td className={`${builderCellClass} ${sectionTone.itemHandleClass}`}><GripVertical size={16} /></td>
-                          <td className={`${builderCellClass} text-center`}>
-                            {item.dietaryPreference ? (
-                              <span
-                                aria-label={`Dietary tag for ${item.label || item.name || "item"}: ${item.dietaryPreference}`}
-                                title={item.dietaryPreference}
-                                className={`inline-flex min-h-7 ${showItDietaryNames ? "px-2" : "w-7"} items-center justify-center rounded-full border-2 text-[10px] font-black ${item.dietaryPreference === "Vegan" ? "border-emerald-800 bg-emerald-600 text-white" : "border-lime-700 bg-lime-300 text-lime-950"}`}
-                              >
-                                {showItDietaryNames ? item.dietaryPreference : item.dietaryPreference === "Vegan" ? "VN" : "V"}
-                              </span>
-                            ) : null}
-                          </td>
-                          <td className={builderCellClass}>
-                            <input
-                              aria-label={`Fixy for ${item.label || item.name || "item"}`}
-                              value={item.fohColumn || ""}
-                              onChange={(event) => updateItem(item.id, { fohColumn: event.target.value })}
-                              onClick={() => copyLockedField(item, item.fohColumn, "Fixy")}
-                              readOnly={Boolean(item.lockedForCentric)}
-                              className={`w-full rounded-md border border-slate-300 px-2 py-1 text-xs font-bold outline-none focus:border-emerald-500 ${item.lockedForCentric ? "cursor-copy bg-emerald-50 text-slate-950" : "bg-white"}`}
-                            />
-                            <CentricIdBadge menu={selectedMenu} type="Items" localId={item.id} />
-                          </td>
-                          <td className={builderCellClass}>
-                            <input
-                              aria-label="Item label"
-                              value={item.label}
-                              onChange={(event) => updateItem(item.id, { label: normalizeLabel(event.target.value) })}
-                              onClick={() => copyLockedField(item, item.label, "Label")}
-                              readOnly={Boolean(item.lockedForCentric)}
-                              className={`w-full rounded-md border border-slate-300 px-2 py-1 text-xs font-black outline-none focus:border-emerald-500 ${item.lockedForCentric ? "cursor-copy bg-emerald-50 text-slate-950" : "bg-white"}`}
-                            />
-                          <ItemRotationDetails item={item} menu={selectedMenu} onChange={patch=>updateItem(item.id,patch)}/></td>
-                          <td className={builderCellClass}>
-                            <textarea
-                              aria-label="Description"
-                              value={item.description}
-                              onChange={(event) => updateItem(item.id, { description: normalizeDescription(event.target.value) })}
-                              onClick={() => copyLockedField(item, item.description, "Description")}
-                              readOnly={Boolean(item.lockedForCentric)}
-                              className={`h-14 w-full resize-y rounded-md border border-slate-300 px-2 py-1 text-xs font-semibold leading-4 outline-none focus:border-emerald-500 ${item.lockedForCentric ? "cursor-copy bg-emerald-50 text-slate-950" : "bg-white"}`}
-                            />
-                            {!noExperienceReviewNeeded(item, mrnMatchIndex, selectedMenu.id) && <span className="text-xs font-bold text-amber-800">Needs review</span>}
-                          </td>
-                          <td className={builderCellClass}>
-                            <input
-                              aria-label={`MRN for ${item.label || item.name || "item"}`}
-                              value={item.mrn || ""}
-                              onChange={(event) => updateItem(item.id, { mrn: event.target.value })}
-                              onClick={() => copyLockedField(item, item.mrn, "MRN")}
-                              readOnly={Boolean(item.lockedForCentric)}
-                              className={`w-full rounded-md border border-slate-300 px-2 py-1 font-mono text-xs font-bold outline-none focus:border-emerald-500 ${item.lockedForCentric ? "cursor-copy bg-emerald-50 text-slate-950" : "bg-white"}`}
-                            />
-                            {!item.lockedForCentric && matchingMrnItems(item.mrn, mrnMatchIndex, selectedMenu.id, item.id).length > 0 && <div className="mt-1 max-h-14 space-y-1 overflow-y-auto text-xs text-sky-900">
-                              <p className="font-bold">Existing item found</p>
-                              {matchingMrnItems(item.mrn, mrnMatchIndex, selectedMenu.id, item.id).map(match => <button key={`${match.menuId}-${match.item.id}`} type="button" className="block text-left underline" onClick={() => setReusePanel({mode:"items", item, replaceItemId:item.id, matchMrn:item.mrn, initialSourceId:match.menuId, initialItemId:match.item.id})}>Import {match.item.label || match.item.name} from {match.menuName}</button>)}
-                            </div>}
-                          </td>
-                          <td className={`${builderCellClass} font-bold text-slate-700`}>
-                            {selectedMenu.type === "Promotion" ? (
-                              <input
-                                aria-label={`Calories for ${item.label || item.name || "item"}`}
-                                value={item.calories || ""}
-                                onChange={(event) => updateItem(item.id, { calories: event.target.value })}
-                                onClick={() => copyLockedField(item, item.calories, "Calories")}
-                                readOnly={Boolean(item.lockedForCentric)}
-                                placeholder="TBD"
-                                className={`w-full rounded-md border border-slate-300 px-2 py-1 text-xs font-bold outline-none focus:border-emerald-500 ${item.lockedForCentric ? "cursor-copy bg-emerald-50 text-slate-950" : "bg-white"}`}
-                              />
-                            ) : (
-                              "N/A"
-                            )}
-                          </td>
-                          <td className={builderCellClass}>
-                            <select
-                              aria-label={`SEA price for ${item.label || item.name || "item"}`}
-                              value={item.priceSelectorId || ""}
-                              onChange={(event) => assignItemPrice(item.id, event.target.value)}
-                              disabled={Boolean(item.lockedForCentric)}
-                              className="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-black text-slate-900"
-                            >
-                              <option value="">Select SEA price (star = workbook or approved no-side)</option>
-                              {categoryPriceOptions(itemPriceOptions, item.priceSelectorId).map((price) => (
-                                <option key={price.id} value={price.id}>{categoryPriceLabel(price)}</option>
-                              ))}
-                            </select>
-                            {item.workbookSeaPrice && item.priceReviewStatus === "Needs pricing structure match" && (
-                              <p className="mt-1 text-[10px] font-bold leading-3 text-amber-700">Workbook value needs pricing structure match.</p>
-                            )}
-                          </td>
-                          <td className={builderCellClass}>
-                            <select
-                              aria-label={`Category for ${item.label || item.name || "item"}`}
-                              value={item.category || ""}
-                              onChange={(event) => updateItem(item.id, { category: event.target.value })}
-                              onClick={() => copyLockedField(item, item.category, "Category")}
-                              disabled={Boolean(item.lockedForCentric)}
-                              className="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-slate-900 disabled:cursor-not-allowed disabled:bg-emerald-50 disabled:text-slate-950"
-                            >
-                              <option value=""></option>
-                              {["Food", "Beverage", "Retail"].map((category) => <option key={category} value={category}>{category}</option>)}
-                              {item.category && !["Food", "Beverage", "Retail"].includes(item.category) && (
-                                <option value={item.category}>{item.category} (Legacy value)</option>
-                              )}
-                            </select>
-                          </td>
-                          <td className={builderCellClass}>
-                            <select
-                              aria-label={`Secondary category for ${item.label || item.name || "item"}`}
-                              value={item.secondaryCategory || item.reportingCategorySecondary || ""}
-                              onChange={(event) => updateItem(item.id, { secondaryCategory: event.target.value, reportingCategorySecondary: event.target.value })}
-                              onClick={() => copyLockedField(item, item.secondaryCategory || item.reportingCategorySecondary, "Secondary category")}
-                              disabled={Boolean(item.lockedForCentric)}
-                              className="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-slate-900 disabled:cursor-not-allowed disabled:bg-emerald-50 disabled:text-slate-950"
-                            >
-                              <option value=""></option>
-                              {SECONDARY_CATEGORY_OPTIONS.map((option) => (
-                                <option key={option} value={option}>{option}</option>
-                              ))}
-                              {(item.secondaryCategory || item.reportingCategorySecondary)
-                                && !SECONDARY_CATEGORY_OPTIONS.includes(item.secondaryCategory || item.reportingCategorySecondary) && (
-                                  <option value={item.secondaryCategory || item.reportingCategorySecondary}>
-                                    {item.secondaryCategory || item.reportingCategorySecondary} (Legacy value)
-                                  </option>
-                                )}
-                            </select>
-                          </td>
-                          <td className={builderCellClass}>
-                            <select
-                              aria-label={`Vegan or vegetarian for ${item.label || item.name || "item"}`}
-                              value={item.dietaryPreference || ""}
-                              onChange={(event) => updateItem(item.id, { dietaryPreference: event.target.value })}
-                              disabled={Boolean(item.lockedForCentric)}
-                              className="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-bold text-slate-900 disabled:cursor-not-allowed disabled:bg-emerald-50 disabled:text-slate-950"
-                            >
-                              <option value=""></option>
-                              <option value="Vegan">Vegan</option>
-                              <option value="Vegetarian">Vegetarian</option>
-                            </select>
-                          </td>
-                          <td className={builderCellClass}>
-                            <input
-                              aria-label={`Scan and Pay UPC for ${item.label || item.name || "item"}`}
-                              value={item.scanPayUpc || ""}
-                              onChange={(event) => updateItem(item.id, { scanPayUpc: event.target.value })}
-                              onClick={() => copyLockedField(item, item.scanPayUpc, "Scan & Pay UPC")}
-                              readOnly={Boolean(item.lockedForCentric)}
-                              placeholder="UPC"
-                              className={`w-full rounded-md border border-slate-300 px-2 py-1 font-mono text-xs font-bold outline-none focus:border-emerald-500 ${item.lockedForCentric ? "cursor-copy bg-emerald-50 text-slate-950" : "bg-white"}`}
-                            />
-                          </td>
-                          <td className={builderCellClass}>
-                            <input
-                              aria-label={`Photo link for ${item.label || item.name || "item"}`}
-                              value={item.photoLink || ""}
-                              onChange={(event) => updateItem(item.id, { photoLink: event.target.value })}
-                              placeholder="Link to source photo"
-                              className="w-full rounded-md border border-slate-300 bg-white px-2 py-1 text-xs font-semibold outline-none focus:border-emerald-500"
-                            />
-                          </td>
-                          <td className={builderCellClass}>
-                            <div aria-label={`Area prices for ${item.label || item.name || "item"}`} className={SSMT_AREA_PRICE_GRID_CLASS}>
-                              {ssmtData.areaOrder.map((area) => (
-                                <button
-                                  key={area}
-                                  type="button"
-                                  aria-label={`Copy ${area} price for ${item.label || item.name || "item"}`}
-                                  disabled={!item.lockedForCentric || (item.areaPrices?.[area] !== 0 && !item.areaPrices?.[area])}
-                                  onClick={() => copyForCentric(priceDigitsOnly(item.areaPrices?.[area]), `${area} price`)}
-                                  className="flex min-w-0 flex-col items-center rounded border border-slate-300 bg-white px-1 py-0.5 text-center disabled:cursor-not-allowed disabled:text-slate-700 disabled:opacity-100 enabled:cursor-copy enabled:border-emerald-400 enabled:bg-emerald-50 enabled:hover:bg-emerald-100"
-                                >
-                                  <span className="font-black text-slate-500">{area}</span>
-                                  <span>{item.areaPrices?.[area] === 0 ? 0 : item.areaPrices?.[area] || "TBD"}</span>
-                                </button>
-                              ))}
-                            </div>
-                          </td>
-                          <td className={builderCellClass}>
-                            <div className="grid grid-cols-2 gap-1">
-                              {selectedSubmenuMemberships.submenuRows.length > 1 && (
-                                <button
-                                  type="button"
-                                  aria-label={`Also in for ${item.label || item.name || "item"}`}
-                                  onClick={() => setSubmenuMembershipItemId(item.id)}
-                                  className="col-span-2 inline-flex items-center justify-center gap-1 rounded-md border border-indigo-300 bg-indigo-50 px-2 py-1.5 text-xs font-black text-indigo-900 hover:bg-indigo-100"
-                                >
-                                  <ListChecks size={14} /> Also in ({selectedSubmenuMemberships.membershipsForItem(item).length})
-                                </button>
-                              )}
-                              {(() => {
-                                const matchedGroups = matchedModifierGroupsForItemIndexed(item, modifierGroupIndex);
-                                const modsCount = matchedGroups.length;
-                                const modsReady = matchedGroups.every((group) => Boolean(group.lockedForCentric));
-                                const lockBlocked = !item.lockedForCentric && !modsReady;
-                                return (
-                                  <>
-                                    <button type="button" aria-label={`View modifiers Mods (${modsCount}), ${modsReady ? "all locked" : "not all locked"}`} onClick={() => openModifierDialog(item)} className={`inline-flex items-center justify-center gap-1 rounded-md border px-2 py-1.5 text-xs font-black text-white shadow-sm ${modsReady ? "border-green-800 bg-green-700 hover:bg-green-800" : "border-red-800 bg-red-600 hover:bg-red-700"}`}>
-                                      <Tags size={14} /> Mods ({modsCount})
-                                    </button>
-                                    <button type="button" onClick={() => updateItem(item.id, { lockedForCentric: !item.lockedForCentric })} disabled={lockBlocked} title={lockBlocked ? "Lock all modifier groups for this item first" : undefined} className={`inline-flex items-center justify-center gap-1 rounded-md border px-2 py-1.5 text-xs font-black ${item.lockedForCentric ? "border-emerald-700 bg-emerald-700 text-white hover:bg-emerald-800" : "border-slate-300 bg-slate-50 text-slate-800 hover:bg-slate-100"} disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400`} aria-label={`${item.lockedForCentric ? "Unlock" : "Lock"} item ${item.label || item.name || "item"}${lockBlocked ? " (locked out until all modifier groups are locked)" : ""}`}>
-                                      {item.lockedForCentric ? <Lock size={14} /> : <Unlock size={14} />} {item.lockedForCentric ? "Locked" : "Lock"}
-                                    </button>
-                                  </>
-                                );
-                              })()}
-                              <button type="button" aria-label={existingFlagForItem(item) ? `Edit or clear flag for ${item.label || item.name || "item"}` : "Flag for change"} onClick={() => openFlagForItem(item)} className={`inline-flex items-center justify-center gap-1 rounded-md border px-2 py-1.5 text-xs font-black ${existingFlagForItem(item) ? "border-amber-600 bg-amber-500 text-white hover:bg-amber-600" : "border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100"}`}>
-                                <Flag size={14} /> {existingFlagForItem(item) ? "Flagged" : "Flag"}
-                              </button>
-                              <button type="button" onClick={() => requestDelete({ type: "item", id: item.id, name: item.label || item.name || "item" })} disabled={Boolean(item.lockedForCentric)} className="inline-flex items-center justify-center gap-1 rounded-md border border-red-200 bg-red-50 px-2 py-1.5 text-xs font-black text-red-800 hover:bg-red-100 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400" aria-label={`Delete item ${item.label || item.name || "item"}`}>
-                                <Trash2 size={14} /> Del
-                              </button>
-                            </div>
-                          </td>
-                        </tr>
+                        <BuilderItemRow key={item._renderKey || item.id}
+                          item={item}
+                          sectionToneName={sectionToneName}
+                          sectionTone={sectionTone}
+                          selectedMenu={builderMenu}
+                          showItDietaryNames={showItDietaryNames}
+                          needsReview={!noExperienceReviewNeeded(item, mrnMatchIndex, selectedMenu.id)}
+                          mrnMatches={matchingMrnItems(item.mrn, mrnMatchIndex, selectedMenu.id, item.id)}
+                          submenuCount={selectedSubmenuMemberships.submenuRows.length}
+                          membershipCount={selectedSubmenuMemberships.membershipsForItem(item).length}
+                          modifierGroupIndex={modifierGroupIndex}
+                          flagged={Boolean(existingFlagForItem(item))}
+                          itemPriceOptions={itemPriceOptions}
+                          areaOrder={ssmtData.areaOrder}
+                          draggedRowIdRef={draggedRowIdRef}
+                          updateItem={updateItem}
+                          moveRow={moveRow}
+                          copyLockedField={copyLockedField}
+                          assignItemPrice={assignItemPrice}
+                          setReusePanel={setReusePanel}
+                          setSubmenuMembershipItemId={setSubmenuMembershipItemId}
+                          openModifierDialog={openModifierDialog}
+                          openFlagForItem={openFlagForItem}
+                          requestDelete={requestDelete}
+                          copyForCentric={copyForCentric}
+                        />
                           );
                         })()
                       )

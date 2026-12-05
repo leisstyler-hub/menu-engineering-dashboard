@@ -55,7 +55,7 @@ for(const width of [1440,390])test(`large workspace typing and touch remain resp
  const frames=await page.evaluate(()=>window.inputFrames);
  const median=frames.sort((a,b)=>a-b)[Math.floor(frames.length/2)];
  console.log(JSON.stringify({width,fixtureBytes:JSON.stringify(initial).length,inputFrames:frames.length,medianInputToFrameMs:median,p95InputToFrameMs:frames[Math.floor((frames.length-1)*.95)],maxInputToFrameMs:frames.at(-1)}));
- expect(frames.length).toBeGreaterThan(15);expect(median).toBeLessThan(20);
+ expect(frames.length).toBeGreaterThan(15);expect.soft(median).toBeLessThan(10);
  await page.getByRole('button',{name:'Save SSMT workspace',exact:true}).tap();
  await expect.poll(()=>backend.shared.menus[0].items[0].description).toBe('typing stays responsive');
  expect(backend.shared.menus[101].items[24].mrn).toBe('000101.24');
@@ -63,4 +63,18 @@ for(const width of [1440,390])test(`large workspace typing and touch remain resp
  expect(backend.shared.modifierGroups).toEqual(initial.modifierGroups);
  await page.reload();await page.getByRole('button',{name:/open ssmt/i}).click();await page.getByRole('button',{name:'Menu Selector / New Menu',exact:true}).click();await page.locator('[data-menu-name="Large 0"]').click();await expect(page.locator('textarea[aria-label="Description"]').first()).toHaveValue('typing stays responsive');
  }finally{await context.close();}
+});
+
+test('memoized rows keep current actions after another row edit and menu switch',async({page})=>{
+ const initial=fixture();initial.menus[0].items.push({...initial.menus[0].items[0],id:'second-A',label:'SECOND A',description:'Second original',mrn:'0009'});
+ const backend=server(initial);await backend.attach(page);await open(page);
+ const descriptions=page.getByRole('textbox',{name:'Description',exact:true});
+ await descriptions.nth(0).fill('first updated');await protectedDraft(page,'first updated');
+ await descriptions.nth(1).fill('second updated');await protectedDraft(page,'second updated');
+ await descriptions.nth(1).press('Home');await descriptions.nth(1).press('ArrowUp');await expect(descriptions.nth(0)).toBeFocused();
+ await page.getByRole('button',{name:'Save SSMT workspace',exact:true}).click();await expect.poll(()=>backend.shared.menus[0].items[1].description).toBe('second updated');
+ await page.getByRole('button',{name:'Menu Selector / New Menu',exact:true}).click();await page.locator('[data-menu-name="Quiet B"]').click();
+ await descriptions.nth(0).fill('b updated');await protectedDraft(page,'b updated');await page.getByRole('button',{name:'Save SSMT workspace',exact:true}).click();
+ await expect.poll(()=>backend.shared.menus[1].items[0].description).toBe('b updated');
+ expect(backend.shared.menus[0].items.map(i=>[i.description,i.mrn])).toEqual([['first updated','000123.10'],['second updated','0009']]);
 });
