@@ -1,5 +1,7 @@
 ## 2026-12-05
 
+- [Dec 5, 7:25 AM] Use the supplied Warehouse template’s price points for Dawson’s Dec. 7 proof-of-concept menu packet.
+
 - [Dec 5, 7:00 AM] Retire the completed Nessie one-time migration from production builds.
 
 - [Dec 5, 6:58 AM] Scope the Nessie production migration to one exact Supabase record.

@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import JSZip from "jszip/dist/jszip.min.js";
-import { service, storedWorkspace } from "../../lib/ssmtServer.js";
-import { buildDawsonMenuItems, buildDawsonSlideXml, DAWSON_MENU_TEMPLATE } from "./dawson-menu-template.js";
+import { service } from "../../lib/ssmtServer.js";
+import { assertDawsonTemplatePriceEvidence, buildDawsonSlideXml, buildDawsonTemplatePricedItems, DAWSON_MENU_TEMPLATE } from "./dawson-menu-template.js";
 
 function sameOrigin(req) {
   try {
@@ -41,15 +41,19 @@ export default async function handler(req, res) {
   }
 
   try {
-    const [records, stored] = await Promise.all([loadSubmittedRotationRecords(), storedWorkspace()]);
+    const [records, source] = await Promise.all([
+      loadSubmittedRotationRecords(),
+      fs.readFile(DAWSON_MENU_TEMPLATE.templatePath),
+    ]);
     const header = records.find((record) => record?.["Record Type"] === "Rotation Header" && record?.Status === "Submitted");
     if (!header) return res.status(409).json({ ok: false, message: "Submit Dawson’s December 7 rotation before generating the executive menu." });
-    const items = buildDawsonMenuItems(records, stored.workspace);
+    const items = buildDawsonTemplatePricedItems(records);
     if (!items.length) return res.status(409).json({ ok: false, message: "The submitted Dawson rotation has no menu selections to generate." });
 
-    const source = await fs.readFile(DAWSON_MENU_TEMPLATE.templatePath);
     const zip = await JSZip.loadAsync(source);
-    const slides = buildDawsonSlideXml(items);
+    const sourceSlides = await Promise.all(Array.from({ length: 6 }, (_, index) => zip.file(`ppt/slides/slide${index + 1}.xml`)?.async("string")));
+    assertDawsonTemplatePriceEvidence(sourceSlides);
+    const slides = buildDawsonSlideXml(items, "December 7–11, 2026", "template-proof");
     slides.forEach((xml, index) => {
       const slidePath = `ppt/slides/slide${index + 1}.xml`;
       if (!zip.file(slidePath)) throw new Error(`The Dawson menu template is missing slide ${index + 1}.`);
@@ -60,6 +64,7 @@ export default async function handler(req, res) {
     res.setHeader("Content-Disposition", 'attachment; filename="Dawson-menu-December-7-11-2026.pptx"');
     res.setHeader("X-Menu-Template", DAWSON_MENU_TEMPLATE.id);
     res.setHeader("X-Menu-Price-Coverage", `${items.filter((item) => item.seaPrice != null).length}/${items.length}`);
+    res.setHeader("X-Menu-Price-Source", "supplied-warehouse-template-proof-of-concept");
     return res.status(200).send(output);
   } catch (error) {
     return res.status(error.statusCode || 500).json({ ok: false, message: error.message || "Dawson menu generation failed." });

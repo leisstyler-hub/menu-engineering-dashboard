@@ -9,7 +9,29 @@ export const DAWSON_MENU_TEMPLATE = Object.freeze({
   visibility: "server-only",
   connection: Object.freeze({ district: "North", cafe: "Dawson", weekStart: "2026-12-07" }),
   output: "pptx",
-  pricing: "exact-mrn-to-one-active-ssmt-sea-price",
+  pricing: "proof-of-concept-price-points-from-supplied-template",
+});
+
+export const DAWSON_TEMPLATE_PROOF_PRICES = Object.freeze({
+  "blackened steelhead sandwich": 10.75,
+  "teriyaki bacon burger": 9.2,
+  "monster meatloaf": 13,
+  "roasted brussels sprouts": 2.55,
+  "stuffed squash": 2.55,
+  succotash: 2.55,
+  "mushroom pecan rice pilaf": 2.55,
+  "blackened chicken caesar wrap": 5,
+  "chicken quinoa roasted beet salad": 5,
+  "yakisoba crunch salad": 5,
+  "thai chicken rice noodle salad with peanuts": 5,
+  "asian cashew salad": 9.2,
+  "classic caesar salad": 9.2,
+  "chicken palak plate": 11.75,
+  "matar paneer plate": 11.75,
+  "grilled naan": 2.55,
+  "jeera rice": 2.55,
+  "spinach dal": 2.55,
+  "punjabi rajma": 2.55,
 });
 
 const STATION_ORDER = Object.freeze(["grill", "carvery", "freshFive", "salad", "global"]);
@@ -123,6 +145,37 @@ export function buildDawsonMenuItems(records = [], workspace = {}) {
       || left.name.localeCompare(right.name));
 }
 
+export function buildDawsonTemplatePricedItems(records = []) {
+  return buildDawsonMenuItems(records, {}).map((item) => ({
+    ...item,
+    seaPrice: DAWSON_TEMPLATE_PROOF_PRICES[item.name.toLocaleLowerCase("en-US")] ?? null,
+  }));
+}
+
+function slideText(xml = "") {
+  return [...String(xml).matchAll(/<a:t>([\s\S]*?)<\/a:t>/g)]
+    .map((match) => match[1].replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">"))
+    .join(" ")
+    .replace(/\s+/g, " ");
+}
+
+export function assertDawsonTemplatePriceEvidence(sourceSlides = []) {
+  const expected = [
+    [0, ["Blackened Steelhead Sandwich", "10.75", "Teriyaki Bacon Burger", "9.20", "2.55"]],
+    [1, ["Jambalaya Plate", "13.00"]],
+    [2, ["Fresh 5", "5.00"]],
+    [3, ["Classic Salads", "9.20"]],
+    [4, ["11.75"]],
+  ];
+  for (const [index, tokens] of expected) {
+    const text = slideText(sourceSlides[index]);
+    if (tokens.some((token) => !text.includes(token))) {
+      throw new Error(`The supplied Dawson template price evidence is missing from slide ${index + 1}.`);
+    }
+  }
+  return true;
+}
+
 function xmlEscape(value = "") {
   return String(value ?? "")
     .replace(/&/g, "&amp;")
@@ -180,7 +233,7 @@ function itemSlide({ title, label, items, weekLabel, needsHeaderPanel = false })
   return slideXml(shapes);
 }
 
-function summarySlide(items, weekLabel) {
+function summarySlide(items, weekLabel, pricingMode = "ssmt") {
   let id = 2;
   const shapes = [
     textShape({ id: id++, name: "Cafe Label", x: 0.48, y: 0.18, w: 3.25, h: 0.28, text: "Dawson Cafe", fontSize: 10, textColor: "FFFFFF" }),
@@ -200,12 +253,15 @@ function summarySlide(items, weekLabel) {
   });
   const pricedCount = items.filter((item) => item.seaPrice != null).length;
   const noMrnCount = items.filter((item) => !item.mrn).length;
-  shapes.push(textShape({ id: id++, name: "Coverage", x: 0.75, y: 9.1, w: 7, h: 0.78, text: `${items.length} submitted selections • ${pricedCount} exact SSMT SEA prices • ${noMrnCount} selections without a verified MRN remain unpriced`, fontSize: 12, bold: true, textColor: "111827", align: "c", fill: "FFF7ED", line: "FDBA74" }));
+  const coverage = pricingMode === "template-proof"
+    ? `${items.length} submitted selections • ${pricedCount} prices from the supplied Warehouse template • Proof of concept`
+    : `${items.length} submitted selections • ${pricedCount} exact SSMT SEA prices • ${noMrnCount} selections without a verified MRN remain unpriced`;
+  shapes.push(textShape({ id: id++, name: "Coverage", x: 0.75, y: 9.1, w: 7, h: 0.78, text: coverage, fontSize: 12, bold: true, textColor: "111827", align: "c", fill: "FFF7ED", line: "FDBA74" }));
   shapes.push(textShape({ id: id++, name: "Pricing Note", x: 0.55, y: 10.22, w: 7.4, h: 0.3, text: "Generated from submitted North / Dawson / 2026-12-07 Neighborhood Rotation data.", fontSize: 7.5, textColor: "6B7280", align: "c" }));
   return slideXml(shapes);
 }
 
-export function buildDawsonSlideXml(items = [], weekLabel = "December 7–11, 2026") {
+export function buildDawsonSlideXml(items = [], weekLabel = "December 7–11, 2026", pricingMode = "ssmt") {
   const byStation = (station) => items.filter((item) => item.station === station);
   return [
     itemSlide({ title: STATION_TITLES.grill, label: STATION_LABELS.grill, items: byStation("grill"), weekLabel }),
@@ -213,7 +269,7 @@ export function buildDawsonSlideXml(items = [], weekLabel = "December 7–11, 20
     itemSlide({ title: STATION_TITLES.freshFive, label: STATION_LABELS.freshFive, items: byStation("freshFive"), weekLabel }),
     itemSlide({ title: STATION_TITLES.salad, label: STATION_LABELS.salad, items: byStation("salad"), weekLabel }),
     itemSlide({ title: STATION_TITLES.global, label: STATION_LABELS.global, items: byStation("global"), weekLabel }),
-    summarySlide(items, weekLabel),
+    summarySlide(items, weekLabel, pricingMode),
   ];
 }
 

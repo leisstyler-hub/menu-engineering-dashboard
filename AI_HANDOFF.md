@@ -1,3 +1,9 @@
+# Dawson Warehouse template proof pricing - 2026-12-05
+
+Candidate `2026.12.05.002-dawson-template-pricing` makes the first Dawson packet a self-contained proof of concept. The exact price points visibly embedded in the supplied Warehouse deck are applied to all 19 submitted Dawson selections: named Grill items retain their displayed prices; Fresh 5, Salad and Global use their displayed category tiers; Featured/Carvery uses the displayed featured-entree tier; and side items use the deck's displayed side tier. The generator validates those price-point markers against the protected source binary before returning a packet and labels the summary as proof-of-concept template pricing. Exact MRN-to-SSMT matching remains covered in code for the later sharpened connection but is not required for this demo.
+
+This change reduces the click path from two protected data reads to one: the submitted Dawson rotation and local server-only template load run concurrently only after the connected button is pressed. It adds no startup request, recurring query, subscription or client dependency, preserving the Dec. 3-4 slowdown mitigations. Production publication, live endpoint readback and six-slide visual inspection follow verification.
+
 # Dawson Warehouse menu template - 2026-12-05
 
 Candidate `2026.12.05.001-dawson-menu-template` connects the supplied six-slide Warehouse PowerPoint only to North District / Dawson Cafe / service week `2026-12-07`. The original binary and its source-file identity are held in server-only Neighborhood Rotation metadata; no public asset, general tool registry entry or reusable client-side template reference is created. Every other cafe and week retains its existing Generate Menu behavior.

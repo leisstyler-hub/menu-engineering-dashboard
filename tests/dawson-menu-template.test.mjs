@@ -1,9 +1,13 @@
 import assert from "node:assert/strict";
+import fs from "node:fs/promises";
 import test from "node:test";
+import JSZip from "jszip/dist/jszip.min.js";
 import dawsonMenuHandler from "../api/neighborhood-rotations/dawson-menu.js";
 import {
+  assertDawsonTemplatePriceEvidence,
   buildDawsonMenuItems,
   buildDawsonSlideXml,
+  buildDawsonTemplatePricedItems,
   DAWSON_MENU_TEMPLATE,
   exactSsmtMatches,
 } from "../api/neighborhood-rotations/dawson-menu-template.js";
@@ -90,6 +94,28 @@ test("placeholder descriptions use one exact-name SSMT description without creat
   ], workspace());
   assert.equal(item.description, "SSMT description");
   assert.equal(item.seaPrice, null);
+});
+
+test("proof-of-concept pricing comes from the supplied template price points without an SSMT workspace", () => {
+  const items = buildDawsonTemplatePricedItems([
+    record({ "Menu Item / Selection": "Blackened Steelhead Sandwich", MRN: "78211.2" }),
+    record({ "Station Key": "freshFive", "Menu Item / Selection": "Blackened Chicken Caesar Wrap", MRN: "9268.7" }),
+    record({ "Station Key": "carvery", "Menu Item / Selection": "Stuffed Squash", MRN: "—" }),
+  ]);
+  assert.deepEqual(Object.fromEntries(items.map(({ name, seaPrice }) => [name, seaPrice])), {
+    "Blackened Steelhead Sandwich": 10.75,
+    "Stuffed Squash": 2.55,
+    "Blackened Chicken Caesar Wrap": 5,
+  });
+  const summary = buildDawsonSlideXml(items, "December 7–11, 2026", "template-proof")[5];
+  assert.match(summary, /prices from the supplied Warehouse template/);
+  assert.doesNotMatch(summary, /exact SSMT SEA prices/);
+});
+
+test("the bundled source deck still contains every proof-of-concept price point", async () => {
+  const zip = await JSZip.loadAsync(await fs.readFile(DAWSON_MENU_TEMPLATE.templatePath));
+  const slides = await Promise.all(Array.from({ length: 6 }, (_, index) => zip.file(`ppt/slides/slide${index + 1}.xml`).async("string")));
+  assert.equal(assertDawsonTemplatePriceEvidence(slides), true);
 });
 
 test("six template slides contain generated Dawson content and exact-price disclosure", () => {
