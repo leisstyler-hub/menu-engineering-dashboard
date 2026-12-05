@@ -1,5 +1,9 @@
 # Culinary Tags standard
 
+## Food color requires a hue - December 5, 2026
+
+Tyler instruction `46617f20245541ee4896b245d8d4889932a5de0062d56fffd26adfcbb42e4578`: Bright and Muted modify a named food color; neither is a complete color profile alone. Preserve one displayed shade per food. Pho and Andes companion corrections use the existing exact-MRN audit descriptions and retain brightness modifiers. New inferred hues remain Chief Planning, without claiming human tasting or shared Supabase persistence. Valid reviewed shared colors retain precedence. Incomplete brightness-only shared colors use an exact companion correction when available, otherwise remain Needs review; never invent a hue from brightness alone.
+
 Authority: Tyler, Buzz event e3be88ea82f08707037255b28858011fb27a04ba2887cfcee611379262f17461, October 30, 2026. Applies to Chief, Donnie and anyone adding or updating shared Supabase menu items.
 
 ## Required on every addition or update

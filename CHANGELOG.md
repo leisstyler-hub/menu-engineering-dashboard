@@ -1,5 +1,7 @@
 ## 2026-12-05
 
+- [Dec 5, 3:55 PM] Give Pho and Andes foods a named color, with bright or muted used only as a shade modifier.
+
 - [Dec 5, 3:21 PM] Plan W&P with compact bottom controls, one shade per food, draggable hot/cold bays, staff exports and simple Lightning replacements.
 
 - [Dec 5, 3:21 PM] Plan W&P with compact bottom controls, one shade per food, draggable hot/cold bays, staff exports and simple Lightning replacements.

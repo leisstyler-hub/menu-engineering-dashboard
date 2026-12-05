@@ -1,1 +1,1 @@
-export const APP_VERSION_STAMP = "2026.12.05.008-wp-staff-planning";
+export const APP_VERSION_STAMP = "2026.12.05.009-wp-color-hues";

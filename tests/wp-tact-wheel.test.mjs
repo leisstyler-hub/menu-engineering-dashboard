@@ -2,6 +2,11 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {buildTactWheel} from '../src/features/menu-engineering/wpTactWheelModel.js';
 const row=(key,color,taste=['Umami'])=>({key,name:key,mrn:'001.20',food:{name:key},tactTags:{color,taste,aroma:['Herbal'],texture:['Tender']}});
+test('brightness alone never invents a food color',()=>{
+ const wheel=buildTactWheel([row('unknown bright',['Bright']),row('unknown muted',['Muted'])]);
+ assert.equal(wheel.colors.length,0);assert.equal(wheel.missingColors,2);
+ assert.equal(buildTactWheel([row('red pepper',['Red','Bright'])]).colors[0].tag,'Bright red');
+});
 test('color contributions get equal angles in food addition order, including repeats',()=>{
  const rows=[row('first',['Red','Green']),row('second',['White/Cream','Red'])],before=JSON.stringify(rows);
  const wheel=buildTactWheel(rows);

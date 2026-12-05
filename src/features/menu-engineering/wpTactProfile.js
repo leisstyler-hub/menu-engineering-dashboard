@@ -27,7 +27,8 @@ export function tactProfile(food={}) {
  const result={version:TACT_VERSION};
  for(const dimension of Object.keys(TACT_VOCABULARY)){
   const sharedField=shared?.[dimension];
-  const validShared=sharedField?.status==='Reviewed'&&Array.isArray(sharedField.values)&&sharedField.reviewer&&sharedField.reviewedAt&&[1,TACT_VERSION].includes(shared.version)&&sharedField.values.every(v=>TACT_VOCABULARY[dimension].includes(v));
+  const missingHue=dimension==='color'&&Array.isArray(sharedField?.values)&&sharedField.values.length&&sharedField.values.every(v=>['Bright','Muted'].includes(v));
+  const validShared=!missingHue&&sharedField?.status==='Reviewed'&&Array.isArray(sharedField.values)&&sharedField.reviewer&&sharedField.reviewedAt&&[1,TACT_VERSION].includes(shared.version)&&sharedField.values.every(v=>TACT_VOCABULARY[dimension].includes(v));
   const stored=validShared?shared:reviewed?.tact||shared;
   const saved=stored?.[dimension];
   if(['Reviewed','Planning'].includes(saved?.status)&&Array.isArray(saved.values)){
@@ -35,6 +36,7 @@ export function tactProfile(food={}) {
    if(![1,TACT_VERSION].includes(stored.version))issues.push('Sensory vocabulary version needs review.');
    if(saved.values.some(value=>!TACT_VOCABULARY[dimension].includes(value)))issues.push('Saved sensory value is outside the current vocabulary; preserved for review.');
    if(!saved.reviewer||!saved.reviewedAt)issues.push('Reviewer and review date are required.');
+   if(dimension==='color'&&saved.values.length&&saved.values.every(v=>['Bright','Muted'].includes(v)))issues.push('Bright or muted requires a food color.');
    result[dimension]={...saved,values:[...saved.values],evidence:[...(saved.evidence||[])],status:issues.length?'Needs review':saved.status,issues};
    continue;
   }

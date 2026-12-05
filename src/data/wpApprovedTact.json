@@ -363,19 +363,30 @@
         },
         "color": {
           "values": [
+            "White/Cream",
             "Bright"
           ],
           "weights": {
             "Bright": {
               "importance": 2,
               "intensity": 2
+            },
+            "White/Cream": {
+              "importance": 3,
+              "intensity": 2
             }
           },
-          "status": "Reviewed",
-          "reviewer": "Tyler",
-          "reviewedAt": "2026-12-01",
-          "evidence": [],
-          "basis": "Approved November 19 culinary audit"
+          "status": "Planning",
+          "reviewer": "Chief",
+          "reviewedAt": "2026-12-05",
+          "evidence": [
+            {
+              "tag": "White/Cream",
+              "source": "OUTBOX/ANDES_COMPLETED_TACT_AUDIT_2026_11_07.md",
+              "phrase": "Exact MRN 122256 color description"
+            }
+          ],
+          "basis": "Approved November 19 culinary audit; named color correction requested by Tyler, event 46617f20245541ee4896b245d8d4889932a5de0062d56fffd26adfcbb42e4578. Hue from November 7 Andes / November 9 Pho food color audit."
         },
         "texture": {
           "values": [
@@ -1210,19 +1221,30 @@
         },
         "color": {
           "values": [
+            "Yellow",
             "Muted"
           ],
           "weights": {
             "Muted": {
               "importance": 3,
               "intensity": 2
+            },
+            "Yellow": {
+              "importance": 3,
+              "intensity": 2
             }
           },
-          "status": "Reviewed",
-          "reviewer": "Tyler",
-          "reviewedAt": "2026-12-01",
-          "evidence": [],
-          "basis": "Approved November 19 culinary audit"
+          "status": "Planning",
+          "reviewer": "Chief",
+          "reviewedAt": "2026-12-05",
+          "evidence": [
+            {
+              "tag": "Yellow",
+              "source": "OUTBOX/ANDES_COMPLETED_TACT_AUDIT_2026_11_07.md",
+              "phrase": "Exact MRN 122259 color description"
+            }
+          ],
+          "basis": "Approved November 19 culinary audit; named color correction requested by Tyler, event 46617f20245541ee4896b245d8d4889932a5de0062d56fffd26adfcbb42e4578. Hue from November 7 Andes / November 9 Pho food color audit."
         },
         "texture": {
           "values": [
@@ -1389,19 +1411,30 @@
         },
         "color": {
           "values": [
+            "Purple",
             "Bright"
           ],
           "weights": {
             "Bright": {
               "importance": 3,
               "intensity": 3
+            },
+            "Purple": {
+              "importance": 3,
+              "intensity": 2
             }
           },
-          "status": "Reviewed",
-          "reviewer": "Tyler",
-          "reviewedAt": "2026-12-01",
-          "evidence": [],
-          "basis": "Approved November 19 culinary audit"
+          "status": "Planning",
+          "reviewer": "Chief",
+          "reviewedAt": "2026-12-05",
+          "evidence": [
+            {
+              "tag": "Purple",
+              "source": "OUTBOX/ANDES_COMPLETED_TACT_AUDIT_2026_11_07.md",
+              "phrase": "Exact MRN 122262 color description"
+            }
+          ],
+          "basis": "Approved November 19 culinary audit; named color correction requested by Tyler, event 46617f20245541ee4896b245d8d4889932a5de0062d56fffd26adfcbb42e4578. Hue from November 7 Andes / November 9 Pho food color audit."
         },
         "texture": {
           "values": [
@@ -1471,19 +1504,30 @@
         },
         "color": {
           "values": [
+            "Red",
             "Bright"
           ],
           "weights": {
             "Bright": {
               "importance": 3,
               "intensity": 3
+            },
+            "Red": {
+              "importance": 3,
+              "intensity": 2
             }
           },
-          "status": "Reviewed",
-          "reviewer": "Tyler",
-          "reviewedAt": "2026-12-01",
-          "evidence": [],
-          "basis": "Approved November 19 culinary audit"
+          "status": "Planning",
+          "reviewer": "Chief",
+          "reviewedAt": "2026-12-05",
+          "evidence": [
+            {
+              "tag": "Red",
+              "source": "OUTBOX/ANDES_COMPLETED_TACT_AUDIT_2026_11_07.md",
+              "phrase": "Exact MRN 122263 color description"
+            }
+          ],
+          "basis": "Approved November 19 culinary audit; named color correction requested by Tyler, event 46617f20245541ee4896b245d8d4889932a5de0062d56fffd26adfcbb42e4578. Hue from November 7 Andes / November 9 Pho food color audit."
         },
         "texture": {
           "values": [
@@ -1790,19 +1834,30 @@
         },
         "color": {
           "values": [
+            "Brown",
             "Muted"
           ],
           "weights": {
             "Muted": {
               "importance": 3,
               "intensity": 1
+            },
+            "Brown": {
+              "importance": 3,
+              "intensity": 2
             }
           },
-          "status": "Reviewed",
-          "reviewer": "Tyler",
-          "reviewedAt": "2026-12-01",
-          "evidence": [],
-          "basis": "Approved November 19 culinary audit"
+          "status": "Planning",
+          "reviewer": "Chief",
+          "reviewedAt": "2026-12-05",
+          "evidence": [
+            {
+              "tag": "Brown",
+              "source": "OUTBOX/ANDES_COMPLETED_TACT_AUDIT_2026_11_07.md",
+              "phrase": "Exact MRN 73825.2 color description"
+            }
+          ],
+          "basis": "Approved November 19 culinary audit; named color correction requested by Tyler, event 46617f20245541ee4896b245d8d4889932a5de0062d56fffd26adfcbb42e4578. Hue from November 7 Andes / November 9 Pho food color audit."
         },
         "texture": {
           "values": [
@@ -1882,19 +1937,30 @@
         },
         "color": {
           "values": [
+            "Brown",
             "Muted"
           ],
           "weights": {
             "Muted": {
               "importance": 3,
               "intensity": 2
+            },
+            "Brown": {
+              "importance": 3,
+              "intensity": 2
             }
           },
-          "status": "Reviewed",
-          "reviewer": "Tyler",
-          "reviewedAt": "2026-12-01",
-          "evidence": [],
-          "basis": "Approved culinary audit; hot service planning"
+          "status": "Planning",
+          "reviewer": "Chief",
+          "reviewedAt": "2026-12-05",
+          "evidence": [
+            {
+              "tag": "Brown",
+              "source": "OUTBOX/PHO_COMPLETED_TACT_AUDIT_REVIEWED_2026_11_09.md",
+              "phrase": "Exact MRN 176645.6 color description"
+            }
+          ],
+          "basis": "Approved culinary audit; hot service planning; named color correction requested by Tyler, event 46617f20245541ee4896b245d8d4889932a5de0062d56fffd26adfcbb42e4578. Hue from November 7 Andes / November 9 Pho food color audit."
         },
         "texture": {
           "values": [
@@ -2520,19 +2586,30 @@
         },
         "color": {
           "values": [
+            "Brown",
             "Muted"
           ],
           "weights": {
             "Muted": {
               "importance": 3,
               "intensity": 2
+            },
+            "Brown": {
+              "importance": 3,
+              "intensity": 2
             }
           },
-          "status": "Reviewed",
-          "reviewer": "Tyler",
-          "reviewedAt": "2026-12-01",
-          "evidence": [],
-          "basis": "Approved culinary audit; hot service planning"
+          "status": "Planning",
+          "reviewer": "Chief",
+          "reviewedAt": "2026-12-05",
+          "evidence": [
+            {
+              "tag": "Brown",
+              "source": "OUTBOX/PHO_COMPLETED_TACT_AUDIT_REVIEWED_2026_11_09.md",
+              "phrase": "Exact MRN 176645.3 color description"
+            }
+          ],
+          "basis": "Approved culinary audit; hot service planning; named color correction requested by Tyler, event 46617f20245541ee4896b245d8d4889932a5de0062d56fffd26adfcbb42e4578. Hue from November 7 Andes / November 9 Pho food color audit."
         },
         "texture": {
           "values": [
@@ -2791,19 +2868,30 @@
         },
         "color": {
           "values": [
+            "Brown",
             "Muted"
           ],
           "weights": {
             "Muted": {
               "importance": 3,
               "intensity": 2
+            },
+            "Brown": {
+              "importance": 3,
+              "intensity": 2
             }
           },
-          "status": "Reviewed",
-          "reviewer": "Tyler",
-          "reviewedAt": "2026-12-01",
-          "evidence": [],
-          "basis": "Approved culinary audit; hot service planning"
+          "status": "Planning",
+          "reviewer": "Chief",
+          "reviewedAt": "2026-12-05",
+          "evidence": [
+            {
+              "tag": "Brown",
+              "source": "OUTBOX/PHO_COMPLETED_TACT_AUDIT_REVIEWED_2026_11_09.md",
+              "phrase": "Exact MRN 176645.2 color description"
+            }
+          ],
+          "basis": "Approved culinary audit; hot service planning; named color correction requested by Tyler, event 46617f20245541ee4896b245d8d4889932a5de0062d56fffd26adfcbb42e4578. Hue from November 7 Andes / November 9 Pho food color audit."
         },
         "texture": {
           "values": [
@@ -2883,19 +2971,30 @@
         },
         "color": {
           "values": [
+            "White/Cream",
             "Muted"
           ],
           "weights": {
             "Muted": {
               "importance": 3,
               "intensity": 2
+            },
+            "White/Cream": {
+              "importance": 3,
+              "intensity": 2
             }
           },
-          "status": "Reviewed",
-          "reviewer": "Tyler",
-          "reviewedAt": "2026-12-01",
-          "evidence": [],
-          "basis": "Approved culinary audit; hot service planning"
+          "status": "Planning",
+          "reviewer": "Chief",
+          "reviewedAt": "2026-12-05",
+          "evidence": [
+            {
+              "tag": "White/Cream",
+              "source": "OUTBOX/PHO_COMPLETED_TACT_AUDIT_REVIEWED_2026_11_09.md",
+              "phrase": "Exact MRN 176645.8 color description"
+            }
+          ],
+          "basis": "Approved culinary audit; hot service planning; named color correction requested by Tyler, event 46617f20245541ee4896b245d8d4889932a5de0062d56fffd26adfcbb42e4578. Hue from November 7 Andes / November 9 Pho food color audit."
         },
         "texture": {
           "values": [
@@ -3062,19 +3161,30 @@
         },
         "color": {
           "values": [
+            "Brown",
             "Muted"
           ],
           "weights": {
             "Muted": {
               "importance": 3,
               "intensity": 2
+            },
+            "Brown": {
+              "importance": 3,
+              "intensity": 2
             }
           },
-          "status": "Reviewed",
-          "reviewer": "Tyler",
-          "reviewedAt": "2026-12-01",
-          "evidence": [],
-          "basis": "Approved culinary audit; hot service planning"
+          "status": "Planning",
+          "reviewer": "Chief",
+          "reviewedAt": "2026-12-05",
+          "evidence": [
+            {
+              "tag": "Brown",
+              "source": "OUTBOX/PHO_COMPLETED_TACT_AUDIT_REVIEWED_2026_11_09.md",
+              "phrase": "Exact MRN 176645.9 color description"
+            }
+          ],
+          "basis": "Approved culinary audit; hot service planning; named color correction requested by Tyler, event 46617f20245541ee4896b245d8d4889932a5de0062d56fffd26adfcbb42e4578. Hue from November 7 Andes / November 9 Pho food color audit."
         },
         "texture": {
           "values": [
@@ -3144,19 +3254,30 @@
         },
         "color": {
           "values": [
+            "Brown",
             "Muted"
           ],
           "weights": {
             "Muted": {
               "importance": 3,
               "intensity": 2
+            },
+            "Brown": {
+              "importance": 3,
+              "intensity": 2
             }
           },
-          "status": "Reviewed",
-          "reviewer": "Tyler",
-          "reviewedAt": "2026-12-01",
-          "evidence": [],
-          "basis": "Approved culinary audit; hot service planning"
+          "status": "Planning",
+          "reviewer": "Chief",
+          "reviewedAt": "2026-12-05",
+          "evidence": [
+            {
+              "tag": "Brown",
+              "source": "OUTBOX/PHO_COMPLETED_TACT_AUDIT_REVIEWED_2026_11_09.md",
+              "phrase": "Exact MRN 176645.69 color description"
+            }
+          ],
+          "basis": "Approved culinary audit; hot service planning; named color correction requested by Tyler, event 46617f20245541ee4896b245d8d4889932a5de0062d56fffd26adfcbb42e4578. Hue from November 7 Andes / November 9 Pho food color audit."
         },
         "texture": {
           "values": [
@@ -3313,19 +3434,30 @@
         },
         "color": {
           "values": [
+            "Brown",
             "Bright"
           ],
           "weights": {
             "Bright": {
               "importance": 3,
               "intensity": 2
+            },
+            "Brown": {
+              "importance": 3,
+              "intensity": 2
             }
           },
-          "status": "Reviewed",
-          "reviewer": "Tyler",
-          "reviewedAt": "2026-12-01",
-          "evidence": [],
-          "basis": "Approved culinary audit; hot service planning"
+          "status": "Planning",
+          "reviewer": "Chief",
+          "reviewedAt": "2026-12-05",
+          "evidence": [
+            {
+              "tag": "Brown",
+              "source": "OUTBOX/PHO_COMPLETED_TACT_AUDIT_REVIEWED_2026_11_09.md",
+              "phrase": "Exact MRN 176645.5 color description"
+            }
+          ],
+          "basis": "Approved culinary audit; hot service planning; named color correction requested by Tyler, event 46617f20245541ee4896b245d8d4889932a5de0062d56fffd26adfcbb42e4578. Hue from November 7 Andes / November 9 Pho food color audit."
         },
         "texture": {
           "values": [

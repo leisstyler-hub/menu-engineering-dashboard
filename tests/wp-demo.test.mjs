@@ -2,6 +2,13 @@
 import assert from 'node:assert/strict';
 import {tactProfile} from '../src/features/menu-engineering/wpTactProfile.js';
 import {projectStation} from '../src/features/menu-engineering/wpStationModel.js';
+import approved from '../src/data/wpApprovedTact.json' with {type:'json'};
+test('Pho and Andes color profiles always pair brightness with a food hue',()=>{
+ for(const record of approved.records){
+  const color=tactProfile({mrn:record.mrn,portion:record.portion,menus:[record.menu]}).color;
+  if(color.values.length)assert.ok(color.values.some(v=>!['Bright','Muted'].includes(v)),`${record.menu} ${record.mrn}`);
+ }
+});
 test('approved exact Andes profile replaces text guesses without leaking into other menus',()=>{
  const food={mrn:'122251.4',portion:'8 ounce',menus:['AMZ: Andes'],name:'Tofu'};
  const p=tactProfile(food);assert.equal(p.taste.status,'Reviewed');assert.deepEqual(p.taste.values,['Umami','Spicy']);assert.deepEqual(p.aroma.values,[]);
@@ -10,6 +17,13 @@ test('approved exact Andes profile replaces text guesses without leaking into ot
 test('Pho corrections use brothy bowl and neutral sprouts with low intensity',()=>{
  const p=tactProfile({mrn:'176645.3',portion:'1 bowl',menus:['AMZ: Pho']});assert.equal(p.texture.status,'Reviewed');assert.equal(p.texture.values[0],'Brothy');
  const sprouts=tactProfile({mrn:'178945',portion:'1/4 cup',menus:['AMZ: Pho']});assert.deepEqual(sprouts.taste.values,['Neutral']);assert.equal(sprouts.taste.weights.Neutral.intensity,1);
+});
+test('incomplete shared brightness uses exact corrected companion without changing shared data',()=>{
+ const food={mrn:'122262',portion:'4 ounce',menus:['AMZ: Andes'],culinaryProfile:{tact:{version:2,color:{values:['Bright'],status:'Reviewed',reviewer:'Tyler',reviewedAt:'2026-12-01'}}}};
+ const before=structuredClone(food);
+ assert.deepEqual(tactProfile(food).color.values,['Purple','Bright']);assert.deepEqual(food,before);
+ food.culinaryProfile.tact.color.values=['Green','Bright'];assert.deepEqual(tactProfile(food).color.values,['Green','Bright']);
+ const unknown=tactProfile({...food,mrn:'unknown',culinaryProfile:before.culinaryProfile});assert.equal(unknown.color.status,'Needs review');
 });
 test('demo pan economics complete missing yield from a disclosed average without editing source',()=>{
  const f={key:'tofu',mrn:'122251.4',portion:'8 ounce',menus:['AMZ: Andes'],name:'Tofu',category:'Proteins',massOz:8,cost:1.5,costPerLb:3,serviceReasons:[]};
