@@ -34,7 +34,7 @@ async function open(page,name='Quiet A'){
 async function protectedDraft(page,text){
  await expect.poll(()=>page.evaluate(async text=>{
   const db=await new Promise((resolve,reject)=>{const r=indexedDB.open('ssmt-private-drafts-v1');r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});
-  const rows=await new Promise((resolve,reject)=>{const r=db.transaction('drafts').objectStore('drafts').getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});db.close();return rows.some(r=>r.draft?.menus?.some(m=>m.items?.some(i=>i.description===text)));
+  const rows=await new Promise((resolve,reject)=>{const r=db.transaction('drafts').objectStore('drafts').getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});db.close();return rows.some(r=>(r.record?.draft||r.draft)?.menus?.some(m=>m.items?.some(i=>i.description===text))||(r.format==='ssmt-edits-v2'&&rows.some(p=>p.id===r.parentId&&p.generation===r.generation)&&r.changes?.some(c=>c.path.at(-1)==='description'&&c.after?.value===text)));
  },text)).toBe(true);
 }
 for(const width of [1440,390]){
@@ -143,7 +143,7 @@ for(const width of [1440,390])test(`large workspace typing and touch remain resp
 // Use the production modules with native browser IndexedDB, isolated from app data.
 test('native journal captures queued draft snapshots immediately and storage failure blocks saves',async({page})=>{
  const {readFile}=await import('node:fs/promises');
- const modules=['ssmtDraftJournal.js','ssmtQuietSession.js','ssmtQuietMerge.js'];
+ const modules=['ssmtDraftJournal.js','ssmtQuietSession.js','ssmtQuietMerge.js','ssmtAudit.js'];
  for(const name of modules)await page.route(`**/__ssmt-test/${name}`,async route=>route.fulfill({contentType:'text/javascript',body:await readFile(new URL(`../../src/features/ssmt/${name}`,import.meta.url),'utf8')}));
  const backend=server();await backend.attach(page);await page.goto('/');
  const result=await page.evaluate(async()=>{
@@ -169,7 +169,157 @@ test('native journal captures queued draft snapshots immediately and storage fai
    IDBObjectStore.prototype.put=function(){throw new DOMException('synthetic quota failure','QuotaExceededError');};
    try{await session.save();}catch(error){failed=true;tagged=error.draftProtectionFailed===true;}
   }finally{IDBObjectStore.prototype.put=originalPut;db.close();await session.close();}
-  return {earlierName:earlier.draft.menus[0].name,earlierHistory:earlier.resolvedDrafts.length,latestName:latest.draft.menus[0].name,latestHistory:latest.resolvedDrafts.length,failed,tagged,requests};
+  return {earlierName:earlier.record.draft.menus[0].name,earlierHistory:earlier.record.resolvedDrafts.length,latestName:latest.record.draft.menus[0].name,latestHistory:latest.record.resolvedDrafts.length,failed,tagged,requests};
  });
  expect(result).toEqual({earlierName:'first queued draft',earlierHistory:1,latestName:'second queued draft',latestHistory:2,failed:true,tagged:true,requests:0});
+});
+
+test('incremental journal durably recovers cumulative edits and blocks stale generations',async({page})=>{
+ const {readFile}=await import('node:fs/promises');
+ for(const name of ['ssmtDraftJournal.js','ssmtQuietMerge.js','ssmtAudit.js'])await page.route(`**/__ssmt-test/${name}`,async route=>route.fulfill({contentType:'text/javascript',body:await readFile(new URL(`../../src/features/ssmt/${name}`,import.meta.url),'utf8')}));
+ const backend=server();await backend.attach(page);await page.goto('/');
+ const result=await page.evaluate(async()=>{
+  const {openDraftJournal}=await import('/__ssmt-test/ssmtDraftJournal.js');
+  const identity={id:'incremental-native',role:'Chef',isAdmin:false};
+  const journal=await openDraftJournal(identity);
+  const base={menus:[{id:'m',name:'initial',items:[{id:'i',mrn:'000123'}]}],priceBook:[],modifierGroups:[]};
+  const record={base,draft:structuredClone(base),pending:null,revision:'r',recoveryConflicts:[],resolvedDrafts:[]};
+  await journal.put(record);
+  if(!journal.edit)throw Error('Missing incremental edit writer');
+  const first={...record,draft:structuredClone(base)};first.draft.menus[0].name='first';const a=journal.edit(first);
+  const second={...record,draft:structuredClone(base)};second.draft.menus[0].name='latest';const b=journal.edit(second);second.draft.menus[0].name='caller mutation';
+  await Promise.all([a,b]);
+  const db=await new Promise(resolve=>{const r=indexedDB.open('ssmt-private-drafts-v1');r.onsuccess=()=>resolve(r.result);});
+  const rows=await new Promise(resolve=>{const r=db.transaction('drafts').objectStore('drafts').getAll();r.onsuccess=()=>resolve(r.result);});
+  const parent=rows.find(r=>r.id===journal.id),delta=rows.find(r=>r.parentId===journal.id&&r.format==='ssmt-edits-v2');
+  const oldReaderStops=!parent.base&&!parent.draft;
+  const small=JSON.stringify(delta).length<1500;
+  await journal.close();
+  const recovered=await openDraftJournal(identity);
+  const name=recovered.recovered[0].draft.menus[0].name;
+  const mrn=recovered.recovered[0].draft.menus[0].items[0].mrn;
+  await recovered.removeRecovered();await recovered.close();db.close();
+  return {name,mrn,oldReaderStops,small};
+ });
+ expect(result).toEqual({name:'latest',mrn:'000123',oldReaderStops:true,small:true});
+});
+
+test('oversized cumulative edits remain recoverable through a full checkpoint',async({page})=>{
+ const {readFile}=await import('node:fs/promises');
+ for(const name of ['ssmtDraftJournal.js','ssmtQuietMerge.js','ssmtAudit.js'])await page.route(`**/__ssmt-test/${name}`,async route=>route.fulfill({contentType:'text/javascript',body:await readFile(new URL(`../../src/features/ssmt/${name}`,import.meta.url),'utf8')}));
+ const backend=server();await backend.attach(page);await page.goto('/');
+ const result=await page.evaluate(async()=>{
+  const {openDraftJournal}=await import('/__ssmt-test/ssmtDraftJournal.js');
+  const identity={id:'large-recovery',role:'Chef',isAdmin:false},journal=await openDraftJournal(identity);
+  const base={menus:Array.from({length:201},(_,m)=>({id:`m${m}`,items:Array.from({length:100},(_,i)=>({id:`i${i}`,description:'old',mrn:`000${m}.${i}`}))})),priceBook:[],modifierGroups:[]};
+  const record={base,draft:base,pending:null,revision:'r',recoveryConflicts:[],resolvedDrafts:[]};await journal.put(record);
+  const draft=structuredClone(base);for(const menu of draft.menus)for(const item of menu.items)item.description='new';
+  await journal.edit({...record,draft});await journal.close();
+  const reopened=await openDraftJournal(identity);
+  const restored=reopened.recovered[0].draft;
+  await reopened.close();return {count:restored.menus.flatMap(m=>m.items).filter(i=>i.description==='new').length,mrn:restored.menus[200].items[99].mrn};
+ });
+ expect(result).toEqual({count:20100,mrn:'000200.99'});
+});
+
+test('actual legacy reader refuses new drafts and an already-open legacy session stays isolated',async({page})=>{
+ const {readFile}=await import('node:fs/promises');
+ for(const name of ['ssmtDraftJournal.js','ssmtQuietSession.js','ssmtQuietMerge.js','ssmtAudit.js'])await page.route(`**/__ssmt-test/${name}`,async route=>route.fulfill({contentType:'text/javascript',body:await readFile(new URL(`../../src/features/ssmt/${name}`,import.meta.url),'utf8')}));
+ await page.route('**/__ssmt-test/legacy.js',async route=>route.fulfill({contentType:'text/javascript',body:await readFile(new URL('../fixtures/ssmtDraftJournal-8016ce0.js',import.meta.url),'utf8')}));
+ const backend=server();await backend.attach(page);await page.goto('/');
+ const result=await page.evaluate(async()=>{
+  const {openDraftJournal}=await import('/__ssmt-test/ssmtDraftJournal.js');
+  const {openDraftJournal:legacy}=await import('/__ssmt-test/legacy.js');
+  const {QuietSaveSession}=await import('/__ssmt-test/ssmtQuietSession.js');
+  const identity={id:'mixed-version',role:'Chef',isAdmin:false};
+  const base={menus:[{id:'m',name:'base',items:[{id:'i',mrn:'000123'}]}],priceBook:[],modifierGroups:[]};
+  const record={base,draft:base,pending:null,revision:'r',recoveryConflicts:[],resolvedDrafts:[]};
+  const older=await legacy(identity);await older.put(record);
+  const modern=await openDraftJournal(identity);const activeExcluded=modern.recovered.length===0;
+  await modern.put(record);await modern.edit({...record,draft:{...base,menus:[{...base.menus[0],name:'modern latest'}]}});
+  await modern.close();
+  // The old tab keeps writing only its own locked row after the newer version opens.
+  await older.put({...record,draft:{...base,menus:[{...base.menus[0],name:'legacy latest'}]}});await older.close();
+  const db=await new Promise(resolve=>{const r=indexedDB.open('ssmt-private-drafts-v1');r.onsuccess=()=>resolve(r.result);});
+  const all=()=>new Promise(resolve=>{const r=db.transaction('drafts').objectStore('drafts').getAll();r.onsuccess=()=>resolve(r.result);});
+  const before=JSON.stringify(await all());const oldReader=await legacy(identity);let sends=0,rejected=false;
+  const oldSession=new QuietSaveSession({identity,journal:oldReader,request:async()=>{sends++;throw Error('must not send');}});
+  try{await oldSession.initialize(base,'r');}catch(error){rejected=/retained/.test(error.message);}
+  await oldSession.close();const retained=before===JSON.stringify(await all());db.close();
+  const recovered=await openDraftJournal(identity);const names=recovered.recovered.map(r=>r.draft.menus[0].name).sort();
+  await recovered.close();return {activeExcluded,rejected,retained,sends,names};
+ });
+ expect(result).toEqual({activeExcluded:true,rejected:true,retained:true,sends:0,names:['legacy latest','modern latest']});
+});
+
+test('large native pricing and modifier edits use small immediately captured recovery records',async({page,context})=>{
+ const {readFile}=await import('node:fs/promises');
+ for(const name of ['ssmtDraftJournal.js','ssmtQuietMerge.js','ssmtAudit.js'])await page.route(`**/__ssmt-test/${name}`,async route=>route.fulfill({contentType:'text/javascript',body:await readFile(new URL(`../../src/features/ssmt/${name}`,import.meta.url),'utf8')}));
+ const backend=server();await backend.attach(page);await page.goto('/');
+ const cdp=await context.newCDPSession(page);await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
+ const result=await page.evaluate(async()=>{
+  const {openDraftJournal}=await import('/__ssmt-test/ssmtDraftJournal.js');
+  const identity={id:'pricing-native',role:'Chef',isAdmin:false},j=await openDraftJournal(identity);
+  const base={menus:[{id:'m',items:[{id:'i',mrn:'000123',notes:'x'.repeat(4737000)}]}],priceBook:[{id:'p',price:'1.00'}],modifierGroups:[{id:'g',choices:[{id:'c',mrn:'0009',price:'0.50'}]}]};
+  const record={base,draft:base,pending:null,revision:'r',recoveryConflicts:[],resolvedDrafts:[]};await j.put(record);
+  const timings=[];let draft={...base,priceBook:[{...base.priceBook[0],price:'2.00'}]};
+  let start=performance.now(),write=j.edit({...record,draft},{immutableDraft:true});timings.push(performance.now()-start);await write;
+  draft={...draft,modifierGroups:[{...base.modifierGroups[0],choices:[{...base.modifierGroups[0].choices[0],price:'0.75'}]}]};
+  start=performance.now();write=j.edit({...record,draft},{immutableDraft:true});timings.push(performance.now()-start);await write;
+  const db=await new Promise(resolve=>{const r=indexedDB.open('ssmt-private-drafts-v1');r.onsuccess=()=>resolve(r.result);});
+  const delta=await new Promise(resolve=>{const r=db.transaction('drafts').objectStore('drafts').get(`${j.id}/edits`);r.onsuccess=()=>resolve(r.result);});db.close();
+  await j.close();const reopened=await openDraftJournal(identity),restored=reopened.recovered[0].draft;await reopened.close();
+  return {timings,bytes:JSON.stringify(delta).length,price:restored.priceBook[0].price,modifier:restored.modifierGroups[0].choices[0].price,mrn:restored.modifierGroups[0].choices[0].mrn};
+ });
+ console.log(JSON.stringify({nativePricingModifierJournal:result}));
+ expect(result.bytes).toBeLessThan(1500);expect(Math.max(...result.timings)).toBeLessThan(5);
+ expect(result.price).toBe('2.00');expect(result.modifier).toBe('0.75');expect(result.mrn).toBe('0009');
+});
+
+
+
+test('native journal aborts partial checkpoints and refuses malformed recovery units without deleting data',async({page})=>{
+ const {readFile}=await import('node:fs/promises');
+ for(const name of ['ssmtDraftJournal.js','ssmtQuietMerge.js','ssmtAudit.js'])await page.route(`**/__ssmt-test/${name}`,async route=>route.fulfill({contentType:'text/javascript',body:await readFile(new URL(`../../src/features/ssmt/${name}`,import.meta.url),'utf8')}));
+ const backend=server();await backend.attach(page);await page.goto('/');
+ const results=await page.evaluate(async()=>{
+  const {openDraftJournal}=await import('/__ssmt-test/ssmtDraftJournal.js');
+  const db=await new Promise(resolve=>{const r=indexedDB.open('ssmt-private-drafts-v1',1);r.onupgradeneeded=()=>r.result.createObjectStore('drafts',{keyPath:'id'});r.onsuccess=()=>resolve(r.result);});
+  const all=()=>new Promise(resolve=>{const r=db.transaction('drafts').objectStore('drafts').getAll();r.onsuccess=()=>resolve(r.result);});
+  const mutate=fn=>new Promise((resolve,reject)=>{const tx=db.transaction('drafts','readwrite');fn(tx.objectStore('drafts'));tx.oncomplete=resolve;tx.onabort=()=>reject(tx.error);});
+  const base={menus:[{id:'m',name:'base',items:[]}],priceBook:[],modifierGroups:[]};
+  const record={base,draft:structuredClone(base),pending:null,revision:'r',recoveryConflicts:[],resolvedDrafts:[]};
+  const identity={id:'abort-regression',role:'Chef',isAdmin:false},journal=await openDraftJournal(identity);
+  await journal.put(record);const next={...record,draft:structuredClone(base)};next.draft.menus[0].name='durable';await journal.edit(next);
+  const originalDelete=IDBObjectStore.prototype.delete;let aborted=false,dependentFailed=false;
+  IDBObjectStore.prototype.delete=function(){throw Error('synthetic delete failure');};
+  const checkpoint=journal.put(next).catch(()=>{aborted=true;});
+  IDBObjectStore.prototype.delete=originalDelete;
+  const dependent=journal.edit({...next,draft:{...next.draft,menus:[{...next.draft.menus[0],name:'must not claim durable'}]}}).catch(()=>{dependentFailed=true;});
+  await Promise.all([checkpoint,dependent]);await journal.close();
+  const resumed=await openDraftJournal(identity),surviving=resumed.recovered[0].draft.menus[0].name;
+  await resumed.put({...record,draft:resumed.recovered[0].draft});await resumed.removeRecovered();
+  const active=await openDraftJournal(identity),activeExcluded=active.recovered.length===0;await active.close();await resumed.close();
+  const cases=[];
+  for(const kind of ['generation','before','path','shape','pendingIdentity','orphan','format','companionIdentity','nestedRecovery','nestedHistory','pendingPayload']){
+   const who={...identity,id:`malformed-${kind}`},j=await openDraftJournal(who);await j.put(record);await j.edit(next);const id=j.id;await j.close();
+   const rows=await all(),parent=rows.find(r=>r.id===id),delta=rows.find(r=>r.parentId===id&&r.format==='ssmt-edits-v2');
+   if(kind==='generation')delta.generation='wrong';
+   if(kind==='before')delta.changes[0].before.value='wrong';
+   if(kind==='path')delta.changes[0].path=['menus','__proto__'];
+   if(kind==='shape')delta.changes=[{path:['menus'],before:{exists:true,value:base.menus},after:{exists:true,value:[null]}}];
+   if(kind==='pendingIdentity')parent.record.pending={commandId:'unchanged',expectedIdentity:{...who,id:'another'},submitted:base};
+   if(kind==='nestedRecovery')parent.record.recoveryConflicts=[{draft:base,conflicts:[]}];
+   if(kind==='nestedHistory')parent.record.resolvedDrafts=[{base,draft:null,choices:{},at:'2026-12-04T00:00:00Z'}];
+   if(kind==='pendingPayload')parent.record.pending={commandId:'same',expectedIdentity:who,submitted:base,workspace:{changes:'broken'}};
+   if(kind==='format')delta.format='future-format';
+   if(kind==='companionIdentity')delta.identityKey=JSON.stringify(['another','Chef',false]);
+   await mutate(s=>{if(kind==='orphan')s.delete(id);else s.put(parent);s.put(delta);});
+   const before=JSON.stringify(await all());let rejected=false;try{const opened=await openDraftJournal(who);await opened.close();}catch{rejected=true;}
+   cases.push({kind,rejected,retained:before===JSON.stringify(await all())});
+  }
+  db.close();return {aborted,dependentFailed,surviving,activeExcluded,cases};
+ });
+ expect(results.aborted).toBe(true);expect(results.dependentFailed).toBe(true);expect(results.surviving).toBe('durable');expect(results.activeExcluded).toBe(true);
+ for(const row of results.cases){expect(row.rejected,row.kind).toBe(true);expect(row.retained,row.kind).toBe(true);}
 });

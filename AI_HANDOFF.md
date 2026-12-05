@@ -1,3 +1,13 @@
+# SSMT immediate incremental recovery - 2026-12-05
+
+Candidate `2026.12.05.003-ssmt-incremental-journal` stores an atomic full device checkpoint and cumulative per-edit records bound to its generation and identity. Every edit still initiates protection immediately; network saves wait for durable protection. Checkpoint aborts reject dependent edits. Recovery locks the parent before rereading, validates exact replay and retains malformed/orphan/unknown rows. More than 20,000 cumulative changes triggers a full checkpoint so the writer cannot exceed the recovery replay limit. Existing legacy rows recover normally; the actual old reader refuses v2 wrappers instead of loading stale checkpoints.
+
+Session snapshots stay private and immutable, while the editor receives its own clone. Receipt rebasing replaces the private snapshot. Passive exact-MRN suggestions use one index per menu-list change, JSON comparison avoids temporary key arrays, and menu sorting reuses the same collation rules. Source identifiers, prices, modifiers, history and network dependency guards remain protected.
+
+Local unprofiled input-to-frame medians on the 4,737,121-byte synthetic fixture at simulated 4x CPU slowdown were 32.2ms desktop and 32.4ms mobile, below the unchanged 35ms target. Diagnostic profiled measurements are separate; no physical-device latency claim. Independent persistence/code review found no remaining implementation blocker; execution is solo. Final integrated verification evidence is in workspace WORK_LOGS/SSMT_INCREMENTAL_JOURNAL_2026_12_05.md. Upstream through ba0dfa9 is retained. This is a local candidate, not a deployment or operational-data write.
+
+Rollback must retain the v2 recovery reader until every v2 draft is reconciled. A performance rollback may return to checkpoint-only writing with that reader; do not revert to an old reader, delete journals or discard receipts/schema. Publication still needs explicit scoped release approval.
+
 # Dawson Warehouse template proof pricing - 2026-12-05
 
 Candidate `2026.12.05.002-dawson-template-pricing` makes the first Dawson packet a self-contained proof of concept. The exact price points visibly embedded in the supplied Warehouse deck are applied to all 19 submitted Dawson selections: named Grill items retain their displayed prices; Fresh 5, Salad and Global use their displayed category tiers; Featured/Carvery uses the displayed featured-entree tier; and side items use the deck's displayed side tier. The generator validates those price-point markers against the protected source binary before returning a packet and labels the summary as proof-of-concept template pricing. Exact MRN-to-SSMT matching remains covered in code for the later sharpened connection but is not required for this demo.

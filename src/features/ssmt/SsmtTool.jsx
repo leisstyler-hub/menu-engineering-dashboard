@@ -38,7 +38,7 @@ import { loadSsmtWorkspaceFromSharedStorage, saveSsmtWorkspaceToSharedStorage } 
 
 import SsmtAccessGate from "./SsmtAccessGate.jsx";
 import SsmtReusePanel from "./SsmtReusePanel.jsx";
-import { matchingMrnItems, noExperienceReviewNeeded, isMenuItem } from "./ssmtReuse.js";
+import { buildMrnMatchIndex, matchingMrnItems, noExperienceReviewNeeded, isMenuItem } from "./ssmtReuse.js";
 import {renameItem, changeDesignation, sidesModifierGroup} from "./ssmtWorkflow.js";
 import SsmtExperienceReview, { TicketFormNotice } from "./SsmtExperienceReview.jsx";
 import SsmtOpeningPanel, {ItemRotationDetails, CleanMenuReview} from "./SsmtOpeningPanel.jsx";
@@ -590,8 +590,9 @@ function activeDatesRequired(type) {
   return ACTIVE_DATE_MENU_TYPES.includes(type);
 }
 
+const menuNameCollator = new Intl.Collator(undefined, { sensitivity: "base" });
 function compareMenuNames(a, b) {
-  return String(a.name || "").localeCompare(String(b.name || ""), undefined, { sensitivity: "base" });
+  return menuNameCollator.compare(String(a.name || ""), String(b.name || ""));
 }
 
 function groupMenusByType(menus = [], showHidden = false) {
@@ -1128,6 +1129,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
   }, [dataStatus, accountMember?.role, ssmtData.plannedPriceBook]);
   const activeStation = selectedMenu.stations?.find(s=>s.id === activeStationId);
   const builderItems = stationRows(selectedMenu,activeStationId,selectedMenu.type===OPENING_TYPE?rotationWeek:0);
+  const mrnMatchIndex = useMemo(() => buildMrnMatchIndex(menus), [menus]);
   const reuseDestination = {...selectedMenu,fixyDesignation:activeStation?.fixyDesignation || selectedMenu.fixyDesignation,items:selectedMenu.items.filter(row=>(!activeStation || row.stationId === activeStation.id) && row.id !== reusePanel?.replaceItemId)};
   useEffect(()=>{setActiveStationId("");setRotationWeek(0);setCleanReview(current=>current===selectedMenuId?current:false);},[selectedMenuId]);
   const selectedPrice = ssmtData.priceBook.find((row) => row.id === selectedPriceId) || ssmtData.priceBook[0];
@@ -2940,7 +2942,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
                               readOnly={Boolean(item.lockedForCentric)}
                               className={`h-14 w-full resize-y rounded-md border border-slate-300 px-2 py-1 text-xs font-semibold leading-4 outline-none focus:border-emerald-500 ${item.lockedForCentric ? "cursor-copy bg-emerald-50 text-slate-950" : "bg-white"}`}
                             />
-                            {!noExperienceReviewNeeded(item, menus, selectedMenu.id) && <span className="text-xs font-bold text-amber-800">Needs review</span>}
+                            {!noExperienceReviewNeeded(item, mrnMatchIndex, selectedMenu.id) && <span className="text-xs font-bold text-amber-800">Needs review</span>}
                           </td>
                           <td className={builderCellClass}>
                             <input
@@ -2951,9 +2953,9 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
                               readOnly={Boolean(item.lockedForCentric)}
                               className={`w-full rounded-md border border-slate-300 px-2 py-1 font-mono text-xs font-bold outline-none focus:border-emerald-500 ${item.lockedForCentric ? "cursor-copy bg-emerald-50 text-slate-950" : "bg-white"}`}
                             />
-                            {!item.lockedForCentric && matchingMrnItems(item.mrn, menus, selectedMenu.id, item.id).length > 0 && <div className="mt-1 max-h-14 space-y-1 overflow-y-auto text-xs text-sky-900">
+                            {!item.lockedForCentric && matchingMrnItems(item.mrn, mrnMatchIndex, selectedMenu.id, item.id).length > 0 && <div className="mt-1 max-h-14 space-y-1 overflow-y-auto text-xs text-sky-900">
                               <p className="font-bold">Existing item found</p>
-                              {matchingMrnItems(item.mrn, menus, selectedMenu.id, item.id).map(match => <button key={`${match.menuId}-${match.item.id}`} type="button" className="block text-left underline" onClick={() => setReusePanel({mode:"items", item, replaceItemId:item.id, matchMrn:item.mrn, initialSourceId:match.menuId, initialItemId:match.item.id})}>Import {match.item.label || match.item.name} from {match.menuName}</button>)}
+                              {matchingMrnItems(item.mrn, mrnMatchIndex, selectedMenu.id, item.id).map(match => <button key={`${match.menuId}-${match.item.id}`} type="button" className="block text-left underline" onClick={() => setReusePanel({mode:"items", item, replaceItemId:item.id, matchMrn:item.mrn, initialSourceId:match.menuId, initialItemId:match.item.id})}>Import {match.item.label || match.item.name} from {match.menuName}</button>)}
                             </div>}
                           </td>
                           <td className={`${builderCellClass} font-bold text-slate-700`}>

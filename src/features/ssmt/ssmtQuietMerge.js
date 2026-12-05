@@ -33,8 +33,13 @@ export function equalJson(a,b){
   return true;
  }
  if(!object(a)||!object(b))return false;
- const ak=Object.keys(a).filter(k=>a[k]!==undefined),bk=Object.keys(b).filter(k=>b[k]!==undefined);
- return ak.length===bk.length&&ak.every(k=>Object.hasOwn(b,k)&&equalJson(a[k],b[k]));
+ let count=0;
+ for(const key in a)if(Object.hasOwn(a,key)&&a[key]!==undefined){
+  if(!Object.hasOwn(b,key)||!equalJson(a[key],b[key]))return false;
+  count++;
+ }
+ for(const key in b)if(Object.hasOwn(b,key)&&b[key]!==undefined)count--;
+ return count===0;
 }
 const value=v=>v===undefined?{exists:false}:{exists:true,value:structuredClone(v)};
 function keyed(rows){
@@ -71,7 +76,7 @@ function set(workspace,path,next){
   if(next.exists){if(next.value?.id!==key.id)throw new Error('Row identity changed.');if(i<0)node.push(structuredClone(next.value));else node[i]=structuredClone(next.value);}else if(i>=0)node.splice(i,1);
  }
 }
-export function diffWorkspace(base,next){
+export function diffWorkspace(base,next,{localJournal=false}={}){
  const changes=[];
  function walk(a,b,path){
   if(equalJson(a,b))return;
@@ -83,6 +88,8 @@ export function diffWorkspace(base,next){
   }else changes.push({path,before:value(a),after:value(b)});
  }
  for(const root of roots)walk(base?.[root]===undefined?defaults[root]:base[root],next?.[root]===undefined?defaults[root]:next[root],[root]);
+ // Local replay is bound to an exact immutable checkpoint, never a shared merge.
+ if(localJournal)return changes;
  // Dependency guards are conservative. Never infer intent across a shared price,
  // modifier, workflow or approval change. All guards compare against pre-commit data.
  const guardCache=new Map();

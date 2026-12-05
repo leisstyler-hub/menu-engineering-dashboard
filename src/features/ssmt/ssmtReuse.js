@@ -188,9 +188,21 @@ export function exactMrnMatches(mrn, menus, destinationId) {
       .map(item => ({ menuId: menu.id, menuName: menu.name, item })));
 }
 // Passive lookup across all menus; never count the row being edited as its own match.
+export function buildMrnMatchIndex(menus = []) {
+  const index = new Map();
+  for (const menu of menus) for (const item of menu.items || []) {
+    if (!isMenuItem(item)) continue;
+    const key = text(item.mrn);
+    if (!index.has(key)) index.set(key, []);
+    index.get(key).push({menuId:menu.id, menuName:menu.name, item});
+  }
+  return index;
+}
 export function matchingMrnItems(mrn, menus = [], menuId, itemId) {
   const exact = text(mrn);
   if (!exact || /^n\s*\/\s*a$/i.test(exact)) return [];
+  if (menus instanceof Map) return (menus.get(exact) || []).filter(match =>
+    !(match.item.id === itemId && (menuId === undefined || match.menuId === menuId)));
   return menus.flatMap(menu => (menu.items || [])
     .filter(candidate => isMenuItem(candidate) && text(candidate.mrn) === exact &&
       !(candidate.id === itemId && (menuId === undefined || menu.id === menuId)))

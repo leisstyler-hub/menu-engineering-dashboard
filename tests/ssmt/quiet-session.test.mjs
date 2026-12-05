@@ -62,7 +62,8 @@ test('ordinary edits isolate caller mutations and retain independent presented s
  const input=fixture();input.menus[0].items[0].description='typed';
  await s.edit(input);input.menus[0].items[0].mrn='caller mutation';
  assert.equal(s.draft.menus[0].items[0].mrn,'000123');
- s.draft.menus[0].name='rebased shared';
+ // A receipt replaces the private snapshot; the editor still shows the previous one.
+ s.draft=structuredClone(s.draft);s.draft.menus[0].name='rebased shared';
  const next=fixture();next.menus[0].items[0].description='typed again';
  await s.edit(next);
  assert.equal(s.draft.menus[0].name,'rebased shared');

@@ -1,10 +1,10 @@
 import {diffWorkspace,mergeWorkspaceChanges,equalJson,compactChanges,sameWorkspaceContent,snapshotWorkspaceContent} from './ssmtQuietMerge.js';
 export class QuietSaveSession {
  constructor({identity,journal,request,reload,newId=()=>crypto.randomUUID()}){Object.assign(this,{identity,journal,request,reload,newId});this.base=null;this.draft=null;this.pending=null;this.inFlight=false;this.closed=false;this.recoveryConflicts=[];this.resolvedDrafts=[];this.writeChain=Promise.resolve();}
- async protect(){
+ async protect(incremental=false){
   const record={base:this.base,draft:this.draft,pending:this.pending,revision:this.revision,recoveryConflicts:this.recoveryConflicts,resolvedDrafts:this.resolvedDrafts};
   // IndexedDB captures the snapshot synchronously and orders transactions itself.
-  const write=Promise.all([this.writeChain,this.journal.put(record)]);this.writeChain=write.catch(()=>{});try{await write;}catch(error){throw Object.assign(error,{draftProtectionFailed:true});}
+  try{const write=Promise.all([this.writeChain,incremental&&this.journal.edit?this.journal.edit(record,{immutableDraft:true}):this.journal.put(record)]);this.writeChain=write.catch(()=>{});await write;}catch(error){throw Object.assign(error,{draftProtectionFailed:true});}
  }
  async initializeOffline(){
   const rows=this.journal.recovered;
@@ -72,7 +72,7 @@ export class QuietSaveSession {
   }
  }
  // The editor gets its own copy; retained snapshot branches stay private.
- present(){this.presentedDraft=structuredClone(this.draft);return structuredClone(this.draft);}
+ present(){this.presentedDraft=this.draft;return structuredClone(this.draft);}
  async edit(workspace){
   if(this.closed)return;
   // The editor may still display the pre-acknowledgment snapshot while a
@@ -82,8 +82,8 @@ export class QuietSaveSession {
   // keep independent snapshots so later caller mutations cannot alter a draft.
   if(sameWorkspaceContent(before,this.draft)){
    this.draft=snapshotWorkspaceContent(this.draft,workspace);
-   this.presentedDraft=snapshotWorkspaceContent(before,workspace);
-   await this.protect();return;
+   this.presentedDraft=this.draft;
+   await this.protect(true);return;
   }
   const merged=mergeWorkspaceChanges(this.draft,diffWorkspace(before,workspace));
   this.presentedDraft=structuredClone(workspace);
