@@ -1,4 +1,5 @@
 import { GLOBAL_ORDERING_PROGRAM } from "./globalCycleCatalog.js";
+import { COMMISSARY_TEST_WEEK_CAFES, COMMISSARY_TEST_WEEK_START, isCommissaryTestWeek } from "./commissaryTestWeek.js";
 
 export const DAILY_GLOBAL_ORDER_VERSION = 7;
 export const SELECTABLE_DAILY_GLOBAL_CAFES = Object.freeze(["Sonic", "Blueshift", "Grace", "Bingo", "Astra", "Everest"]);
@@ -273,12 +274,24 @@ export const EVEREST_DAILY_GLOBAL_PROGRAM = Object.freeze({
   selectionMode: "everest-proteins-and-prescribed-sides",
   prepHub: "Blueshift",
 });
+export const TEST_WEEK_DAILY_GLOBAL_PROGRAM = Object.freeze({
+  anchorWeekStart: COMMISSARY_TEST_WEEK_START,
+  cycleLengthWeeks: 1,
+  eligibleCafes: COMMISSARY_TEST_WEEK_CAFES,
+  orderUnit: "plate",
+  rotationModel: "test-week-seven-day-next-day-delivery",
+  serviceDays: Object.freeze([...weekdayLabels]),
+  selectionMode: "menu-proteins-sides-extensions",
+  prepHub: "Blueshift",
+  cycleWeeks: Object.freeze([Object.freeze({ ...prescribedContinuousCycleWeeks[0], week: "TEST" })]),
+});
 export const LEGACY_TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM = Object.freeze({ anchorWeekStart: "2026-11-30", cycleLengthWeeks: 12, eligibleCafes: Object.freeze(["Eclipse", "Sonic", "Bingo", "Grace", "Blueshift"]), orderUnit: "plate", cycleWeeks: legacyContinuousCycleWeeks });
 
 // Kept as the compatibility/default program for existing Gemini orders.
 export const DAILY_GLOBAL_PROGRAM = GEMINI_DAILY_GLOBAL_PROGRAM;
-export const DAILY_GLOBAL_PROGRAMS = Object.freeze({ geminiLegacy: GEMINI_DAILY_GLOBAL_PROGRAM, leo: LEO_DAILY_GLOBAL_PROGRAM, rotatingGlobal: TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM, everest: EVEREST_DAILY_GLOBAL_PROGRAM });
-export function dailyGlobalProgramForCafe(cafe = "") {
+export const DAILY_GLOBAL_PROGRAMS = Object.freeze({ geminiLegacy: GEMINI_DAILY_GLOBAL_PROGRAM, leo: LEO_DAILY_GLOBAL_PROGRAM, rotatingGlobal: TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM, everest: EVEREST_DAILY_GLOBAL_PROGRAM, testWeek: TEST_WEEK_DAILY_GLOBAL_PROGRAM });
+export function dailyGlobalProgramForCafe(cafe = "", weekStart = "") {
+  if (isCommissaryTestWeek(weekStart) && COMMISSARY_TEST_WEEK_CAFES.includes(cafe)) return TEST_WEEK_DAILY_GLOBAL_PROGRAM;
   if (cafe === "Everest") return EVEREST_DAILY_GLOBAL_PROGRAM;
   if (PRESCRIBED_DAILY_GLOBAL_CAFES.includes(cafe)) return LEO_DAILY_GLOBAL_PROGRAM;
   return TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM.eligibleCafes.includes(cafe) ? TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM : GEMINI_DAILY_GLOBAL_PROGRAM;

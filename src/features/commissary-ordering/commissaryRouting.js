@@ -1,3 +1,5 @@
+import { COMMISSARY_TEST_WEEK_CAFES, isCommissaryTestWeek } from "./commissaryTestWeek.js";
+
 export const COMMISSARY_STATIONS = Object.freeze({
   SALAD_BAR: "saladBar",
   GRILL: "grill",
@@ -118,19 +120,22 @@ export const COMMISSARY_PACKOUT_HUB_ROUTING = Object.freeze({
   Blueshift: Object.freeze({ ...COMMISSARY_HUB_ROUTING.Blueshift, global: Object.freeze([]) }),
 });
 
-export function isCafeStationEnabled(cafe, station) {
+export function isCafeStationEnabled(cafe, station, weekStart = "") {
+  if (isCommissaryTestWeek(weekStart) && station === COMMISSARY_STATIONS.DAILY_GLOBAL && COMMISSARY_TEST_WEEK_CAFES.includes(cafe)) return true;
   return COMMISSARY_CAFE_STATION_ACCESS[cafe]?.includes(station) || false;
 }
 
-export function commissaryHubFor(cafe, station) {
-  if (!isCafeStationEnabled(cafe, station)) return null;
+export function commissaryHubFor(cafe, station, weekStart = "") {
+  if (!isCafeStationEnabled(cafe, station, weekStart)) return null;
+  if (isCommissaryTestWeek(weekStart) && station === COMMISSARY_STATIONS.DAILY_GLOBAL && COMMISSARY_TEST_WEEK_CAFES.includes(cafe)) return "Blueshift";
   return COMMISSARY_HUBS.find(({ key }) => COMMISSARY_HUB_ROUTING[key]?.[station]?.includes(cafe))?.key || null;
 }
 
-export function cafeRoutesToHub(cafe, station, hub) {
-  return commissaryHubFor(cafe, station) === hub;
+export function cafeRoutesToHub(cafe, station, hub, weekStart = "") {
+  return commissaryHubFor(cafe, station, weekStart) === hub;
 }
 
-export function cafeRoutesToPackoutHub(cafe, station, hub) {
+export function cafeRoutesToPackoutHub(cafe, station, hub, weekStart = "") {
+  if (isCommissaryTestWeek(weekStart) && station === COMMISSARY_STATIONS.DAILY_GLOBAL && COMMISSARY_TEST_WEEK_CAFES.includes(cafe)) return hub === "Blueshift";
   return COMMISSARY_PACKOUT_HUB_ROUTING[hub]?.[station]?.includes(cafe) || false;
 }

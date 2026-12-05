@@ -1,3 +1,17 @@
+# Commissary recipe completeness, measurement standardization and TEST WEEK - 2026-12-04
+
+Candidate `2026.12.04.005-commissary-recipe-test-week` keeps the Dec. 3 performance/autosave release intact. Deli, Fresh Five and composed-salad recipe expansion comes from a generated build-time catalog sourced from `Ingredient_Costing_9.19.26.xlsx`; it adds zero recurring Recipe Library or Supabase reads, does not enlarge the initial shared-record query and does not alter the 800 ms patch autosave, compact acknowledgement, optimistic state or 15-second revision-only Prep Board poll.
+
+Nessie autosave was investigated before any change. Production readback for `commissaryOrder|nessie|2026-12-07` contains the Fresh Five version-4 service-day quantities entered on Dec. 4: California Chicken Pasta Salad MRN `217792` at 3 each Monday-Friday and Blackened Chicken Caesar Wrap MRN `9268.7` at 8 each Monday-Friday, with derived Friday/Monday/Wednesday delivery totals `3/6/6` and `8/16/16`. The save was accepted; this candidate makes no autosave-path change.
+
+Every available original-recipe immediate component and ingredient now projects for entered Deli, Fresh Five and composed-salad items. Production, Assembly and Pack Out display only `each` for sandwiches, wraps, flatbreads, composed/garden salads and breakfast sandwiches/burritos, or quarter-gallon-rounded `gallon` for other work. Transfers retain recipe-native component quantity, unit, cost and GL code. Basmati Rice MRN `165741.34` is removed as an a la carte Global selection and excluded from production, assembly, packout and transfers because it is unit-produced. The Balti Butter Chicken sauce remains recipe-based at 6 fluid ounces per portion and displays in gallons on the board.
+
+Reserved week `2099-12-07` appears first as `TEST WEEK`. It is a one-week-only demo for Blueshift, Sonic, Bingo, Grace, Gemini, Astra, Odyssey, Eclipse, Dynamo and Everest, routed to Blueshift with seven Production/Assembly/Pack Out delivery tabs. Sunday delivery serves Monday through Saturday delivery serving Sunday, so every delivery is the absolute prior day and no same-day food is represented.
+
+Operational metadata version 54 publishes the static recipe source, zero-runtime-read contract, board measurement policy, unit-level Basmati responsibility and demo-week schedule. No Supabase recipe item, Culinary Tags profile, reviewed classification or identity link changed; shared-profile persistence is not applicable.
+
+Focused Commissary program tests, Commissary model verification, operational metadata verification, the full repository gate, production build and all 21 Commissary browser flows pass. The Commissary lazy chunk is 133.67 kB minified / 34.73 kB gzip, and no new runtime data request was introduced. Publication/readback remains to be completed.
+
 # Remaining SSMT typing delay - 2026-12-04
 
 Chief owns the follow-up after Tyler reported continued lag on deployed 97f9e66. Candidate 2026.12.04.004-ssmt-typing-branches takes independent snapshots of changed branches for ordinary edits and retains the existing guarded merge when the draft diverges during an acknowledgment. Every edit still starts native draft protection immediately; network saves still wait for durability. The save-status render compares shared content instead of serializing the full workspace. Source identity, guards, schema, activation and canonical data remain unchanged.

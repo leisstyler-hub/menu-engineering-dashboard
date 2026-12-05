@@ -91,6 +91,23 @@ test("cafe and service-week controls stay separated at mobile, tablet, and deskt
   expectNoUnexpectedPageErrors(pageErrors);
 });
 
+test("TEST WEEK stays first and exposes seven prior-day production tabs", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-12-04T20:00:00Z") });
+  await mockOrders(page);
+  await openTool(page, /open commissary ordering/i, /^Commissary Ordering Tool$/);
+  const week = page.getByLabel("Service week");
+  await expect(week.locator("option").first()).toHaveText("TEST WEEK");
+  await week.selectOption("2099-12-07");
+  await page.getByLabel("Your cafe").selectOption("Blueshift");
+  await expect(page.getByTestId("commissary-two-day-global-builder")).toBeVisible();
+  await expect(page.getByText("Delivery Sunday 12/6", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Monday 12/7 service", { exact: true }).first()).toBeVisible();
+  await page.getByRole("button", { name: "Prep Board" }).click();
+  const board = page.getByTestId("tabbed-prep-board");
+  await expect(board).toBeVisible();
+  await expect(board.locator("button").filter({ hasText: /^Delivery / })).toHaveCount(7);
+});
+
 test("ordering grid is the only horizontal slider and stops at the final item", async ({ page }) => {
   const pageErrors = collectUnexpectedPageErrors(page);
   await mockOrders(page);
@@ -643,6 +660,7 @@ test("Gemini, Eclipse and Odyssey use fixed weekday plates while selectable site
   await expect(firstBlock.getByRole("combobox")).toHaveCount(9);
   const firstEntree = page.getByLabel("pair-0 Entrees 1");
   await firstEntree.selectOption({ index: 1 });
+  await expect(firstEntree).not.toHaveValue("");
   const selectedEntreeName = await firstEntree.locator("option:checked").textContent();
   const selectedEntreeId = await firstEntree.inputValue();
   await expect(firstBlock.getByText("Delivery Friday 12/4", { exact: true }).first()).toBeVisible();
@@ -890,7 +908,7 @@ test("January 4 opens the live tabbed Production, Assembly, and Pack Out board w
   await phaseNav.getByRole("button", { name: /Pack Out/ }).click();
   await expect(board.getByText("Nessie · Deli", { exact: true }).first()).toBeVisible();
   await expect(board.getByText("Dawson · Deli", { exact: true }).first()).toBeVisible();
-  await expect(board).toContainText("5 sandwich");
+  await expect(board).toContainText("5 each");
   expect(await board.evaluate((node) => node.scrollWidth > node.clientWidth + 1)).toBe(false);
   await page.setViewportSize({ width: 390, height: 844 });
   await expect(board).toBeVisible();

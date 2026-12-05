@@ -57,6 +57,9 @@ import {
   isBreakfastEligibleCafe,
   dailyGlobalCycleForWeek,
   isDailyGlobalEligibleCafe,
+  isSelectableDailyGlobalCafe,
+  isTwoDayGlobalBuilderCafe,
+  isUnitLevelGlobalAlaCarteItem,
   dailyGlobalBuilderBlocksForWeek,
   deliveriesForWeek,
   deliveryScheduleForServiceDay,
@@ -78,7 +81,7 @@ import { ROXANNE_CRICKET_EFFECTIVE_WEEK, buildRoxanneCricketSoupProjection, empt
 import { FRESH_FIVE_SERVICE_DAYS, freshFiveCycleForWeek, freshFiveProgramForCafe, isFreshFiveEligibleCafe, usesDailyFreshFiveCadence } from "./freshFiveCatalog.js";
 import { composedSaladCycleForWeek, isComposedSaladEligibleCafe } from "./composedSaladCatalog.js";
 import { everestComposedSaladCycleForWeek } from "./everestComposedSaladCatalog.js";
-import { SELECTABLE_DAILY_GLOBAL_CAFES, TWO_DAY_GLOBAL_BUILDER_CAFES } from "./dailyGlobalCatalog.js";
+import { COMMISSARY_TEST_WEEK_DELIVERIES, COMMISSARY_TEST_WEEK_START, COMMISSARY_TEST_WEEK_TITLE, isCommissaryTestWeek } from "./commissaryTestWeek.js";
 
 const recordKey = (cafe, weekStart) => `${cafe}|${weekStart}`;
 const ORDER_AUTOSAVE_DEBOUNCE_MS = 800;
@@ -175,7 +178,7 @@ function TwoDayGlobalBuilderSection({ cafe, cycle, order, weekStart, disabled, o
   const blocks = dailyGlobalBuilderBlocksForWeek(weekStart, cafe);
   return <div className="border-b-4 border-fuchsia-500 bg-fuchsia-50/40 p-3 md:p-4" data-testid="commissary-two-day-global-builder">
     <div className="mb-4"><p className="text-[11px] font-black uppercase tracking-[0.16em] text-fuchsia-800">Rotating Global · Cycle Week {cycle.week}</p><h3 className="text-xl font-black">Build each rotating Global menu</h3><p className="mt-1 text-xs font-semibold text-slate-600">Each fixed menu uses the same full builder as Cricket and Dawson: choose up to three entrees, four sides and two optional sauces, then enter whole portions for each service day.</p></div>
-    <div className="space-y-5">{blocks.map((block) => { const day = block.days[0]; const build = order.builds?.[block.key]; const entreeOptions = day.proteinOptions || []; const sideOptions = (day.componentOptions || []).filter(({ type }) => type === "side"); const sauceOptions = (day.componentOptions || []).filter(({ type }) => type !== "side"); const serviceDays = block.days.map((serviceDay) => { const dayIndex = cycle.days.findIndex(({ key }) => key === serviceDay.key); return { ...serviceDay, ...deliveryScheduleForServiceDay(weekStart, dayIndex) }; }); return <section key={block.key} className="rounded-2xl border-2 border-fuchsia-200 bg-fuchsia-100/40 p-3" data-testid={`daily-global-block-${block.key}`}>
+    <div className="space-y-5">{blocks.map((block) => { const day = block.days[0]; const build = order.builds?.[block.key]; const entreeOptions = day.proteinOptions || []; const sideOptions = (day.componentOptions || []).filter((option) => option.type === "side" && !isUnitLevelGlobalAlaCarteItem(option)); const sauceOptions = (day.componentOptions || []).filter(({ type }) => type !== "side"); const serviceDays = block.days.map((serviceDay) => { const dayIndex = cycle.days.findIndex(({ key }) => key === serviceDay.key); return { ...serviceDay, ...dailyGlobalDeliveryScheduleForServiceDay(weekStart, dayIndex, cafe) }; }); return <section key={block.key} className="rounded-2xl border-2 border-fuchsia-200 bg-fuchsia-100/40 p-3" data-testid={`daily-global-block-${block.key}`}>
       <div className="mb-3 flex flex-wrap items-start justify-between gap-3"><div><p className="text-[10px] font-black uppercase tracking-[0.14em] text-fuchsia-800">Menu service block</p><h4 className="text-lg font-black">{block.menu.replace(/^AMZ:\s*/, "")}</h4></div><div className="grid gap-1 sm:grid-cols-2">{serviceDays.map((service) => <div key={service.key} className="rounded-lg bg-white px-3 py-1.5 text-[11px]"><p className="font-black text-fuchsia-950">Delivery {service.deliveryLabel}</p><p className="font-semibold text-fuchsia-800">{service.serviceLabel}</p></div>)}</div></div>
       <div className="grid gap-4 xl:grid-cols-2"><TwoDayGlobalSelectionGroup blockKey={block.key} title="Entrees" slots={build?.selections?.entrees || []} options={entreeOptions} items={build?.items} quantities={build?.quantities} serviceDays={serviceDays} disabled={disabled} onSelect={onSelect} onQuantity={onQuantity} /><TwoDayGlobalSelectionGroup blockKey={block.key} title="Sides" slots={build?.selections?.sides || []} options={sideOptions} items={build?.items} quantities={build?.quantities} serviceDays={serviceDays} disabled={disabled} onSelect={onSelect} onQuantity={onQuantity} />{sauceOptions.length > 0 && <TwoDayGlobalSelectionGroup blockKey={block.key} title="Optional sauces" slots={build?.selections?.sauces || []} options={sauceOptions} items={build?.items} quantities={build?.quantities} serviceDays={serviceDays} disabled={disabled} onSelect={onSelect} onQuantity={onQuantity} />}</div>
     </section>; })}</div>
@@ -184,7 +187,7 @@ function TwoDayGlobalBuilderSection({ cafe, cycle, order, weekStart, disabled, o
 
 function DailyGlobalOrderingSection({ cafe, cycle, order, weekStart, disabled, onQuantity, onComponent, onComponentQuantity, onProtein }) {
   if (!cycle) return null;
-  const selectable = SELECTABLE_DAILY_GLOBAL_CAFES.includes(cafe);
+  const selectable = isSelectableDailyGlobalCafe(cafe, weekStart);
   return <div className="border-b-4 border-fuchsia-500 bg-fuchsia-50/40 p-3 md:p-4" data-testid="commissary-daily-global-order">
     <div className="mb-3"><p className="text-[11px] font-black uppercase tracking-[0.16em] text-fuchsia-800">Daily Global · Cycle Week {cycle.week}</p><h3 className="text-xl font-black">{selectable ? "Choose Global proteins, sides and extensions" : "Enter lunch and dinner plate forecasts"}</h3><p className="mt-1 text-xs font-semibold text-slate-600">{selectable ? "Enter a separate forecast for each selected protein; checked sides and extensions accompany that service day." : "Each weekday has a prescribed plate. Prep and transfers consolidate both meals; Packout keeps Lunch and Dinner separate."}</p></div>
     <div className="grid gap-3 xl:grid-cols-2">{cycle.days.map((dayDefinition, dayIndex) => { const schedule = dailyGlobalDeliveryScheduleForServiceDay(weekStart, dayIndex, cafe); const menuDate = serviceDateLabel(weekStart, [dayIndex]).replace(/ service$/, ""); return <section key={dayDefinition.key} className="overflow-hidden rounded-xl border border-fuchsia-200 bg-white shadow-sm">
@@ -239,7 +242,7 @@ function EverestComposedSaladSection({ cycle, order, weekStart, disabled, onQuan
 function weekOptions(now = new Date()) {
   const open = firstOpenWeek(now);
   const earlier = Array.from({ length: 8 }, (_, index) => addDays(open, -(8 - index) * 7));
-  return [...earlier, ...selectableWeeks(now, 16)];
+  return [COMMISSARY_TEST_WEEK_START, ...earlier, ...selectableWeeks(now, 16)];
 }
 
 export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsheetHealth }) {
@@ -344,7 +347,7 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
   const deliCatalogByMrn = useMemo(() => new Map(deliCatalog.map((item) => [String(item.mrn), item])), [deliCatalog]);
   const globalCycle = globalCycleForWeek(weekStart);
   const dailyGlobalCycle = dailyGlobalCycleForWeek(weekStart, cafe);
-  const dailyGlobalAvailable = Boolean(dailyGlobalCycle && isDailyGlobalEligibleCafe(cafe));
+  const dailyGlobalAvailable = Boolean(dailyGlobalCycle && isDailyGlobalEligibleCafe(cafe, weekStart));
   const savedGlobalQuantity = Object.values(currentRecord?.global?.quantities || {}).some((values) => DELIVERY_KEYS.some((delivery) => Number(values?.[delivery] || 0) > 0));
   const globalAvailable = Boolean(globalCycle && isGlobalEligibleCafe(cafe, weekStart) && (!dailyGlobalAvailable || savedGlobalQuantity));
   const globalCatalogByKey = useMemo(() => new Map(globalCatalog.map((item) => [`${item.menu}|${String(item.mrn)}|${item.portion}`, item])), [globalCatalog]);
@@ -362,11 +365,15 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
   const breakfastCatalogByKey = useMemo(() => new Map(globalCatalog.filter(({ menu }) => menu === BREAKFAST_ORDERING_PROGRAM.menu).map((item) => [`${String(item.mrn)}|${item.portion}`, item])), [globalCatalog]);
   const datedDeliveries = useMemo(() => deliveriesForWeek(metadata.deliveries, weekStart), [metadata.deliveries, weekStart]);
   const prepDeliveries = useMemo(() => {
+    if (isCommissaryTestWeek(weekStart)) return COMMISSARY_TEST_WEEK_DELIVERIES.map((delivery, dayIndex) => {
+      const schedule = dailyGlobalDeliveryScheduleForServiceDay(weekStart, dayIndex, cafe);
+      return { key: delivery.key, day: delivery.day, title: `Delivery ${schedule.deliveryLabel}`, detail: schedule.serviceLabel };
+    });
     if (prepHub !== "Blueshift" || weekStart < "2026-11-30") return datedDeliveries;
     const wednesdayService = dailyGlobalDeliveryScheduleForServiceDay(weekStart, 2, "Gemini");
     const fridayService = deliveryScheduleForServiceDay(weekStart, 4);
     return [...datedDeliveries, { key: "tuesday", day: "Tuesday", title: `Delivery ${wednesdayService.deliveryLabel}`, detail: wednesdayService.serviceLabel }, { key: "thursday", day: "Thursday", title: `Delivery ${fridayService.deliveryLabel}`, detail: fridayService.serviceLabel }];
-  }, [datedDeliveries, prepHub, weekStart]);
+  }, [cafe, datedDeliveries, prepHub, weekStart]);
 
   useEffect(() => {
     let mounted = true;
@@ -456,7 +463,7 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
     if (dailyGlobalCycle) {
       normalizedDailyGlobal.items = Object.fromEntries(dailyGlobalCycle.days.flatMap((dayDefinition) => ["animal", "vegetarian"].flatMap((proteinType) => {
         const selectedId = normalizedDailyGlobal.proteinSelections?.[dayDefinition.key]?.[proteinType];
-        const option = SELECTABLE_DAILY_GLOBAL_CAFES.includes(cafe)
+        const option = isSelectableDailyGlobalCafe(cafe, weekStart)
           ? (dayDefinition.proteinOptions || []).find(({ id }) => id === selectedId)
           : dayDefinition[proteinType];
         if (!option) return [];
@@ -474,7 +481,7 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
         const source = option.itemWasteCost > 0 ? option : live || saved;
         return source ? [[key, { id: option.id, menu: dayDefinition.menu, mrn: option.mrn, item: source.item || option.name, portion: option.portion, category: option.category, itemWasteCost: Number(source.itemWasteCost) }]] : [];
       })));
-      if (TWO_DAY_GLOBAL_BUILDER_CAFES.includes(cafe)) {
+      if (isTwoDayGlobalBuilderCafe(cafe, weekStart)) {
         dailyGlobalBuilderBlocksForWeek(weekStart, cafe).forEach((block) => {
           const build = normalizedDailyGlobal.builds?.[block.key];
           if (!build) return;
@@ -987,7 +994,7 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
             </div>
             <div className={`grid w-full grid-cols-1 gap-3 xl:w-auto ${activeView === "orders" ? "sm:grid-cols-2 xl:min-w-[30rem]" : "xl:min-w-[15rem]"}`}>
               {activeView === "orders" && <label className="min-w-0 text-xs font-black uppercase tracking-[0.12em] text-slate-600">Your cafe<select aria-label="Your cafe" value={cafe} onChange={(event) => { setCafe(event.target.value); setNotice(""); setError(""); setAutosaveStatus({ state: "ready", message: "Autosave ready" }); }} className="mt-1 block w-full min-w-0 max-w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-black text-slate-950"><option value="">Select cafe</option>{metadata.receivingCafes.map((row) => <option key={row.name} value={row.name}>{row.displayName} {row.profitCenter}</option>)}</select></label>}
-              <label className="min-w-0 text-xs font-black uppercase tracking-[0.12em] text-slate-600">Service week<select aria-label="Service week" value={weekStart} onChange={(event) => { setWeekStart(event.target.value); setNotice(""); setError(""); setAutosaveStatus({ state: "ready", message: "Autosave ready" }); }} className="mt-1 block w-full min-w-0 max-w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-black text-slate-950">{weeks.map((week) => <option key={week} value={week}>Week {weekLabel(week)}{isWeekLocked(week) ? " · locked" : ""}</option>)}</select></label>
+              <label className="min-w-0 text-xs font-black uppercase tracking-[0.12em] text-slate-600">Service week<select aria-label="Service week" value={weekStart} onChange={(event) => { setWeekStart(event.target.value); setNotice(""); setError(""); setAutosaveStatus({ state: "ready", message: "Autosave ready" }); }} className="mt-1 block w-full min-w-0 max-w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-black text-slate-950">{weeks.map((week) => <option key={week} value={week}>{isCommissaryTestWeek(week) ? COMMISSARY_TEST_WEEK_TITLE : `Week ${weekLabel(week)}${isWeekLocked(week) ? " · locked" : ""}`}</option>)}</select></label>
             </div>
           </div>
         </section>
@@ -1012,7 +1019,7 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
           <section className="rounded-2xl border-2 border-dashed border-sky-200 bg-white p-10 text-center"><Truck className="mx-auto text-sky-600" size={34} /><h2 className="mt-3 text-2xl font-black">Select your cafe to begin</h2><p className="mt-1 text-sm font-semibold text-slate-600">The cafe-first step prevents an order from being entered on another unit’s line.</p></section>
         ) : (
           <section className={`min-w-0 max-w-full overflow-hidden rounded-2xl border border-sky-200 bg-white shadow-sm ${dailyGlobalAvailable ? "flex flex-col [&>*:first-child]:order-1 [&>*:nth-child(2)]:order-first [&>*:nth-child(n+3)]:order-2" : ""} ${locked ? "opacity-75" : ""}`}>
-            {!loading && dailyGlobalAvailable && (TWO_DAY_GLOBAL_BUILDER_CAFES.includes(cafe)
+            {!loading && dailyGlobalAvailable && (isTwoDayGlobalBuilderCafe(cafe, weekStart)
               ? <TwoDayGlobalBuilderSection cafe={cafe} cycle={dailyGlobalCycle} order={dailyGlobal} weekStart={weekStart} disabled={locked} onSelect={updateDailyGlobalBuildSelection} onQuantity={updateDailyGlobalBuildQuantity} />
               : <DailyGlobalOrderingSection cafe={cafe} cycle={dailyGlobalCycle} order={dailyGlobal} weekStart={weekStart} disabled={locked} onQuantity={updateDailyGlobalQuantity} onComponent={updateDailyGlobalComponent} onComponentQuantity={updateDailyGlobalComponentQuantity} onProtein={updateDailyGlobalProtein} />)}
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sky-200 px-4 py-3"><div><p className="text-xs font-black uppercase tracking-[0.14em] text-sky-700">{cafe} Cafe</p><h2 className="text-xl font-black">Week {weekLabel(weekStart)} order</h2><p role="status" className={`mt-1 inline-flex items-center gap-1.5 text-xs font-black ${autosaveStatus.state === "error" ? "text-rose-700" : autosaveStatus.state === "saved" ? "text-emerald-700" : "text-slate-500"}`}>{autosaveStatus.state === "saving" ? <LoaderCircle className="animate-spin" size={14} /> : autosaveStatus.state === "saved" ? <CheckCircle2 size={14} /> : <Cloud size={14} />}{autosaveStatus.message}</p></div><div className="text-right"><p className="text-xs font-black uppercase tracking-[0.12em] text-slate-500">Estimated transfer</p><p className="text-2xl font-black">{money(currentValue)}</p></div></div>

@@ -11,7 +11,7 @@ assert.equal(isApprovedOperationalMetadataRecord(record), true);
 assert.equal(resolveOperationalMetadata([record]).source, "supabase");
 assert.equal(resolveOperationalMetadata([]).source, "fallback");
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.orderItems.length, 41);
-assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 53);
+assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 54);
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.cafeTasting, {
   menuSource: "supabase.recipe_items through /api/recipe-library",
   menuScope: "all visible menus",
@@ -95,7 +95,7 @@ assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalInterface
   subrecipes: "automatic-from-recipe",
   deliveryQuantities: "whole-portions",
 });
-assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 53);
+assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 54);
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalProductionPolicy.version, 1);
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalProductionPolicy.rules["global|amz-porto|121026|1-piece"].outputs[0].mrn, "120715");
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalProductionPolicy.rules["global|amz-smokehouse-bbq|5365.6|5-ounce"].mode, "in-unit");
@@ -108,7 +108,7 @@ assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.workb
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.productionGrouping, ["Vegetable Production", "Sauces", "Meat Production", "Stocking"]);
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.visibleWorkbookColumns, ["Ingredient / item", "Total quantity", "Order unit", "Production section", "Finished dish"]);
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.finishedItemTabletCounts, { stations: ["Deli", "Breakfast"], placement: "before-component-prep", completion: "shared-touch-check" });
-assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.tabbedBoard, { activeFromServiceWeek: "2026-11-30", status: "live", legacyException: "Cricket keeps the legacy board for service week 2026-11-30; Sonic and Blueshift use the tabbed board", phases: ["Production", "Assembly", "Pack Out"], completionStorage: "commissary-prep-progress", currentAndFutureWeeks: true, productionDisplay: "quarter-gallon-volume-for-vegetables-sauces-and-salad-bar-proteins; native-weight-non-salad-meat", nativeQuantitiesPreserved: true, roundedCostingPreserved: true, productionExactMatchRollup: "mrn-and-display-unit-with-dish-breakdown", assemblyRule: "two-or-more-distinct-production-inputs", singleComponentFlow: "production-direct-to-packout", classificationSource: "component-name-and-category-only; finished-dish names never reclassify components", flatbreadFlow: "recipe-components-by-production-category-to-flatbread-assembly-to-finished-each-packout", grillPackout: "individually-checkable-mise-components-per-cafe-with-supported-sandwiches-in-subtext", freshFiveStationProjection: "sandwiches-Deli; salads-Salad-Bar; no-standalone-Fresh-Five-station", hiddenMinorIngredients: ["pan grilling spray", "kosher salt", "lemon juice", "lime juice"], hiddenIngredientScope: "prep-board-only; hidden ingredients retain recipe-native transfer costing" });
+assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.tabbedBoard, { activeFromServiceWeek: "2026-11-30", status: "live", legacyException: "Cricket keeps the legacy board for service week 2026-11-30; Sonic and Blueshift use the tabbed board", phases: ["Production", "Assembly", "Pack Out"], completionStorage: "commissary-prep-progress", currentAndFutureWeeks: true, productionDisplay: "each-for-reviewed-finished-items; quarter-gallon-volume-for-all-other-rows", nativeQuantitiesPreserved: true, roundedCostingPreserved: false, productionExactMatchRollup: "mrn-and-display-unit-with-dish-breakdown", assemblyRule: "two-or-more-distinct-production-inputs", singleComponentFlow: "production-direct-to-packout", classificationSource: "component-name-and-category-only; finished-dish names never reclassify components", flatbreadFlow: "recipe-components-by-production-category-to-flatbread-assembly-to-finished-each-packout", grillPackout: "individually-checkable-mise-components-per-cafe-with-supported-sandwiches-in-subtext", freshFiveStationProjection: "sandwiches-Deli; salads-Salad-Bar; no-standalone-Fresh-Five-station", hiddenMinorIngredients: ["pan grilling spray"], hiddenIngredientScope: "spray-only; original recipe ingredients remain visible" });
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepBoard.version, 3);
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepBoard.cricketLegacyExceptionWeek, "2026-11-30");
 assert.match(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.roxanneCricketPrograms.prepProjection, /recipe-components.*assembly.*each-packout/i);
@@ -213,7 +213,10 @@ assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalInterfac
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.retentionPolicy.retainedServiceWeeks, 6);
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.nashvilleSaucePortion, { finishedMrn: "107374.35", sauceMrn: "120180.3", quantity: 1.5, unit: "tbsp", effectiveWeek: "2026-11-30" });
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalInterface.weekdayRotationContinuity, "Friday block continues on the following Monday");
-assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepBoardProductionUnits, { version: 2, effectiveWeek: "2026-11-30", displayIncrementGallons: 0.25, rounding: "always-up", scope: "tabbed-production-phase", volumeRows: "vegetable-production; sauces; Salad Bar proteins", nativeWeightExceptions: "non-Salad-Bar meat and seafood production", packageAndFinishedItemPolicy: "preserve established package and whole-item units", transferReconciliation: "preserve recipe-native units and charge rounded-up production equivalent" });
+assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepBoardProductionUnits, { version: 3, effectiveWeek: "2026-11-30", displayIncrementGallons: 0.25, rounding: "always-up", scope: "tabbed-production-assembly-packout-phases-all-cafes-all-weeks", volumeRows: "all non-finished-item production assembly and packout", finishedEachItems: "sandwiches; flatbreads; composed salads; garden salads; breakfast sandwiches and burritos; wraps", transferReconciliation: "preserve recipe-native component quantities units costs and GL codes" });
+assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.preparedFoodsRecipeProjection.runtimeDataReads, 0);
+assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalUnitResponsibility.excludedAlaCarteItem.mrn, "165741.34");
+assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.testWeek.deliveries.length, 7);
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.breakfastProgram.items.length, 28);
 assert.ok(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.breakfastProgram.items.some(({ mrn }) => mrn === "17350.24"));
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.breakfastProgram.eligibleCafes, ["Brazil Coffee", "Roxanne Coffee", "Arizona Coffee", "Zoka Coffee"]);

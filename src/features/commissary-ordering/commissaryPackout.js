@@ -11,7 +11,8 @@ import {
   grillPrepLinesForCafe,
   roxanneSoupPrepLinesForCafe,
   roxanneFlatbreadPrepLinesForCafe,
-  freshFivePrepLinesForCafe,
+  freshFiveOrderLinesForCafe,
+  composedSaladOrderLinesForCafe,
   everestComposedSaladPrepLinesForCafe,
   orderLinesForCafe,
   prepDisplayQuantity,
@@ -68,7 +69,8 @@ function packoutSourceLines(record, delivery) {
     ...breakfastPrepLinesForCafe(record).filter((line) => line.delivery === delivery),
     ...roxanneSoupPrepLinesForCafe(record).filter((line) => line.delivery === delivery),
     ...roxanneFlatbreadPrepLinesForCafe(record).filter((line) => line.delivery === delivery),
-    ...freshFivePrepLinesForCafe(record).filter((line) => line.delivery === delivery),
+    ...freshFiveOrderLinesForCafe(record).filter((line) => Number(line[delivery]) > 0).map((line) => ({ ...line, quantity: Number(line[delivery]), orderUnit: "each", finishedDish: line.name })),
+    ...composedSaladOrderLinesForCafe(record).filter((line) => Number(line[delivery]) > 0).map((line) => ({ ...line, station: "Salad Bar", quantity: Number(line[delivery]), orderUnit: "each", finishedDish: line.name })),
     ...everestComposedSaladPrepLinesForCafe(record).filter((line) => line.delivery === delivery),
   ];
 }
@@ -85,11 +87,11 @@ const STATION_KEY_BY_LABEL = Object.freeze({
   "Everest Composed Salads": COMMISSARY_STATIONS.EVEREST_COMPOSED_SALADS,
 });
 
-function scopePackoutLines(lines, cafe, selectedCafe) {
+function scopePackoutLines(lines, cafe, selectedCafe, weekStart = "") {
   if (!selectedCafe || selectedCafe === cafe && !COMMISSARY_HUBS.some(({ key }) => key === selectedCafe)) return selectedCafe && selectedCafe !== cafe ? [] : lines;
   const isHub = COMMISSARY_HUBS.some(({ key }) => key === selectedCafe);
   if (!isHub) return selectedCafe === cafe ? lines : [];
-  return lines.filter((line) => cafeRoutesToPackoutHub(cafe, String(line.id || "").includes("fresh-five") ? COMMISSARY_STATIONS.FRESH_FIVE : STATION_KEY_BY_LABEL[line.station], selectedCafe));
+  return lines.filter((line) => cafeRoutesToPackoutHub(cafe, String(line.id || "").includes("fresh-five") ? COMMISSARY_STATIONS.FRESH_FIVE : STATION_KEY_BY_LABEL[line.station], selectedCafe, weekStart));
 }
 
 function rollupPackoutLines(lines = [], delivery) {
@@ -151,7 +153,7 @@ export function buildPackoutPacket(records = [], weekStart, metadata = DEFAULT_C
     const record = records.find((candidate) => candidate.cafe === cafe && candidate.weekStart === weekStart);
     if (!record) return [];
     return deliveries.flatMap((delivery) => {
-      const lines = rollupPackoutLines(scopePackoutLines(packoutSourceLines(record, delivery.key), cafe, selectedCafe), delivery.key);
+      const lines = rollupPackoutLines(scopePackoutLines(packoutSourceLines(record, delivery.key), cafe, selectedCafe, record.weekStart), delivery.key);
       if (!lines.length) return [];
       return [{
         cafe,
@@ -335,4 +337,4 @@ export function downloadPackoutPdf(bytes, weekStart) {
   setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
-export const PACKOUT_DELIVERY_KEYS = Object.freeze([...DELIVERY_KEYS, "tuesday", "thursday"]);
+export const PACKOUT_DELIVERY_KEYS = Object.freeze(["sunday", ...DELIVERY_KEYS, "tuesday", "thursday", "saturday"]);

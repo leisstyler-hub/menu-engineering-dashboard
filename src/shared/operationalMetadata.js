@@ -27,9 +27,11 @@ import { CRICKET_SOUP_ROUTING_EFFECTIVE_WEEK, ROXANNE_CRICKET_EFFECTIVE_WEEK, RO
 import { DAILY_FRESH_FIVE_CAFES, DAILY_FRESH_FIVE_EFFECTIVE_WEEK, FRESH_FIVE_EFFECTIVE_WEEK, FRESH_FIVE_ITEMS, FRESH_FIVE_ORDER_VERSION, FRESH_FIVE_PROGRAMS, FRESH_FIVE_SERVICE_DAYS } from "../features/commissary-ordering/freshFiveCatalog.js";
 import { EVEREST_COMPOSED_SALAD_ITEMS, EVEREST_COMPOSED_SALAD_ORDER_VERSION, EVEREST_COMPOSED_SALAD_PROGRAM } from "../features/commissary-ordering/everestComposedSaladCatalog.js";
 import { COMPOSED_SALAD_ITEMS, COMPOSED_SALAD_ORDER_VERSION, COMPOSED_SALAD_PROGRAM } from "../features/commissary-ordering/composedSaladCatalog.js";
+import { COMMISSARY_TEST_WEEK_CAFES, COMMISSARY_TEST_WEEK_DELIVERIES, COMMISSARY_TEST_WEEK_START, COMMISSARY_TEST_WEEK_TITLE } from "../features/commissary-ordering/commissaryTestWeek.js";
+import { PREPARED_FOODS_RECIPE_COVERAGE, PREPARED_FOODS_RECIPE_SOURCE } from "../features/commissary-ordering/preparedFoodsRecipeCatalog.js";
 
 export const OPERATIONAL_METADATA_RECORD_ID = "platformMetadata|operations|current";
-export const OPERATIONAL_METADATA_VERSION = 53;
+export const OPERATIONAL_METADATA_VERSION = 54;
 
 const transferUnits = CAFE_UNITS.map(({ district, cafe }) => ({
   district,
@@ -246,19 +248,21 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
       nativeUnit: "fluid ounce",
       displayUnit: "gallon",
       displayRounding: "always-up-to-0.25-gallon",
-      costBasis: "reviewed-per-serving-cost-preserved-and-scaled-with-rounded-production-yield",
+      costBasis: "recipe-native-transfer-quantity-and-unit; production-display-rounded-separately",
     }),
     prepBoardProductionUnits: Object.freeze({
-      version: 2,
+      version: 3,
       effectiveWeek: "2026-11-30",
       displayIncrementGallons: 0.25,
       rounding: "always-up",
-      scope: "tabbed-production-phase",
-      volumeRows: "vegetable-production; sauces; Salad Bar proteins",
-      nativeWeightExceptions: "non-Salad-Bar meat and seafood production",
-      packageAndFinishedItemPolicy: "preserve established package and whole-item units",
-      transferReconciliation: "preserve recipe-native units and charge rounded-up production equivalent",
+      scope: "tabbed-production-assembly-packout-phases-all-cafes-all-weeks",
+      volumeRows: "all non-finished-item production assembly and packout",
+      finishedEachItems: "sandwiches; flatbreads; composed salads; garden salads; breakfast sandwiches and burritos; wraps",
+      transferReconciliation: "preserve recipe-native component quantities units costs and GL codes",
     }),
+    preparedFoodsRecipeProjection: Object.freeze({ source: PREPARED_FOODS_RECIPE_SOURCE, coverage: PREPARED_FOODS_RECIPE_COVERAGE, stations: Object.freeze(["Deli", "Fresh Five", "Composed Salads"]), componentPolicy: "every original recipe ingredient and immediate component", runtimeDataReads: 0 }),
+    globalUnitResponsibility: Object.freeze({ excludedAlaCarteItem: Object.freeze({ name: "Basmati Rice", mrn: "165741.34" }), excludedFrom: Object.freeze(["production", "assembly", "packout", "transfer"]), owner: "receiving unit" }),
+    testWeek: Object.freeze({ title: COMMISSARY_TEST_WEEK_TITLE, weekStart: COMMISSARY_TEST_WEEK_START, cafes: COMMISSARY_TEST_WEEK_CAFES, deliveries: COMMISSARY_TEST_WEEK_DELIVERIES, prepHub: "Blueshift", orderingPosition: "first", persistence: "one-week-only-demo", deliveryRule: "absolute-prior-day-no-same-day" }),
     leoSites: Object.freeze({
       cafes: LEO_SITE_CAFES,
       sandwichHub: "Sonic",
@@ -436,9 +440,9 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
         phases: Object.freeze(["Production", "Assembly", "Pack Out"]),
         completionStorage: "commissary-prep-progress",
         currentAndFutureWeeks: true,
-        productionDisplay: "quarter-gallon-volume-for-vegetables-sauces-and-salad-bar-proteins; native-weight-non-salad-meat",
+        productionDisplay: "each-for-reviewed-finished-items; quarter-gallon-volume-for-all-other-rows",
         nativeQuantitiesPreserved: true,
-        roundedCostingPreserved: true,
+        roundedCostingPreserved: false,
         productionExactMatchRollup: "mrn-and-display-unit-with-dish-breakdown",
         assemblyRule: "two-or-more-distinct-production-inputs",
         singleComponentFlow: "production-direct-to-packout",
@@ -446,8 +450,8 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
         flatbreadFlow: "recipe-components-by-production-category-to-flatbread-assembly-to-finished-each-packout",
         grillPackout: "individually-checkable-mise-components-per-cafe-with-supported-sandwiches-in-subtext",
         freshFiveStationProjection: "sandwiches-Deli; salads-Salad-Bar; no-standalone-Fresh-Five-station",
-        hiddenMinorIngredients: Object.freeze(["pan grilling spray", "kosher salt", "lemon juice", "lime juice"]),
-        hiddenIngredientScope: "prep-board-only; hidden ingredients retain recipe-native transfer costing",
+        hiddenMinorIngredients: Object.freeze(["pan grilling spray"]),
+        hiddenIngredientScope: "spray-only; original recipe ingredients remain visible",
       }),
     }),
     packoutPacket: Object.freeze({

@@ -1,5 +1,7 @@
 ## 2026-12-04
 
+- [Dec 4, 5:41 PM] Complete Commissary recipe components, standardize board units, remove a la carte Basmati Rice and add TEST WEEK.
+
 - [Dec 4, 8:18 AM] Reduce remaining SSMT typing delay while protecting every edit and preserving changes made during saving.
 
 - [Dec 4, 7:26 AM] Speed up SSMT typing and touch interactions while preserving protected drafts and shared-save recovery.

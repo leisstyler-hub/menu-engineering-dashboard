@@ -3,10 +3,12 @@ import { test } from "node:test";
 
 import { composedSaladCycleForWeek } from "../src/features/commissary-ordering/composedSaladCatalog.js";
 import { freshFiveCycleForWeek } from "../src/features/commissary-ordering/freshFiveCatalog.js";
-import { buildOrderRecord, buildTabbedPrepBoard, emptyQuantities, freshFiveOrderLinesForCafe, normalizeFreshFiveOrder } from "../src/features/commissary-ordering/commissaryModel.js";
+import { buildOrderRecord, buildTabbedPrepBoard, dailyGlobalCycleForWeek, dailyGlobalDeliveryScheduleForServiceDay, deliPrepLinesForCafe, emptyDeliOrder, emptyQuantities, freshFiveOrderLinesForCafe, freshFivePrepLinesForCafe, freshFiveTransferLinesForCafe, globalCycleForWeek, isDailyGlobalEligibleCafe, normalizeFreshFiveOrder } from "../src/features/commissary-ordering/commissaryModel.js";
 import { buildCommissaryOrderPatch } from "../src/features/commissary-ordering/commissaryStorage.js";
 import { buildCricketSoupProjection, normalizeRoxanneSoupOrder, roxanneSoupOrderLines } from "../src/features/commissary-ordering/roxanneCricketPrograms.js";
 import { COMMISSARY_STATIONS, commissaryHubFor, isCafeStationEnabled } from "../src/features/commissary-ordering/commissaryRouting.js";
+import { COMMISSARY_TEST_WEEK_CAFES, COMMISSARY_TEST_WEEK_START } from "../src/features/commissary-ordering/commissaryTestWeek.js";
+import { PREPARED_FOODS_RECIPES } from "../src/features/commissary-ordering/preparedFoodsRecipeCatalog.js";
 
 test("Cricket-region Fresh Five anchors December 7 as cycle week 4", () => {
   const cycle = freshFiveCycleForWeek("Cricket", "2026-12-07");
@@ -124,4 +126,32 @@ test("Commissary autosave patches only changed top-level order sections", () => 
   const patch = buildCommissaryOrderPatch(baseline, next);
   assert.deepEqual(Object.keys(patch).sort(), ["quantities", "updatedAt"]);
   assert.equal(patch.quantities[Object.keys(quantities)[0]].monday, 1);
+});
+
+test("TEST WEEK provides seven prior-day deliveries to the requested cafes", () => {
+  assert.equal(dailyGlobalCycleForWeek(COMMISSARY_TEST_WEEK_START, "Blueshift").days.length, 7);
+  for (const cafe of COMMISSARY_TEST_WEEK_CAFES) assert.equal(isDailyGlobalEligibleCafe(cafe, COMMISSARY_TEST_WEEK_START), true);
+  const schedules = Array.from({ length: 7 }, (_, dayIndex) => dailyGlobalDeliveryScheduleForServiceDay(COMMISSARY_TEST_WEEK_START, dayIndex, "Blueshift"));
+  assert.deepEqual(schedules.map(({ deliveryDate }) => deliveryDate), ["2099-12-06", "2099-12-07", "2099-12-08", "2099-12-09", "2099-12-10", "2099-12-11", "2099-12-12"]);
+  assert.deepEqual(schedules.map(({ serviceDate }) => serviceDate), ["2099-12-07", "2099-12-08", "2099-12-09", "2099-12-10", "2099-12-11", "2099-12-12", "2099-12-13"]);
+});
+
+test("prepared Deli and Fresh Five items expand every available original-recipe component", () => {
+  const deli = emptyDeliOrder("2026-11-16");
+  deli.items["190990"] = { mrn: "190990", item: "Mediterranean Turkey Wrap", portion: "1 wrap", itemWasteCost: 3.25 };
+  deli.quantities["190990"] = { friday: 1, monday: 0, wednesday: 0 };
+  const deliRecord = buildOrderRecord({ cafe: "Nessie", weekStart: "2026-11-16", deli, quantities: emptyQuantities("2026-11-16") });
+  assert.equal(new Set(deliPrepLinesForCafe(deliRecord).map(({ id }) => id)).size, PREPARED_FOODS_RECIPES["190990"].components.length);
+
+  const freshFive = normalizeFreshFiveOrder({ version: 4, serviceDayQuantities: { "fresh-five|9268.7": { monday: 2 } } }, "Nessie", "2026-12-07");
+  const freshRecord = buildOrderRecord({ cafe: "Nessie", weekStart: "2026-12-07", freshFive, quantities: emptyQuantities("2026-12-07") });
+  assert.equal(new Set(freshFivePrepLinesForCafe(freshRecord).map(({ id }) => id)).size, PREPARED_FOODS_RECIPES["9268.7"].components.length);
+  assert.ok(freshFiveTransferLinesForCafe(freshRecord).every(({ quantity, orderUnit }) => quantity > 0 && orderUnit));
+  const board = buildTabbedPrepBoard([freshRecord], { hub: "Cricket" });
+  assert.ok([...board.production, ...board.assembly, ...board.packout].every(({ orderUnit }) => ["each", "gallon"].includes(orderUnit)));
+});
+
+test("Basmati Rice is absent from selectable Global a la carte sides", () => {
+  const sides = globalCycleForWeek("2026-12-07").menus.flatMap(({ items }) => items).filter(({ category }) => category === "side");
+  assert.equal(sides.some(({ mrn, name }) => String(mrn) === "165741.34" || /basmati rice/i.test(name)), false);
 });

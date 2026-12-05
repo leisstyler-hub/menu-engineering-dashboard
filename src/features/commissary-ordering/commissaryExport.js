@@ -4,7 +4,7 @@ import { buildS4Workbook, transferExportFileName } from "../transfer-tool/transf
 import { conciseS4Description } from "../transfer-tool/transferModel.js";
 import { COMMISSARY_DEPARTING_UNIT } from "./commissaryCatalog.js";
 import { DEFAULT_COMMISSARY_METADATA } from "./commissaryMetadata.js";
-import { PRODUCTION_SECTION_ORDER, breakfastOrderLinesForCafe, breakfastPrepLinesForCafe, composedSaladOrderLinesForCafe, dailyGlobalPrepLinesForCafe, dailyGlobalTransferLinesForCafe, deliOrderLinesForCafe, deliveryDateForWeek, everestComposedSaladOrderLinesForCafe, formatShortDate, freshFiveOrderLinesForCafe, globalPrepLinesForCafe, globalTransferLinesForCafe, grillPrepLinesForCafe, grillTransferLinesForCafe, leoFreshFruitLinesForCafe, orderLinesForCafe, prepDisplayQuantity, rolledUpPrepItems, roundedProductionEquivalentQuantity, roxanneFlatbreadPrepLinesForCafe, roxanneSoupPrepLinesForCafe, transferPeriod, weekLabel } from "./commissaryModel.js";
+import { PRODUCTION_SECTION_ORDER, breakfastOrderLinesForCafe, breakfastPrepLinesForCafe, composedSaladOrderLinesForCafe, composedSaladTransferLinesForCafe, dailyGlobalPrepLinesForCafe, dailyGlobalTransferLinesForCafe, deliOrderLinesForCafe, deliTransferLinesForCafe, deliveryDateForWeek, everestComposedSaladOrderLinesForCafe, formatShortDate, freshFiveOrderLinesForCafe, freshFiveTransferLinesForCafe, globalPrepLinesForCafe, globalTransferLinesForCafe, grillPrepLinesForCafe, grillTransferLinesForCafe, leoFreshFruitLinesForCafe, orderLinesForCafe, prepDisplayQuantity, rolledUpPrepItems, roundedProductionEquivalentQuantity, roxanneFlatbreadPrepLinesForCafe, roxanneSoupPrepLinesForCafe, transferPeriod, weekLabel } from "./commissaryModel.js";
 import { COMMISSARY_STATIONS, cafeRoutesToHub } from "./commissaryRouting.js";
 import { roxanneDawsonOrderLines } from "./roxanneDawsonProjection.js";
 import { roxanneFlatbreadOrderLines, roxanneSoupOrderLines } from "./roxanneCricketPrograms.js";
@@ -84,7 +84,7 @@ function bodyStyle(fill, isGroupStart = false) {
 }
 
 function buildDeliveryMapWorksheet(records, delivery, weekStart, options = {}) {
-  const routed = (record, station) => !options.hub || cafeRoutesToHub(record.cafe, station, options.hub);
+  const routed = (record, station) => !options.hub || cafeRoutesToHub(record.cafe, station, options.hub, record.weekStart);
   const prepLine = (line) => ({ cafe: line.cafe, station: line.station, name: line.name, mrn: line.mrn, quantity: line.quantity, unit: line.orderUnit, finishedDish: line.finishedDish, prepVolume: true });
   const rawDeliveryLines = records.flatMap((record) => [
     ...(routed(record, COMMISSARY_STATIONS.SALAD_BAR) ? orderLinesForCafe(record).filter((line) => Number(line[delivery.key]) > 0).map((line) => ({ cafe: record.cafe, station: "Salad Bar", name: line.name, mrn: line.mrn, quantity: line[delivery.key], unit: line.orderUnit, finishedDish: line.name, prepVolume: true })) : []),
@@ -310,19 +310,20 @@ export function buildCommissaryTransfer(record, metadata = DEFAULT_COMMISSARY_ME
           allocationPerPortion: line.itemWasteCost,
         }],
       })),
-      ...deliOrderLinesForCafe(record).map((line) => ({
+      ...deliTransferLinesForCafe(record).map((line) => ({
         sourceGroup: "sonic",
         catalogId: line.id,
         menu: line.menu,
-        item: `${line.name} (${line.total} sandwich${line.total === 1 ? "" : "es"})`,
+        item: `${line.name} (${line.quantity} ${line.orderUnit}) for ${line.finishedDish}`,
         mrn: line.mrn,
-        quantity: line.total,
-        itemWasteCost: line.orderUnitCost,
+        quantity: line.quantity,
+        itemWasteCost: line.itemWasteCost,
+        description: conciseS4Description(line.name, line.finishedDish, line.finishedMrn),
         ingredientAllocations: [{
-          ingredientName: "Prepared Foods",
+          ingredientName: line.name,
           ingredientMrn: line.mrn,
-          glCode: PREPARED_FOODS_GL,
-          allocationPerPortion: line.orderUnitCost,
+          glCode: line.glCode,
+          allocationPerPortion: line.itemWasteCost,
         }],
       })),
       ...leoFreshFruitLinesForCafe(record).map((line) => ({
@@ -408,27 +409,27 @@ export function buildCommissaryTransfer(record, metadata = DEFAULT_COMMISSARY_ME
         description: conciseS4Description(line.name, "Roxanne Flatbread", line.mrn),
         ingredientAllocations: [{ ingredientName: "Prepared Foods", ingredientMrn: line.mrn, glCode: PREPARED_FOODS_GL, allocationPerPortion: line.orderUnitCost }],
       })),
-      ...freshFiveOrderLinesForCafe(record).map((line) => ({
+      ...freshFiveTransferLinesForCafe(record).map((line) => ({
         sourceGroup: "sonic",
         catalogId: line.id,
         menu: line.menu,
-        item: `${line.name} (${line.total} each)`,
+        item: `${line.name} (${line.quantity} ${line.orderUnit}) for ${line.finishedDish}`,
         mrn: line.mrn,
-        quantity: line.total,
-        itemWasteCost: line.orderUnitCost,
-        description: conciseS4Description(line.name, `Fresh Five ${line.family}`, line.mrn),
-        ingredientAllocations: [{ ingredientName: "Prepared Foods", ingredientMrn: line.mrn, glCode: PREPARED_FOODS_GL, allocationPerPortion: line.orderUnitCost }],
+        quantity: line.quantity,
+        itemWasteCost: line.itemWasteCost,
+        description: conciseS4Description(line.name, line.finishedDish, line.finishedMrn),
+        ingredientAllocations: [{ ingredientName: line.name, ingredientMrn: line.mrn, glCode: line.glCode, allocationPerPortion: line.itemWasteCost }],
       })),
-      ...composedSaladOrderLinesForCafe(record).map((line) => ({
+      ...composedSaladTransferLinesForCafe(record).map((line) => ({
         sourceGroup: "sonic",
         catalogId: line.id,
         menu: line.menu,
-        item: `${line.name} (${line.total} finished salad${line.total === 1 ? "" : "s"})`,
+        item: `${line.name} (${line.quantity} ${line.orderUnit}) for ${line.finishedDish}`,
         mrn: line.mrn,
-        quantity: line.total,
-        itemWasteCost: line.orderUnitCost,
-        description: conciseS4Description(line.name, "Composed Salad", line.mrn),
-        ingredientAllocations: [{ ingredientName: "Prepared Foods", ingredientMrn: line.mrn, glCode: PREPARED_FOODS_GL, allocationPerPortion: line.orderUnitCost }],
+        quantity: line.quantity,
+        itemWasteCost: line.itemWasteCost,
+        description: conciseS4Description(line.name, line.finishedDish, line.finishedMrn),
+        ingredientAllocations: [{ ingredientName: line.name, ingredientMrn: line.mrn, glCode: line.glCode, allocationPerPortion: line.itemWasteCost }],
       })),
       ...everestComposedSaladOrderLinesForCafe(record).map((line) => ({
         sourceGroup: "sonic",
