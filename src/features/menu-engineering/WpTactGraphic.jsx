@@ -28,7 +28,7 @@ export default function WpTactGraphic({wheel,highlighted,onSelect}){
   <circle cx="260" cy="260" r="248" fill="#f7f5ee"/>
   {wheel.rings.map((r,i)=>{const style=ringStyle[r.dimension];return <g key={r.dimension} aria-label={`${style.label} ring`}><circle cx="260" cy="260" r={145+i*40} fill="none" stroke={style.fill} strokeOpacity=".25" strokeWidth="36"/>{r.segments.map((s,j)=>segment(s,r.dimension,127+i*40,163+i*40,j,style.fill,style.ink))}</g>;})}
   <circle cx="260" cy="260" r="119" fill="#e6e7df"/>
-  {wheel.colors.map((s,i)=>segment(s,'color',45,119,i,s.fill,'#000'))}
+  {wheel.colors.map((s,i)=>segment(s,'color',45,119,i,s.fill,s.fill==='#285238'?'#fff':'#000'))}
   {!wheel.colors.length&&<text x="260" y="215" textAnchor="middle" fontSize="14" fill="#647269">Add foods to build color</text>}
   <circle cx="260" cy="260" r="45" fill="#101419" stroke="#fffdf5" strokeWidth="3"/>
   <text x="260" y="258" textAnchor="middle" fill="white" fontSize="20" fontWeight="800">TACT</text><text x="260" y="273" textAnchor="middle" fill="#d5e6da" fontSize="9">YOUR BUILD</text>

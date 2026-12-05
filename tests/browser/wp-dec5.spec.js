@@ -21,3 +21,11 @@ for(const width of [390,1440])test(`compact controls, bay dragging, replacement 
  await station.getByRole('button',{name:'Open planogram builder',exact:true}).click();await expect(dialog).toContainText('Bay 2 - Cold');await expect(dialog.getByLabel('Position for Roasted carrots')).toHaveValue('7');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
 });
+
+test('spinach and peas each contribute one readable specific shade',async({page})=>{
+ const rows=['Cooked spinach','Peas'].map((item,i)=>({menu:'AMZ: Test',item,mrn:`shade-${i}`,portion:'1/2 cup',portionOz:4,trueCost:.4}));
+ await page.route('**/api/**',r=>r.fulfill({json:r.request().url().includes('recipe-library')?{ok:true,source:'supabase-recipe-items',rows}:{ok:true,rows:[],records:[]}}));
+ await openTool(page,/open menu analysis/i,/Menu Engineering/);await page.getByRole('button',{name:'W&P Guidance',exact:true}).click();
+ for(const row of rows)await page.getByRole('button',{name:`Select ${row.item}`,exact:true}).click();
+ const segments=page.getByTestId('tact-color-segment');await expect(segments).toHaveCount(2);await expect(segments.first().locator('path').first()).toHaveAttribute('fill','#285238');await expect(segments.first().locator('text')).toHaveAttribute('fill','#fff');await expect(segments.last().locator('path').first()).toHaveAttribute('fill','#99c85b');
+});
