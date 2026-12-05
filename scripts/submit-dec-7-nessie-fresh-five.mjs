@@ -8,9 +8,20 @@ const migrationBaselineUpdatedAt = "2026-12-01T22:18:10.971Z";
 const appBaseUrl = String(process.env.APP_BASE_URL || "https://project-d8v25.vercel.app").replace(/\/$/, "");
 const apply = process.argv.includes("--apply");
 const serviceDays = Object.freeze({ monday: 1, tuesday: 1, wednesday: 1, thursday: 1, friday: 1 });
+const supabaseUrl = String(process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || "").replace(/\/$/, "");
+const serviceKey = String(process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_KEY || "");
+assert(!apply || (supabaseUrl && serviceKey), "Apply requires the production Supabase URL and service-role key in the environment.");
+const headers = { apikey: serviceKey, Authorization: `Bearer ${serviceKey}`, "Content-Type": "application/json" };
+const rowQuery = `record_id=eq.${encodeURIComponent(recordId)}&select=record_id,record_payload,updated_at`;
 
-const orderPayload = await safeJsonFetch(`${appBaseUrl}/api/storage/records?tool=commissaryOrders&includeHidden=1`);
-const existing = (orderPayload.records || []).find((record) => record["Record ID"] === recordId);
+const existing = apply
+  ? await (async () => {
+    const initialRows = await safeJsonFetch(`${supabaseUrl}/rest/v1/app_records?${rowQuery}`, { headers });
+    assert.equal(initialRows.length, 1, `Missing or duplicated ${recordId}.`);
+    return initialRows[0].record_payload;
+  })()
+  : (await safeJsonFetch(`${appBaseUrl}/api/storage/records?tool=commissaryOrders&includeHidden=1`)).records
+    ?.find((record) => record["Record ID"] === recordId);
 assert(existing, `Missing ${recordId}.`);
 
 const freshFive = normalizeFreshFiveOrder(existing.freshFive, "Nessie", "2026-12-07");
@@ -67,11 +78,6 @@ if (!apply) {
   process.exit(0);
 }
 
-const supabaseUrl = String(process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || "").replace(/\/$/, "");
-const serviceKey = String(process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_KEY || "");
-assert(supabaseUrl && serviceKey, "Apply requires the production Supabase URL and service-role key in the environment.");
-const headers = { apikey: serviceKey, Authorization: `Bearer ${serviceKey}`, "Content-Type": "application/json" };
-const rowQuery = `record_id=eq.${encodeURIComponent(recordId)}&select=record_id,record_payload,updated_at`;
 const beforeRows = await safeJsonFetch(`${supabaseUrl}/rest/v1/app_records?${rowQuery}`, { headers });
 assert.equal(beforeRows.length, 1, "The production Nessie row is missing or duplicated.");
 assert.equal(beforeRows[0].record_payload.updatedAt, existing.updatedAt, "The Nessie order changed after dry-run preparation; aborting without writing.");

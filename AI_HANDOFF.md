@@ -12,6 +12,8 @@ Initial production deployment of commit `48cf483` failed before Vite ran because
 
 Two focused retry tests and the full repository verification/build gate pass for the follow-up. Production redeployment and packet verification remain pending.
 
+Deployment `dpl_Gz8LnzPbS4DndUt5pXKTeFKKNmd5` proved all three bounded attempts still received `504` because the legacy migration's first read requested the entire Commissary order collection through the live app. The next tooling candidate removes that broad request and uses the already-required service-role boundary to select only `commissaryOrder|nessie|2026-12-07` directly from `app_records`. The baseline, pre-write reread, single PATCH and post-write readback guards remain unchanged.
+
 # Commissary recipe completeness, measurement standardization and TEST WEEK - 2026-12-04
 
 Candidate `2026.12.04.005-commissary-recipe-test-week` keeps the Dec. 3 performance/autosave release intact. Deli, Fresh Five and composed-salad recipe expansion comes from a generated build-time catalog sourced from `Ingredient_Costing_9.19.26.xlsx`; it adds zero recurring Recipe Library or Supabase reads, does not enlarge the initial shared-record query and does not alter the 800 ms patch autosave, compact acknowledgement, optimistic state or 15-second revision-only Prep Board poll.
