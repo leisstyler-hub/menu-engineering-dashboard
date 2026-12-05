@@ -1,5 +1,7 @@
 ## 2026-12-05
 
+- [Dec 5, 7:00 AM] Retire the completed Nessie one-time migration from production builds.
+
 - [Dec 5, 6:58 AM] Scope the Nessie production migration to one exact Supabase record.
 
 - [Dec 5, 6:54 AM] Retry timeout-only production migration reads without retrying writes.

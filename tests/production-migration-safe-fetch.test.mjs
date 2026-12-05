@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import fs from "node:fs";
 import test from "node:test";
 
 import { safeJsonFetch } from "../scripts/safe-json-fetch.mjs";
@@ -25,4 +26,10 @@ test("safe migration writes are never retried", async () => {
     retryDelaysMs: [0, 0],
   }), /504 timed out/);
   assert.equal(calls, 1);
+});
+
+test("production builds have no pending one-time migration", () => {
+  const source = fs.readFileSync("scripts/run-production-data-migrations.mjs", "utf8");
+  assert.match(source, /No pending production data migrations/);
+  assert.doesNotMatch(source, /spawnSync|submit-dec-7-nessie-fresh-five/);
 });

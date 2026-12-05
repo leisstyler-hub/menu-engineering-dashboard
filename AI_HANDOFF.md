@@ -14,6 +14,8 @@ Two focused retry tests and the full repository verification/build gate pass for
 
 Deployment `dpl_Gz8LnzPbS4DndUt5pXKTeFKKNmd5` proved all three bounded attempts still received `504` because the legacy migration's first read requested the entire Commissary order collection through the live app. The next tooling candidate removes that broad request and uses the already-required service-role boundary to select only `commissaryOrder|nessie|2026-12-07` directly from `app_records`. The baseline, pre-write reread, single PATCH and post-write readback guards remain unchanged.
 
+Deployment `dpl_DXy3oP4VfeLTKFqy8cRTo9GECZjK` then received an upstream `522` on the exact Supabase read. Because the Nessie Dec. 7 migration was already applied and production-readback verified on Dec. 4, it is now retired from `run-production-data-migrations.mjs`. Future production builds perform no migration read or write; the guarded manual script remains available as historical audit tooling but is no longer invoked automatically.
+
 # Commissary recipe completeness, measurement standardization and TEST WEEK - 2026-12-04
 
 Candidate `2026.12.04.005-commissary-recipe-test-week` keeps the Dec. 3 performance/autosave release intact. Deli, Fresh Five and composed-salad recipe expansion comes from a generated build-time catalog sourced from `Ingredient_Costing_9.19.26.xlsx`; it adds zero recurring Recipe Library or Supabase reads, does not enlarge the initial shared-record query and does not alter the 800 ms patch autosave, compact acknowledgement, optimistic state or 15-second revision-only Prep Board poll.
