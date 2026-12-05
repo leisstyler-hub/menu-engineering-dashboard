@@ -8,6 +8,10 @@ The integration preserves the Dec. 3-4 performance work: it adds no startup requ
 
 Verification includes focused exact-MRN/template and endpoint-visibility tests, a clean production build, visual rendering of all six slides and both required Neighborhood Rotation browser suites: 52 passed with only two intentionally skipped historical cases. Publication and production packet/readback evidence remain to be completed.
 
+Initial production deployment of commit `48cf483` failed before Vite ran because the pre-existing Nessie Fresh Five production migration's first read received a Supabase storage `504`; an exact-commit retry received the same response. The follow-up release-tooling candidate retries only idempotent GET/HEAD responses with status 502, 503 or 504, at bounded 750 ms and 1500 ms delays. PATCH and every other write remain single-attempt, so the guarded migration cannot duplicate a write. This is build-only behavior and adds no browser or application runtime work.
+
+Two focused retry tests and the full repository verification/build gate pass for the follow-up. Production redeployment and packet verification remain pending.
+
 # Commissary recipe completeness, measurement standardization and TEST WEEK - 2026-12-04
 
 Candidate `2026.12.04.005-commissary-recipe-test-week` keeps the Dec. 3 performance/autosave release intact. Deli, Fresh Five and composed-salad recipe expansion comes from a generated build-time catalog sourced from `Ingredient_Costing_9.19.26.xlsx`; it adds zero recurring Recipe Library or Supabase reads, does not enlarge the initial shared-record query and does not alter the 800 ms patch autosave, compact acknowledgement, optimistic state or 15-second revision-only Prep Board poll.

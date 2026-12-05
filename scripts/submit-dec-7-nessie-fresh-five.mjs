@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 
 import { normalizeFreshFiveOrder } from "../src/features/commissary-ordering/commissaryModel.js";
+import { safeJsonFetch } from "./safe-json-fetch.mjs";
 
 const recordId = "commissaryOrder|nessie|2026-12-07";
 const migrationBaselineUpdatedAt = "2026-12-01T22:18:10.971Z";
@@ -8,14 +9,7 @@ const appBaseUrl = String(process.env.APP_BASE_URL || "https://project-d8v25.ver
 const apply = process.argv.includes("--apply");
 const serviceDays = Object.freeze({ monday: 1, tuesday: 1, wednesday: 1, thursday: 1, friday: 1 });
 
-const jsonFetch = async (url, options = {}) => {
-  const response = await fetch(url, options);
-  const payload = await response.json().catch(() => ({}));
-  if (!response.ok || payload?.ok === false) throw new Error(`${response.status} ${payload?.message || url}`);
-  return payload;
-};
-
-const orderPayload = await jsonFetch(`${appBaseUrl}/api/storage/records?tool=commissaryOrders&includeHidden=1`);
+const orderPayload = await safeJsonFetch(`${appBaseUrl}/api/storage/records?tool=commissaryOrders&includeHidden=1`);
 const existing = (orderPayload.records || []).find((record) => record["Record ID"] === recordId);
 assert(existing, `Missing ${recordId}.`);
 
@@ -78,17 +72,17 @@ const serviceKey = String(process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.S
 assert(supabaseUrl && serviceKey, "Apply requires the production Supabase URL and service-role key in the environment.");
 const headers = { apikey: serviceKey, Authorization: `Bearer ${serviceKey}`, "Content-Type": "application/json" };
 const rowQuery = `record_id=eq.${encodeURIComponent(recordId)}&select=record_id,record_payload,updated_at`;
-const beforeRows = await jsonFetch(`${supabaseUrl}/rest/v1/app_records?${rowQuery}`, { headers });
+const beforeRows = await safeJsonFetch(`${supabaseUrl}/rest/v1/app_records?${rowQuery}`, { headers });
 assert.equal(beforeRows.length, 1, "The production Nessie row is missing or duplicated.");
 assert.equal(beforeRows[0].record_payload.updatedAt, existing.updatedAt, "The Nessie order changed after dry-run preparation; aborting without writing.");
 
-await jsonFetch(`${supabaseUrl}/rest/v1/app_records?record_id=eq.${encodeURIComponent(recordId)}`, {
+await safeJsonFetch(`${supabaseUrl}/rest/v1/app_records?record_id=eq.${encodeURIComponent(recordId)}`, {
   method: "PATCH",
   headers: { ...headers, Prefer: "return=representation" },
   body: JSON.stringify({ record_payload: updated, status: updated.Status, updated_at_text: updated.updatedAt }),
 });
 
-const afterRows = await jsonFetch(`${supabaseUrl}/rest/v1/app_records?${rowQuery}`, { headers });
+const afterRows = await safeJsonFetch(`${supabaseUrl}/rest/v1/app_records?${rowQuery}`, { headers });
 assert.equal(afterRows.length, 1, "The updated production Nessie row did not read back.");
 const saved = afterRows[0].record_payload;
 assert.deepEqual(saved.freshFive.serviceDayQuantities["fresh-five|217792"], { monday: 3, tuesday: 3, wednesday: 3, thursday: 3, friday: 3 });
