@@ -4,18 +4,21 @@ const roots=new Set(['menus','deletedMenuKeys','priceBook','priceBookEffectiveFr
 export function sameWorkspaceContent(a,b){
  return [...roots].every(root=>equalJson(a?.[root]===undefined?defaults[root]:a[root],b?.[root]===undefined?defaults[root]:b[root]));
 }
-export function snapshotWorkspaceContent(current,next){
+export function snapshotWorkspaceContent(current,next,previousSource){
  const snapshot={...current};
  for(const root of roots){
   const before=current?.[root]===undefined?defaults[root]:current[root],after=next?.[root]===undefined?defaults[root]:next[root];
-  if(!equalJson(before,after))snapshot[root]=snapshotJson(before,after);
+  // React's protection effect tracks these immutable root references directly.
+  if(previousSource&&previousSource[root]===next?.[root])continue;
+  if(!equalJson(before,after))snapshot[root]=snapshotJson(before,after,previousSource?.[root]);
  }
  return snapshot;
 }
-function snapshotJson(before,after){
+function snapshotJson(before,after,previousSource){
+ if(previousSource!==undefined&&previousSource===after)return before;
  if(equalJson(before,after))return before;
- if(Array.isArray(before)&&Array.isArray(after))return after.map((value,index)=>snapshotJson(before[index],value));
- if(object(before)&&object(after))return Object.fromEntries(Object.entries(after).map(([key,value])=>[key,snapshotJson(before[key],value)]));
+ if(Array.isArray(before)&&Array.isArray(after))return after.map((value,index)=>snapshotJson(before[index],value,previousSource?.[index]));
+ if(object(before)&&object(after))return Object.fromEntries(Object.entries(after).map(([key,value])=>[key,snapshotJson(before[key],value,previousSource?.[key])]));
  return structuredClone(after);
 }
 const forbidden=new Set(['__proto__','prototype','constructor']);

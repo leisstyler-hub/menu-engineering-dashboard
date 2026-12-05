@@ -1,3 +1,11 @@
+# SSMT stricter typing target - 2026-12-05
+
+Candidate `2026.12.05.004-ssmt-20ms-typing` follows Tyler's request for 20ms or 10ms typing. The synthetic 4.7MB acceptance fixture now requires median input-to-frame below 20ms under 4x CPU slowdown and below 10ms at normal CPU. First slower-CPU run measured 19.0/19.3ms at desktop/mobile; physical-device performance is still unmeasured. Final verification and exact commit are recorded in workspace WORK_LOGS/SSMT_INCREMENTAL_JOURNAL_2026_12_05.md.
+
+The React protection effect opts into immutable-editor reference hints: unchanged roots and branches reuse private snapshots instead of comparing every field again. Changed values still receive independent copies. Generic session edits remain defensive. Presentation, rebasing and generic edits clear the hints, so receipt snapshots cannot reuse stale source mappings. A regression covers consecutive opt-in edits, typing during acknowledgment and post-acknowledgment pricing/modifier changes. The station/review panel now shares the same exact-MRN index as builder rows, preserving its review decisions and avoiding another per-row scan. Every edit still starts device protection immediately; no durability delay, source-authority or network-guard change.
+
+Independent code review cleared the inspected follow-up; testing is solo. Local candidate only: no deployment, schema/activation change or canonical operational write. Keep the v2 journal reader and all drafts/receipts during rollback, using full-checkpoint writing if necessary. The previous local checkpoint is b64adf7; it was not deployed by this session.
+
 # SSMT immediate incremental recovery - 2026-12-05
 
 Candidate `2026.12.05.003-ssmt-incremental-journal` stores an atomic full device checkpoint and cumulative per-edit records bound to its generation and identity. Every edit still initiates protection immediately; network saves wait for durable protection. Checkpoint aborts reject dependent edits. Recovery locks the parent before rereading, validates exact replay and retains malformed/orphan/unknown rows. More than 20,000 cumulative changes triggers a full checkpoint so the writer cannot exceed the recovery replay limit. Existing legacy rows recover normally; the actual old reader refuses v2 wrappers instead of loading stale checkpoints.

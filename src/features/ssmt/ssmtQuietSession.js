@@ -72,8 +72,8 @@ export class QuietSaveSession {
   }
  }
  // The editor gets its own copy; retained snapshot branches stay private.
- present(){this.presentedDraft=this.draft;return structuredClone(this.draft);}
- async edit(workspace){
+ present(){this.editorSource=null;this.presentedDraft=this.draft;return structuredClone(this.draft);}
+ async edit(workspace,{immutableEditor=false}={}){
   if(this.closed)return;
   // The editor may still display the pre-acknowledgment snapshot while a
   // journal write is in flight. Apply only its new edits to the rebased draft.
@@ -81,11 +81,13 @@ export class QuietSaveSession {
   // Ordinary typing has nothing to rebase. Copy only changed workspace roots;
   // keep independent snapshots so later caller mutations cannot alter a draft.
   if(sameWorkspaceContent(before,this.draft)){
-   this.draft=snapshotWorkspaceContent(this.draft,workspace);
+   this.draft=snapshotWorkspaceContent(this.draft,workspace,immutableEditor?this.editorSource:null);
+   this.editorSource=immutableEditor?workspace:null;
    this.presentedDraft=this.draft;
    await this.protect(true);return;
   }
   const merged=mergeWorkspaceChanges(this.draft,diffWorkspace(before,workspace));
+  this.editorSource=null;
   this.presentedDraft=structuredClone(workspace);
   if(merged.conflicts.length){this.recoveryConflicts.push({base:before,draft:structuredClone(workspace),conflicts:merged.conflicts});this.offerRecovery();}
   else this.draft=merged.workspace;

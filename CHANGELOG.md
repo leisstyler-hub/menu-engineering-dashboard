@@ -1,5 +1,7 @@
 ## 2026-12-05
 
+- [Dec 5, 7:34 AM] Further reduce SSMT typing delay while protecting each edit and preserving review status.
+
 - [Dec 5, 7:21 AM] Make SSMT typing faster with immediate edit recovery and quicker exact-MRN suggestions.
 
 - [Dec 5, 7:25 AM] Use the supplied Warehouse template’s price points for Dawson’s Dec. 7 proof-of-concept menu packet.

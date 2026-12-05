@@ -1063,7 +1063,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
     const quiet=quietSessionRef.current;
     if(!quiet||dataStatus!=="ready")return;
     let active=true;draftProtectedRef.current=false;
-    quiet.edit(buildWorkspaceSnapshot()).then(()=>{if(active)draftProtectedRef.current=true;}).catch(()=>{if(active){draftProtectedRef.current=false;setWorkspaceSync({state:"fallback",source:"unsaved",message:"Automatic draft protection failed. Keep this tab open and download a private draft."});}});
+    quiet.edit(buildWorkspaceSnapshot(),{immutableEditor:true}).then(()=>{if(active)draftProtectedRef.current=true;}).catch(()=>{if(active){draftProtectedRef.current=false;setWorkspaceSync({state:"fallback",source:"unsaved",message:"Automatic draft protection failed. Keep this tab open and download a private draft."});}});
     return()=>{active=false;};
   },[dataStatus,menus,ssmtData.priceBook,ssmtData.priceBookEffectiveFrom,ssmtData.plannedPriceBook,ssmtData.priceBookArchives,ssmtData.modifierGroups,modifierClipboardSlots,deletedMenuKeys]);
 
@@ -2588,7 +2588,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
 
         {activeView === "editor" && (
           <main className="space-y-3">
-            <SsmtOpeningPanel menu={selectedMenu} menus={menus} groups={ssmtData.modifierGroups} stationId={activeStationId} onStation={setActiveStationId} week={rotationWeek} onWeek={setRotationWeek} onChange={updateSelectedMenu} onReview={()=>setCleanReview(true)}/>
+            <SsmtOpeningPanel menu={selectedMenu} menus={menus} mrnMatchIndex={mrnMatchIndex} groups={ssmtData.modifierGroups} stationId={activeStationId} onStation={setActiveStationId} week={rotationWeek} onWeek={setRotationWeek} onChange={updateSelectedMenu} onReview={()=>setCleanReview(true)}/>
             <section className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white p-2.5 shadow-sm">
               <div className="min-w-0">
                 <h2 className="text-xl font-black">{selectedMenu.name || "Unnamed menu"}</h2>

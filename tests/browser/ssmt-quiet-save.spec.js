@@ -129,7 +129,7 @@ for(const width of [1440,390])test(`large workspace typing and touch remain resp
  const frames=await page.evaluate(()=>window.inputFrames);
  const median=frames.sort((a,b)=>a-b)[Math.floor(frames.length/2)];
  console.log(JSON.stringify({width,fixtureBytes:JSON.stringify(initial).length,inputFrames:frames.length,medianInputToFrameMs:median,p95InputToFrameMs:frames[Math.floor((frames.length-1)*.95)],maxInputToFrameMs:frames.at(-1)}));
- expect(frames.length).toBeGreaterThan(15);expect(median).toBeLessThan(35);
+ expect(frames.length).toBeGreaterThan(15);expect(median).toBeLessThan(10);
  await page.getByRole('button',{name:'Save SSMT workspace',exact:true}).tap();
  await expect.poll(()=>backend.shared.menus[0].items[0].description).toBe('typing stays responsive');
  expect(backend.shared.menus[101].items[24].mrn).toBe('000101.24');

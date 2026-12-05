@@ -71,6 +71,22 @@ test('ordinary edits isolate caller mutations and retain independent presented s
  assert.equal(j.rows.at(-1).draft.menus[0].name,'rebased shared');
 });
 
+test('immutable editor roots retain newer typing and shared rebase through acknowledgment',async()=>{
+ const j=journal(),base=fixture();base.priceBook=[{id:'p',price:'1.00'}];base.modifierGroups=[{id:'g',choices:[{id:'c',mrn:'0009',price:'0.50'}]}];
+ let release,entered;const requested=new Promise(resolve=>entered=resolve);
+ const s=new QuietSaveSession({identity,journal:j,request:async p=>{entered();await new Promise(resolve=>release=resolve);const shared=mergeWorkspaceChanges(base,expandChanges(p.workspace)).workspace;shared.menus.push({id:'shared',name:'Another user',items:[]});return receipt(p,shared);}});
+ const initial=await s.initialize(base,'base');await s.edit(initial,{immutableEditor:true});
+ const first={...initial,menus:[{...initial.menus[0],items:[{...initial.menus[0].items[0],description:'first'}]}]};await s.edit(first,{immutableEditor:true});
+ const saving=s.save();await requested;
+ const later={...first,menus:[{...first.menus[0],items:[{...first.menus[0].items[0],description:'newer'}]}]};
+ await s.edit(later,{immutableEditor:true});release();const confirmed=await saving;
+ assert.equal(confirmed.workspace.menus.length,2);assert.equal(s.draft.menus[0].items[0].description,'newer');
+ const next={...confirmed.workspace,menus:confirmed.workspace.menus.map(m=>m.id==='m'?{...m,items:[{...m.items[0],description:'after ack'}]}:m),priceBook:[{id:'p',price:'2.00'}],modifierGroups:[{id:'g',choices:[{id:'c',mrn:'0009',price:'0.75'}]}]};
+ await s.edit(next,{immutableEditor:true});assert.equal(s.draft.menus.length,2);assert.equal(s.draft.menus[0].items[0].description,'after ack');
+ assert.equal(j.rows.at(-1).draft.priceBook[0].price,'2.00');
+ assert.equal(s.draft.modifierGroups[0].choices[0].mrn,'0009');assert.equal(s.draft.modifierGroups[0].choices[0].price,'0.75');
+});
+
 
 test('ordinary snapshots preserve root edits, row order and removed fields through save',async()=>{
  const base={...fixture(),extension:{authority:'preserved'},priceBook:[{id:'price',price:'1.00'}],modifierGroups:[{id:'group',choices:[{id:'choice',mrn:'0009',label:'old'}]}]};
