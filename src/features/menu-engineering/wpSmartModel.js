@@ -64,8 +64,10 @@ export function displayFootprint(entry) {
  return entry.quantityMode==='pan'?Number(entry.openingPans)*(['half','longhalf'].includes(entry.panSize)?.5:entry.panSize==='full'?1:Number(entry.footprint)):1;
 }
 export function spreadProgress(entries,foods,capacity) {
+ const replacements=new Set(entries.filter(e=>e.lightning).map(e=>e.replacementKey).filter(Boolean));
  const used={Hot:0,Cold:0,Ambient:0,individual:0},issues=[],quantityIssues=[];
  for(const e of entries){
+  if(replacements.has(e.key))continue;
   const f=foods.find(f=>f.key===e.key),p=profileFor(f||{});
   if(!f)issues.push(`${e.name||e.key}: source record is unavailable.`);
   if(p.conflicts?.length)issues.push(...p.conflicts);

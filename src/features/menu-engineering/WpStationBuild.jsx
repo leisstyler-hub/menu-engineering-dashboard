@@ -1,6 +1,7 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {projectStation} from './wpStationModel.js';
 import {profileFor} from './wpSmartModel.js';
+import {downloadStationWorkbook} from './wpStationExport.js';
 import WpPlanogram from './WpPlanogram.jsx';
 import WpDailyPlan from './WpDailyPlan.jsx';
 import WpPanFields from './WpPanFields.jsx';
@@ -8,8 +9,10 @@ import WpPanFields from './WpPanFields.jsx';
 const money = value => value == null ? '-' : `$${value.toFixed(2)}`;
 const field = 'w-full min-w-0 rounded-lg border border-slate-300 bg-white p-2 text-sm';
 
-export default function WpStationBuild({entries, onChange, catalog, rate, trusted, sellThrough, setSellThrough,children}) {
+export default function WpStationBuild({entries, onChange, catalog, rate, trusted, sellThrough, setSellThrough,children,capacity}) {
   const [planogram,setPlanogram]=useState(false);
+  const [bayOrder,setBayOrder]=useState([]);
+  useEffect(()=>{setBayOrder(['hot','cold','ambient'].flatMap(type=>Array.from({length:Math.min(40,Math.max(0,Math.floor(Number(capacity?.[type])||0)))},()=>({type:type[0].toUpperCase()+type.slice(1)}))).map((bay,i)=>({...bay,id:i+1})));},[capacity?.hot,capacity?.cold,capacity?.ambient]);
   const [detailKey,setDetailKey] = useState('');
   const dialog = useRef(null);
   const detail = entries.find(entry=>entry.key===detailKey)?.sourceFood||catalog.find(food=>food.key===detailKey);
@@ -19,14 +22,14 @@ export default function WpStationBuild({entries, onChange, catalog, rate, truste
   const projection = useMemo(() => projectStation(entries, catalog, rate, sellThrough, trusted), [entries, catalog, rate, sellThrough, trusted]);
   const exportStation = async () => {
     setExporting(true);setExportError('');
-    try {const {downloadStationWorkbook}=await import('./wpStationExport.js');downloadStationWorkbook(projection,{rate,sellThrough,trusted});}
+    try {downloadStationWorkbook(projection,{rate,sellThrough,trusted});}
     catch(error){setExportError(`Station export failed: ${error.message}`);}
     finally{setExporting(false);}
   };
   return <aside id="wp-station" tabIndex={-1} aria-label="Station build" className="wp-station min-w-0 space-y-4 rounded-2xl border bg-white p-4 md:p-5">
     <div className="flex items-start justify-between gap-3"><div><p className="text-xs font-bold uppercase text-teal-700">02 / Your station</p><h3 className="text-xl font-bold text-teal-950">Build your spread</h3></div><button type="button" disabled={!entries.length} onClick={()=>onChange([])} className="rounded-lg border bg-white px-3 py-2 text-xs disabled:opacity-50">Clear selections</button></div>
     <button type="button" disabled={!entries.length} onClick={()=>setPlanogram(true)} className="wp-primary rounded-xl px-4 py-2 text-sm font-semibold text-white disabled:opacity-50">Open planogram builder</button>
-    {planogram&&<WpPlanogram entries={entries} rows={projection.rows} onChange={onChange} onClose={()=>setPlanogram(false)}/>}
+    {planogram&&<WpPlanogram bayOrder={bayOrder} setBayOrder={setBayOrder} entries={entries} rows={projection.rows} onChange={onChange} onClose={()=>setPlanogram(false)}/>}
     <p className="text-xs text-slate-600">{entries.length} foods selected. Switching menu tiles keeps your build; refreshing data or leaving W&amp;P clears it. Select pan size and total pans to prepare. Estimates use the exact MRN and compatible source portion data.</p>
     <section aria-label="Station projections" className="wp-projection rounded-xl p-4"><h4 className="font-bold">Your station at a glance{projection.approximate?' · estimate':''}</h4><dl className="mt-3 grid grid-cols-2 gap-3 text-sm">{[
       ['Estimated food weight (lb)',projection.pounds==null?'-':projection.pounds.toFixed(2)],
@@ -48,7 +51,7 @@ export default function WpStationBuild({entries, onChange, catalog, rate, truste
       <p className="mt-1 break-words text-xs text-slate-500">{row.food?.menus?.join(' · ')||'Source no longer available'} | MRN {row.food?.mrn||'Unresolved'}</p>
       <p className="mt-2 text-sm font-bold text-teal-900">Serving size | MRN {row.mrn}: {row.food?.portion}</p>
       {row.food?.planningOnly&&<p className="mt-1 text-xs text-amber-900">Fixed-price service planning. Weight-based station sales remain incomplete for this mixed build.</p>}
-      <WpDailyPlan entry={entries.find(entry=>entry.key===row.key)} onChange={next=>onChange(entries.map(entry=>entry.key===row.key?next:entry))}/>
+      <WpDailyPlan entries={entries} entry={entries.find(entry=>entry.key===row.key)} onChange={next=>onChange(entries.map(entry=>entry.key===row.key?next:entry))}/>
       {row.estimate?.demoAverage&&<details className="mt-2 text-xs"><summary className="cursor-pointer">Adjust pan estimate</summary><div className="mt-2 grid grid-cols-2 gap-2">{[['demoLbPerPan','lb per pan',row.estimate.lbPerPan],['demoCostPerLb','Cost per lb',row.estimate.costPerLb]].map(([key,label,value])=><label key={key}>{label}<input aria-label={`${label} for ${row.name}`} type="number" min="0.01" step="any" className={field} value={row[key]??Number(value.toFixed(3))} onChange={e=>onChange(entries.map(entry=>entry.key===row.key?{...entry,[key]:e.target.value}:entry))}/></label>)}</div><p className="mt-2">{row.estimate.basis}</p></details>}
       <WpPanFields food={row.food} entry={entries.find(entry=>entry.key===row.key)} onChange={next=>onChange(entries.map(entry=>entry.key===row.key?next:entry))}/>
       {row.estimate?.servings!=null&&<p className="mt-2 text-xs text-slate-600">Estimated {row.servings.toFixed(1)} source servings / {row.pounds==null?'weight unavailable':`${row.pounds.toFixed(2)} lb total`}.</p>}

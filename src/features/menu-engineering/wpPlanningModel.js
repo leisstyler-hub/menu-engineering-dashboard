@@ -23,7 +23,7 @@ export function planRevision(entries,station,bays) {
  for(const character of JSON.stringify([entries,station,bays]))hash=Math.imul(hash^character.charCodeAt(0),16777619);
  return `plan-${(hash>>>0).toString(16)}`;
 }
-export function planogramLayout(entries,bays=4) {
+export function planogramLayout(entries,bays=4,bayTypes=[]) {
  const occupied=new Set();
  return entries.map(entry=>{
   const [width,height]=shapes[entry.panSize]||shapes.half;
@@ -31,6 +31,7 @@ export function planogramLayout(entries,bays=4) {
   const cellsAt=(b,p)=>{const x=(p-1)%2,y=Math.floor((p-1)/2);return Array.from({length:height},(_,dy)=>Array.from({length:width},(_,dx)=>({bay:b,x:x+dx,y:y+dy}))).flat();};
   if(!entry.bay&&!entry.panPosition){
    search:for(let b=1;b<=bays;b++)for(let p=1;p<=12;p++){
+    if(entry.placement&&bayTypes.length&&bayTypes[b-1]!==entry.placement)continue;
     const cells=cellsAt(b,p);
     if(cells.every(c=>c.x<2&&c.y<6&&!occupied.has(`${b}:${c.x}:${c.y}`))){bay=b;position=p;break search;}
    }
@@ -50,12 +51,11 @@ export function planogramWarnings(layout) {
  }
  return [...new Set(warnings)];
 }
-export function lightningIssues(entry) {
+export function lightningIssues(entry,entries) {
  if(!entry.lightning)return [];
  const issues=[];
- if(!entry.launchAt||!entry.timezone)issues.push('Set the Lightning LTO date/time and timezone.');
- if(!Number.isInteger(Number(entry.ltoPanLimit))||Number(entry.ltoPanLimit)<1)issues.push('Set a positive whole Lightning LTO pan limit.');
- if(Number(entry.totalPans)>Number(entry.ltoPanLimit))issues.push('Prepared pans exceed the Lightning LTO limit.');
+ if(![11,12,13,14].includes(Number(entry.launchHour||11)))issues.push('Choose a launch hour from 11 AM to 2 PM.');
+ if(!entry.replacementKey||entry.replacementKey===entry.key||(entries&&!entries.some(e=>e.key===entry.replacementKey&&!e.lightning)))issues.push('Select an extra replacement food for when the LTO sells out.');
  return issues;
 }
 export function exclusionHelp(reason='') {

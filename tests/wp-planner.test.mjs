@@ -148,3 +148,9 @@ test('Scan and Pay cannot project boxes beyond compatible prepared source portio
  assert.equal(projectStation([e],[f],10,'100',true).sales,null);
  assert.equal(projectStation([{...e,scanPayBoxes:'3',scanPayPortionsPerBox:''}],[f],10,'100',true).sales,null);
 });
+
+
+test('planogram auto-placement respects selected hot and cold bay types',()=>{
+ const layout=planogramLayout([{key:'cold',name:'Cold salad',placement:'Cold',panSize:'full'},{key:'hot',name:'Hot rice',placement:'Hot',panSize:'full'}],2,['Hot','Cold']);
+ assert.equal(layout[0].bay,2);assert.equal(layout[1].bay,1);
+});

@@ -5,6 +5,8 @@ import {tactColumns} from './wpTactProfile.js';
 
 export function buildStationWorkbook(projection, {rate, sellThrough, trusted}) {
   const workbook = XLSX.utils.book_new();
+  const staff = projection.rows.map(r=>({Item:r.food?.name||r.name,Pan:({full:'Full pan',half:'Half pan',longhalf:'Lengthwise half',bullet:'Bullet (1/6)'})[r.panSize]||r.panSize||'', 'Number of pans':r.totalPans??'',MRN:String(r.food?.mrn||r.mrn||''),'MRN serving size':r.food?.portion||'', 'Hot / cold':r.placement||profileFor(r.food||{}).placements?.[0]||'Needs review', 'Replacement for':projection.rows.filter(e=>e.replacementKey===r.key).map(e=>e.name).join('; ')}));
+  const sheet=XLSX.utils.json_to_sheet(staff);sheet['!cols']=[{wch:45},{wch:18},{wch:18},{wch:24},{wch:24},{wch:18},{wch:40}];sheet['!autofilter']={ref:sheet['!ref']||'A1:G1'};XLSX.utils.book_append_sheet(workbook,sheet,'Staff plan');
   const rows = projection.rows.map(row => ({
     Food: row.food?.name || row.name, MRN: String(row.food?.mrn || row.mrn || ''),
     'Source menus': row.food?.menus?.join('; ') || row.menus?.join('; ') || 'Source no longer available',
@@ -17,7 +19,7 @@ export function buildStationWorkbook(projection, {rate, sellThrough, trusted}) {
     'Pan size (4-inch deep)':row.panSize||'',
     'Total pans to prepare':row.totalPans??'',
     'Daily sell method':sellMethod(row), 'Scan and Pay price':row.scanPayPrice||'', 'Scan and Pay boxes':row.scanPayBoxes||'','Source portions per box':row.scanPayPortionsPerBox||'',
-    'Lightning LTO':row.lightning?'Limited':'No','Lightning launch':row.launchAt||'','Lightning timezone':row.timezone||'','Lightning pan limit':row.ltoPanLimit||'',
+    'Lightning LTO':row.lightning?'Limited':'No','Lightning launch':row.lightning?`${row.launchHour||11}:00`:'','Lightning replacement':projection.rows.find(r=>r.key===row.replacementKey)?.name||'','Lightning pan limit':row.ltoPanLimit||'',
     'Replenishment plan':row.replenishmentNote||'', 'TACT scenario tags':JSON.stringify(row.tactTags||{}),'TACT scenario weights':JSON.stringify(row.tactWeights||{}),
     'Quantity mode':row.quantityMode||'', 'Expected portions':row.expectedPortions??'', 'Expected cups':row.expectedCups??'',
     'Reference low lb':row.referenceRange?.low??'', 'Reference high lb':row.referenceRange?.high??'', 'Reference basis':row.referenceRange?.basis||'',

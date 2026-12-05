@@ -78,3 +78,16 @@
 .wp-wheel-selection button { padding:6px 10px; border-radius:8px; background:white; }
 @media (max-width:767px) { .wp-tact-graphic { width:100%; } }
 @media (prefers-reduced-motion:reduce) { .wp-wheel-segment { transition:none; } }
+
+/* Compact controls dock after the menu selector leaves the viewport. */
+.wp-bar-plan.wp-capacity { display:block; margin-bottom:110px; }
+.wp-bar-settings { padding:12px; background:#e8f0e5; border:1px solid #bed0bd; border-radius:12px; }
+.wp-bar-settings.wp-bar-docked { position:fixed; bottom:0; left:0; right:0; z-index:40; border-radius:0; box-shadow:0 -3px 12px #243b3024; display:flex; align-items:center; gap:16px; padding:8px 16px; }
+.wp-bar-docked > p,.wp-bar-docked > .mt-5 { display:none; }
+.wp-bar-docked h3 { font-size:14px; }
+.wp-bar-docked > .grid { margin:0; flex:1; }
+.wp-bar-docked [aria-label$="slots"] { display:none; }
+.wp-bar-docked details[open] { position:absolute; bottom:100%; right:0; width:min(100vw,480px); background:#e8f0e5; padding:12px; border:1px solid #bed0bd; }
+.wp-bar-sensory { border-left:0; padding:16px 0 0; }
+.wp-tact-graphic { width:min(100%,400px); }
+@media(max-width:767px){.wp-bar-docked h3{display:none}.wp-bar-settings.wp-bar-docked{gap:8px;padding:8px;font-size:11px}.wp-bar-docked > div:first-child{max-width:70px}.wp-tact-graphic{width:min(100%,340px)}}

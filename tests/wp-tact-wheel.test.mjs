@@ -5,8 +5,8 @@ const row=(key,color,taste=['Umami'])=>({key,name:key,mrn:'001.20',food:{name:ke
 test('color contributions get equal angles in food addition order, including repeats',()=>{
  const rows=[row('first',['Red','Green']),row('second',['White/Cream','Red'])],before=JSON.stringify(rows);
  const wheel=buildTactWheel(rows);
- assert.deepEqual(wheel.colors.map(s=>[s.foodKey,s.tag]),[['first','Red'],['first','Green'],['second','White/Cream'],['second','Red']]);
- for(const sector of wheel.colors)assert.equal(sector.end-sector.start,90);
+ assert.deepEqual(wheel.colors.map(s=>[s.foodKey,s.tag]),[['first','Red'],['second','White/Cream']]);
+ for(const sector of wheel.colors)assert.equal(sector.end-sector.start,180);
  assert.equal(wheel.colors[0].start,-90);assert.equal(wheel.colors.at(-1).end,270);
  assert.equal(JSON.stringify(rows),before);
 });
@@ -24,3 +24,12 @@ test('unmapped colors remain explicit and never become invented contributions',(
  assert.equal(wheel.colors[0].end-wheel.colors[0].start,360);
  assert.equal(buildTactWheel([]).colors.length,0);
 });
+
+test('single food shade distinguishes spinach, peas and muted yellow',()=>{
+ const wheel=buildTactWheel([row('Cooked spinach',['Green','Muted']),row('Peas',['Green']),row('Yellow rice',['Yellow','Muted'])]);
+ assert.equal(wheel.colors.length,3);assert.equal(wheel.colors[0].fill,'#285238');assert.equal(wheel.colors[1].fill,'#99c85b');assert.equal(wheel.colors[2].fill,'#c5ac58');
+});
+
+test('explicit spinach and pea shades work without generic color tags',()=>{const wheel=buildTactWheel([row('Cooked spinach',[]),row('Peas',[])]);assert.equal(wheel.colors.length,2);assert.equal(wheel.missingColors,0);});
+
+test('explicit spinach and pea shades work without generic color tags',()=>{const wheel=buildTactWheel([row('Cooked spinach',[]),row('Peas',[])]);assert.equal(wheel.colors.length,2);assert.equal(wheel.missingColors,0);});

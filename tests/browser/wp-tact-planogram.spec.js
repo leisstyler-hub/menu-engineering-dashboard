@@ -28,7 +28,7 @@ for(const width of [1440,390])test(`TACT weights, daily sales and fixed-size pla
  const card=station.getByTestId('station-food').filter({has:page.getByRole('button',{name:'Details for Roasted carrots',exact:true})});
  await card.getByText(/Daily offer & replenishment/).click();await expect(card.getByLabel('Sell method for Roasted carrots')).toHaveValue('Sell by Weight');
  await card.getByLabel('Sell method for Roasted carrots').selectOption('Scan and Pay');await card.getByLabel('Scan and Pay price for Roasted carrots').fill('5');await card.getByLabel('Scan and Pay boxes for Roasted carrots').fill('3');await card.getByLabel('Source portions per box for Roasted carrots').fill('1');
- await card.getByLabel('Lightning LTO for Roasted carrots').check();await card.getByLabel('Lightning launch for Roasted carrots').fill('2026-12-01T11:30');await card.getByLabel('Lightning pan limit for Roasted carrots').fill('2');
+ await card.getByLabel('Lightning LTO for Roasted carrots').check();await card.getByLabel('Lightning launch for Roasted carrots').selectOption('11');
  await card.getByLabel('Replenishment plan for Roasted carrots').fill('Limited two pans; check freshness before replenishing.');
  await station.getByLabel('Pan size for Roasted carrots').selectOption('full');
  await wheel.getByText('How to read your balance',{exact:true}).click();
@@ -38,7 +38,7 @@ for(const width of [1440,390])test(`TACT weights, daily sales and fixed-size pla
  await dialog.getByLabel('Bay for Crispy lemon chicken').selectOption('1');await dialog.getByLabel('Position for Crispy lemon chicken').selectOption('1');await expect(dialog.getByRole('alert').filter({hasText:'overlap'}).first()).toBeVisible();
  await dialog.getByLabel('Bay for Crispy lemon chicken').selectOption('2');await expect(dialog.getByRole('alert').filter({hasText:'overlap'})).toHaveCount(0);
  await expect(dialog.getByLabel('Planogram pan size for Roasted carrots')).toHaveValue('full');
- const download=page.waitForEvent('download');await dialog.getByRole('button',{name:'Export planogram',exact:true}).click();const book=XLSX.read(await readFile(await(await download).path()));const exported=XLSX.utils.sheet_to_json(book.Sheets['Pan locations']);expect(exported[0].MRN).toBe('0001.20');expect(exported[0]['Pan size']).toBe('full');expect(exported[0]['Limited pans']).toBe('2');
+ const download=page.waitForEvent('download');await dialog.getByRole('button',{name:'Export planogram',exact:true}).click();const book=XLSX.read(await readFile(await(await download).path()));const exported=XLSX.utils.sheet_to_json(book.Sheets['Pan locations']);expect(exported[0].MRN).toBe('0001.20');expect(exported[0]['Pan size']).toBe('full');expect(exported[0]['Launch hour']).toBe('11:00');
  await page.evaluate(()=>{window.printedHTML='';window.didPrint=false;window.open=()=>({opener:null,document:{write:s=>{window.printedHTML=s;},close(){}},focus(){},print(){window.didPrint=true;}});});
  await dialog.getByRole('button',{name:'Print / Save PDF',exact:true}).click();await expect.poll(()=>page.evaluate(()=>window.didPrint)).toBeTruthy();expect(await page.evaluate(()=>window.printedHTML)).toContain('Bay 2');expect(await page.evaluate(()=>window.printedHTML)).toContain('0001.20');
  const email=await dialog.getByRole('link',{name:'Email plan',exact:true}).getAttribute('href');expect(decodeURIComponent(email)).toContain('MRN 0001.20');

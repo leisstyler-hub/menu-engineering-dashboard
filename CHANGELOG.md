@@ -1,5 +1,9 @@
 ## 2026-12-05
 
+- [Dec 5, 3:21 PM] Plan W&P with compact bottom controls, one shade per food, draggable hot/cold bays, staff exports and simple Lightning replacements.
+
+- [Dec 5, 3:21 PM] Plan W&P with compact bottom controls, one shade per food, draggable hot/cold bays, staff exports and simple Lightning replacements.
+
 - [Dec 5, 10:40 AM] Keep generated Dawson packet verification files out of source control.
 
 - [Dec 5, 10:35 AM] Label Dawson’s proof-of-concept packet coverage as template-priced instead of SEA-priced.

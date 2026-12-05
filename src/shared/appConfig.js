@@ -1,1 +1,1 @@
-export const APP_VERSION_STAMP = "2026.12.05.007-dawson-menu-poc-summary";
+export const APP_VERSION_STAMP = "2026.12.05.008-wp-staff-planning";
