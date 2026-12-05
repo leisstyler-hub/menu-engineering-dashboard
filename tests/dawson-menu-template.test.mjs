@@ -3,12 +3,14 @@ import fs from "node:fs/promises";
 import test from "node:test";
 import JSZip from "jszip/dist/jszip.min.js";
 import dawsonMenuHandler from "../api/neighborhood-rotations/dawson-menu.js";
+import { service } from "../lib/ssmtServer.js";
 import {
   assertDawsonTemplatePriceEvidence,
   buildDawsonMenuItems,
   buildDawsonSlideXml,
   buildDawsonTemplatePricedItems,
   DAWSON_MENU_TEMPLATE,
+  DAWSON_POC_SUBMITTED_ROTATION,
   exactSsmtMatches,
 } from "../api/neighborhood-rotations/dawson-menu-template.js";
 
@@ -64,6 +66,28 @@ test("menu endpoint rejects direct reads and every non-connected rotation before
   assert.equal(wrongRotationResponse.statusCode, 404);
 });
 
+test("shared service honors a caller-specific timeout signal without changing its default contract", async () => {
+  const originalFetch = globalThis.fetch;
+  const originalUrl = process.env.SUPABASE_URL;
+  const originalKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const signal = new AbortController().signal;
+  try {
+    process.env.SUPABASE_URL = "https://example.supabase.co";
+    process.env.SUPABASE_SERVICE_ROLE_KEY = "test-only-key";
+    globalThis.fetch = async (_url, options) => {
+      assert.equal(options.signal, signal);
+      return { ok: true, json: async () => [] };
+    };
+    assert.deepEqual(await service("app_records?limit=1", { signal }), []);
+  } finally {
+    globalThis.fetch = originalFetch;
+    if (originalUrl === undefined) delete process.env.SUPABASE_URL;
+    else process.env.SUPABASE_URL = originalUrl;
+    if (originalKey === undefined) delete process.env.SUPABASE_SERVICE_ROLE_KEY;
+    else process.env.SUPABASE_SERVICE_ROLE_KEY = originalKey;
+  }
+});
+
 test("exact MRN matching uses one active SSMT SEA price and never the saved rotation price", () => {
   const [item] = buildDawsonMenuItems([record()], workspace());
   assert.equal(item.seaPrice, 12.5);
@@ -116,6 +140,15 @@ test("the bundled source deck still contains every proof-of-concept price point"
   const zip = await JSZip.loadAsync(await fs.readFile(DAWSON_MENU_TEMPLATE.templatePath));
   const slides = await Promise.all(Array.from({ length: 6 }, (_, index) => zip.file(`ppt/slides/slide${index + 1}.xml`).async("string")));
   assert.equal(assertDawsonTemplatePriceEvidence(slides), true);
+});
+
+test("the protected proof-of-concept snapshot preserves all 19 Dawson selections", () => {
+  const items = buildDawsonTemplatePricedItems(DAWSON_POC_SUBMITTED_ROTATION);
+  assert.equal(items.length, 19);
+  assert.equal(items.every((item) => item.seaPrice != null && item.description !== "Description pending verified source match."), true);
+  assert.deepEqual(items.filter((item) => item.station === "global").map((item) => item.name), [
+    "Chicken Palak Plate", "Matar Paneer Plate", "Grilled Naan", "Jeera Rice", "Spinach Dal", "Punjabi Rajma",
+  ]);
 });
 
 test("six template slides contain generated Dawson content and exact-price disclosure", () => {

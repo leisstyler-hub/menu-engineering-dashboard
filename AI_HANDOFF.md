@@ -24,6 +24,10 @@ Local unprofiled input-to-frame medians on the 4,737,121-byte synthetic fixture 
 
 Rollback must retain the v2 recovery reader until every v2 draft is reconciled. A performance rollback may return to checkpoint-only writing with that reader; do not revert to an old reader, delete journals or discard receipts/schema. Publication still needs explicit scoped release approval.
 
+# Dawson proof packet storage fallback - 2026-12-05
+
+Candidate `2026.12.05.006-dawson-menu-poc-fallback` keeps the exact submitted rotation as the preferred selection source. If and only if that narrow Supabase read returns a service-unavailable response or exceeds 3.5 seconds, the exact connected Dawson/Dec. 7 proof-of-concept may use a protected server-only snapshot of the 19 reviewed selections, descriptions and identities already used by the candidate. The packet exposes its selection source in a response header for honest production evidence. Other cafes, weeks and endpoints cannot access the snapshot. This adds no startup or recurring work and prevents the executive demo from depending on the currently unreliable storage edge.
+
 # Dawson Warehouse template proof pricing - 2026-12-05
 
 Candidate `2026.12.05.002-dawson-template-pricing` makes the first Dawson packet a self-contained proof of concept. The exact price points visibly embedded in the supplied Warehouse deck are applied to all 19 submitted Dawson selections: named Grill items retain their displayed prices; Fresh 5, Salad and Global use their displayed category tiers; Featured/Carvery uses the displayed featured-entree tier; and side items use the deck's displayed side tier. The generator validates those price-point markers against the protected source binary before returning a packet and labels the summary as proof-of-concept template pricing. Exact MRN-to-SSMT matching remains covered in code for the later sharpened connection but is not required for this demo.

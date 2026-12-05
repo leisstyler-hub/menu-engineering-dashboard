@@ -34,6 +34,40 @@ export const DAWSON_TEMPLATE_PROOF_PRICES = Object.freeze({
   "punjabi rajma": 2.55,
 });
 
+const pocSelection = (station, name, mrn, description, sortOrder) => Object.freeze({
+  "Record Type": "Station Selection",
+  Status: "Submitted",
+  "Station Key": station,
+  "Selection Type": "Menu Item",
+  "Menu Item / Selection": name,
+  MRN: mrn || "—",
+  "Enticing Description": description,
+  "Menu Item Sort Order": sortOrder,
+});
+
+export const DAWSON_POC_SUBMITTED_ROTATION = Object.freeze([
+  Object.freeze({ "Record Type": "Rotation Header", Status: "Submitted" }),
+  pocSelection("grill", "Blackened Steelhead Sandwich", "78211.2", "Blackened steelhead fillet with lettuce, tomatoes, onions and pickles on a toasted brioche bun, with your choice of side.", 1),
+  pocSelection("grill", "Teriyaki Bacon Burger", "63517.3", "Beef patty with bacon, provolone, pineapple, teriyaki sauce and chipotle mayonnaise on a brioche bun, with your choice of side.", 2),
+  pocSelection("carvery", "Monster Meatloaf", "76432", "Beef meatloaf seasoned with panko, egg, honey, soy Worcestershire, spices and hot sauce.", 1),
+  pocSelection("carvery", "Roasted Brussels Sprouts", "75314.6", "Roasted Brussels sprouts with oil, salt and pepper.", 2),
+  pocSelection("carvery", "Stuffed Squash", "31917.5", "Rice- and miso-stuffed kabocha squash, roasted and carved into wedges.", 3),
+  pocSelection("carvery", "Succotash", "27385.2", "Fresh corn and lima beans tossed with garlic and diced onion.", 4),
+  pocSelection("carvery", "Mushroom Pecan Rice Pilaf", "24686", "Fresh mushroom, celery, onion, scallion and pecan rice pilaf.", 5),
+  pocSelection("freshFive", "Blackened Chicken Caesar Wrap", "9268.7", "Blackened chicken, romaine, Parmesan and creamy Caesar dressing in a spinach-herb tortilla.", 1),
+  pocSelection("freshFive", "Chicken Quinoa Roasted Beet Salad", "217792.1", "Grilled chicken, arugula, roasted beets, mandarins, quinoa, garbanzo beans, cranberries, carrots and citrus-herb vinaigrette.", 2),
+  pocSelection("freshFive", "Yakisoba Crunch Salad", "78426.3", "Yakisoba noodles, cabbage, carrots, sesame seeds and kale with sesame-soy vinaigrette.", 3),
+  pocSelection("freshFive", "Thai Chicken Rice Noodle Salad with Peanuts", "88266.1", "Chicken rice-noodle salad with lime, sesame, chile, corn, tomatoes, scallions, cilantro, peanuts and watercress.", 4),
+  pocSelection("salad", "Asian Cashew Salad", "87152", "Napa cabbage, mandarin oranges, crispy noodles and cashews with soy-ginger vinaigrette.", 1),
+  pocSelection("salad", "Classic Caesar Salad", "76761.18", "Chopped romaine, Parmesan, croutons and anchovies with Caesar dressing.", 2),
+  pocSelection("global", "Chicken Palak Plate", "221989", "Chicken and spinach curry served with naan, chutney and a choice of two sides.", 1),
+  pocSelection("global", "Matar Paneer Plate", "", "Paneer and green peas in creamy tomato-onion gravy, served with naan, chutney and a choice of two sides.", 2),
+  pocSelection("global", "Grilled Naan", "155592", "Grilled stone-fired naan.", 3),
+  pocSelection("global", "Jeera Rice", "", "Basmati rice seasoned with cumin, cinnamon and bay leaves, finished with caramelized onions.", 4),
+  pocSelection("global", "Spinach Dal", "165741.9", "Masoor dal and spinach seasoned with tomatoes, garam masala and chiles.", 5),
+  pocSelection("global", "Punjabi Rajma", "", "Punjabi-style red bean curry with garlic, ginger, chiles, tomatoes, cumin, garam masala, cilantro and fenugreek.", 6),
+]);
+
 const STATION_ORDER = Object.freeze(["grill", "carvery", "freshFive", "salad", "global"]);
 const STATION_TITLES = Object.freeze({
   grill: "Grill Menu",

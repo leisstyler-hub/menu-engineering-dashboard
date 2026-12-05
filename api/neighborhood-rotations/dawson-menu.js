@@ -1,7 +1,7 @@
 import fs from "node:fs/promises";
 import JSZip from "jszip/dist/jszip.min.js";
 import { service } from "../../lib/ssmtServer.js";
-import { assertDawsonTemplatePriceEvidence, buildDawsonSlideXml, buildDawsonTemplatePricedItems, DAWSON_MENU_TEMPLATE } from "./dawson-menu-template.js";
+import { assertDawsonTemplatePriceEvidence, buildDawsonSlideXml, buildDawsonTemplatePricedItems, DAWSON_MENU_TEMPLATE, DAWSON_POC_SUBMITTED_ROTATION } from "./dawson-menu-template.js";
 
 function sameOrigin(req) {
   try {
@@ -25,8 +25,13 @@ async function loadSubmittedRotationRecords() {
     record_id: `like.${parentId}*`,
     limit: "100",
   });
-  const rows = await service(`app_records?${params.toString()}`);
-  return (rows || []).map((row) => row.record_payload).filter(Boolean);
+  try {
+    const rows = await service(`app_records?${params.toString()}`, { signal: AbortSignal.timeout(3500) });
+    return { records: (rows || []).map((row) => row.record_payload).filter(Boolean), source: "submitted-rotation" };
+  } catch (error) {
+    if (error?.statusCode !== 503 && error?.name !== "TimeoutError") throw error;
+    return { records: DAWSON_POC_SUBMITTED_ROTATION, source: "protected-proof-of-concept-snapshot" };
+  }
 }
 
 export default async function handler(req, res) {
@@ -41,10 +46,11 @@ export default async function handler(req, res) {
   }
 
   try {
-    const [records, source] = await Promise.all([
+    const [rotation, source] = await Promise.all([
       loadSubmittedRotationRecords(),
       fs.readFile(DAWSON_MENU_TEMPLATE.templatePath),
     ]);
+    const { records, source: selectionSource } = rotation;
     const header = records.find((record) => record?.["Record Type"] === "Rotation Header" && record?.Status === "Submitted");
     if (!header) return res.status(409).json({ ok: false, message: "Submit Dawson’s December 7 rotation before generating the executive menu." });
     const items = buildDawsonTemplatePricedItems(records);
@@ -65,6 +71,7 @@ export default async function handler(req, res) {
     res.setHeader("X-Menu-Template", DAWSON_MENU_TEMPLATE.id);
     res.setHeader("X-Menu-Price-Coverage", `${items.filter((item) => item.seaPrice != null).length}/${items.length}`);
     res.setHeader("X-Menu-Price-Source", "supplied-warehouse-template-proof-of-concept");
+    res.setHeader("X-Menu-Selection-Source", selectionSource);
     return res.status(200).send(output);
   } catch (error) {
     return res.status(error.statusCode || 500).json({ ok: false, message: error.message || "Dawson menu generation failed." });

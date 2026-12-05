@@ -2,11 +2,13 @@
 
 - [Dec 5, 10:22 AM] Reduce SSMT typing lag by reusing unchanged editor rows while preserving immediate draft protection and saving.
 
+- [Dec 5, 7:45 AM] Keep Dawson’s proof-of-concept menu available through a protected selection snapshot during storage outages.
+
 - [Dec 5, 7:34 AM] Further reduce SSMT typing delay while protecting each edit and preserving review status.
 
-- [Dec 5, 7:21 AM] Make SSMT typing faster with immediate edit recovery and quicker exact-MRN suggestions.
-
 - [Dec 5, 7:25 AM] Use the supplied Warehouse template’s price points for Dawson’s Dec. 7 proof-of-concept menu packet.
+
+- [Dec 5, 7:21 AM] Make SSMT typing faster with immediate edit recovery and quicker exact-MRN suggestions.
 
 - [Dec 5, 7:00 AM] Retire the completed Nessie one-time migration from production builds.
 
