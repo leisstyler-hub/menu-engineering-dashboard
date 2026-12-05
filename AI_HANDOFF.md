@@ -26,7 +26,7 @@ Rollback must retain the v2 recovery reader until every v2 draft is reconciled. 
 
 # Dawson proof packet storage fallback - 2026-12-05
 
-Candidate `2026.12.05.006-dawson-menu-poc-fallback` keeps the exact submitted rotation as the preferred selection source. If and only if that narrow Supabase read returns a service-unavailable response or exceeds 3.5 seconds, the exact connected Dawson/Dec. 7 proof-of-concept may use a protected server-only snapshot of the 19 reviewed selections, descriptions and identities already used by the candidate. The packet exposes its selection source in a response header for honest production evidence. Other cafes, weeks and endpoints cannot access the snapshot. This adds no startup or recurring work and prevents the executive demo from depending on the currently unreliable storage edge.
+Candidate `2026.12.05.007-dawson-menu-poc-summary` keeps the exact submitted rotation as the preferred selection source. If and only if that narrow Supabase read returns a service-unavailable response or exceeds 3.5 seconds, the exact connected Dawson/Dec. 7 proof-of-concept may use a protected server-only snapshot of the 19 reviewed selections, descriptions and identities already used by the candidate. The packet exposes its selection source in a response header for honest production evidence. Other cafes, weeks and endpoints cannot access the snapshot. This adds no startup or recurring work and prevents the executive demo from depending on the currently unreliable storage edge. Visual review changed the station summary coverage from `SEA-priced` to `priced` so the packet does not misrepresent template proof prices as exact SSMT SEA values.
 
 # Dawson Warehouse template proof pricing - 2026-12-05
 

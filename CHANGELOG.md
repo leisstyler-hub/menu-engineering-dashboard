@@ -1,5 +1,7 @@
 ## 2026-12-05
 
+- [Dec 5, 10:35 AM] Label Dawson’s proof-of-concept packet coverage as template-priced instead of SEA-priced.
+
 - [Dec 5, 10:22 AM] Reduce SSMT typing lag by reusing unchanged editor rows while preserving immediate draft protection and saving.
 
 - [Dec 5, 7:45 AM] Keep Dawson’s proof-of-concept menu available through a protected selection snapshot during storage outages.

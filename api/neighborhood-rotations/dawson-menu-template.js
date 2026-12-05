@@ -283,7 +283,8 @@ function summarySlide(items, weekLabel, pricingMode = "ssmt") {
     shapes.push(textShape({ id: id++, name: `Station ${station}`, x: 0.75, y, w: 7, h: 0.94, text: " ", fill: index % 2 ? "F9FAFB" : "FFFFFF", line: "E5E7EB" }));
     shapes.push(textShape({ id: id++, name: `Station Label ${station}`, x: 1.0, y: y + 0.15, w: 2.0, h: 0.42, text: labels[station], fontSize: 16, bold: true, textColor: "111827" }));
     shapes.push(textShape({ id: id++, name: `Station Count ${station}`, x: 3.1, y: y + 0.14, w: 2.15, h: 0.48, text: `${stationItems.length} selection${stationItems.length === 1 ? "" : "s"}`, fontSize: 13, textColor: "374151", align: "c" }));
-    shapes.push(textShape({ id: id++, name: `Station Price Coverage ${station}`, x: 5.5, y: y + 0.14, w: 1.95, h: 0.48, text: `${priced}/${stationItems.length} SEA-priced`, fontSize: 12, bold: true, textColor: priced === stationItems.length ? "047857" : "B45309", align: "r" }));
+    const coverageLabel = pricingMode === "template-proof" ? "priced" : "SEA-priced";
+    shapes.push(textShape({ id: id++, name: `Station Price Coverage ${station}`, x: 5.5, y: y + 0.14, w: 1.95, h: 0.48, text: `${priced}/${stationItems.length} ${coverageLabel}`, fontSize: 12, bold: true, textColor: priced === stationItems.length ? "047857" : "B45309", align: "r" }));
   });
   const pricedCount = items.filter((item) => item.seaPrice != null).length;
   const noMrnCount = items.filter((item) => !item.mrn).length;

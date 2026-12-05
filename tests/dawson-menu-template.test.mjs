@@ -134,6 +134,8 @@ test("proof-of-concept pricing comes from the supplied template price points wit
   const summary = buildDawsonSlideXml(items, "December 7–11, 2026", "template-proof")[5];
   assert.match(summary, /prices from the supplied Warehouse template/);
   assert.doesNotMatch(summary, /exact SSMT SEA prices/);
+  assert.doesNotMatch(summary, /SEA-priced/);
+  assert.match(summary, /priced/);
 });
 
 test("the bundled source deck still contains every proof-of-concept price point", async () => {
