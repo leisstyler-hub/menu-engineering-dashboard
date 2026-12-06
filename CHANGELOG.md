@@ -2,7 +2,20 @@
 
 - [Dec 6, 6:11 AM] Enter Roxanne and Brazil Coffee's Dec. 7 daily Fresh Five orders while preserving standing orders and prep-day routing.
 
+
+- [Dec 6, 8:23 AM] Explore compact menu cards, larger Pairwise comparisons, sourced reports and chart index explanations.
+
+- [Dec 6, 7:57 AM] Show menu details on the Menu Intelligence overview and explain chart indexes on hover, focus or tap.
+
 ## 2026-12-05
+
+- [Dec 5, 9:57 PM] Enlarge Pairwise and open commodity analytics in a popup with clickable, sourced market-direction reports.
+
+- [Dec 5, 9:45 PM] Lead commodity intelligence with available market signals and keep unresolved ingredients in optional coverage details.
+
+- [Dec 5, 6:33 PM] Connect more fresh produce and wheat flour ingredient names to category history while leaving substitutes and incompatible forms unresolved.
+
+- [Dec 5, 6:11 PM] Explore menu connections and commodity coverage with interactive monthly history charts and ingredient-to-menu drill-through.
 
 - [Dec 5, 4:53 PM] Open Menu Intelligence with the Pairwise heat map, shared-ingredient evidence and dated market trends.
 
@@ -1650,3 +1663,7 @@ Integrated reviewed SSMT accounts/reuse candidate with current commissary scroll
 ## Production verification - 2026-10-24 UTC
 
 PRODUCTION VERIFIED version 2026.10.23.005-wp-menu-tiles. App af3a561; release 3ff954d; Vercel dpl_CFWXEZzAzQfjFFQiecyCYeFjain3 READY with canonical alias https://project-d8v25.vercel.app. Full package verification/build exited 0 at af3a561 and again in the publish wrapper at 3ff954d. Local exact affected browser suites passed 19/19 using fresh 1693-row Supabase catalog; production exact suites passed 19/19 in 26.5 seconds. Production tests cover responsive tiles, multi-selection, enterprise independence, all eligible menus, detail display, and selected Excel contents. Actual production catalog flow confirmed 48 eligible menus / 376 qualifying foods / 859 unique components, eight desktop tile rows, no internal menu overflow and no page overflow at 1440 and 390px. No page errors; non-GET requests intercepted, analytics separate from operational writes. Desktop/mobile screenshot review completed. No operational data changed. Name-based ingredient/classification limits remain. Solo Chief self-review and verification; no independent Reviewer/Verifier/Scribe clearance and no LIVE claim. Rollback: fab5e7e / dpl_HF7e7uWxaTUHyDjMgH19KQg8WZm1. Evidence under WORK_LOGS/WP_MENU_TILES_2026_10_23: RELEASE_VERIFY.log, RELEASE_BROWSER_LOCAL_FINAL.log, PRODUCTION_BROWSER.log, PRODUCTION_1440.png, PRODUCTION_390.png. Request 00:34:27Z; deployment READY 00:39:29Z; production verification approximately 00:41Z. Tooling delay: missing local Chromium path and over-broad spec matching were resolved; redundant publish retry stopped. Earlier development-only entries are historical.
+
+## Menu Intelligence landing cleanup - December 6, 2026
+
+Local hidden preview 2026.12.06.001-menu-intelligence-layout-preview. Chief owns chief/culinary-intelligence-research-20261205 at base HEAD 5b0f99d3f80b92d2b1182172cea8a9fd438476de. Tyler request 8a80a2d5f130253fb8963c517b140878ef90da608aec4cb8646e7a430d682432. Larger navigation controls and pair cards, grouped Menu coverage and Ingredient reuse stats, sticky directory headers, alternating rows, aligned numbers and accessible filters. Existing scoring and source authority unchanged. Solo implementation/self-review. Evidence: workspace WORK_LOGS/MENU_INTELLIGENCE_LAYOUT_2026_12_06.md. No commit, deployment or production writes. GitHub fetch blocked by SEC_E_NO_CREDENTIALS. Previous local candidate rollback: workspace OUTBOX/PAIRWISE_REPORTING_LOCAL_2026_12_05.patch.

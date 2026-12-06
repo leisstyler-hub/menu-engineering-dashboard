@@ -8,6 +8,7 @@ test('active recipe and historical lists use current pillars and omit retired co
  const data=projectRecipePresence(buildRecipePairwiseData(names.map(menu=>({menu,version:'fixture',validated:true,recipes:[{variantKey:menu,ingredients:[{kind:'ingredient',name:'Carrots'}]}]}))));
  await page.route('**/api/**',r=>r.fulfill({json:r.request().url().includes('recipe-pairwise')?{ok:true,data}:{ok:true}}));
  await openTool(page,/open menu intelligence/i,/^Menu Intelligence$/);
+ await page.getByText('Browse pillars and all menus',{exact:true}).click();
  await page.getByRole('checkbox',{name:'Include RA menus',exact:true}).check();
  for(const name of ['Balti','Balti Pilot'])await expect(page.getByRole('row',{name:new RegExp(`^${name} South Asian `)})).toContainText('South Asian');
  await expect(page.getByRole('row',{name:/^Chickle /})).toContainText('American Grill & Smokehouse');

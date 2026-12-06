@@ -1,3 +1,4 @@
+import {IngredientReportSignal} from './ReportedMarketSignals.jsx';
 import React,{useMemo,useState} from 'react';
 import {compareIngredientPresence} from './commodityIntelligenceModel.js';
 import {ingredientBenchmark,marketChange} from './marketTrendModel.js';
@@ -26,10 +27,10 @@ export default function CommodityIntelligence({data,market,pair=null}) {
         <label className="block min-w-0 text-sm font-bold">Category comparison<select aria-label="Category comparison" value={months} onChange={e=>setMonths(Number(e.target.value))} className="mt-1 w-full rounded-lg border p-2"><option value={1}>1 month</option><option value={3}>3 months</option><option value={12}>12 months</option></select></label>
       </div>
       <p className="text-sm font-bold">Showing {rows.length} ingredient names / {comparison.rows.length} in this pair's union / Financial exposure unknown</p>
-      <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr><th className="p-2">Ingredient</th><th className="p-2">Presence</th><th className="p-2">Suggested category context</th><th className="p-2">Category movement</th><th className="p-2">Mapping</th></tr></thead><tbody>{rows.map(row=>{
+      <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr><th className="p-2">Ingredient</th><th className="p-2">Presence</th><th className="p-2">Suggested category context</th><th className="p-2">Category movement</th><th className="p-2">Reported market signals</th><th className="p-2">Mapping</th></tr></thead><tbody>{rows.map(row=>{
         const hint=ingredientBenchmark(row.label);const series=market?.data?.series.find(value=>value.id===hint?.id);
         const change=series?marketChange(series.observations,months):{change:null};
-        return <tr key={row.key} className="border-t align-top"><td className="p-2 font-semibold">{row.label}</td><td className="p-2">{row.menus.length===2?'Both menus':row.menus[0]}</td><td className="p-2">{hint?.title||'Unmapped'}{hint&&<span className="mt-1 block text-xs text-slate-500">{hint.id} / {hint.family} / Candidate only</span>}</td><td className="p-2 font-bold">{changeLabel(change.change)}{change.period&&<span className="mt-1 block text-xs font-normal text-slate-500">{change.previousPeriod} to {change.period}{series.observations.at(-1).preliminary?' / Preliminary':''}</span>}</td><td className="p-2">Unreviewed<span className="mt-1 block text-xs text-slate-500">Ingredient price change unknown</span></td></tr>;
+        return <tr key={row.key} className="border-t align-top"><td className="p-2 font-semibold">{row.label}</td><td className="p-2">{row.menus.length===2?'Both menus':row.menus[0]}</td><td className="p-2">{hint?.title||'Unmapped'}{hint&&<span className="mt-1 block text-xs text-slate-500">{hint.id} / {hint.family} / Candidate only</span>}</td><td className="p-2 font-bold">{changeLabel(change.change)}{change.period&&<span className="mt-1 block text-xs font-normal text-slate-500">{change.previousPeriod} to {change.period}{series.observations.at(-1).preliminary?' / Preliminary':''}</span>}</td><td className="p-2 min-w-48"><IngredientReportSignal label={row.label}/></td><td className="p-2">Unreviewed<span className="mt-1 block text-xs text-slate-500">Ingredient price change unknown</span></td></tr>;
       })}</tbody></table></div>
       {!rows.length&&<p>No ingredients match this selection.</p>}
     </>}

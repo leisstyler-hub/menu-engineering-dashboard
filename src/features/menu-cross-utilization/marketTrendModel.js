@@ -21,6 +21,13 @@ export function marketChange(observations,months=1) {
   const previous=sorted.find(row=>row.period===previousPeriod);
   return {period:latest.period,previousPeriod,change:previous?.value>0?(latest.value/previous.value-1)*100:null};
 }
+export function marketHistoryWindow(observations,months=24){
+  if(![12,24,36].includes(Number(months))||!observations.length)return [];
+  const rows=[...observations].sort((a,b)=>a.period.localeCompare(b.period));
+  const index=period=>Number(period.slice(0,4))*12+Number(period.slice(5))-1;
+  const earliest=index(rows.at(-1).period)-Number(months)+1;
+  return rows.filter(row=>index(row.period)>=earliest);
+}
 export function sourceState(retrievedAt,latestPeriod,now=new Date().toISOString()) {
   const age=(Date.parse(now)-Date.parse(retrievedAt))/86400000;
   if(!Number.isFinite(age)||age<0||!/^\d{4}-(0[1-9]|1[0-2])$/.test(latestPeriod||''))return 'Unknown freshness';
@@ -30,7 +37,23 @@ export function sourceState(retrievedAt,latestPeriod,now=new Date().toISOString(
   return lag<0?'Unknown freshness':lag>3?'Older observations':'Current snapshot';
 }
 export function ingredientBenchmark(label) {
+  const text=String(label||'').toLowerCase();
+  // Context is for the named commodity form, never a prepared food or substitute.
+  if(/\b(vegan|vegetarian|plant[ -]based|imitation|substitute|gnocchi|soup|sauce|base|dressing|seasoning|blend|mix)\b/.test(text))return null;
+  if(/\bflour\b/.test(text)){
+    if(/\b(almond|rice|corn|chickpea|garbanzo|coconut|oat|cassava|tapioca|gluten[ -]free)\b/.test(text))return null;
+    return /^(?:(?:all[ -]purpose|wheat|whole wheat|bread|cake|pastry) flour|flour, (?:all[ -]purpose|wheat|whole wheat|bread|cake|pastry))(?:,|$)/.test(text)?MARKET_SERIES.find(series=>series.family==='Wheat flour'):null;
+  }
+
+  const processed=/\b(canned|frozen|iqf|dried|juice|zest|zested|peel|cider|puree|paste|pickled|roasted|powder|ground|syrup|preserved)\b/.test(text);
+  if(!processed&&!/\bleaves\b/.test(text)&&/\bfresh\b/.test(text)){
+    const fruit=!/\b(tomatoes?)\b/.test(text)&&/\b(apples?|pears?|peaches?|nectarines?|plums?|cherries|strawberries|blueberries|raspberries|blackberries|grapes?|oranges?|lemons?|limes?|pineapples?|mango(?:es|s)?|papayas?|melons?|watermelons?|cantaloupes?|honeydew|bananas?)\b/.test(text);
+    const vegetable=/\b(tomatoes?|carrots?|cabbage|onions?|potatoes?|lettuce|celery|asparagus|beets?|broccoli|cauliflower|cucumbers?|eggplants?|garlic|ginger|mushrooms?|radish|radishes|parsnips?|turnips?|squash|zucchini|kale|spinach|chard|okra|artichokes?|green beans|green peas|corn|bell peppers?)\b/.test(text);
+    if(fruit!==vegetable)return MARKET_SERIES.find(series=>series.family===(fruit?'Fruit':'Vegetables'));
+  }
+
   const family=suggestCommodityFamily(label);
+  if(family==='Produce'&&(processed||/\b(bread|roll(?! cut))\b/.test(text)))return null;
   const mapped={Beef:'Beef',Pork:'Pork',Poultry:'Poultry',Dairy:'Dairy',Oils:'Oils',Produce:'Vegetables'}[family];
   // Broad analytical context only; wheat flour cannot stand in for all grains.
   return MARKET_SERIES.find(series=>series.family===mapped)||null;

@@ -1,21 +1,37 @@
-import React,{useState} from 'react';
-import {ingredientBenchmark,marketChange,sourceState} from './marketTrendModel.js';
+import React,{useEffect,useId,useState} from 'react';
+import {ingredientBenchmark,marketChange,sourceState,marketHistoryWindow} from './marketTrendModel.js';
 
 export const changeLabel=value=>value===null?'Unknown':`${value>0?'+':''}${value.toFixed(1)}%`;
-export function HistoryChart({series}){
-  const rows=series.observations.slice(-24);const values=rows.map(row=>row.value);
+export function HistoryChart({series,months=24,selectedPeriod}){
+  const [showHelp,setShowHelp]=useState(false);
+  const helpId=useId();
+  useEffect(()=>{
+    if(!showHelp)return;
+    const dismiss=event=>{if(event.key==='Escape'){setShowHelp(false);event.stopPropagation();}};
+    document.addEventListener('keydown',dismiss,true);
+    return ()=>document.removeEventListener('keydown',dismiss,true);
+  },[showHelp]);
+  const rows=marketHistoryWindow(series.observations,months);if(!rows.length)return null;
+  const values=rows.map(row=>row.value);
   const min=Math.min(...values),max=Math.max(...values),spread=max-min||1;
   const index=period=>Number(period.slice(0,4))*12+Number(period.slice(5))-1;
   const first=index(rows[0].period),span=Math.max(1,index(rows.at(-1).period)-first);
   const groups=[];let previous=null;
-  for(const row of rows){if(previous===null||index(row.period)-previous!==1)groups.push([]);groups.at(-1).push(`${30+(index(row.period)-first)/span*700},${145-(row.value-min)/spread*110}`);previous=index(row.period);}
-  return <svg role="img" aria-label={`${series.title} historical index chart`} viewBox="0 0 760 190" className="mt-4 w-full rounded-lg bg-slate-50">
-    <line x1="30" x2="730" y1="145" y2="145" stroke="#cbd5e1"/>
-    {groups.map((points,i)=><polyline key={i} points={points.join(' ')} fill="none" stroke="#0284c7" strokeWidth="3"/>)}
-    {rows.map(row=><circle key={row.period} cx={30+(index(row.period)-first)/span*700} cy={145-(row.value-min)/spread*110} r="3" fill="#0284c7"><title>{row.period}: {row.value}{row.preliminary?' (preliminary)':''}</title></circle>)}
-    <text x="30" y="177" fontSize="12" fill="#64748b">{rows[0].period}</text><text x="730" y="177" textAnchor="end" fontSize="12" fill="#64748b">{rows.at(-1).period}</text>
-    <text x="30" y="20" fontSize="12" fill="#64748b">Index range {min.toFixed(1)} - {max.toFixed(1)} (not dollars)</text>
-  </svg>;
+  const x=row=>20+(index(row.period)-first)/span*720,y=row=>210-(row.value-min)/spread*180;
+  for(const row of rows){if(previous===null||index(row.period)-previous!==1)groups.push([]);groups.at(-1).push(`${x(row)},${y(row)}`);previous=index(row.period);}
+  return <div className="mt-4 min-w-0 rounded-lg bg-slate-50 p-3 text-slate-500">
+    <div className="relative mb-3" onMouseEnter={()=>setShowHelp(true)} onMouseLeave={event=>{if(!event.currentTarget.contains(document.activeElement))setShowHelp(false);}}>
+      <button type="button" aria-expanded={showHelp} aria-describedby={showHelp?helpId:undefined} onFocus={()=>setShowHelp(true)} onBlur={()=>setShowHelp(false)} onClick={()=>setShowHelp(true)} className="min-h-11 rounded-lg border border-sky-200 bg-white px-3 py-2 text-xs font-bold text-sky-800">What does index mean?</button>
+      {showHelp&&<div id={helpId} role="tooltip" className="absolute left-0 top-[calc(100%-1px)] z-10 w-full max-w-md rounded-xl border border-sky-200 bg-white p-4 text-xs leading-5 text-slate-700 shadow-lg"><p>An index tracks price movement relative to a base period set to 100. A move from 100 to 110 means a 10% rise; 110 to 121 is also a 10% rise.</p><p className="mt-2">Each series has its own base period. An index of 150 is not a dollar price, and levels across categories are not directly comparable. This graph shows a BLS producer-price benchmark, not your supplier quote or menu cost.</p><p className="mt-2">Hover a dot for its month and value. Where available, use the monthly slider to inspect observations. Press Escape or move focus away to close.</p></div>}
+    </div>
+    <p className="text-xs">Index range {min.toFixed(1)} - {max.toFixed(1)} (not dollars)</p>
+    <div className="mt-3 flex gap-2"><div aria-hidden="true" className="flex w-10 shrink-0 flex-col justify-between py-5 text-[10px] tabular-nums"><span>{max.toFixed(1)}</span><span>{((min+max)/2).toFixed(1)}</span><span>{min.toFixed(1)}</span></div>
+    <svg role="img" aria-label={`${series.title} historical index chart`} viewBox="0 0 760 240" preserveAspectRatio="none" className="h-52 min-w-0 flex-1 sm:h-64">
+      {[30,120,210].map(y=><line key={y} x1="20" x2="740" y1={y} y2={y} stroke={'#cbd5e1'} strokeDasharray="4 4"/>)}
+      {groups.map((points,i)=><polyline key={i} points={points.join(' ')} fill="none" stroke={'#0284c7'} strokeWidth="3" vectorEffect="non-scaling-stroke"/>)}
+      {rows.map(row=><g key={row.period}>{row.period===selectedPeriod&&<line x1={x(row)} x2={x(row)} y1="15" y2="225" stroke="#d97706" strokeDasharray="4 4"/>}<circle cx={x(row)} cy={y(row)} r={row.period===selectedPeriod?6:3} fill={row.period===selectedPeriod?'#d97706':'#0284c7'}><title>{row.period}: {row.value}{row.preliminary?' (preliminary)':''}</title></circle></g>)}
+    </svg></div><div className="ml-12 flex justify-between text-[10px] tabular-nums"><span>{rows[0].period}</span><span>{rows.at(-1).period}</span></div>
+  </div>;
 }
 
 export default function MarketExposureTrends({market,recipeData}){

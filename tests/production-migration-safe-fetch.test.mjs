@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
 import test from "node:test";
+import { spawnSync } from "node:child_process";
 
 import { safeJsonFetch } from "../scripts/safe-json-fetch.mjs";
 
@@ -28,8 +29,12 @@ test("safe migration writes are never retried", async () => {
   assert.equal(calls, 1);
 });
 
-test("production builds have no pending one-time migration", () => {
+test("non-production builds skip migrations and retired Nessie migration stays absent", () => {
   const source = fs.readFileSync("scripts/run-production-data-migrations.mjs", "utf8");
-  assert.match(source, /No pending production data migrations/);
-  assert.doesNotMatch(source, /spawnSync|submit-dec-7-nessie-fresh-five/);
+  const result = spawnSync(process.execPath, ["scripts/run-production-data-migrations.mjs"], {
+    env: { ...process.env, VERCEL_ENV: "preview" }, encoding: "utf8",
+  });
+  assert.equal(result.status, 0);
+  assert.match(result.stdout, /Skipping production-only data migrations/);
+  assert.doesNotMatch(source, /submit-dec-7-nessie-fresh-five/);
 });

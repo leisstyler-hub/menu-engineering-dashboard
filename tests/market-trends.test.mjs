@@ -5,6 +5,17 @@ import {marketChange,sourceState,ingredientBenchmark} from '../src/features/menu
 import snapshot from '../api/data/marketTrends.json' with {type:'json'};
 const data=(rows)=>({status:'REQUEST_SUCCEEDED',Results:{series:[{seriesID:'WPU0222',data:rows}]}});
 const row=(year,period,value)=>({year,period,value,footnotes:[]});
+test('fresh produce and wheat flour get category context without mapping processed substitutes',()=>{
+ for(const label of ['Fresh Lime','Pineapple, Fresh, Chopped','Granny Smith Apples, Fresh, 125 Count','Peaches, Fresh, Sliced'])assert.equal(ingredientBenchmark(label)?.id,'WPU0111',label);
+ for(const label of ['Asparagus Spears, Fresh','Fresh Green Beans','Broccoli Florets, Fresh','Ginger Root, Fresh','Button Mushrooms, Fresh','Red Bell Peppers, Fresh'])assert.equal(ingredientBenchmark(label)?.id,'WPU0113',label);
+ for(const label of ['All Purpose Flour','Wheat Flour','Cake Flour','Bread Flour'])assert.equal(ingredientBenchmark(label)?.id,'WPU021203',label);
+ for(const label of ['Plum Tomatoes, Fresh','Grape Tomatoes, Fresh, Halved'])assert.equal(ingredientBenchmark(label)?.id,'WPU0113',label);
+ assert.equal(ingredientBenchmark('Ground Beef')?.id,'WPU022101');
+ for(const label of ['Beef Chuck Roll','Deli Roast Beef, Pre-Sliced, Bread Ready'])assert.equal(ingredientBenchmark(label)?.id,'WPU022101',label);
+ for(const label of ['Rainbow Carrots, Fresh, Peeled, Roll Cut','Celery, Tops, Bottoms & Leaves'])assert.equal(ingredientBenchmark(label)?.id,'WPU0113',label);
+ for(const label of ['Apple Cider, Fresh','Makrut Lime Leaves, Fresh','Orange Peel, Fresh, Grated','Fresh Lemon, Zested'])assert.equal(ingredientBenchmark(label),null,label);
+ for(const label of ['Pineapple Tidbits, Juice Pack, Canned','Lime Juice, Fresh','Dried Apples','Peaches, Frozen','Almond Flour','Rice Flour','Gluten Free All Purpose Flour','Green Beans, Canned','Asparagus Soup','Ground Ginger','Red Bell Peppers, Roasted, Canned','Plant Based Chicken','Vegan Cheese','Potato Roll'])assert.equal(ingredientBenchmark(label),null,label);
+});
 test('BLS parser orders months and preserves preliminary status without annual averages',()=>{
  const result=parseBlsHistory(data([{...row('2026','M02','110'),footnotes:[{code:'P',text:'Preliminary'}]},row('2026','M01','100'),row('2026','M13','105')]),['WPU0222']);
  assert.equal(result[0].observations.length,2);assert.equal(result[0].observations[0].period,'2026-01');assert.equal(result[0].observations[1].preliminary,true);
