@@ -1,3 +1,7 @@
+## 2026-12-06
+
+- [Dec 6, 6:11 AM] Enter Roxanne and Brazil Coffee's Dec. 7 daily Fresh Five orders while preserving standing orders and prep-day routing.
+
 ## 2026-12-05
 
 - [Dec 5, 4:53 PM] Open Menu Intelligence with the Pairwise heat map, shared-ingredient evidence and dated market trends.
