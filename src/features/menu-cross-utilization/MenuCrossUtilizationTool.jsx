@@ -442,8 +442,9 @@ function PairwiseMatrix({ menus, pairs, maxOverlap, selectedPair, setSelectedPai
       >
         <div
           data-testid="pairwise-matrix-grid"
-          className="min-h-0 flex-1 overflow-auto rounded-lg border border-slate-200"
-          style={{ height: isExpanded ? undefined : '72vh', minHeight: isExpanded ? undefined : 420 }}
+          className={`pairwise-matrix-scroll min-h-0 rounded-lg border border-slate-200 ${isExpanded ? "flex-1" : "flex-none"}`}
+          role="region" aria-label="Scrollable Pairwise matrix" tabIndex={0}
+          style={{ height: isExpanded ? undefined : 'min(65vh, 720px)' }}
         >
           <table className="w-full border-collapse text-xs">
             <thead>

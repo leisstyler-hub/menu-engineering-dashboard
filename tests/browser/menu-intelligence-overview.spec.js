@@ -71,6 +71,7 @@ test('overview leads with actual statistics, interactive monthly history and act
  await expect(overview.getByRole('img',{name:'Chicken Thigh appears in 2 of 2 menus',exact:true})).toBeVisible();
  await overview.getByRole('button',{name:/Andes.*Balti.*1 shared ingredient/}).click();
  await expect(page.getByTestId('ingredient-evidence')).toContainText('Chicken Thigh');
+ await expect(page.getByTestId('ingredient-evidence').getByRole('columnheader',{name:'Mapping',exact:true})).toHaveCount(0);
  await expect(page.getByTitle(/Andes .* Balti:/).first()).toContainText('33%');
 });
 test('commodity portfolio links category bars to scoped ingredient names and menus',async({page})=>{

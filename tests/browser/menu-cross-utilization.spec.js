@@ -165,3 +165,18 @@ test("Menu Cross Utilization Tool stays usable on tablet and mobile viewports", 
   await expectNoAppProtection(page);
   expectNoUnexpectedPageErrors(pageErrors);
 });
+
+for(const width of [1440,2638,390])test(`Pairwise has bounded two-axis scrolling at ${width}px`,async({page})=>{
+ await page.setViewportSize({width,height:1000});await openTool(page,/open menu intelligence/i,/^Menu Intelligence$/);
+ await page.getByRole('button',{name:/open pairwise matrix/i}).click();
+ const grid=page.getByTestId('pairwise-matrix-grid');
+ expect((await grid.boundingBox()).height).toBeLessThanOrEqual(720);
+ for(const expanded of [false,true]){
+  if(expanded)await page.getByRole('button',{name:'Expand',exact:true}).click();
+  await grid.scrollIntoViewIfNeeded();
+  const geometry=await grid.evaluate(n=>{n.scrollTo(n.scrollWidth,n.scrollHeight);return {x:n.scrollLeft,y:n.scrollTop,w:n.clientWidth,h:n.clientHeight,sw:n.scrollWidth,sh:n.scrollHeight,overflow:getComputedStyle(n).overflow};});
+  expect(geometry.overflow).toBe('scroll');expect(geometry.y).toBeGreaterThan(0);
+  if(geometry.sw>geometry.w)expect(geometry.x).toBeGreaterThan(0);
+  const last=grid.locator('tbody tr:last-child td:last-child');await expect(last).toBeInViewport();
+ }
+});

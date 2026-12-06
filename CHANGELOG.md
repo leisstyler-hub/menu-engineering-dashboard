@@ -1,5 +1,7 @@
 ## 2026-12-06
 
+- [Dec 6, 8:35 AM] Keep Pairwise scrollbars reachable and remove the Mapping column from ingredient comparisons.
+
 - [Dec 6, 6:11 AM] Enter Roxanne and Brazil Coffee's Dec. 7 daily Fresh Five orders while preserving standing orders and prep-day routing.
 
 

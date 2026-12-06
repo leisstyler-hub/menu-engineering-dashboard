@@ -40,7 +40,8 @@ test('ingredient intelligence shows membership and unknown market coverage witho
  await expect(page.getByTestId('ingredient-evidence').getByRole('row',{name:/Carrots/})).toContainText('Both menus');
  await expect(page.getByText(/including some cooking oils/)).toBeVisible();
  await page.getByRole('textbox',{name:'Find an ingredient'}).fill('sesame');
- await expect(page.getByTestId('ingredient-evidence').getByRole('row',{name:/Sesame Oil/})).toContainText('Unreviewed');
+ await expect(page.getByTestId('ingredient-evidence').getByRole('row',{name:/Sesame Oil/})).toBeVisible();
+ await expect(page.getByTestId('ingredient-evidence').getByRole('columnheader',{name:'Mapping',exact:true})).toHaveCount(0);
  await expect(page.getByTestId('ingredient-evidence').getByRole('row',{name:/Chicken Thigh/})).toHaveCount(0);
  await page.setViewportSize({width:390,height:844});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1)).toBe(true);
