@@ -19,6 +19,8 @@ test('renamed entry opens heat map and every shared ingredient has real category
  await expect(panel.getByRole('row',{name:/Chicken Thigh/})).toContainText('Processed poultry');
  await expect(panel.getByRole('row',{name:/Coriander/})).toContainText('Unmapped');
  await expect(panel.getByRole('row',{name:/Carrots/})).toHaveCount(0);
+ await page.getByRole('button',{name:'Close pair analytics',exact:true}).click();
+ await page.getByRole('button',{name:'Restore',exact:true}).click();
  await page.getByRole('button',{name:'Market Exposure Trends',exact:true}).click();
  await expect(page.getByRole('heading',{name:'Market Exposure Trends',exact:true})).toBeVisible();
  await expect(page.getByText('Monthly producer-price indexes, not supplier prices.')).toBeVisible();

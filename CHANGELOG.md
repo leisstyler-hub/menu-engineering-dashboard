@@ -1,5 +1,7 @@
 ## 2026-12-06
 
+- [Dec 6, 9:50 AM] Keep Pairwise row labels compact and spread matrix cells across the available browser width.
+
 - [Dec 6, 8:46 AM] Open Pairwise at browser size and highlight each hovered cell with its menu-pair label.
 
 - [Dec 6, 8:35 AM] Keep Pairwise scrollbars reachable and remove the Mapping column from ingredient comparisons.

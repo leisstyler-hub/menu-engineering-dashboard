@@ -181,13 +181,19 @@ for(const width of [1440,2638,390])test(`Pairwise has bounded two-axis scrolling
  }
 });
 
-for(const width of [2675,1440,390])test(`opening Pairwise fills the browser by default at ${width}px`,async({page})=>{
+for(const width of [4517,2675,1440,390])test(`opening Pairwise fills the browser by default at ${width}px`,async({page})=>{
  await page.setViewportSize({width,height:1000});await openTool(page,/open menu intelligence/i,/^Menu Intelligence$/);
  await page.getByRole('button',{name:/open pairwise matrix/i}).click();
  const matrix=page.getByRole('dialog',{name:'Ingredient overlap by menu pair',exact:true});await expect(matrix).toBeVisible();
  const cell=page.getByTitle(/Ciudad .* Chiang Mai:/).first();await cell.hover();await expect(page.getByRole('tooltip')).toHaveText('Ciudad x Chiang Mai');await expect(cell).toHaveCSS('outline-style','solid');await cell.focus();await expect(page.getByRole('tooltip')).toHaveText('Ciudad x Chiang Mai');
  const box=await matrix.boundingBox();expect(box.x).toBe(0);expect(box.y).toBe(0);expect(box.width).toBe(width);expect(box.height).toBe(1000);
  const grid=page.getByTestId('pairwise-matrix-grid');const g=await grid.boundingBox();expect(g.width).toBeGreaterThan(width*.85);expect(g.height).toBeGreaterThan(800);
+ await grid.evaluate(n=>n.scrollTo(0,0));
+ const label=await grid.locator('tbody tr:first-child th').boundingBox();
+ expect(label.width).toBeLessThanOrEqual(180);
+ const first=await grid.locator('tbody tr:first-child td').first().boundingBox();
+ expect(first.x-g.x).toBeLessThanOrEqual(185);
+ if(width===4517){const last=await grid.locator('tbody tr:first-child td').last().boundingBox();expect(last.x+last.width-g.x).toBeGreaterThan(g.width-30);expect(first.width).toBeGreaterThan(56);}
  await grid.evaluate(n=>n.scrollTo(n.scrollWidth,n.scrollHeight));await expect(grid.locator('tbody tr:last-child td:last-child')).toBeInViewport();
  await page.keyboard.press('Escape');await expect(matrix).toHaveCount(0);
 });

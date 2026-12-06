@@ -451,7 +451,11 @@ function PairwiseMatrix({ menus, pairs, maxOverlap, selectedPair, setSelectedPai
           role="region" aria-label="Scrollable Pairwise matrix" tabIndex={0}
           style={{ height: isExpanded ? undefined : 'min(65vh, 720px)' }}
         >
-          <table className="w-full border-collapse text-xs">
+          <table className="table-fixed border-collapse text-xs" style={{ width: `max(100%, ${160 + menus.length * 56}px)` }}>
+            <colgroup>
+              <col style={{ width: 160 }} />
+              {menus.map(menu => <col key={menu.name} />)}
+            </colgroup>
             <thead>
               <tr>
                 <th className="sticky left-0 top-0 z-30 bg-white p-1" />
