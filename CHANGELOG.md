@@ -1,5 +1,9 @@
 ## 2026-12-06
 
+- [Dec 6, 12:33 PM] Navigate Pairwise with visible row and column sliders and open the matrix within the browser viewport.
+
+- [Dec 6, 12:37 PM] Explore Menu Intelligence with clearer navigation, cuisine-pillar filters and roomier menu cards without an inner scrollbar.
+
 - [Dec 6, 12:21 PM] Connect Dawson menu generation to exact SSMT MRNs with unit-area pricing and styled placeholders for unmatched data; correct the visible second Grill LTO slot.
 
 - [Dec 6, 11:58 AM] Match Dawson’s saved selections to authored menu rows before applying saved sort order.

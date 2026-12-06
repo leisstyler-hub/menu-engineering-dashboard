@@ -1,4 +1,5 @@
 import ReportedMarketSignals from './ReportedMarketSignals.jsx';
+import PairwiseViewport from './PairwiseViewport.jsx';
 import IntelligenceDialog from './IntelligenceDialog.jsx';
 import MarketHistoryPanel from './MarketHistoryPanel.jsx';
 import {summarizeMenuIntelligence} from './menuIntelligenceSummary.js';
@@ -150,8 +151,8 @@ export default function MenuCrossUtilizationTool({ onBackToPlatform, onOpenSmart
                 <button onClick={onBackToPlatform} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100">
                   <ArrowLeft size={16} /> Back to Platform
                 </button>
-                <p className="mt-2 text-[10px] font-bold uppercase tracking-[0.22em] text-emerald-600">Menu Planning / Research preview</p>
-                <h1 className="mt-1 text-3xl font-semibold tracking-tight">Menu Intelligence</h1>
+                <p className="mt-4 text-[10px] font-bold uppercase tracking-[0.22em] text-emerald-700">Culinary Tools / Menu Planning</p>
+                <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">Menu Intelligence</h1>
                 <p className="mt-1 text-sm text-slate-500">Menu connections, ingredient reach and observed market movement.</p>
                 <details className="mt-3 max-w-2xl text-xs leading-5 text-slate-500"><summary className="cursor-pointer font-semibold">About the comparison source</summary><p className="mt-2">
                   {source === "recipes" ? "Ingredient presence overlap from supplied recipe packets, using exact normalized ingredient names. This does not certify purchasing SKU equivalence." : "Historical ingredient/purchasing overlap from the August shopping-list snapshot."} This is guidance only, not an automatic rotation rule, and not proof of shared prep, recipes, labor, cost, or waste reduction.
@@ -169,6 +170,7 @@ export default function MenuCrossUtilizationTool({ onBackToPlatform, onOpenSmart
                 <option value="history">Historical shopping lists (August 3, 2026)</option>
               </select></label>
               {source === "recipes" && <button type="button" className="rounded-lg border px-3 py-2 text-sm font-bold" onClick={() => {setSelectedPair(null);setRecipeData(null);setLoadAttempt(value=>value+1);}}>Refresh recipe records</button>}
+              <label className="flex min-h-[48px] items-center gap-2 rounded-lg bg-slate-50 px-3 text-sm font-semibold"><input type="checkbox" checked={includeRa} onChange={e=>setIncludeRa(e.target.checked)}/> Include RA menus</label>
             </div>
             {available && <div className="mt-2 flex flex-wrap items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 p-2 text-xs font-bold text-slate-600">
               <span className="rounded-full border border-slate-200 bg-white px-3 py-1">{DATA.scope.account}</span>
@@ -179,27 +181,17 @@ export default function MenuCrossUtilizationTool({ onBackToPlatform, onOpenSmart
             </div>}
           </header>
 
-          <nav aria-label="Menu intelligence views" className="grid grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-white p-3 sm:grid-cols-2 xl:grid-cols-5">
-            <label className="flex min-h-[48px] items-center gap-2 rounded-xl border bg-slate-50 p-2 text-sm font-semibold"><input type="checkbox" checked={includeRa} onChange={e=>setIncludeRa(e.target.checked)}/> Include RA menus</label>
-            <button
-              type="button"
-              onClick={() => {
-                setView("overview");
-                setIsMatrixExpanded(false);
-              }}
-              className={`inline-flex min-h-[48px] items-center justify-center gap-3 rounded-xl border px-3 py-2 text-base font-bold ${view === "overview" ? "border-slate-950 bg-slate-950 text-white" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-100"}`}
-            >
-              <LayoutList size={16} /> Overview
-            </button>
-            <button
-              type="button"
-              onClick={() => {setView("matrix");setIsMatrixExpanded(false);}}
-              className={`inline-flex min-h-[48px] items-center justify-center gap-3 rounded-xl border px-3 py-2 text-base font-bold ${view === "matrix" ? "border-emerald-900 bg-emerald-900 text-white" : "border-emerald-300 bg-emerald-50 text-emerald-950 hover:bg-emerald-100"}`}
-            >
-              <Grid3x3 size={24} /> Open Pairwise Matrix
-            </button>
-            <button type="button" onClick={()=>{setView('intelligence');setIsMatrixExpanded(false);}} className={`inline-flex min-h-[48px] items-center justify-center rounded-xl border px-3 py-2 text-sm font-bold ${view==='intelligence'?'border-slate-950 bg-slate-950 text-white':'border-slate-200 bg-white text-slate-700'}`}>Commodity Intelligence</button>
-            <button type="button" onClick={()=>{setView('trends');setIsMatrixExpanded(false);}} className={`inline-flex min-h-[48px] items-center justify-center rounded-xl border px-3 py-2 text-sm font-bold ${view==='trends'?'border-slate-950 bg-slate-950 text-white':'border-slate-200 bg-white text-slate-700'}`}>Market Exposure Trends</button>
+          <nav aria-label="Menu intelligence views" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {[
+              ['overview','Overview','Find menus and ingredient connections',LayoutList],
+              ['matrix','Open Pairwise Matrix','Compare menus side by side',Grid3x3],
+              ['intelligence','Commodity Intelligence','Explore ingredients and source reports',Search],
+              ['trends','Market Exposure Trends','Follow published market history',Info],
+            ].map(([key,label,description,Icon])=><button key={key} type="button" aria-label={label} aria-current={view===key?'page':undefined}
+              onClick={()=>{setView(key);setIsMatrixExpanded(false);}}
+              className={`min-h-[96px] min-w-0 rounded-xl border p-3 text-left transition sm:p-4 ${view===key?'border-emerald-800 bg-emerald-900 text-white shadow-sm':'border-slate-200 bg-white text-slate-800 hover:border-emerald-400 hover:bg-emerald-50'}`}>
+              <Icon size={20} className="mb-2"/><span className="block text-sm font-bold sm:text-base">{label}</span><span className={`mt-1 hidden text-xs leading-5 sm:block ${view===key?'text-emerald-100':'text-slate-500'}`}>{description}</span>
+            </button>)}
           </nav>
         </div>
 
@@ -371,8 +363,28 @@ function PairwiseMatrix({ menus, pairs, maxOverlap, selectedPair, setSelectedPai
     setCellTooltip({label,x:Math.min(event.clientX||rect.right,window.innerWidth-260),y:Math.max(8,(event.clientY||rect.top)-44)});
   }
   const expandButtonRef = useRef(null);
+  const matrixSectionRef = useRef(null);
   const restoreButtonRef = useRef(null);
   const hasMountedRef = useRef(false);
+
+  useEffect(() => {
+    const navigation = document.querySelector('.global-mobile-tool-nav');
+    if (!navigation) return undefined;
+    const measure = () => {
+      const bounds = navigation.getBoundingClientRect();
+      const inset = bounds.height ? Math.max(0, window.innerHeight - bounds.top + 8) : 0;
+      matrixSectionRef.current?.style.setProperty('--pairwise-bottom-inset', `${inset}px`);
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(navigation);
+    window.addEventListener('resize', measure);
+    measure();
+    return () => { observer.disconnect(); window.removeEventListener('resize', measure); };
+  }, []);
+
+  useEffect(() => {
+    if (!isExpanded) matrixSectionRef.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
+  }, [isExpanded]);
 
   useEffect(() => {
     if (!isExpanded) return undefined;
@@ -399,19 +411,20 @@ function PairwiseMatrix({ menus, pairs, maxOverlap, selectedPair, setSelectedPai
 
   return (
     <section
+      ref={matrixSectionRef}
       role={isExpanded ? "dialog" : undefined}
       aria-modal={isExpanded ? "true" : undefined}
       aria-labelledby={isExpanded ? "pairwise-matrix-heading" : undefined}
       className={
         isExpanded
           ? "fixed inset-0 z-50 !m-0 flex flex-col bg-slate-50 p-3 sm:p-5"
-          : "flex h-[100dvh] flex-col rounded-lg border border-slate-200 bg-white p-2 shadow-sm sm:p-5"
+          : "flex h-[calc(100dvh-var(--pairwise-bottom-inset,0px))] flex-col rounded-lg border border-slate-200 bg-white p-2 shadow-sm sm:p-5"
       }
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-slate-500">Pairwise Matrix</p>
-          <h2 id="pairwise-matrix-heading" className="mt-1 text-2xl font-black">Ingredient overlap by menu pair</h2>
+          <h2 id="pairwise-matrix-heading" className="mt-1 text-lg font-black sm:text-2xl">Ingredient overlap by menu pair</h2>
           {isExpanded ? null : (
             <p className="mt-2 max-w-3xl text-sm font-semibold leading-6 text-slate-600">
               Hover a cell for a quick read, or click it for the full pair detail. Overlap is plain Jaccard on shared match keys (shared ingredients divided by union of ingredients). {DATA.source === 'recipe-ingredient-presence' ? 'Menus without verified packet coverage remain in the overview and are excluded from this grid.' : 'Chickle has no ingredient data and is excluded from this grid.'}
@@ -445,11 +458,7 @@ function PairwiseMatrix({ menus, pairs, maxOverlap, selectedPair, setSelectedPai
         data-testid="pairwise-matrix-detail-row"
         className="mt-4 flex min-h-0 flex-1 flex-col"
       >
-        <div
-          data-testid="pairwise-matrix-grid"
-          className="pairwise-matrix-scroll min-h-0 flex-1 rounded-lg border border-slate-200"
-          role="region" aria-label="Scrollable Pairwise matrix" tabIndex={0}
-        >
+        <PairwiseViewport>
           <table className="table-fixed border-collapse text-xs" style={{ width: `max(100%, ${160 + menus.length * 56}px)` }}>
             <colgroup>
               <col style={{ width: 160 }} />
@@ -527,7 +536,7 @@ function PairwiseMatrix({ menus, pairs, maxOverlap, selectedPair, setSelectedPai
               ))}
             </tbody>
           </table>
-        </div>
+        </PairwiseViewport>
 
         {selectedPair&&<IntelligenceDialog title="Pair commodity analytics" closeLabel="Close pair analytics" onClose={()=>setSelectedPair(null)}><PairDetail pair={selectedPair} menus={menus}/></IntelligenceDialog>}
       </div>

@@ -1312,5 +1312,8 @@
 .pairwise-matrix-scroll::-webkit-scrollbar { width: 14px; height: 14px; }
 .pairwise-matrix-scroll::-webkit-scrollbar-track { background: #e2e8f0; }
 .pairwise-matrix-scroll::-webkit-scrollbar-thumb { background: #64748b; border: 3px solid #e2e8f0; border-radius: 7px; }
+.pairwise-navigation-range { height: 32px; accent-color: #334155; cursor: pointer; }
+.pairwise-navigation-range:disabled { cursor: default; opacity: .5; }
+.pairwise-navigation-range:focus-visible { outline: 2px solid #2563eb; outline-offset: 2px; border-radius: 4px; }
 
 .pairwise-hover-cell:hover, .pairwise-hover-cell:focus-visible { outline: 3px solid #0f172a; outline-offset: -3px; }

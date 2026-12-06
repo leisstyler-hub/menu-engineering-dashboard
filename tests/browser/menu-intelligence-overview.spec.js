@@ -12,6 +12,24 @@ test.beforeEach(async({page})=>{
  await page.route('**/api/market-trends',r=>r.fulfill({json:{ok:true,data:market,refresh:{status:'not-activated'}}}));
 });
 
+for (const width of [1440,390]) test(`landing filters menus by pillar and clears the scope at ${width}px`, async ({page}) => {
+ await page.setViewportSize({width,height:1000});
+ await openTool(page,/open menu intelligence/i,/^Menu Intelligence$/);
+ const menus=page.getByRole('region',{name:'Your menus',exact:true});
+ await menus.getByRole('combobox',{name:'Filter menu cards by pillar'}).selectOption('Latin');
+ await expect(menus.getByRole('article',{name:'Andes',exact:true})).toBeVisible();
+ await expect(menus.getByRole('article',{name:'Balti',exact:true})).toHaveCount(0);
+ await menus.getByRole('button',{name:'Clear menu filters'}).click();
+ await expect(menus.getByRole('article',{name:'Balti',exact:true})).toBeVisible();
+ await page.getByRole('combobox',{name:'Comparison source'}).selectOption('history');
+ const firstCount=await menus.getByRole('article').count();
+ expect(firstCount).toBe(9);
+ await menus.getByRole('button',{name:/Show more menus/}).click();
+ expect(await menus.getByRole('article').count()).toBeGreaterThan(firstCount);
+ expect(await menus.getByRole('article').first().locator('..').evaluate(n=>getComputedStyle(n).overflowY)).toBe('visible');
+ await page.screenshot({path:`../../.scratch/MENU_LANDING_ENHANCED_${width}.png`,fullPage:true});
+});
+
 for(const width of [1440,390])test(`menu cards lead the overview and index help supports hover focus and tap at ${width}px`,async({page})=>{
  await page.setViewportSize({width,height:1000});
  await openTool(page,/open menu intelligence/i,/^Menu Intelligence$/);
