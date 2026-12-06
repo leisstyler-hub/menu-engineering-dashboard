@@ -15,7 +15,7 @@ test('recipe matrix uses runtime records, exposes gaps and unassigned pillars, a
  await expect(page.getByRole('row',{name:/Pho/})).toContainText('No supplied packet');
  await page.getByRole('checkbox',{name:'Include RA menus',exact:true}).check();
  await expect(page.getByRole('row',{name:/Chickle/})).toContainText('American Grill & Smokehouse');
- await page.getByRole('button',{name:/open pairwise matrix/i}).click();await page.getByRole("button",{name:"Restore",exact:true}).click();
+ await page.getByRole('button',{name:/open pairwise matrix/i}).click();
  await expect(page.getByTitle(/Andes .* Chickle:/).first()).toContainText('50%');
  await page.getByTitle(/Andes .* Chickle:/).first().click();
  await expect(page.getByTestId('pair-detail-panel')).toContainText('Carrots');
@@ -49,7 +49,7 @@ test('RA toggle recomputes matrix membership and clears hidden pair detail',asyn
  await expect(page.getByRole('row',{name:/Oregano/})).toHaveCount(0);
  await page.getByText('Browse pillars and all menus',{exact:true}).click();
  await page.getByRole('checkbox',{name:'Include RA menus',exact:true}).check();await expect(page.getByRole('row',{name:/Oregano/})).toBeVisible();
- await page.getByRole('button',{name:/open pairwise matrix/i}).click();await page.getByRole("button",{name:"Restore",exact:true}).click();await page.getByTitle(/Andes .* Oregano:/).first().click();await expect(page.getByTestId('pair-detail-panel')).toBeVisible();
+ await page.getByRole('button',{name:/open pairwise matrix/i}).click();await page.getByTitle(/Andes .* Oregano:/).first().click();await expect(page.getByTestId('pair-detail-panel')).toBeVisible();
  await page.getByRole('button',{name:'Close pair analytics'}).click();
  await page.getByRole('checkbox',{name:'Include RA menus',exact:true}).uncheck();await expect(page.getByTitle(/Andes .* Oregano:/)).toHaveCount(0);await expect(page.getByTestId('pair-detail-panel')).toHaveCount(0);
  await page.getByRole('checkbox',{name:'Include RA menus',exact:true}).check();await expect(page.getByTitle(/Andes .* Oregano:/).first()).toContainText('100%');

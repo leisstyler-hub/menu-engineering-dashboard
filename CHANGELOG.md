@@ -1,5 +1,7 @@
 ## 2026-12-06
 
+- [Dec 6, 10:45 AM] Open Pairwise restored with 25% more width and 225% more height; keep fullscreen available through Expand.
+
 - [Dec 6, 9:50 AM] Keep Pairwise row labels compact and spread matrix cells across the available browser width.
 
 - [Dec 6, 8:46 AM] Open Pairwise at browser size and highlight each hovered cell with its menu-pair label.

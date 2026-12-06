@@ -142,7 +142,7 @@ export default function MenuCrossUtilizationTool({ onBackToPlatform, onOpenSmart
     <PairwiseDataContext.Provider value={DATA}>
     <PairwiseMarketContext.Provider value={market}>
     <div className="min-h-screen bg-slate-50 px-3 py-3 text-slate-950">
-      <div className="mx-auto max-w-[132rem] space-y-3">
+      <div className="mx-auto max-w-[165rem] space-y-3">
         <div ref={backgroundChromeRef} className="space-y-3">
           <header className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm sm:p-4">
             <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
@@ -193,7 +193,7 @@ export default function MenuCrossUtilizationTool({ onBackToPlatform, onOpenSmart
             </button>
             <button
               type="button"
-              onClick={() => {setView("matrix");setIsMatrixExpanded(true);}}
+              onClick={() => {setView("matrix");setIsMatrixExpanded(false);}}
               className={`inline-flex min-h-[48px] items-center justify-center gap-3 rounded-xl border px-3 py-2 text-base font-bold ${view === "matrix" ? "border-emerald-900 bg-emerald-900 text-white" : "border-emerald-300 bg-emerald-50 text-emerald-950 hover:bg-emerald-100"}`}
             >
               <Grid3x3 size={24} /> Open Pairwise Matrix
@@ -205,7 +205,7 @@ export default function MenuCrossUtilizationTool({ onBackToPlatform, onOpenSmart
 
         {view==='trends'?<MarketExposureTrends market={market} recipeData={recipeData?scopePairwise(recipeData,includeRa):null}/>:!available ? <div role="status" className="rounded-lg border border-amber-200 bg-white p-5">{loadError || "Loading recipe ingredient records..."}</div> : view === "overview" ? (
           <>
-            <MenuIntelligenceOverview data={DATA} market={market} onPair={pair=>{setSelectedPair(pair);setView('matrix');setIsMatrixExpanded(true);}} onCommodities={()=>setView('intelligence')} onTrends={()=>setView('trends')}/>
+            <MenuIntelligenceOverview data={DATA} market={market} onPair={pair=>{setSelectedPair(pair);setView('matrix');setIsMatrixExpanded(false);}} onCommodities={()=>setView('intelligence')} onTrends={()=>setView('trends')}/>
             <details className="rounded-xl border border-slate-200 bg-white p-5">
             <summary className="cursor-pointer text-sm font-bold text-slate-600">Browse pillars and all menus</summary>
             <div className="mt-5 space-y-3">
@@ -449,7 +449,7 @@ function PairwiseMatrix({ menus, pairs, maxOverlap, selectedPair, setSelectedPai
           data-testid="pairwise-matrix-grid"
           className={`pairwise-matrix-scroll min-h-0 rounded-lg border border-slate-200 ${isExpanded ? "flex-1" : "flex-none"}`}
           role="region" aria-label="Scrollable Pairwise matrix" tabIndex={0}
-          style={{ height: isExpanded ? undefined : 'min(65vh, 720px)' }}
+          style={{ height: isExpanded ? undefined : 'min(211.25vh, 2340px)' }}
         >
           <table className="table-fixed border-collapse text-xs" style={{ width: `max(100%, ${160 + menus.length * 56}px)` }}>
             <colgroup>

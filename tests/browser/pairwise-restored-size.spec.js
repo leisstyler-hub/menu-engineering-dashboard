@@ -1,0 +1,23 @@
+import {expect,test} from '@playwright/test';
+import {openTool} from './smoke-helpers.js';
+for(const width of [4447,2400,1440,390])test(`Pairwise opens restored with requested larger dimensions at ${width}px`,async({page})=>{
+ await page.setViewportSize({width,height:1328});
+ await openTool(page,/open menu intelligence/i,/^Menu Intelligence$/);
+ await page.getByRole('combobox',{name:'Comparison source'}).selectOption('history');
+ await page.getByRole('button',{name:/open pairwise matrix/i}).click();
+ await expect(page.getByRole('button',{name:'Expand',exact:true})).toBeVisible();
+ await expect(page.getByRole('button',{name:'Restore',exact:true})).toHaveCount(0);
+ const grid=page.getByTestId('pairwise-matrix-grid');const box=await grid.boundingBox();
+ const rem=await page.evaluate(()=>parseFloat(getComputedStyle(document.documentElement).fontSize));
+ expect(box.width).toBeGreaterThan(Math.min(165*rem,width-24)-60);
+ expect(box.height).toBeCloseTo(Math.min(1328*2.1125,2340),0);
+ if(width===4447)await page.screenshot({path:'../../.scratch/PAIRWISE_RESTORED_LOCAL.png'});
+ await grid.evaluate(n=>n.scrollTo(n.scrollWidth,n.scrollHeight));
+ await grid.locator('tbody tr:last-child td:last-child').scrollIntoViewIfNeeded();
+ await expect(grid.locator('tbody tr:last-child td:last-child')).toBeInViewport();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+ await page.getByRole('button',{name:'Expand',exact:true}).click();
+ await expect(page.getByRole('dialog',{name:'Ingredient overlap by menu pair',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Restore',exact:true}).click();
+ expect((await grid.boundingBox()).height).toBeCloseTo(box.height,0);
+});

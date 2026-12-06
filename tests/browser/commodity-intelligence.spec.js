@@ -45,7 +45,7 @@ test('ingredient intelligence shows membership and unknown market coverage witho
  await expect(page.getByTestId('ingredient-evidence').getByRole('row',{name:/Chicken Thigh/})).toHaveCount(0);
  await page.setViewportSize({width:390,height:844});
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1)).toBe(true);
- await page.getByRole('button',{name:/open pairwise matrix/i}).click();await page.getByRole("button",{name:"Restore",exact:true}).click();
+ await page.getByRole('button',{name:/open pairwise matrix/i}).click();
  await expect(page.getByTitle(/Andes .* Balti:/).first()).toContainText('33%');
 });
 test('catalog source failure is visible and historical source cannot claim ingredient intelligence',async({page})=>{

@@ -117,7 +117,7 @@ test('failed markets retain measured menu statistics and the directory still exp
 for(const width of [1440,390])test(`pair selection opens commodity analytics in a modal at ${width}px`,async({page})=>{
  await page.setViewportSize({width,height:900});
  await openTool(page,/open menu intelligence/i,/^Menu Intelligence$/);
- await page.getByRole('button',{name:/open pairwise matrix/i}).click();await page.getByRole("button",{name:"Restore",exact:true}).click();
+ await page.getByRole('button',{name:/open pairwise matrix/i}).click();
  const grid=page.getByTestId('pairwise-matrix-grid');
  expect((await grid.boundingBox()).width).toBeGreaterThan(width*0.85);
  const cell=page.getByTitle(/Andes .* Balti:/).first();
@@ -154,7 +154,7 @@ for(const width of [1440,390])test(`tomato reporting drills through from Pairwis
  ]));
  await page.route('**/api/recipe-pairwise',r=>r.fulfill({json:{ok:true,data:tomato}}));
  await page.setViewportSize({width,height:900});await openTool(page,/open menu intelligence/i,/^Menu Intelligence$/);
- await page.getByRole('button',{name:/open pairwise matrix/i}).click();await page.getByRole("button",{name:"Restore",exact:true}).click();await page.getByTitle(/Andes .* Balti:/).first().click();
+ await page.getByRole('button',{name:/open pairwise matrix/i}).click();await page.getByTitle(/Andes .* Balti:/).first().click();
  const pair=page.getByRole('dialog',{name:'Pair commodity analytics'});
  const row=pair.getByTestId('ingredient-evidence').getByRole('row',{name:/Tomatoes, Fresh/});
  await expect(row).toContainText('Up');await expect(row).toContainText('Down');
