@@ -1,5 +1,7 @@
 ## 2026-12-06
 
+- [Dec 6, 12:21 PM] Connect Dawson menu generation to exact SSMT MRNs with unit-area pricing and styled placeholders for unmatched data; correct the visible second Grill LTO slot.
+
 - [Dec 6, 11:58 AM] Match Dawson’s saved selections to authored menu rows before applying saved sort order.
 
 - [Dec 6, 11:55 AM] Preserve the authoritative Stuffed Butternut Squash row when Dawson’s saved rotation uses its Stuffed Squash alias.

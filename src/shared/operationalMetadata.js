@@ -31,7 +31,7 @@ import { COMMISSARY_TEST_WEEK_CAFES, COMMISSARY_TEST_WEEK_DELIVERIES, COMMISSARY
 import { PREPARED_FOODS_RECIPE_COVERAGE, PREPARED_FOODS_RECIPE_SOURCE } from "../features/commissary-ordering/preparedFoodsRecipeCatalog.js";
 
 export const OPERATIONAL_METADATA_RECORD_ID = "platformMetadata|operations|current";
-export const OPERATIONAL_METADATA_VERSION = 55;
+export const OPERATIONAL_METADATA_VERSION = 56;
 
 const transferUnits = CAFE_UNITS.map(({ district, cafe }) => ({
   district,
@@ -72,7 +72,11 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
       generation: "in-place-text-substitution-for-submitted-selections",
       unselectedContent: "preserve-authoritative-template-exactly",
       visualContract: "text-only; preserve-object-geometry-font-color-spacing-images-tables-and-peripheral-copy",
-      enrichment: "none; SSMT intentionally disconnected",
+      enrichment: "exact SSMT MRN match for item name, description, calories, and linked regional price",
+      pricingAreaMapping: Object.freeze({ North: "SEA", South: "SEA", East: "SEA", LAX: "LAX", SNA3: "SNA" }),
+      unmatchedMrnBehavior: Object.freeze({ itemName: "operator-authored Neighborhood Rotation name", description: "ENTER DESCRIPTION HERE", calories: "KCALS", price: "PRICE" }),
+      ambiguityPolicy: "conflicting exact-MRN SSMT identities use unmatched placeholders; never name-match or guess",
+      ssmtAccess: "server-only shared workspace read; service credentials never exposed to the client or generated deck",
     }),
     deliLto: Object.freeze({
       menuSelection: "required-before-sandwich-selection",

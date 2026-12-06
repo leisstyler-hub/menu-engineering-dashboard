@@ -10,7 +10,7 @@ export const DAWSON_MENU_TEMPLATE = Object.freeze({
   visibility: "server-only",
   connection: Object.freeze({ district: "North", cafe: "Dawson", effectiveWeekStart: "2026-12-07" }),
   authority: "supplied-powerpoint",
-  enrichment: "none",
+  enrichment: "exact-ssmt-mrn-with-regional-pricing",
   output: "pptx",
 });
 
@@ -46,7 +46,7 @@ export const DAWSON_POC_SUBMITTED_ROTATION = Object.freeze([
 const STATION_ORDER = Object.freeze(["grill", "carvery", "freshFive", "salad", "global", "soup"]);
 const TABLE_SLOTS = Object.freeze([
   Object.freeze({ slide: 2, table: "Table 1", row: 2, group: "grill", index: 0 }),
-  Object.freeze({ slide: 2, table: "Table 4", row: 4, group: "grill", index: 1 }),
+  Object.freeze({ slide: 2, table: "Table 9", row: 1, group: "grill", index: 1 }),
   Object.freeze({ slide: 3, table: "Table 10", row: 2, group: "salad", index: 0 }),
   Object.freeze({ slide: 3, table: "Table 10", row: 3, group: "salad", index: 1 }),
   Object.freeze({ slide: 4, table: "Table 25", row: 1, group: "carveryEntree", index: 0 }),
@@ -70,6 +70,13 @@ function positiveNumber(value) { const number = Number.parseFloat(String(value ?
 function dietCode(value = "") { const normalized = cleanText(value).toLocaleLowerCase("en-US"); if (/\bvn\b|\bvegan\b/.test(normalized)) return "VN"; if (/\bv\b|\bvegetarian\b/.test(normalized)) return "V"; return ""; }
 export function normalizeExactMrn(value = "") { const normalized = cleanText(value); return normalized && normalized !== "—" ? normalized : ""; }
 
+const PRICING_AREA_BY_DISTRICT = Object.freeze({ North: "SEA", South: "SEA", East: "SEA", LAX: "LAX" });
+const PRICING_AREA_BY_CAFE = Object.freeze({ SNA3: "SNA" });
+
+export function menuPricingArea({ district = "", cafe = "" } = {}) {
+  return PRICING_AREA_BY_CAFE[cleanText(cafe)] || PRICING_AREA_BY_DISTRICT[cleanText(district)] || "";
+}
+
 export function supportsDawsonMenuConnection({ district, cafe, weekStart } = {}) {
   const expected = DAWSON_MENU_TEMPLATE.connection;
   return district === expected.district && cafe === expected.cafe && /^\d{4}-\d{2}-\d{2}$/.test(String(weekStart || "")) && weekStart >= expected.effectiveWeekStart;
@@ -84,10 +91,97 @@ export function buildDawsonMenuItems(records = []) {
     .sort((left, right) => STATION_ORDER.indexOf(left.station) - STATION_ORDER.indexOf(right.station) || left.sortOrder - right.sortOrder || left.slotNumber - right.slotNumber || left.name.localeCompare(right.name));
 }
 
+function uniqueValue(values = []) {
+  const unique = [...new Set(values.map(cleanText).filter(Boolean))];
+  return unique.length === 1 ? unique[0] : "";
+}
+
+function exactPriceIndex(priceBook = []) {
+  const index = new Map();
+  for (const row of priceBook) {
+    const id = cleanText(row?.id);
+    if (!id) continue;
+    index.set(id, index.has(id) ? null : row);
+  }
+  return index;
+}
+
+export function exactSsmtItems(workspace = {}, requestedMrns = [], pricingArea = "SEA") {
+  const wanted = new Set(requestedMrns.map(normalizeExactMrn).filter(Boolean));
+  const candidates = new Map();
+  const priceRows = exactPriceIndex(workspace.priceBook || []);
+
+  for (const menu of workspace.menus || []) {
+    for (const item of menu?.items || []) {
+      if (!item || item.recordType === "divider" || item.rowType === "divider") continue;
+      const mrn = normalizeExactMrn(item.mrn);
+      if (!wanted.has(mrn)) continue;
+      const values = candidates.get(mrn) || [];
+      const priceRow = priceRows.get(cleanText(item.priceSelectorId));
+      values.push({
+        name: cleanText(item.label || item.name),
+        description: cleanText(item.description),
+        calories: cleanText(item.calories),
+        price: positiveNumber(priceRow?.areas?.[pricingArea]),
+      });
+      candidates.set(mrn, values);
+    }
+  }
+
+  const resolved = new Map();
+  for (const [mrn, values] of candidates) {
+    const name = uniqueValue(values.map(({ name }) => name));
+    const description = uniqueValue(values.map(({ description }) => description));
+    const calories = uniqueValue(values.map(({ calories }) => calories));
+    const prices = [...new Set(values.map(({ price }) => price).filter((value) => value != null))];
+    const identities = [...new Set(values.map((value) => JSON.stringify([value.name, value.description, value.calories])))];
+    resolved.set(mrn, {
+      mrn,
+      name,
+      description,
+      calories: positiveNumber(calories),
+      price: prices.length === 1 ? prices[0] : null,
+      ambiguous: identities.length > 1 || !name,
+    });
+  }
+  return resolved;
+}
+
+export function enrichDawsonMenuItems(records = [], workspace = {}, connection = DAWSON_MENU_TEMPLATE.connection) {
+  const pricingArea = menuPricingArea(connection);
+  if (!pricingArea) throw new Error(`No SSMT pricing area is mapped to ${cleanText(connection?.cafe) || "this cafe"}.`);
+  const selected = buildDawsonMenuItems(records);
+  const exact = exactSsmtItems(workspace, selected.map(({ mrn }) => mrn), pricingArea);
+  const diagnostics = { pricingArea, matched: 0, unmatched: 0, ambiguous: 0, missingPrice: 0, missingDescription: 0, missingCalories: 0 };
+  const items = selected.map((item) => {
+    const match = item.mrn ? exact.get(item.mrn) : null;
+    if (!match || match.ambiguous) {
+      diagnostics.unmatched += 1;
+      if (match?.ambiguous) diagnostics.ambiguous += 1;
+      return { ...item, description: "ENTER DESCRIPTION HERE", calories: null, price: null, caloriesDisplay: "KCALS", priceDisplay: "PRICE", ssmtMatch: "unmatched" };
+    }
+    diagnostics.matched += 1;
+    if (!match.description) diagnostics.missingDescription += 1;
+    if (match.calories == null) diagnostics.missingCalories += 1;
+    if (match.price == null) diagnostics.missingPrice += 1;
+    return {
+      ...item,
+      name: match.name,
+      description: match.description || "ENTER DESCRIPTION HERE",
+      calories: match.calories,
+      price: match.price,
+      caloriesDisplay: match.calories == null ? "KCALS" : String(Math.round(match.calories)),
+      priceDisplay: match.price == null ? "PRICE" : `$${match.price.toFixed(2)}`,
+      ssmtMatch: "exact-mrn",
+    };
+  });
+  return { items, diagnostics };
+}
+
 function xmlDecode(value = "") { return String(value).replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&apos;/g, "'"); }
 function xmlEscape(value = "") { return String(value ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;"); }
 function textValues(xml = "") { return [...String(xml).matchAll(/<a:t>([\s\S]*?)<\/a:t>/g)].map((match) => xmlDecode(match[1])); }
-function rowName(rowXml = "", prefix = "", cellNumber = 1) { const cells = [...rowXml.matchAll(/<a:tc>([\s\S]*?)<\/a:tc>/g)]; const firstCell = cells[Math.max(0, cellNumber - 1)]?.[1] || ""; const firstParagraph = firstCell.match(/<a:p\b[\s\S]*?<\/a:p>/)?.[0] || ""; const beforeBreak = firstParagraph.split(/<a:br\b[^>]*>[\s\S]*?<\/a:br>/)[0]; return cleanText(textValues(beforeBreak).join(" ")).replace(new RegExp(`^${prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i"), "").replace(/\s+(?:V|VN)$/i, ""); }
+function rowName(rowXml = "", prefix = "", cellNumber = 1) { const cells = [...rowXml.matchAll(/<a:tc\b[^>]*>([\s\S]*?)<\/a:tc>/g)]; const firstCell = cells[Math.max(0, cellNumber - 1)]?.[1] || ""; const firstParagraph = firstCell.match(/<a:p\b[\s\S]*?<\/a:p>/)?.[0] || ""; const beforeBreak = firstParagraph.split(/<a:br\b[^>]*>[\s\S]*?<\/a:br>/)[0]; return cleanText(textValues(beforeBreak).join(" ")).replace(new RegExp(`^${prefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}`, "i"), "").replace(/\s+(?:V|VN)$/i, ""); }
 
 function replaceTextNodes(xml = "", value = "", { diet = "", preserveDietSlot = false } = {}) {
   let used = false;
@@ -121,25 +215,27 @@ function replaceMetrics(xml, item) {
   const nodes = [...String(xml).matchAll(/<a:t>([\s\S]*?)<\/a:t>/g)];
   const values = nodes.map((match) => xmlDecode(match[1]));
   const replacements = new Map();
-  if (item.calories != null) {
+  const caloriesDisplay = cleanText(item.caloriesDisplay || (item.calories != null ? Math.round(item.calories) : "KCALS"));
+  if (caloriesDisplay) {
     const calIndex = values.findIndex((value) => /\bcal\b/i.test(cleanText(value)));
-    for (let index = calIndex - 1; calIndex >= 0 && index >= 0; index -= 1) if (/\d/.test(values[index])) { replacements.set(index, `${Math.round(item.calories)}${/\s$/.test(values[index]) ? " " : ""}`); break; }
+    if (calIndex >= 0 && /\d.*\bcal\b|\bcal\b.*\d/i.test(cleanText(values[calIndex]))) replacements.set(calIndex, caloriesDisplay);
+    else {
+      for (let index = calIndex - 1; calIndex >= 0 && index >= 0; index -= 1) if (/\d/.test(values[index])) { replacements.set(index, caloriesDisplay); replacements.set(calIndex, ""); break; }
+    }
   }
-  if (item.price != null) {
+  const priceDisplay = cleanText(item.priceDisplay || (item.price != null ? `$${item.price.toFixed(2)}` : "PRICE"));
+  if (priceDisplay) {
     const combined = values.findIndex((value) => /\$\s*\d/.test(value));
-    if (combined >= 0) replacements.set(combined, `$${item.price.toFixed(2)}`);
-    else { const dollar = values.findIndex((value) => cleanText(value) === "$"); const amount = values.findIndex((value, index) => index > dollar && /\d/.test(value)); if (dollar >= 0 && amount >= 0) replacements.set(amount, item.price.toFixed(2)); }
+    if (combined >= 0) replacements.set(combined, priceDisplay);
+    else { const dollar = values.findIndex((value) => cleanText(value) === "$"); const amount = values.findIndex((value, index) => index > dollar && /\d/.test(value)); if (dollar >= 0 && amount >= 0) { replacements.set(dollar, priceDisplay.startsWith("$") ? "$" : ""); replacements.set(amount, priceDisplay.replace(/^\$/, "")); } }
   }
   let index = -1;
   return String(xml).replace(/<a:t>([\s\S]*?)<\/a:t>/g, (match) => { index += 1; return replacements.has(index) ? `<a:t>${xmlEscape(replacements.get(index))}</a:t>` : match; });
 }
 
 function rewriteRow(rowXml, item, slot) {
-  if (normalizeName(rowName(rowXml, slot.prefix, slot.cell)) === normalizeName(item.name)) return rowXml;
-  if (!item.description && !/^(?:carverySide|globalSide)$/.test(slot.group)) throw new Error(`${item.name} is selected but has no saved Neighborhood Rotation description. The authoritative menu was not changed.`);
-  if (item.calories == null) throw new Error(`${item.name} is selected but has no saved Neighborhood Rotation calories. The authoritative menu was not changed.`);
   let cellIndex = 0; let firstCell = true;
-  let result = rowXml.replace(/<a:tc>([\s\S]*?)<\/a:tc>/g, (cell) => {
+  let result = rowXml.replace(/<a:tc\b[^>]*>([\s\S]*?)<\/a:tc>/g, (cell) => {
     cellIndex += 1;
     if (slot.cell && cellIndex !== slot.cell) return cell;
     let next = cell;

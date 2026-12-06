@@ -11,7 +11,7 @@ assert.equal(isApprovedOperationalMetadataRecord(record), true);
 assert.equal(resolveOperationalMetadata([record]).source, "supabase");
 assert.equal(resolveOperationalMetadata([]).source, "fallback");
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.orderItems.length, 41);
-assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 55);
+assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 56);
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.cafeTasting, {
   menuSource: "supabase.recipe_items through /api/recipe-library",
   menuScope: "all visible menus",
@@ -34,7 +34,9 @@ assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.sharedMenuSource.menus.map(({ rows
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.neighborhoodRotations.roxannePopUp.serviceDays, ["Tuesday", "Wednesday", "Thursday"]);
 assert.equal(DEFAULT_OPERATIONAL_METADATA.neighborhoodRotations.dawsonWarehouseMenu.sourceFileId, "file_0000000078e881fd9d8e35108457828f");
 assert.equal(DEFAULT_OPERATIONAL_METADATA.neighborhoodRotations.dawsonWarehouseMenu.generation, "in-place-text-substitution-for-submitted-selections");
-assert.equal(DEFAULT_OPERATIONAL_METADATA.neighborhoodRotations.dawsonWarehouseMenu.enrichment, "none; SSMT intentionally disconnected");
+assert.match(DEFAULT_OPERATIONAL_METADATA.neighborhoodRotations.dawsonWarehouseMenu.enrichment, /exact SSMT MRN match/);
+assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.neighborhoodRotations.dawsonWarehouseMenu.pricingAreaMapping, { North: "SEA", South: "SEA", East: "SEA", LAX: "LAX", SNA3: "SNA" });
+assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.neighborhoodRotations.dawsonWarehouseMenu.unmatchedMrnBehavior, { itemName: "operator-authored Neighborhood Rotation name", description: "ENTER DESCRIPTION HERE", calories: "KCALS", price: "PRICE" });
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.saladBarCosting.items.length, 41);
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.saladBarCosting.legacyItems.length, 41);
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.saladBarCosting.source.effectiveDate, "2026-11-16");
@@ -98,7 +100,7 @@ assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalInterface
   subrecipes: "automatic-from-recipe",
   deliveryQuantities: "whole-portions",
 });
-assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 55);
+assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 56);
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalProductionPolicy.version, 1);
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalProductionPolicy.rules["global|amz-porto|121026|1-piece"].outputs[0].mrn, "120715");
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalProductionPolicy.rules["global|amz-smokehouse-bbq|5365.6|5-ounce"].mode, "in-unit");
