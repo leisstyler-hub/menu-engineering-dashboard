@@ -1,4 +1,7 @@
 import ConceptAffinity from '../../shared/ui/ConceptAffinity.jsx';
+import CommodityIntelligence from './CommodityIntelligence.jsx';
+import MarketExposureTrends from './MarketExposureTrends.jsx';
+import useMarketTrends from './useMarketTrends.js';
 import {scopePairwise} from './pairwiseScope.js';
 import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Grid3x3, Info, LayoutList, Maximize2, Minimize2, Search } from "lucide-react";
@@ -15,6 +18,7 @@ for(const menu of HISTORICAL_DATA.menus)menu.portfolio=portfolioCrossUseStats(me
 
 const percent = (value) => `${Math.round((value || 0) * 100)}%`;
 const PairwiseDataContext = createContext(HISTORICAL_DATA);
+const PairwiseMarketContext = createContext(null);
 
 function pillarIndexForMenu(menuName) {
   const index = HISTORICAL_DATA.pillars.findIndex((pillar) => pillar.menus.includes(menuName));
@@ -65,6 +69,7 @@ function groupedMenusByPillar(menus) {
 }
 
 export default function MenuCrossUtilizationTool({ onBackToPlatform, onOpenSmartsheetHealth }) {
+  const market=useMarketTrends();
   const [source, setSource] = useState("recipes");
   const [recipeData, setRecipeData] = useState(null);
   const [loadError, setLoadError] = useState("");
@@ -129,6 +134,7 @@ export default function MenuCrossUtilizationTool({ onBackToPlatform, onOpenSmart
 
   return (
     <PairwiseDataContext.Provider value={DATA}>
+    <PairwiseMarketContext.Provider value={market}>
     <div className="min-h-screen bg-slate-50 px-4 py-5 text-slate-950">
       <div className="mx-auto max-w-[132rem] space-y-5">
         <div ref={backgroundChromeRef} className="space-y-5">
@@ -139,7 +145,7 @@ export default function MenuCrossUtilizationTool({ onBackToPlatform, onOpenSmart
                   <ArrowLeft size={16} /> Back to Platform
                 </button>
                 <p className="mt-5 text-xs font-black uppercase tracking-[0.22em] text-emerald-600">Menu Planning Tool</p>
-                <h1 className="mt-2 text-3xl font-black md:text-5xl">Menu Cross Utilization Tool</h1>
+                <h1 className="mt-2 text-3xl font-black md:text-5xl">Menu Intelligence</h1>
                 <p className="mt-3 max-w-3xl text-sm font-semibold leading-6 text-slate-600">
                   {source === "recipes" ? "Ingredient presence overlap from supplied recipe packets, using exact normalized ingredient names. This does not certify purchasing SKU equivalence." : "Historical ingredient/purchasing overlap from the August shopping-list snapshot."} This is guidance only, not an automatic rotation rule, and not proof of shared prep, recipes, labor, cost, or waste reduction.
                 </p>
@@ -185,10 +191,12 @@ export default function MenuCrossUtilizationTool({ onBackToPlatform, onOpenSmart
             >
               <Grid3x3 size={16} /> Open Pairwise Matrix
             </button>
+            <button type="button" onClick={()=>{setView('intelligence');setIsMatrixExpanded(false);}} className={`rounded-lg border px-4 py-2 text-sm font-bold ${view==='intelligence'?'border-slate-950 bg-slate-950 text-white':'border-slate-200 bg-white text-slate-700'}`}>Commodity Intelligence</button>
+            <button type="button" onClick={()=>{setView('trends');setIsMatrixExpanded(false);}} className={`rounded-lg border px-4 py-2 text-sm font-bold ${view==='trends'?'border-slate-950 bg-slate-950 text-white':'border-slate-200 bg-white text-slate-700'}`}>Market Exposure Trends</button>
           </div>
         </div>
 
-        {!available ? <div role="status" className="rounded-lg border border-amber-200 bg-white p-5">{loadError || "Loading recipe ingredient records..."}</div> : view === "overview" ? (
+        {view==='trends'?<MarketExposureTrends market={market} recipeData={recipeData?scopePairwise(recipeData,includeRa):null}/>:!available ? <div role="status" className="rounded-lg border border-amber-200 bg-white p-5">{loadError || "Loading recipe ingredient records..."}</div> : view === "overview" ? (
           <>
             <PillarStrategy pillars={DATA.pillars} menus={menus} />
             <ConceptAffinity data={DATA} includeRa={includeRa}/>
@@ -201,7 +209,7 @@ export default function MenuCrossUtilizationTool({ onBackToPlatform, onOpenSmart
               pillars={DATA.pillars}
             />
           </>
-        ) : (
+        ) : view==='intelligence' ? <CommodityIntelligence key={`${source}:${DATA.releaseVersion}:${includeRa}`} data={DATA} market={market}/> : (
           <PairwiseMatrix
             menus={eligibleMenus}
             pairs={DATA.pairs}
@@ -214,6 +222,7 @@ export default function MenuCrossUtilizationTool({ onBackToPlatform, onOpenSmart
         )}
       </div>
     </div>
+    </PairwiseMarketContext.Provider>
     </PairwiseDataContext.Provider>
   );
 }
@@ -519,6 +528,7 @@ function PillarCrossUseStrip({ pillars, menus }) {
 
 function PairDetail({ pair, menus, isExpanded }) {
   const DATA = useContext(PairwiseDataContext);
+  const market=useContext(PairwiseMarketContext);
   const isRecipe = DATA.source === 'recipe-ingredient-presence';
   if (!pair) {
     return (
@@ -561,6 +571,7 @@ function PairDetail({ pair, menus, isExpanded }) {
         </div>
       </div>
 
+      {isRecipe&&<div className="mt-4"><CommodityIntelligence key={`${pair.a}:${pair.b}`} data={DATA} market={market} pair={pair}/></div>}
       <div data-testid="pair-detail-reuse-opportunity" className="mt-4 rounded-lg border border-sky-200 bg-sky-50 p-3">
         <p className="text-xs font-black uppercase tracking-[0.12em] text-sky-700">Ordering / reuse opportunity</p>
         <p className="mt-1 text-xs font-semibold leading-5 text-sky-900">

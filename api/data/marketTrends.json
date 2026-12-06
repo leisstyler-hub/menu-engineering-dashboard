@@ -1,0 +1,1899 @@
+{
+  "schemaVersion": 1,
+  "retrievedAt": "2026-12-06T01:39:49.485Z",
+  "sources": [
+    {
+      "id": "bls",
+      "url": "https://www.bls.gov/ppi/",
+      "downloadUrl": "https://api.bls.gov/publicAPI/v1/timeseries/data/",
+      "sha256": "3aa76d2ba48ff244a60a6a826133c78a8a63c87e4bd69239dd27f64fd78a5ad0",
+      "publishedAt": null,
+      "rights": "Bureau of Labor Statistics public-domain numerical data; source attribution retained."
+    },
+    {
+      "id": "ers",
+      "url": "https://www.ers.usda.gov/data-products/food-price-outlook",
+      "downloadUrl": "https://www.ers.usda.gov/media/6468/changes-in-producer-price-indexes-2024-through-2027.csv?v=45757",
+      "sha256": "19e418ded7be9dc2374673460c74e57cfbc9a59d4ed78972e18dc8f6cb031f60",
+      "publishedAt": "2026-11-24",
+      "rights": "USDA ERS published numerical outlook; source and release retained."
+    }
+  ],
+  "series": [
+    {
+      "id": "WPU0221",
+      "title": "Meats",
+      "family": "Meat",
+      "source": "bls",
+      "unit": "Producer price index points (series-specific base)",
+      "observations": [
+        {
+          "period": "2024-01",
+          "value": 236.76,
+          "preliminary": false
+        },
+        {
+          "period": "2024-02",
+          "value": 237.964,
+          "preliminary": false
+        },
+        {
+          "period": "2024-03",
+          "value": 242.962,
+          "preliminary": false
+        },
+        {
+          "period": "2024-04",
+          "value": 246.08,
+          "preliminary": false
+        },
+        {
+          "period": "2024-05",
+          "value": 246.324,
+          "preliminary": false
+        },
+        {
+          "period": "2024-06",
+          "value": 252.799,
+          "preliminary": false
+        },
+        {
+          "period": "2024-07",
+          "value": 254.774,
+          "preliminary": false
+        },
+        {
+          "period": "2024-08",
+          "value": 248.056,
+          "preliminary": false
+        },
+        {
+          "period": "2024-09",
+          "value": 248.837,
+          "preliminary": false
+        },
+        {
+          "period": "2024-10",
+          "value": 251.22,
+          "preliminary": false
+        },
+        {
+          "period": "2024-11",
+          "value": 254.271,
+          "preliminary": false
+        },
+        {
+          "period": "2024-12",
+          "value": 254.62,
+          "preliminary": false
+        },
+        {
+          "period": "2025-01",
+          "value": 256.337,
+          "preliminary": false
+        },
+        {
+          "period": "2025-02",
+          "value": 259.428,
+          "preliminary": false
+        },
+        {
+          "period": "2025-03",
+          "value": 256.998,
+          "preliminary": false
+        },
+        {
+          "period": "2025-04",
+          "value": 263.658,
+          "preliminary": false
+        },
+        {
+          "period": "2025-05",
+          "value": 262.875,
+          "preliminary": false
+        },
+        {
+          "period": "2025-06",
+          "value": 271.578,
+          "preliminary": false
+        },
+        {
+          "period": "2025-07",
+          "value": 279.992,
+          "preliminary": false
+        },
+        {
+          "period": "2025-08",
+          "value": 283.31,
+          "preliminary": false
+        },
+        {
+          "period": "2025-09",
+          "value": 297.97,
+          "preliminary": false
+        },
+        {
+          "period": "2025-10",
+          "value": 284.919,
+          "preliminary": false
+        },
+        {
+          "period": "2025-11",
+          "value": 283.711,
+          "preliminary": false
+        },
+        {
+          "period": "2025-12",
+          "value": 280.99,
+          "preliminary": false
+        },
+        {
+          "period": "2026-01",
+          "value": 283.11,
+          "preliminary": false
+        },
+        {
+          "period": "2026-02",
+          "value": 283.908,
+          "preliminary": false
+        },
+        {
+          "period": "2026-03",
+          "value": 284.98,
+          "preliminary": false
+        },
+        {
+          "period": "2026-04",
+          "value": 286.275,
+          "preliminary": false
+        },
+        {
+          "period": "2026-05",
+          "value": 282.732,
+          "preliminary": false
+        },
+        {
+          "period": "2026-06",
+          "value": 287.852,
+          "preliminary": false
+        },
+        {
+          "period": "2026-07",
+          "value": 280.969,
+          "preliminary": true
+        },
+        {
+          "period": "2026-08",
+          "value": 276.359,
+          "preliminary": true
+        },
+        {
+          "period": "2026-09",
+          "value": 275.573,
+          "preliminary": true
+        },
+        {
+          "period": "2026-10",
+          "value": 271.828,
+          "preliminary": true
+        }
+      ]
+    },
+    {
+      "id": "WPU022101",
+      "title": "Beef and veal products, fresh or frozen",
+      "family": "Beef",
+      "source": "bls",
+      "unit": "Producer price index points (series-specific base)",
+      "observations": [
+        {
+          "period": "2024-01",
+          "value": 289.176,
+          "preliminary": false
+        },
+        {
+          "period": "2024-02",
+          "value": 297.224,
+          "preliminary": false
+        },
+        {
+          "period": "2024-03",
+          "value": 304.953,
+          "preliminary": false
+        },
+        {
+          "period": "2024-04",
+          "value": 303.241,
+          "preliminary": false
+        },
+        {
+          "period": "2024-05",
+          "value": 301.845,
+          "preliminary": false
+        },
+        {
+          "period": "2024-06",
+          "value": 319.251,
+          "preliminary": false
+        },
+        {
+          "period": "2024-07",
+          "value": 318.077,
+          "preliminary": false
+        },
+        {
+          "period": "2024-08",
+          "value": 296.417,
+          "preliminary": false
+        },
+        {
+          "period": "2024-09",
+          "value": 294.91,
+          "preliminary": false
+        },
+        {
+          "period": "2024-10",
+          "value": 306.653,
+          "preliminary": false
+        },
+        {
+          "period": "2024-11",
+          "value": 319.502,
+          "preliminary": false
+        },
+        {
+          "period": "2024-12",
+          "value": 316.304,
+          "preliminary": false
+        },
+        {
+          "period": "2025-01",
+          "value": 331.916,
+          "preliminary": false
+        },
+        {
+          "period": "2025-02",
+          "value": 325.691,
+          "preliminary": false
+        },
+        {
+          "period": "2025-03",
+          "value": 316.176,
+          "preliminary": false
+        },
+        {
+          "period": "2025-04",
+          "value": 330.022,
+          "preliminary": false
+        },
+        {
+          "period": "2025-05",
+          "value": 332.4,
+          "preliminary": false
+        },
+        {
+          "period": "2025-06",
+          "value": 348.771,
+          "preliminary": false
+        },
+        {
+          "period": "2025-07",
+          "value": 349.946,
+          "preliminary": false
+        },
+        {
+          "period": "2025-08",
+          "value": 355.001,
+          "preliminary": false
+        },
+        {
+          "period": "2025-09",
+          "value": 389.45,
+          "preliminary": false
+        },
+        {
+          "period": "2025-10",
+          "value": 356.709,
+          "preliminary": false
+        },
+        {
+          "period": "2025-11",
+          "value": 360.603,
+          "preliminary": false
+        },
+        {
+          "period": "2025-12",
+          "value": 355.922,
+          "preliminary": false
+        },
+        {
+          "period": "2026-01",
+          "value": 366.439,
+          "preliminary": false
+        },
+        {
+          "period": "2026-02",
+          "value": 367.999,
+          "preliminary": false
+        },
+        {
+          "period": "2026-03",
+          "value": 379.959,
+          "preliminary": false
+        },
+        {
+          "period": "2026-04",
+          "value": 376.743,
+          "preliminary": false
+        },
+        {
+          "period": "2026-05",
+          "value": 385.444,
+          "preliminary": false
+        },
+        {
+          "period": "2026-06",
+          "value": 393.153,
+          "preliminary": false
+        },
+        {
+          "period": "2026-07",
+          "value": 377.135,
+          "preliminary": true
+        },
+        {
+          "period": "2026-08",
+          "value": 366.014,
+          "preliminary": true
+        },
+        {
+          "period": "2026-09",
+          "value": 375.435,
+          "preliminary": true
+        },
+        {
+          "period": "2026-10",
+          "value": 378.184,
+          "preliminary": true
+        }
+      ]
+    },
+    {
+      "id": "WPU022104",
+      "title": "Pork products, fresh, frozen or processed, except sausage",
+      "family": "Pork",
+      "source": "bls",
+      "unit": "Producer price index points (series-specific base)",
+      "observations": [
+        {
+          "period": "2024-01",
+          "value": 177.781,
+          "preliminary": false
+        },
+        {
+          "period": "2024-02",
+          "value": 171.243,
+          "preliminary": false
+        },
+        {
+          "period": "2024-03",
+          "value": 173.101,
+          "preliminary": false
+        },
+        {
+          "period": "2024-04",
+          "value": 177.937,
+          "preliminary": false
+        },
+        {
+          "period": "2024-05",
+          "value": 180.265,
+          "preliminary": false
+        },
+        {
+          "period": "2024-06",
+          "value": 180.244,
+          "preliminary": false
+        },
+        {
+          "period": "2024-07",
+          "value": 182.262,
+          "preliminary": false
+        },
+        {
+          "period": "2024-08",
+          "value": 182.272,
+          "preliminary": false
+        },
+        {
+          "period": "2024-09",
+          "value": 183.258,
+          "preliminary": false
+        },
+        {
+          "period": "2024-10",
+          "value": 181.459,
+          "preliminary": false
+        },
+        {
+          "period": "2024-11",
+          "value": 181.309,
+          "preliminary": false
+        },
+        {
+          "period": "2024-12",
+          "value": 186.462,
+          "preliminary": false
+        },
+        {
+          "period": "2025-01",
+          "value": 176.431,
+          "preliminary": false
+        },
+        {
+          "period": "2025-02",
+          "value": 188.431,
+          "preliminary": false
+        },
+        {
+          "period": "2025-03",
+          "value": 188.434,
+          "preliminary": false
+        },
+        {
+          "period": "2025-04",
+          "value": 188.915,
+          "preliminary": false
+        },
+        {
+          "period": "2025-05",
+          "value": 185.305,
+          "preliminary": false
+        },
+        {
+          "period": "2025-06",
+          "value": 188.251,
+          "preliminary": false
+        },
+        {
+          "period": "2025-07",
+          "value": 191.022,
+          "preliminary": false
+        },
+        {
+          "period": "2025-08",
+          "value": 192.741,
+          "preliminary": false
+        },
+        {
+          "period": "2025-09",
+          "value": 199.916,
+          "preliminary": false
+        },
+        {
+          "period": "2025-10",
+          "value": 197.094,
+          "preliminary": false
+        },
+        {
+          "period": "2025-11",
+          "value": 192.638,
+          "preliminary": false
+        },
+        {
+          "period": "2025-12",
+          "value": 190.43,
+          "preliminary": false
+        },
+        {
+          "period": "2026-01",
+          "value": 190.807,
+          "preliminary": false
+        },
+        {
+          "period": "2026-02",
+          "value": 191.065,
+          "preliminary": false
+        },
+        {
+          "period": "2026-03",
+          "value": 179.25,
+          "preliminary": false
+        },
+        {
+          "period": "2026-04",
+          "value": 181.886,
+          "preliminary": false
+        },
+        {
+          "period": "2026-05",
+          "value": 162.868,
+          "preliminary": false
+        },
+        {
+          "period": "2026-06",
+          "value": 166.487,
+          "preliminary": false
+        },
+        {
+          "period": "2026-07",
+          "value": 164.112,
+          "preliminary": true
+        },
+        {
+          "period": "2026-08",
+          "value": 165.89,
+          "preliminary": true
+        },
+        {
+          "period": "2026-09",
+          "value": 161.232,
+          "preliminary": true
+        },
+        {
+          "period": "2026-10",
+          "value": 150.821,
+          "preliminary": true
+        }
+      ]
+    },
+    {
+      "id": "WPU0222",
+      "title": "Processed poultry",
+      "family": "Poultry",
+      "source": "bls",
+      "unit": "Producer price index points (series-specific base)",
+      "observations": [
+        {
+          "period": "2024-01",
+          "value": 166.056,
+          "preliminary": false
+        },
+        {
+          "period": "2024-02",
+          "value": 168.589,
+          "preliminary": false
+        },
+        {
+          "period": "2024-03",
+          "value": 174.502,
+          "preliminary": false
+        },
+        {
+          "period": "2024-04",
+          "value": 179.649,
+          "preliminary": false
+        },
+        {
+          "period": "2024-05",
+          "value": 182.627,
+          "preliminary": false
+        },
+        {
+          "period": "2024-06",
+          "value": 179.223,
+          "preliminary": false
+        },
+        {
+          "period": "2024-07",
+          "value": 177.177,
+          "preliminary": false
+        },
+        {
+          "period": "2024-08",
+          "value": 177.075,
+          "preliminary": false
+        },
+        {
+          "period": "2024-09",
+          "value": 186.802,
+          "preliminary": false
+        },
+        {
+          "period": "2024-10",
+          "value": 174.591,
+          "preliminary": false
+        },
+        {
+          "period": "2024-11",
+          "value": 182.175,
+          "preliminary": false
+        },
+        {
+          "period": "2024-12",
+          "value": 175.48,
+          "preliminary": false
+        },
+        {
+          "period": "2025-01",
+          "value": 172.931,
+          "preliminary": false
+        },
+        {
+          "period": "2025-02",
+          "value": 171.581,
+          "preliminary": false
+        },
+        {
+          "period": "2025-03",
+          "value": 174.85,
+          "preliminary": false
+        },
+        {
+          "period": "2025-04",
+          "value": 182.779,
+          "preliminary": false
+        },
+        {
+          "period": "2025-05",
+          "value": 188.906,
+          "preliminary": false
+        },
+        {
+          "period": "2025-06",
+          "value": 196.344,
+          "preliminary": false
+        },
+        {
+          "period": "2025-07",
+          "value": 186.569,
+          "preliminary": false
+        },
+        {
+          "period": "2025-08",
+          "value": 194.179,
+          "preliminary": false
+        },
+        {
+          "period": "2025-09",
+          "value": 189.843,
+          "preliminary": false
+        },
+        {
+          "period": "2025-10",
+          "value": 178.821,
+          "preliminary": false
+        },
+        {
+          "period": "2025-11",
+          "value": 178.499,
+          "preliminary": false
+        },
+        {
+          "period": "2025-12",
+          "value": 176.374,
+          "preliminary": false
+        },
+        {
+          "period": "2026-01",
+          "value": 177,
+          "preliminary": false
+        },
+        {
+          "period": "2026-02",
+          "value": 177.181,
+          "preliminary": false
+        },
+        {
+          "period": "2026-03",
+          "value": 175.839,
+          "preliminary": false
+        },
+        {
+          "period": "2026-04",
+          "value": 179.818,
+          "preliminary": false
+        },
+        {
+          "period": "2026-05",
+          "value": 179.085,
+          "preliminary": false
+        },
+        {
+          "period": "2026-06",
+          "value": 175.189,
+          "preliminary": false
+        },
+        {
+          "period": "2026-07",
+          "value": 173.258,
+          "preliminary": true
+        },
+        {
+          "period": "2026-08",
+          "value": 167.868,
+          "preliminary": true
+        },
+        {
+          "period": "2026-09",
+          "value": 163.701,
+          "preliminary": true
+        },
+        {
+          "period": "2026-10",
+          "value": 165.575,
+          "preliminary": true
+        }
+      ]
+    },
+    {
+      "id": "WPU023",
+      "title": "Dairy products",
+      "family": "Dairy",
+      "source": "bls",
+      "unit": "Producer price index points (series-specific base)",
+      "observations": [
+        {
+          "period": "2024-01",
+          "value": 223.988,
+          "preliminary": false
+        },
+        {
+          "period": "2024-02",
+          "value": 226.698,
+          "preliminary": false
+        },
+        {
+          "period": "2024-03",
+          "value": 229.002,
+          "preliminary": false
+        },
+        {
+          "period": "2024-04",
+          "value": 228.766,
+          "preliminary": false
+        },
+        {
+          "period": "2024-05",
+          "value": 233.367,
+          "preliminary": false
+        },
+        {
+          "period": "2024-06",
+          "value": 237.151,
+          "preliminary": false
+        },
+        {
+          "period": "2024-07",
+          "value": 240.125,
+          "preliminary": false
+        },
+        {
+          "period": "2024-08",
+          "value": 242.235,
+          "preliminary": false
+        },
+        {
+          "period": "2024-09",
+          "value": 246.861,
+          "preliminary": false
+        },
+        {
+          "period": "2024-10",
+          "value": 244.951,
+          "preliminary": false
+        },
+        {
+          "period": "2024-11",
+          "value": 242.21,
+          "preliminary": false
+        },
+        {
+          "period": "2024-12",
+          "value": 238.535,
+          "preliminary": false
+        },
+        {
+          "period": "2025-01",
+          "value": 239.999,
+          "preliminary": false
+        },
+        {
+          "period": "2025-02",
+          "value": 239.781,
+          "preliminary": false
+        },
+        {
+          "period": "2025-03",
+          "value": 237.181,
+          "preliminary": false
+        },
+        {
+          "period": "2025-04",
+          "value": 234.659,
+          "preliminary": false
+        },
+        {
+          "period": "2025-05",
+          "value": 233.619,
+          "preliminary": false
+        },
+        {
+          "period": "2025-06",
+          "value": 236.255,
+          "preliminary": false
+        },
+        {
+          "period": "2025-07",
+          "value": 237.04,
+          "preliminary": false
+        },
+        {
+          "period": "2025-08",
+          "value": 237.424,
+          "preliminary": false
+        },
+        {
+          "period": "2025-09",
+          "value": 233.724,
+          "preliminary": false
+        },
+        {
+          "period": "2025-10",
+          "value": 229.817,
+          "preliminary": false
+        },
+        {
+          "period": "2025-11",
+          "value": 227.344,
+          "preliminary": false
+        },
+        {
+          "period": "2025-12",
+          "value": 225.28,
+          "preliminary": false
+        },
+        {
+          "period": "2026-01",
+          "value": 221.037,
+          "preliminary": false
+        },
+        {
+          "period": "2026-02",
+          "value": 222.541,
+          "preliminary": false
+        },
+        {
+          "period": "2026-03",
+          "value": 228.904,
+          "preliminary": false
+        },
+        {
+          "period": "2026-04",
+          "value": 233.21,
+          "preliminary": false
+        },
+        {
+          "period": "2026-05",
+          "value": 236.424,
+          "preliminary": false
+        },
+        {
+          "period": "2026-06",
+          "value": 238.876,
+          "preliminary": false
+        },
+        {
+          "period": "2026-07",
+          "value": 237.352,
+          "preliminary": true
+        },
+        {
+          "period": "2026-08",
+          "value": 234.19,
+          "preliminary": true
+        },
+        {
+          "period": "2026-09",
+          "value": 231.937,
+          "preliminary": true
+        },
+        {
+          "period": "2026-10",
+          "value": 233.501,
+          "preliminary": true
+        }
+      ]
+    },
+    {
+      "id": "WPU027",
+      "title": "Fats and oils",
+      "family": "Oils",
+      "source": "bls",
+      "unit": "Producer price index points (series-specific base)",
+      "observations": [
+        {
+          "period": "2024-01",
+          "value": 333.157,
+          "preliminary": false
+        },
+        {
+          "period": "2024-02",
+          "value": 326.166,
+          "preliminary": false
+        },
+        {
+          "period": "2024-03",
+          "value": 324.985,
+          "preliminary": false
+        },
+        {
+          "period": "2024-04",
+          "value": 326.359,
+          "preliminary": false
+        },
+        {
+          "period": "2024-05",
+          "value": 318.644,
+          "preliminary": false
+        },
+        {
+          "period": "2024-06",
+          "value": 319.266,
+          "preliminary": false
+        },
+        {
+          "period": "2024-07",
+          "value": 327.068,
+          "preliminary": false
+        },
+        {
+          "period": "2024-08",
+          "value": 317.283,
+          "preliminary": false
+        },
+        {
+          "period": "2024-09",
+          "value": 314.317,
+          "preliminary": false
+        },
+        {
+          "period": "2024-10",
+          "value": 316.462,
+          "preliminary": false
+        },
+        {
+          "period": "2024-11",
+          "value": 324.017,
+          "preliminary": false
+        },
+        {
+          "period": "2024-12",
+          "value": 321.309,
+          "preliminary": false
+        },
+        {
+          "period": "2025-01",
+          "value": 315.896,
+          "preliminary": false
+        },
+        {
+          "period": "2025-02",
+          "value": 315.495,
+          "preliminary": false
+        },
+        {
+          "period": "2025-03",
+          "value": 309.555,
+          "preliminary": false
+        },
+        {
+          "period": "2025-04",
+          "value": 309.796,
+          "preliminary": false
+        },
+        {
+          "period": "2025-05",
+          "value": 320.603,
+          "preliminary": false
+        },
+        {
+          "period": "2025-06",
+          "value": 321.916,
+          "preliminary": false
+        },
+        {
+          "period": "2025-07",
+          "value": 334.613,
+          "preliminary": false
+        },
+        {
+          "period": "2025-08",
+          "value": 332.975,
+          "preliminary": false
+        },
+        {
+          "period": "2025-09",
+          "value": 339.108,
+          "preliminary": false
+        },
+        {
+          "period": "2025-10",
+          "value": 338.533,
+          "preliminary": false
+        },
+        {
+          "period": "2025-11",
+          "value": 329.238,
+          "preliminary": false
+        },
+        {
+          "period": "2025-12",
+          "value": 327.645,
+          "preliminary": false
+        },
+        {
+          "period": "2026-01",
+          "value": 330.46,
+          "preliminary": false
+        },
+        {
+          "period": "2026-02",
+          "value": 341.188,
+          "preliminary": false
+        },
+        {
+          "period": "2026-03",
+          "value": 359.109,
+          "preliminary": false
+        },
+        {
+          "period": "2026-04",
+          "value": 381.198,
+          "preliminary": false
+        },
+        {
+          "period": "2026-05",
+          "value": 402.84,
+          "preliminary": false
+        },
+        {
+          "period": "2026-06",
+          "value": 403.851,
+          "preliminary": false
+        },
+        {
+          "period": "2026-07",
+          "value": 400.727,
+          "preliminary": true
+        },
+        {
+          "period": "2026-08",
+          "value": 412.153,
+          "preliminary": true
+        },
+        {
+          "period": "2026-09",
+          "value": 411.77,
+          "preliminary": true
+        },
+        {
+          "period": "2026-10",
+          "value": 408.505,
+          "preliminary": true
+        }
+      ]
+    },
+    {
+      "id": "WPU021203",
+      "title": "Wheat flour",
+      "family": "Wheat flour",
+      "source": "bls",
+      "unit": "Producer price index points (series-specific base)",
+      "observations": [
+        {
+          "period": "2024-01",
+          "value": 263.512,
+          "preliminary": false
+        },
+        {
+          "period": "2024-02",
+          "value": 262.186,
+          "preliminary": false
+        },
+        {
+          "period": "2024-03",
+          "value": 255.737,
+          "preliminary": false
+        },
+        {
+          "period": "2024-04",
+          "value": 252.418,
+          "preliminary": false
+        },
+        {
+          "period": "2024-05",
+          "value": 263.948,
+          "preliminary": false
+        },
+        {
+          "period": "2024-06",
+          "value": 256.706,
+          "preliminary": false
+        },
+        {
+          "period": "2024-07",
+          "value": 252.34,
+          "preliminary": false
+        },
+        {
+          "period": "2024-08",
+          "value": 250.952,
+          "preliminary": false
+        },
+        {
+          "period": "2024-09",
+          "value": 253.896,
+          "preliminary": false
+        },
+        {
+          "period": "2024-10",
+          "value": 256.31,
+          "preliminary": false
+        },
+        {
+          "period": "2024-11",
+          "value": 249.612,
+          "preliminary": false
+        },
+        {
+          "period": "2024-12",
+          "value": 251.208,
+          "preliminary": false
+        },
+        {
+          "period": "2025-01",
+          "value": 250.519,
+          "preliminary": false
+        },
+        {
+          "period": "2025-02",
+          "value": 248.784,
+          "preliminary": false
+        },
+        {
+          "period": "2025-03",
+          "value": 246.015,
+          "preliminary": false
+        },
+        {
+          "period": "2025-04",
+          "value": 246.202,
+          "preliminary": false
+        },
+        {
+          "period": "2025-05",
+          "value": 247.283,
+          "preliminary": false
+        },
+        {
+          "period": "2025-06",
+          "value": 249.432,
+          "preliminary": false
+        },
+        {
+          "period": "2025-07",
+          "value": 246.699,
+          "preliminary": false
+        },
+        {
+          "period": "2025-08",
+          "value": 241.036,
+          "preliminary": false
+        },
+        {
+          "period": "2025-09",
+          "value": 237.895,
+          "preliminary": false
+        },
+        {
+          "period": "2025-10",
+          "value": 236.892,
+          "preliminary": false
+        },
+        {
+          "period": "2025-11",
+          "value": 242.264,
+          "preliminary": false
+        },
+        {
+          "period": "2025-12",
+          "value": 241.921,
+          "preliminary": false
+        },
+        {
+          "period": "2026-01",
+          "value": 240.42,
+          "preliminary": false
+        },
+        {
+          "period": "2026-02",
+          "value": 239.858,
+          "preliminary": false
+        },
+        {
+          "period": "2026-03",
+          "value": 245.077,
+          "preliminary": false
+        },
+        {
+          "period": "2026-04",
+          "value": 249.074,
+          "preliminary": false
+        },
+        {
+          "period": "2026-05",
+          "value": 257.2,
+          "preliminary": false
+        },
+        {
+          "period": "2026-06",
+          "value": 248.681,
+          "preliminary": false
+        },
+        {
+          "period": "2026-07",
+          "value": 250.907,
+          "preliminary": true
+        },
+        {
+          "period": "2026-08",
+          "value": 254.76,
+          "preliminary": true
+        },
+        {
+          "period": "2026-09",
+          "value": 262.315,
+          "preliminary": true
+        },
+        {
+          "period": "2026-10",
+          "value": 259.113,
+          "preliminary": true
+        }
+      ]
+    },
+    {
+      "id": "WPU0111",
+      "title": "Fresh fruits and melons",
+      "family": "Fruit",
+      "source": "bls",
+      "unit": "Producer price index points (series-specific base)",
+      "observations": [
+        {
+          "period": "2024-01",
+          "value": 188.072,
+          "preliminary": false
+        },
+        {
+          "period": "2024-02",
+          "value": 164.216,
+          "preliminary": false
+        },
+        {
+          "period": "2024-03",
+          "value": 151.271,
+          "preliminary": false
+        },
+        {
+          "period": "2024-04",
+          "value": 161.929,
+          "preliminary": false
+        },
+        {
+          "period": "2024-05",
+          "value": 158.503,
+          "preliminary": false
+        },
+        {
+          "period": "2024-06",
+          "value": 148.516,
+          "preliminary": false
+        },
+        {
+          "period": "2024-07",
+          "value": 163.806,
+          "preliminary": false
+        },
+        {
+          "period": "2024-08",
+          "value": 159.02,
+          "preliminary": false
+        },
+        {
+          "period": "2024-09",
+          "value": 172.141,
+          "preliminary": false
+        },
+        {
+          "period": "2024-10",
+          "value": 166.422,
+          "preliminary": false
+        },
+        {
+          "period": "2024-11",
+          "value": 202.683,
+          "preliminary": false
+        },
+        {
+          "period": "2024-12",
+          "value": 212.76,
+          "preliminary": false
+        },
+        {
+          "period": "2025-01",
+          "value": 183.551,
+          "preliminary": false
+        },
+        {
+          "period": "2025-02",
+          "value": 190.916,
+          "preliminary": false
+        },
+        {
+          "period": "2025-03",
+          "value": 167.594,
+          "preliminary": false
+        },
+        {
+          "period": "2025-04",
+          "value": 167.374,
+          "preliminary": false
+        },
+        {
+          "period": "2025-05",
+          "value": 159.785,
+          "preliminary": false
+        },
+        {
+          "period": "2025-06",
+          "value": 164.849,
+          "preliminary": false
+        },
+        {
+          "period": "2025-07",
+          "value": 155.365,
+          "preliminary": false
+        },
+        {
+          "period": "2025-08",
+          "value": 147.599,
+          "preliminary": false
+        },
+        {
+          "period": "2025-09",
+          "value": 158.148,
+          "preliminary": false
+        },
+        {
+          "period": "2025-10",
+          "value": 171.044,
+          "preliminary": false
+        },
+        {
+          "period": "2025-11",
+          "value": 187.367,
+          "preliminary": false
+        },
+        {
+          "period": "2025-12",
+          "value": 186.758,
+          "preliminary": false
+        },
+        {
+          "period": "2026-01",
+          "value": 161.448,
+          "preliminary": false
+        },
+        {
+          "period": "2026-02",
+          "value": 174.635,
+          "preliminary": false
+        },
+        {
+          "period": "2026-03",
+          "value": 150.197,
+          "preliminary": false
+        },
+        {
+          "period": "2026-04",
+          "value": 157.049,
+          "preliminary": false
+        },
+        {
+          "period": "2026-05",
+          "value": 166.033,
+          "preliminary": false
+        },
+        {
+          "period": "2026-06",
+          "value": 165.484,
+          "preliminary": false
+        },
+        {
+          "period": "2026-07",
+          "value": 163.118,
+          "preliminary": true
+        },
+        {
+          "period": "2026-08",
+          "value": 158.833,
+          "preliminary": true
+        },
+        {
+          "period": "2026-09",
+          "value": 172.488,
+          "preliminary": true
+        },
+        {
+          "period": "2026-10",
+          "value": 168.051,
+          "preliminary": true
+        }
+      ]
+    },
+    {
+      "id": "WPU0113",
+      "title": "Fresh and dry vegetables",
+      "family": "Vegetables",
+      "source": "bls",
+      "unit": "Producer price index points (series-specific base)",
+      "observations": [
+        {
+          "period": "2024-01",
+          "value": 286.219,
+          "preliminary": false
+        },
+        {
+          "period": "2024-02",
+          "value": 311.799,
+          "preliminary": false
+        },
+        {
+          "period": "2024-03",
+          "value": 359.466,
+          "preliminary": false
+        },
+        {
+          "period": "2024-04",
+          "value": 292.321,
+          "preliminary": false
+        },
+        {
+          "period": "2024-05",
+          "value": 301.375,
+          "preliminary": false
+        },
+        {
+          "period": "2024-06",
+          "value": 287.967,
+          "preliminary": false
+        },
+        {
+          "period": "2024-07",
+          "value": 272.532,
+          "preliminary": false
+        },
+        {
+          "period": "2024-08",
+          "value": 279.4,
+          "preliminary": false
+        },
+        {
+          "period": "2024-09",
+          "value": 272.476,
+          "preliminary": false
+        },
+        {
+          "period": "2024-10",
+          "value": 278.328,
+          "preliminary": false
+        },
+        {
+          "period": "2024-11",
+          "value": 371.346,
+          "preliminary": false
+        },
+        {
+          "period": "2024-12",
+          "value": 316.809,
+          "preliminary": false
+        },
+        {
+          "period": "2025-01",
+          "value": 246.127,
+          "preliminary": false
+        },
+        {
+          "period": "2025-02",
+          "value": 260.877,
+          "preliminary": false
+        },
+        {
+          "period": "2025-03",
+          "value": 240.691,
+          "preliminary": false
+        },
+        {
+          "period": "2025-04",
+          "value": 242.519,
+          "preliminary": false
+        },
+        {
+          "period": "2025-05",
+          "value": 232.325,
+          "preliminary": false
+        },
+        {
+          "period": "2025-06",
+          "value": 228.472,
+          "preliminary": false
+        },
+        {
+          "period": "2025-07",
+          "value": 317.35,
+          "preliminary": false
+        },
+        {
+          "period": "2025-08",
+          "value": 269.454,
+          "preliminary": false
+        },
+        {
+          "period": "2025-09",
+          "value": 264.509,
+          "preliminary": false
+        },
+        {
+          "period": "2025-10",
+          "value": 327.105,
+          "preliminary": false
+        },
+        {
+          "period": "2025-11",
+          "value": 374.645,
+          "preliminary": false
+        },
+        {
+          "period": "2025-12",
+          "value": 298.063,
+          "preliminary": false
+        },
+        {
+          "period": "2026-01",
+          "value": 260.547,
+          "preliminary": false
+        },
+        {
+          "period": "2026-02",
+          "value": 386.228,
+          "preliminary": false
+        },
+        {
+          "period": "2026-03",
+          "value": 358.623,
+          "preliminary": false
+        },
+        {
+          "period": "2026-04",
+          "value": 379.02,
+          "preliminary": false
+        },
+        {
+          "period": "2026-05",
+          "value": 395.49,
+          "preliminary": false
+        },
+        {
+          "period": "2026-06",
+          "value": 363.72,
+          "preliminary": false
+        },
+        {
+          "period": "2026-07",
+          "value": 256.807,
+          "preliminary": true
+        },
+        {
+          "period": "2026-08",
+          "value": 249.843,
+          "preliminary": true
+        },
+        {
+          "period": "2026-09",
+          "value": 317.715,
+          "preliminary": true
+        },
+        {
+          "period": "2026-10",
+          "value": 444.814,
+          "preliminary": true
+        }
+      ]
+    }
+  ],
+  "outlook": [
+    {
+      "category": "Unprocessed foodstuffs and feedstuffs",
+      "year": 2026,
+      "low": null,
+      "midpoint": null,
+      "high": null,
+      "publishedAt": "2026-11-24"
+    },
+    {
+      "category": "Unprocessed foodstuffs and feedstuffs",
+      "year": 2027,
+      "low": null,
+      "midpoint": null,
+      "high": null,
+      "publishedAt": "2026-11-24"
+    },
+    {
+      "category": "Processed foods and feeds",
+      "year": 2026,
+      "low": null,
+      "midpoint": null,
+      "high": null,
+      "publishedAt": "2026-11-24"
+    },
+    {
+      "category": "Processed foods and feeds",
+      "year": 2027,
+      "low": null,
+      "midpoint": null,
+      "high": null,
+      "publishedAt": "2026-11-24"
+    },
+    {
+      "category": "Finished consumer foods",
+      "year": 2026,
+      "low": null,
+      "midpoint": null,
+      "high": null,
+      "publishedAt": "2026-11-24"
+    },
+    {
+      "category": "Finished consumer foods",
+      "year": 2027,
+      "low": null,
+      "midpoint": null,
+      "high": null,
+      "publishedAt": "2026-11-24"
+    },
+    {
+      "category": "Farm-level cattle",
+      "year": 2026,
+      "low": 4.1,
+      "midpoint": 5.4,
+      "high": 6.9,
+      "publishedAt": "2026-11-24"
+    },
+    {
+      "category": "Farm-level cattle",
+      "year": 2027,
+      "low": -21.1,
+      "midpoint": -4.8,
+      "high": 14.9,
+      "publishedAt": "2026-11-24"
+    },
+    {
+      "category": "Wholesale beef",
+      "year": 2026,
+      "low": 6.3,
+      "midpoint": 8.9,
+      "high": 12,
+      "publishedAt": "2026-11-24"
+    },
+    {
+      "category": "Wholesale beef",
+      "year": 2027,
+      "low": -20.8,
+      "midpoint": 0.7,
+      "high": 30.1,
+      "publishedAt": "2026-11-24"
+    },
+    {
+      "category": "Wholesale pork",
+      "year": 2026,
+      "low": -12.9,
+      "midpoint": -11.6,
+      "high": -10.1,
+      "publishedAt": "2026-11-24"
+    },
+    {
+      "category": "Wholesale pork",
+      "year": 2027,
+      "low": -29.3,
+      "midpoint": -11.5,
+      "high": 12.1,
+      "publishedAt": "2026-11-24"
+    },
+    {
+      "category": "Wholesale poultry",
+      "year": 2026,
+      "low": -6.7,
+      "midpoint": -5.8,
+      "high": -4.8,
+      "publishedAt": "2026-11-24"
+    },
+    {
+      "category": "Wholesale poultry",
+      "year": 2027,
+      "low": -19.7,
+      "midpoint": -5.3,
+      "high": 12,
+      "publishedAt": "2026-11-24"
+    },
+    {
+      "category": "Farm-level eggs",
+      "year": 2026,
+      "low": -83,
+      "midpoint": -81.9,
+      "high": -79.8,
+      "publishedAt": "2026-11-24"
+    },
+    {
+      "category": "Farm-level eggs",
+      "year": 2027,
+      "low": -69.3,
+      "midpoint": -11.4,
+      "high": 179,
+      "publishedAt": "2026-11-24"
+    },
+    {
+      "category": "Farm-level milk",
+      "year": 2026,
+      "low": -7.4,
+      "midpoint": -5.3,
+      "high": -2.7,
+      "publishedAt": "2026-11-24"
+    },
+    {
+      "category": "Farm-level milk",
+      "year": 2027,
+      "low": -24.7,
+      "midpoint": 10.1,
+      "high": 62.6,
+      "publishedAt": "2026-11-24"
+    },
+    {
+      "category": "Wholesale dairy",
+      "year": 2026,
+      "low": -1.5,
+      "midpoint": -0.8,
+      "high": -0.1,
+      "publishedAt": "2026-11-24"
+    },
+    {
+      "category": "Wholesale dairy",
+      "year": 2027,
+      "low": -9.8,
+      "midpoint": 2.8,
+      "high": 17.5,
+      "publishedAt": "2026-11-24"
+    },
+    {
+      "category": "Farm-level soybeans",
+      "year": 2026,
+      "low": 13.3,
+      "midpoint": 16,
+      "high": 19,
+      "publishedAt": "2026-11-24"
+    },
+    {
+      "category": "Farm-level soybeans",
+      "year": 2027,
+      "low": -21.2,
+      "midpoint": 6.8,
+      "high": 46.7,
+      "publishedAt": "2026-11-24"
+    },
+    {
+      "category": "Wholesale fats and oils",
+      "year": 2026,
+      "low": 18.7,
+      "midpoint": 19.8,
+      "high": 20.8,
+      "publishedAt": "2026-11-24"
+    },
+    {
+      "category": "Wholesale fats and oils",
+      "year": 2027,
+      "low": -14.7,
+      "midpoint": 3.1,
+      "high": 25,
+      "publishedAt": "2026-11-24"
+    },
+    {
+      "category": "Farm-level fruits",
+      "year": 2026,
+      "low": -4.6,
+      "midpoint": -2.6,
+      "high": -0.4,
+      "publishedAt": "2026-11-24"
+    },
+    {
+      "category": "Farm-level fruits",
+      "year": 2027,
+      "low": -10.2,
+      "midpoint": 2.4,
+      "high": 16.8,
+      "publishedAt": "2026-11-24"
+    },
+    {
+      "category": "Farm-level vegetables",
+      "year": 2026,
+      "low": 21,
+      "midpoint": 26.6,
+      "high": 34,
+      "publishedAt": "2026-11-24"
+    },
+    {
+      "category": "Farm-level vegetables",
+      "year": 2027,
+      "low": -25.6,
+      "midpoint": -2.6,
+      "high": 27.5,
+      "publishedAt": "2026-11-24"
+    },
+    {
+      "category": "Farm-level wheat",
+      "year": 2026,
+      "low": 16.3,
+      "midpoint": 19.3,
+      "high": 22.8,
+      "publishedAt": "2026-11-24"
+    },
+    {
+      "category": "Farm-level wheat",
+      "year": 2027,
+      "low": -23.7,
+      "midpoint": 7,
+      "high": 50.7,
+      "publishedAt": "2026-11-24"
+    },
+    {
+      "category": "Wholesale wheat flour",
+      "year": 2026,
+      "low": 2,
+      "midpoint": 3,
+      "high": 4.1,
+      "publishedAt": "2026-11-24"
+    },
+    {
+      "category": "Wholesale wheat flour",
+      "year": 2027,
+      "low": -11.5,
+      "midpoint": 1.4,
+      "high": 16,
+      "publishedAt": "2026-11-24"
+    }
+  ],
+  "excludedSources": [
+    {
+      "id": "world-bank",
+      "reason": "Not connected: workbook mismatch-audit content and third-party series rights require further validation."
+    }
+  ]
+}

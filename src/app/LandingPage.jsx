@@ -360,10 +360,10 @@ export default function LandingPage({ onOpenMenuEngineering, onOpenNeighborhoodR
       meta: "Field tracker"
     },
     menuCrossUtilization: {
-      title: "Menu Cross Utilization",
+      title: "Menu Intelligence",
       eyebrow: "New",
-      description: "Compare ingredient overlap and cross-use across menus.",
-      action: "Open Cross Utilization",
+      description: "Compare menus with the Pairwise heat map, ingredient evidence and market trends.",
+      action: "Open Menu Intelligence",
       onOpen: onOpenMenuCrossUtilization,
       icon: Shuffle,
       tone: "amber",

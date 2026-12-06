@@ -1,0 +1,37 @@
+import React,{useMemo,useState} from 'react';
+import {compareIngredientPresence} from './commodityIntelligenceModel.js';
+import {ingredientBenchmark,marketChange} from './marketTrendModel.js';
+import {changeLabel} from './MarketExposureTrends.jsx';
+
+export default function CommodityIntelligence({data,market,pair=null}) {
+  const names=data.menus.filter(menu=>menu.hasIngredientData).map(menu=>menu.name).sort();
+  const [a,setA]=useState(names[0]||'');const [b,setB]=useState(names[1]||'');
+  const [search,setSearch]=useState('');const [filter,setFilter]=useState('shared');const [months,setMonths]=useState(1);
+  const selectedA=pair?.a||a,selectedB=pair?.b||b;
+  const comparison=useMemo(()=>compareIngredientPresence(data,selectedA,selectedB),[data,selectedA,selectedB]);
+  const rows=(comparison.rows||[]).filter(row=>row.label.toLowerCase().includes(search.trim().toLowerCase())&&(filter==='all'||(filter==='shared'?row.menus.length===2:row.menus.length===1)));
+  if(comparison.status==='unsupported')return <section className="rounded-lg border bg-white p-5">Choose Recipe ingredient records to use ingredient intelligence.</section>;
+  return <section data-testid="ingredient-evidence" className="min-w-0 space-y-4 rounded-lg border border-sky-200 bg-white p-5 shadow-sm">
+    <div><p className="text-xs font-bold uppercase tracking-widest text-emerald-700">Commodity Intelligence / Ingredient evidence</p><h2 className="mt-2 text-2xl font-black">{pair?'What is driving this comparison?':'Ingredient intelligence'}</h2><p className="mt-2 text-sm text-slate-600">{pair?`${selectedA} / ${selectedB}. `:''}Every shared ingredient name in the selected presence cohort is listed. Category benchmarks are suggested context, not approved ingredient-price matches.</p><p className="mt-2 break-all text-xs text-slate-500">Recipe presence release: {data.releaseVersion}</p></div>
+    {!pair&&<div className="grid gap-3 sm:grid-cols-2">{[[a,setA,'Menu A'],[b,setB,'Menu B']].map(([value,setValue,label])=><label key={label} className="min-w-0 text-sm font-bold">{label}<select aria-label={label} value={value} onChange={event=>setValue(event.target.value)} className="mt-1 block w-full min-w-0 rounded-lg border p-2">{names.map(name=><option key={name}>{name}</option>)}</select></label>)}</div>}
+    <div className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm">
+      {market?.loading?'Loading published market snapshot...':market?.error||!market?.data?'Market sources are unavailable. Ingredient-level market change and dollar impact remain unknown.':`BLS category observations from snapshot collected ${market.data.retrievedAt}. No actual supplier prices are connected.`}
+      <p className="mt-2">All ingredient-to-market mappings are Unreviewed. A category trend does not establish how much an individual ingredient price changed.</p>
+    </div>
+    {comparison.status!=='available'?<p>Select two different menus with verified ingredient presence.</p>:<>
+      <p className="text-sm text-slate-600">{comparison.coverageNote}</p>
+      <div className="grid gap-3 sm:grid-cols-3">
+        <label className="block min-w-0 text-sm font-bold">Find an ingredient<input aria-label="Find an ingredient" value={search} onChange={event=>setSearch(event.target.value)} className="mt-1 block w-full rounded-lg border p-2"/></label>
+        <label className="block min-w-0 text-sm font-bold">Ingredient coverage<select aria-label="Ingredient coverage" value={filter} onChange={e=>setFilter(e.target.value)} className="mt-1 w-full rounded-lg border p-2"><option value="shared">Shared ingredients</option><option value="unique">Unique to either menu</option><option value="all">All ingredients</option></select></label>
+        <label className="block min-w-0 text-sm font-bold">Category comparison<select aria-label="Category comparison" value={months} onChange={e=>setMonths(Number(e.target.value))} className="mt-1 w-full rounded-lg border p-2"><option value={1}>1 month</option><option value={3}>3 months</option><option value={12}>12 months</option></select></label>
+      </div>
+      <p className="text-sm font-bold">Showing {rows.length} ingredient names / {comparison.rows.length} in this pair's union / Financial exposure unknown</p>
+      <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr><th className="p-2">Ingredient</th><th className="p-2">Presence</th><th className="p-2">Suggested category context</th><th className="p-2">Category movement</th><th className="p-2">Mapping</th></tr></thead><tbody>{rows.map(row=>{
+        const hint=ingredientBenchmark(row.label);const series=market?.data?.series.find(value=>value.id===hint?.id);
+        const change=series?marketChange(series.observations,months):{change:null};
+        return <tr key={row.key} className="border-t align-top"><td className="p-2 font-semibold">{row.label}</td><td className="p-2">{row.menus.length===2?'Both menus':row.menus[0]}</td><td className="p-2">{hint?.title||'Unmapped'}{hint&&<span className="mt-1 block text-xs text-slate-500">{hint.id} / {hint.family} / Candidate only</span>}</td><td className="p-2 font-bold">{changeLabel(change.change)}{change.period&&<span className="mt-1 block text-xs font-normal text-slate-500">{change.previousPeriod} to {change.period}{series.observations.at(-1).preliminary?' / Preliminary':''}</span>}</td><td className="p-2">Unreviewed<span className="mt-1 block text-xs text-slate-500">Ingredient price change unknown</span></td></tr>;
+      })}</tbody></table></div>
+      {!rows.length&&<p>No ingredients match this selection.</p>}
+    </>}
+  </section>;
+}

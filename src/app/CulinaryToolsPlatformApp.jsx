@@ -143,7 +143,7 @@ function PlatformContent({ activeTool, setActiveTool, openSmartsheetHealth }) {
   if (activeTool === "menuCrossUtilization") {
     return (
       <>
-        <Suspense fallback={<ToolLoading title="Opening Menu Cross Utilization Tool" />}>
+        <Suspense fallback={<ToolLoading title="Opening Menu Intelligence" />}>
           <MenuCrossUtilizationTool onBackToPlatform={() => setActiveTool("home")} onOpenSmartsheetHealth={openSmartsheetHealth} />
         </Suspense>
         <MobileToolNav activeTool={activeTool} setActiveTool={setActiveTool} />

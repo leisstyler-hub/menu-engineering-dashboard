@@ -17,7 +17,7 @@ test("home screen groups tools under Chef Tools and Programming & Auditing in th
   await expect(sections.nth(1).getByRole("heading", { name: "Programming & Auditing" })).toBeVisible();
   await expect(sections.nth(0).getByRole("button", { name: "Open Transfer", exact: true })).toBeVisible();
   await expect(sections.nth(0).getByRole("button", { name: "Open Commissary Ordering", exact: true })).toBeVisible();
-  await expect(sections.nth(0).getByRole("button", { name: "Open Cross Utilization", exact: true })).toBeVisible();
+  await expect(sections.nth(0).getByRole("button", { name: "Open Menu Intelligence", exact: true })).toBeVisible();
   await expect(sections.nth(0).getByRole("button", { name: /Open .* Tool/ })).toHaveCount(0);
 
   const toolSections = await sections.evaluateAll((nodes) => nodes.map((section) => ({
@@ -34,7 +34,7 @@ test("home screen groups tools under Chef Tools and Programming & Auditing in th
         "Commissary Ordering",
         "Menu Library",
         "Menu Engineering",
-        "Menu Cross Utilization",
+        "Menu Intelligence",
         "Webtrition",
       ],
     },

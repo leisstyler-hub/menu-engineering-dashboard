@@ -6,7 +6,7 @@ const RECIPIENT = "tyler.leiss@compass-usa.com";
 const TOOL_NAMES = {
   home: "Home", menuEngineering: "Menu Engineering", neighborhoodRotations: "Neighborhood Rotations",
   recipeDatabase: "Menu Library", menuProjects: "Menu Projects", menuAuditTool: "Menu Audit",
-  ssmtTool: "SSMT", menuCrossUtilization: "Menu Cross Utilization", transferTool: "Transfer",
+  ssmtTool: "SSMT", menuCrossUtilization: "Menu Intelligence", transferTool: "Transfer",
   cafeTasting: "Cafe Tasting", commissaryOrdering: "Commissary Ordering", leanTool: "Lean Tool",
   ladleCompliance: "Ladle Compliance", smartsheetHealth: "Data Health",
 };

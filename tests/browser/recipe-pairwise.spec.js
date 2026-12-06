@@ -9,7 +9,7 @@ const fixture=(extra=false)=>projectRecipePresence(buildRecipePairwiseData([
 test('recipe matrix uses runtime records, exposes gaps and unassigned pillars, and refreshes scores',async({page})=>{
  const errors=collectUnexpectedPageErrors(page);let calls=0;
  await page.route('**/api/recipe-pairwise',route=>route.fulfill({json:{ok:true,data:fixture(calls++>0)}}));
- await openTool(page,/open cross utilization/i,/^Menu Cross Utilization Tool$/);
+ await openTool(page,/open menu intelligence/i,/^Menu Intelligence$/);
  await expect(page.getByRole('row',{name:/Breakfast/})).toContainText('Packet cover and menu filename disagree');
  await expect(page.getByRole('row',{name:/Pho/})).toContainText('No supplied packet');
  await page.getByRole('checkbox',{name:'Include RA menus',exact:true}).check();
@@ -27,7 +27,7 @@ test('recipe matrix uses runtime records, exposes gaps and unassigned pillars, a
 });
 test('recipe failure requires explicit historical source selection',async({page})=>{
  await page.route('**/api/recipe-pairwise',route=>route.fulfill({status:503,json:{ok:false}}));
- await openTool(page,/open cross utilization/i,/^Menu Cross Utilization Tool$/);
+ await openTool(page,/open menu intelligence/i,/^Menu Intelligence$/);
  await expect(page.getByRole('status')).toContainText('Recipe comparisons are unavailable');
  await expect(page.getByRole('heading',{name:'Menu cross-utilization list'})).toHaveCount(0);
  await page.getByRole('combobox',{name:'Comparison source'}).selectOption('history');
@@ -42,7 +42,7 @@ test('RA toggle recomputes matrix membership and clears hidden pair detail',asyn
  {menu:'Oregano',version:'f',validated:true,recipes:[{variantKey:'2',ingredients:[{kind:'ingredient',name:'Carrots'}]}]}
  ]));
  await page.route('**/api/recipe-pairwise',r=>r.fulfill({json:{ok:true,data}}));
- await openTool(page,/open cross utilization/i,/^Menu Cross Utilization Tool$/);
+ await openTool(page,/open menu intelligence/i,/^Menu Intelligence$/);
  await expect(page.getByRole('row',{name:/Oregano/})).toHaveCount(0);
  await page.getByRole('checkbox',{name:'Include RA menus',exact:true}).check();await expect(page.getByRole('row',{name:/Oregano/})).toBeVisible();
  await page.getByRole('button',{name:/open pairwise matrix/i}).click();await page.getByTitle(/Andes .* Oregano:/).first().click();await expect(page.getByTestId('pair-detail-panel')).toBeVisible();

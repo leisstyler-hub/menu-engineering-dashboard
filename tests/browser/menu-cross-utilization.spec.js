@@ -10,7 +10,7 @@ async function openTool(page, buttonName, headingName) {
 test("Menu Cross Utilization Tool opens with pillar strategy and the full menu list", async ({ page }) => {
   const pageErrors = collectUnexpectedPageErrors(page);
 
-  await openTool(page, /open cross utilization/i, /^Menu Cross Utilization Tool$/);
+  await openTool(page, /open menu intelligence/i, /^Menu Intelligence$/);
 
   await expect(page.getByText("Amazon Region (FBE000)", { exact: true })).toBeVisible();
   await expect(page.getByText("Report date 2026-08-03", { exact: true })).toBeVisible();
@@ -32,7 +32,7 @@ test("Menu Cross Utilization Tool opens with pillar strategy and the full menu l
 test("Menu Cross Utilization Tool pairwise matrix shows overlap detail in the required field order", async ({ page }) => {
   const pageErrors = collectUnexpectedPageErrors(page);
 
-  await openTool(page, /open cross utilization/i, /^Menu Cross Utilization Tool$/);
+  await openTool(page, /open menu intelligence/i, /^Menu Intelligence$/);
   await page.getByRole("button", { name: /open pairwise matrix/i }).click();
 
   await expect(page.getByRole("heading", { name: "Ingredient overlap by menu pair" })).toBeVisible();
@@ -68,7 +68,7 @@ test("Menu Cross Utilization Tool pairwise matrix shows overlap detail in the re
 test("Menu Cross Utilization Tool gives long pair details more shared-ingredient space", async ({ page }) => {
   const pageErrors = collectUnexpectedPageErrors(page);
 
-  await openTool(page, /open cross utilization/i, /^Menu Cross Utilization Tool$/);
+  await openTool(page, /open menu intelligence/i, /^Menu Intelligence$/);
   await page.getByRole("button", { name: /open pairwise matrix/i }).click();
 
   await page.getByTitle(/Curated Sandwiches .* Deli Core:/).click();
@@ -95,7 +95,7 @@ test("Menu Cross Utilization Tool gives long pair details more shared-ingredient
 test("Menu Cross Utilization Tool groups the pairwise matrix by pillar with self-match diagonal cells", async ({ page }) => {
   const pageErrors = collectUnexpectedPageErrors(page);
 
-  await openTool(page, /open cross utilization/i, /^Menu Cross Utilization Tool$/);
+  await openTool(page, /open menu intelligence/i, /^Menu Intelligence$/);
   await expect(page.getByText("Pillar cross-utilization %").first()).toBeVisible();
   await expect(page.getByTestId("pillar-overview-Latin").getByText("Pillar cross-utilization %")).toBeVisible();
   await expect(page.getByTestId("pillar-overview-Latin").getByText(/Andes/)).toBeVisible();
@@ -127,7 +127,7 @@ test("Menu Cross Utilization Tool pairwise matrix can expand to fill the browser
   // of "more space" is visible height without scrolling, not raw box height.
   const viewport = { width: 1440, height: 900 };
   await page.setViewportSize(viewport);
-  await openTool(page, /open cross utilization/i, /^Menu Cross Utilization Tool$/);
+  await openTool(page, /open menu intelligence/i, /^Menu Intelligence$/);
   await page.getByRole("button", { name: /open pairwise matrix/i }).click();
 
   const matrixGrid = page.getByTestId("pairwise-matrix-grid");
@@ -174,7 +174,7 @@ test("Menu Cross Utilization Tool pairwise matrix can expand to fill the browser
 test("Menu Cross Utilization Tool expanded pairwise matrix contains keyboard focus away from covered background controls", async ({ page }) => {
   const pageErrors = collectUnexpectedPageErrors(page);
 
-  await openTool(page, /open cross utilization/i, /^Menu Cross Utilization Tool$/);
+  await openTool(page, /open menu intelligence/i, /^Menu Intelligence$/);
   await page.getByRole("button", { name: /open pairwise matrix/i }).click();
   await page.getByTitle(/Andes × Cevicheria:/).click();
   await page.getByRole("button", { name: /^expand$/i }).click();
@@ -244,7 +244,7 @@ test("Menu Cross Utilization Tool expanded pairwise matrix stays usable on a nar
   const pageErrors = collectUnexpectedPageErrors(page);
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await openTool(page, /open cross utilization/i, /^Menu Cross Utilization Tool$/);
+  await openTool(page, /open menu intelligence/i, /^Menu Intelligence$/);
   await page.getByRole("button", { name: /open pairwise matrix/i }).click();
   await page.getByRole("button", { name: /^expand$/i }).click();
 
@@ -273,7 +273,7 @@ for (const viewport of squeezeProneViewports) {
       const pageErrors = collectUnexpectedPageErrors(page);
 
       await page.setViewportSize(viewport);
-      await openTool(page, /open cross utilization/i, /^Menu Cross Utilization Tool$/);
+      await openTool(page, /open menu intelligence/i, /^Menu Intelligence$/);
       await page.getByRole("button", { name: /open pairwise matrix/i }).click();
 
       const expandButton = page.getByRole("button", { name: /^expand$/i });
@@ -357,7 +357,7 @@ for (const { width, height, minMatrixHeight } of wideDesktopViewports) {
     const pageErrors = collectUnexpectedPageErrors(page);
 
     await page.setViewportSize({ width, height });
-    await openTool(page, /open cross utilization/i, /^Menu Cross Utilization Tool$/);
+    await openTool(page, /open menu intelligence/i, /^Menu Intelligence$/);
     await page.getByRole("button", { name: /open pairwise matrix/i }).click();
     await page.getByRole("button", { name: /^expand$/i }).click();
     await page.getByTitle(/Andes × Cevicheria:/).click();
@@ -382,7 +382,7 @@ test("Menu Cross Utilization Tool reflows the expanded, pair-selected matrix cle
   const pageErrors = collectUnexpectedPageErrors(page);
 
   await page.setViewportSize({ width: 1440, height: 900 });
-  await openTool(page, /open cross utilization/i, /^Menu Cross Utilization Tool$/);
+  await openTool(page, /open menu intelligence/i, /^Menu Intelligence$/);
   await page.getByRole("button", { name: /open pairwise matrix/i }).click();
   await page.getByRole("button", { name: /^expand$/i }).click();
   await page.getByTitle(/Andes × Cevicheria:/).click();
@@ -420,13 +420,13 @@ test("Menu Cross Utilization Tool stays usable on tablet and mobile viewports", 
   const pageErrors = collectUnexpectedPageErrors(page);
 
   await page.setViewportSize({ width: 820, height: 1180 });
-  await openTool(page, /open cross utilization/i, /^Menu Cross Utilization Tool$/);
+  await openTool(page, /open menu intelligence/i, /^Menu Intelligence$/);
   await expect(page.getByRole("heading", { name: "Cuisine pillar groupings" })).toBeVisible();
   let horizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(horizontalOverflow).toBeLessThanOrEqual(8);
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(page.getByRole("heading", { name: "Menu Cross Utilization Tool" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Menu Intelligence" })).toBeVisible();
   await expect(page.getByRole("button", { name: /open pairwise matrix/i })).toBeVisible();
   horizontalOverflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
   expect(horizontalOverflow).toBeLessThanOrEqual(8);
