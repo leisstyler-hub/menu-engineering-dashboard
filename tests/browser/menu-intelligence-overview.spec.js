@@ -31,6 +31,7 @@ for(const width of [1440,390])test(`menu cards lead the overview and index help 
  await andes.getByRole('button',{name:/Compare with Balti/}).click();
  await expect(page.getByRole('dialog',{name:'Pair commodity analytics'})).toBeVisible();
  await page.getByRole('button',{name:'Close pair analytics'}).click();
+ if(await page.getByRole('button',{name:'Restore',exact:true}).isVisible())await page.getByRole('button',{name:'Restore',exact:true}).click();
  await page.getByRole('button',{name:'Overview',exact:true}).click();
  await menus.screenshot({path:`../../.scratch/MENU_CARDS_DETAIL_${width}.png`});
  const help=page.getByRole('button',{name:'What does index mean?',exact:true});
@@ -116,7 +117,7 @@ test('failed markets retain measured menu statistics and the directory still exp
 for(const width of [1440,390])test(`pair selection opens commodity analytics in a modal at ${width}px`,async({page})=>{
  await page.setViewportSize({width,height:900});
  await openTool(page,/open menu intelligence/i,/^Menu Intelligence$/);
- await page.getByRole('button',{name:/open pairwise matrix/i}).click();
+ await page.getByRole('button',{name:/open pairwise matrix/i}).click();await page.getByRole("button",{name:"Restore",exact:true}).click();
  const grid=page.getByTestId('pairwise-matrix-grid');
  expect((await grid.boundingBox()).width).toBeGreaterThan(width*0.85);
  const cell=page.getByTitle(/Andes .* Balti:/).first();
@@ -127,7 +128,8 @@ for(const width of [1440,390])test(`pair selection opens commodity analytics in 
  await expect(popup.getByRole('img',{name:'Processed poultry historical index chart'})).toBeVisible();
  const popupBox=await popup.boundingBox();expect(popupBox.width).toBeGreaterThan(width*0.85);
  await page.keyboard.press('Escape');await expect(popup).toHaveCount(0);await expect(cell).toBeFocused();
- await cell.click();await page.getByRole('button',{name:'Close pair analytics'}).click();await expect(popup).toHaveCount(0);
+ await cell.click();await page.getByRole('button',{name:'Close pair analytics'}).click();
+ if(await page.getByRole('button',{name:'Restore',exact:true}).isVisible())await page.getByRole('button',{name:'Restore',exact:true}).click();await expect(popup).toHaveCount(0);
 });
 
 test('reported signals show attributed direction and scope without inventing a price change',async({page})=>{
@@ -152,7 +154,7 @@ for(const width of [1440,390])test(`tomato reporting drills through from Pairwis
  ]));
  await page.route('**/api/recipe-pairwise',r=>r.fulfill({json:{ok:true,data:tomato}}));
  await page.setViewportSize({width,height:900});await openTool(page,/open menu intelligence/i,/^Menu Intelligence$/);
- await page.getByRole('button',{name:/open pairwise matrix/i}).click();await page.getByTitle(/Andes .* Balti:/).first().click();
+ await page.getByRole('button',{name:/open pairwise matrix/i}).click();await page.getByRole("button",{name:"Restore",exact:true}).click();await page.getByTitle(/Andes .* Balti:/).first().click();
  const pair=page.getByRole('dialog',{name:'Pair commodity analytics'});
  const row=pair.getByTestId('ingredient-evidence').getByRole('row',{name:/Tomatoes, Fresh/});
  await expect(row).toContainText('Up');await expect(row).toContainText('Down');
@@ -166,7 +168,8 @@ for(const width of [1440,390])test(`tomato reporting drills through from Pairwis
  await page.screenshot({path:`../../.scratch/TOMATO_REPORTING_${width}.png`});
  await page.keyboard.press('Escape');await expect(report).toHaveCount(0);await expect(pair).toBeVisible();
  await expect(row.getByRole('button',{name:/Read tomatoes reporting/})).toBeFocused();
- await page.getByRole('button',{name:'Close pair analytics'}).click();await expect(pair).toHaveCount(0);
+ await page.getByRole('button',{name:'Close pair analytics'}).click();
+ if(await page.getByRole('button',{name:'Restore',exact:true}).isVisible())await page.getByRole('button',{name:'Restore',exact:true}).click();await expect(pair).toHaveCount(0);
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
 });
 

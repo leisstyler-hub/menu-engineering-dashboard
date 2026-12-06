@@ -1312,3 +1312,5 @@
 .pairwise-matrix-scroll::-webkit-scrollbar { width: 14px; height: 14px; }
 .pairwise-matrix-scroll::-webkit-scrollbar-track { background: #e2e8f0; }
 .pairwise-matrix-scroll::-webkit-scrollbar-thumb { background: #64748b; border: 3px solid #e2e8f0; border-radius: 7px; }
+
+.pairwise-hover-cell:hover, .pairwise-hover-cell:focus-visible { outline: 3px solid #0f172a; outline-offset: -3px; }

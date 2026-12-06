@@ -193,7 +193,7 @@ export default function MenuCrossUtilizationTool({ onBackToPlatform, onOpenSmart
             </button>
             <button
               type="button"
-              onClick={() => setView("matrix")}
+              onClick={() => {setView("matrix");setIsMatrixExpanded(true);}}
               className={`inline-flex min-h-[48px] items-center justify-center gap-3 rounded-xl border px-3 py-2 text-base font-bold ${view === "matrix" ? "border-emerald-900 bg-emerald-900 text-white" : "border-emerald-300 bg-emerald-50 text-emerald-950 hover:bg-emerald-100"}`}
             >
               <Grid3x3 size={24} /> Open Pairwise Matrix
@@ -205,7 +205,7 @@ export default function MenuCrossUtilizationTool({ onBackToPlatform, onOpenSmart
 
         {view==='trends'?<MarketExposureTrends market={market} recipeData={recipeData?scopePairwise(recipeData,includeRa):null}/>:!available ? <div role="status" className="rounded-lg border border-amber-200 bg-white p-5">{loadError || "Loading recipe ingredient records..."}</div> : view === "overview" ? (
           <>
-            <MenuIntelligenceOverview data={DATA} market={market} onPair={pair=>{setSelectedPair(pair);setView('matrix');}} onCommodities={()=>setView('intelligence')} onTrends={()=>setView('trends')}/>
+            <MenuIntelligenceOverview data={DATA} market={market} onPair={pair=>{setSelectedPair(pair);setView('matrix');setIsMatrixExpanded(true);}} onCommodities={()=>setView('intelligence')} onTrends={()=>setView('trends')}/>
             <details className="rounded-xl border border-slate-200 bg-white p-5">
             <summary className="cursor-pointer text-sm font-bold text-slate-600">Browse pillars and all menus</summary>
             <div className="mt-5 space-y-3">
@@ -365,6 +365,11 @@ function overlapColor(value, max) {
 function PairwiseMatrix({ menus, pairs, maxOverlap, selectedPair, setSelectedPair, isExpanded, onToggleExpand }) {
   const DATA = useContext(PairwiseDataContext);
   const groupedMenus = useMemo(() => groupedMenusByPillar(menus), [menus]);
+  const [cellTooltip,setCellTooltip]=useState(null);
+  function showCellTooltip(event,label){
+    const rect=event.currentTarget.getBoundingClientRect();
+    setCellTooltip({label,x:Math.min(event.clientX||rect.right,window.innerWidth-260),y:Math.max(8,(event.clientY||rect.top)-44)});
+  }
   const expandButtonRef = useRef(null);
   const restoreButtonRef = useRef(null);
   const hasMountedRef = useRef(false);
@@ -381,7 +386,7 @@ function PairwiseMatrix({ menus, pairs, maxOverlap, selectedPair, setSelectedPai
   useEffect(() => {
     if (!hasMountedRef.current) {
       hasMountedRef.current = true;
-      return;
+      if(!isExpanded)return;
     }
     if (isExpanded) restoreButtonRef.current?.focus();
     else expandButtonRef.current?.focus();
@@ -399,7 +404,7 @@ function PairwiseMatrix({ menus, pairs, maxOverlap, selectedPair, setSelectedPai
       aria-labelledby={isExpanded ? "pairwise-matrix-heading" : undefined}
       className={
         isExpanded
-          ? "fixed inset-0 z-50 flex flex-col bg-slate-50 p-3 sm:p-5"
+          ? "fixed inset-0 z-50 !m-0 flex flex-col bg-slate-50 p-3 sm:p-5"
           : "rounded-lg border border-slate-200 bg-white p-2 shadow-sm sm:p-5"
       }
     >
@@ -482,7 +487,12 @@ function PairwiseMatrix({ menus, pairs, maxOverlap, selectedPair, setSelectedPai
                         <td
                           key={colMenu.name}
                           data-testid={`pairwise-self-cell-${rowMenu.name}`}
-                          className="cursor-default border border-slate-200 bg-slate-900 p-0 text-center align-middle text-[10px] font-black leading-none text-white"
+                          tabIndex={0}
+                          onMouseMove={event=>showCellTooltip(event,`${rowMenu.name} x ${colMenu.name}`)}
+                          onMouseLeave={()=>setCellTooltip(null)}
+                          onFocus={event=>showCellTooltip(event,`${rowMenu.name} x ${colMenu.name}`)}
+                          onBlur={()=>setCellTooltip(null)}
+                          className="pairwise-hover-cell cursor-default border border-slate-200 bg-slate-900 p-0 text-center align-middle text-[10px] font-black leading-none text-white"
                           style={{ height: 56, minWidth: 56, width: 56 }}
                         >
                           100%
@@ -496,10 +506,14 @@ function PairwiseMatrix({ menus, pairs, maxOverlap, selectedPair, setSelectedPai
                         key={colMenu.name}
                         title={`${rowMenu.name} × ${colMenu.name}: ${percent(pair.overlapPercent)} overlap, ${pair.sharedCount} shared ingredients`}
                         tabIndex={0}
+                        onMouseMove={event=>showCellTooltip(event,`${rowMenu.name} x ${colMenu.name}`)}
+                        onMouseLeave={()=>setCellTooltip(null)}
+                        onFocus={event=>showCellTooltip(event,`${rowMenu.name} x ${colMenu.name}`)}
+                        onBlur={()=>setCellTooltip(null)}
                         aria-haspopup="dialog"
-                        onKeyDown={event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();setSelectedPair(pair);}}}
+                        onKeyDown={event=>{if(event.key==='Escape')setCellTooltip(null);if(event.key==='Enter'||event.key===' '){event.preventDefault();setSelectedPair(pair);}}}
                         onClick={() => setSelectedPair(pair)}
-                        className={`cursor-pointer border p-0 text-center align-middle text-[10px] font-black leading-none ${isSelected ? "border-2 border-slate-950" : "border-red-100"} ${intensity > 0.45 ? "text-white" : "text-red-950"}`}
+                        className={`pairwise-hover-cell cursor-pointer border p-0 text-center align-middle text-[10px] font-black leading-none ${isSelected ? "border-2 border-slate-950" : "border-red-100"} ${intensity > 0.45 ? "text-white" : "text-red-950"}`}
                         style={{ height: 56, minWidth: 56, width: 56, backgroundColor: overlapColor(pair.overlapPercent, maxOverlap) }}
                       >
                         {percent(pair.overlapPercent)}
@@ -514,6 +528,7 @@ function PairwiseMatrix({ menus, pairs, maxOverlap, selectedPair, setSelectedPai
 
         {selectedPair&&<IntelligenceDialog title="Pair commodity analytics" closeLabel="Close pair analytics" onClose={()=>setSelectedPair(null)}><PairDetail pair={selectedPair} menus={menus}/></IntelligenceDialog>}
       </div>
+      {cellTooltip&&<div role="tooltip" className="pointer-events-none fixed z-[60] max-w-[250px] rounded-md bg-slate-950 px-3 py-2 text-sm font-bold text-white shadow-lg" style={{left:Math.max(8,cellTooltip.x),top:cellTooltip.y}}>{cellTooltip.label}</div>}
       {!isExpanded&&<details className="mt-4"><summary className="cursor-pointer text-sm font-bold">Pillar cross-utilization %</summary><PillarCrossUseStrip pillars={DATA.pillars} menus={menus}/></details>}
     </section>
   );
