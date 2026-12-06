@@ -1,5 +1,7 @@
 ## 2026-12-06
 
+- [Dec 6, 2:08 PM] Group simple ingredient preparation names, inspect category movement beside each ingredient, and archive older market reports.
+
 - [Dec 6, 12:33 PM] Navigate Pairwise with visible row and column sliders and open the matrix within the browser viewport.
 
 - [Dec 6, 12:37 PM] Explore Menu Intelligence with clearer navigation, cuisine-pillar filters and roomier menu cards without an inner scrollbar.

@@ -58,3 +58,44 @@ test('catalog source failure is visible and historical source cannot claim ingre
  await page.getByRole('combobox',{name:'Comparison source'}).selectOption('history');
  await expect(page.getByText('Choose Recipe ingredient records to use ingredient intelligence.')).toBeVisible();
 });
+
+test('common names retain original membership, exact overlap and accessible unknown movement',async({page})=>{
+ const grouped=projectRecipePresence(buildRecipePairwiseData([
+ {menu:'Andes',version:'fixture',validated:true,recipes:[{variantKey:'a',ingredients:[{kind:'ingredient',name:'Cilantro'}]}]},
+ {menu:'Balti',version:'fixture',validated:true,recipes:[{variantKey:'b',ingredients:[{kind:'ingredient',name:'Cilantro, Fresh Chopped'}]}]},
+ ]));
+ await page.route('**/api/recipe-pairwise',r=>r.fulfill({json:{ok:true,data:grouped}}));
+ await page.route('**/api/market-trends',r=>r.fulfill({status:503,json:{ok:false}}));
+ await openTool(page,/open menu intelligence/i,/^Menu Intelligence$/);
+ await page.getByRole('button',{name:'Commodity Intelligence',exact:true}).click();
+ await page.getByText('Compare two menus ingredient by ingredient',{exact:true}).click();
+ const evidence=page.getByTestId('ingredient-evidence');
+ await expect(evidence.getByRole('row',{name:/Cilantro/})).toContainText('Both menus');
+ await expect(evidence.getByRole('columnheader',{name:'Reported market signals',exact:true})).toHaveCount(0);
+ await evidence.getByText('Source names (2)',{exact:true}).click();
+ await expect(evidence.getByText('Cilantro, Fresh Chopped / Balti',{exact:true})).toBeVisible();
+ await evidence.getByRole('textbox',{name:'Find an ingredient'}).fill('fresh chopped');
+ await expect(evidence.getByRole('row',{name:/Cilantro/})).toHaveCount(1);
+ await page.setViewportSize({width:390,height:844});
+ const badge=evidence.getByRole('button',{name:/Unknown \/ Category/});
+ await badge.focus();await page.keyboard.press('Enter');
+ await expect(page.getByRole('dialog',{name:'Category movement context'})).toContainText('No matched observations');
+ await page.getByRole('button',{name:'Close movement context'}).click();
+ await badge.click();await expect(page.getByRole('dialog',{name:'Category movement context'})).toBeVisible();
+ await page.keyboard.press('Escape');
+ await page.getByRole('button',{name:/open pairwise matrix/i}).click();
+ await expect(page.getByTitle(/Andes .* Balti:/).first()).toContainText('0%');
+});
+
+test('expired reporting stays in the archive instead of appearing current',async({page})=>{
+ await page.clock.setFixedTime(new Date('2027-02-01T12:00:00Z'));
+ await page.route('**/api/recipe-pairwise',r=>r.fulfill({json:{ok:true,data}}));
+ await page.route('**/api/market-trends',r=>r.fulfill({status:503,json:{ok:false}}));
+ await openTool(page,/open menu intelligence/i,/^Menu Intelligence$/);
+ await page.getByRole('button',{name:'Commodity Intelligence',exact:true}).click();
+ const reports=page.getByRole('region',{name:'Reported market signals',exact:true});
+ await expect(reports.getByRole('article')).toHaveCount(0);
+ await reports.getByRole('checkbox',{name:'Include archived reports'}).check();
+ await expect(reports.getByRole('article')).toHaveCount(5);
+ await expect(reports.getByRole('article').first()).toContainText('Archived');
+});

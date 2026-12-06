@@ -16,3 +16,12 @@ export function reportsForIngredient(label){
   const commodity=/\btomatoes?\b/.test(text)?'Tomatoes':/\bapples?\b/.test(text)?'Apples':/\b(?:wheat flour|all[ -]purpose flour|flour, (?:wheat|all[ -]purpose))\b/.test(text)?'Wheat flour':null;
   return REPORTED_MARKET_SIGNALS.filter(row=>row.commodity===commodity);
 }
+
+// Keep history; current reporting expires by publication date, never collection time.
+export function isCurrentReport(row,now=new Date().toISOString()){
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(row.publishedAt||''))return false;
+  const published=Date.parse(row.publishedAt+'T00:00:00Z');
+  if(!Number.isFinite(published)||new Date(published).toISOString().slice(0,10)!==row.publishedAt)return false;
+  const age=(Date.parse(now)-published)/86400000;
+  return Number.isFinite(age)&&age>=0&&age<=30;
+}
