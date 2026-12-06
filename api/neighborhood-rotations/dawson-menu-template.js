@@ -166,6 +166,30 @@ function itemGroups(items) {
   return { grill: items.filter(({ station }) => station === "grill"), salad: items.filter(({ station }) => station === "salad"), freshFive: items.filter(({ station }) => station === "freshFive"), soup: items.filter(({ station }) => station === "soup"), carveryEntree: carvery.filter(({ selectionType }) => /protein|entree|entrée/i.test(selectionType)), carverySide: carvery.filter(({ selectionType }) => !/protein|entree|entrée/i.test(selectionType)), globalEntree: global.filter(({ selectionType }) => /entree|entrée/i.test(selectionType)), globalSide: global.filter(({ selectionType }) => !/entree|entrée/i.test(selectionType)) };
 }
 
+function authoredRow(slideXml, slot) {
+  const frame = [...String(slideXml).matchAll(/<p:graphicFrame>[\s\S]*?<\/p:graphicFrame>/g)]
+    .map((match) => match[0])
+    .find((candidate) => candidate.match(/<p:cNvPr\s+id="[^"]+"\s+name="([^"]*)"/)?.[1] === slot.table);
+  return frame ? [...frame.matchAll(/<a:tr\b[\s\S]*?<\/a:tr>/g)][slot.row - 1]?.[0] || "" : "";
+}
+
+function assignTemplateSlots(sourceSlides, groups) {
+  const assignments = new Map();
+  for (const [group, values] of Object.entries(groups)) {
+    const slots = TABLE_SLOTS.filter((slot) => slot.group === group);
+    const used = new Set();
+    for (const slot of slots) {
+      const authoredName = normalizeName(rowName(authoredRow(sourceSlides[slot.slide - 1], slot), slot.prefix, slot.cell));
+      const matchIndex = values.findIndex((item, index) => !used.has(index) && normalizeName(item.name) === authoredName);
+      if (matchIndex >= 0) { assignments.set(slot, values[matchIndex]); used.add(matchIndex); }
+    }
+    const remainingItems = values.filter((_item, index) => !used.has(index));
+    const remainingSlots = slots.filter((slot) => !assignments.has(slot));
+    remainingItems.forEach((item, index) => assignments.set(remainingSlots[index], item));
+  }
+  return assignments;
+}
+
 export function assertDawsonAuthoritativeTemplate(sourceSlides = []) {
   const required = [[0, ["Season’s", "Turkey Pomegranate Burger", "Apple Cobbler"]], [1, ["Warehouse Café", "Santa Fe Black Bean Burger", "Customize", "Ranch Dipping Sauce"]], [2, ["Warehouse 345 Salad", "Enhancements", "Chilled Herb Chicken"]], [3, ["Warehouse 345", "Quarter Chicken", "Monday – Friday"]], [4, ["Fresh 5", "Featured Items", "Monday – Friday"]], [5, ["Warehouse 345 Global", "Kachumber", "Monday, Thursday – Friday"]], [6, ["Warehouse 345 Soup", "Chicken Noodle", "Beef Chili", "Cup", "Bowl"]]];
   if (sourceSlides.length !== 7 || sourceSlides.some((slide) => !slide)) throw new Error("The authoritative Dawson template must contain exactly seven slides.");
@@ -177,7 +201,8 @@ export function applyDawsonTemplateSelections(sourceSlides = [], items = []) {
   assertDawsonAuthoritativeTemplate(sourceSlides); const groups = itemGroups(items);
   for (const [group, values] of Object.entries(groups)) { const capacity = TABLE_SLOTS.filter((slot) => slot.group === group).length; if (values.length > capacity) throw new Error(`The authoritative Dawson template has ${capacity} ${group} slot${capacity === 1 ? "" : "s"}, but ${values.length} selections were submitted.`); }
   const slides = [...sourceSlides];
-  for (const slot of TABLE_SLOTS) { const item = groups[slot.group]?.[slot.index]; if (item) slides[slot.slide - 1] = replaceTableRow(slides[slot.slide - 1], slot, item); }
+  const assignments = assignTemplateSlots(sourceSlides, groups);
+  for (const slot of TABLE_SLOTS) { const item = assignments.get(slot); if (item) slides[slot.slide - 1] = replaceTableRow(slides[slot.slide - 1], slot, item); }
   return slides;
 }
 
