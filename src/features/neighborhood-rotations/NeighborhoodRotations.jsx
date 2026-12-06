@@ -4991,7 +4991,8 @@ function PlannerControlsPanel({ cafe, district, copiedRotation, onCopy, onLoad, 
   const [showPrintPreview, setShowPrintPreview] = useState(false);
   const [showMenuPacket, setShowMenuPacket] = useState(false);
   const menuPacket = cafe === "Doppler" ? buildDopplerMenuPacket({ rotation, previousRotation, week, previousWeek }) : null;
-  const dawsonMenuConnected = district === "North" && cafe === "Dawson" && parseWeekStart(week) === "2026-12-07";
+  const dawsonWeekStart = parseWeekStart(week);
+  const dawsonMenuConnected = district === "North" && cafe === "Dawson" && dawsonWeekStart >= "2026-12-07";
   const menuGenerationAvailable = Boolean(menuPacket) || dawsonMenuConnected;
   const copiedSummary = copiedRotation?.menu
     ? `${copiedRotation.menu}${copiedRotation.station ? ` • ${copiedRotation.station}` : ""}`
@@ -5023,7 +5024,7 @@ function PlannerControlsPanel({ cafe, district, copiedRotation, onCopy, onLoad, 
         const response = await fetch("/api/neighborhood-rotations/dawson-menu", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ district, cafe, weekStart: "2026-12-07" }),
+          body: JSON.stringify({ district, cafe, weekStart: dawsonWeekStart }),
         });
         if (!response.ok) {
           const payload = await response.json().catch(() => ({}));
@@ -5033,7 +5034,7 @@ function PlannerControlsPanel({ cafe, district, copiedRotation, onCopy, onLoad, 
         const url = URL.createObjectURL(blob);
         const anchor = document.createElement("a");
         anchor.href = url;
-        anchor.download = "Dawson-menu-December-7-11-2026.pptx";
+        anchor.download = response.headers.get("Content-Disposition")?.match(/filename="([^"]+)"/)?.[1] || "Dawson-menu.pptx";
         document.body.appendChild(anchor);
         anchor.click();
         anchor.remove();

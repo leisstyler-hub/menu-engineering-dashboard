@@ -1,7 +1,20 @@
 import fs from "node:fs/promises";
+import crypto from "node:crypto";
 import JSZip from "jszip/dist/jszip.min.js";
-import { service } from "../../lib/ssmtServer.js";
-import { assertDawsonTemplatePriceEvidence, buildDawsonSlideXml, buildDawsonTemplatePricedItems, DAWSON_MENU_TEMPLATE, DAWSON_POC_SUBMITTED_ROTATION } from "./dawson-menu-template.js";
+import { applyDawsonTemplateSelections, assertDawsonAuthoritativeTemplate, buildDawsonMenuItems, DAWSON_MENU_TEMPLATE, DAWSON_POC_SUBMITTED_ROTATION, dawsonOutputFileName, supportsDawsonMenuConnection } from "./dawson-menu-template.js";
+
+async function readSupabaseRows(path, { signal } = {}) {
+  const url = String(process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || "").replace(/\/+$/, "");
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_KEY;
+  if (!url.startsWith("https://") || !key) throw Object.assign(new Error("Neighborhood Rotation storage is unavailable."), { statusCode: 503 });
+  const response = await fetch(`${url}/rest/v1/${path}`, {
+    headers: { apikey: key, Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
+    signal: signal || AbortSignal.timeout(3500),
+  });
+  const data = await response.json().catch(() => null);
+  if (!response.ok) throw Object.assign(new Error("Neighborhood Rotation storage could not complete the request."), { statusCode: response.status >= 500 ? 503 : response.status });
+  return data;
+}
 
 function sameOrigin(req) {
   try {
@@ -13,12 +26,11 @@ function sameOrigin(req) {
 }
 
 function exactConnection(body = {}) {
-  const expected = DAWSON_MENU_TEMPLATE.connection;
-  return body?.district === expected.district && body?.cafe === expected.cafe && body?.weekStart === expected.weekStart;
+  return supportsDawsonMenuConnection(body);
 }
 
-async function loadSubmittedRotationRecords() {
-  const { district, cafe, weekStart } = DAWSON_MENU_TEMPLATE.connection;
+async function loadSubmittedRotationRecords(weekStart) {
+  const { district, cafe, effectiveWeekStart } = DAWSON_MENU_TEMPLATE.connection;
   const parentId = `rotation|${weekStart}|${district}|${cafe}`;
   const params = new URLSearchParams({
     select: "record_id,record_payload",
@@ -26,11 +38,12 @@ async function loadSubmittedRotationRecords() {
     limit: "100",
   });
   try {
-    const rows = await service(`app_records?${params.toString()}`, { signal: AbortSignal.timeout(3500) });
+    const rows = await readSupabaseRows(`app_records?${params.toString()}`, { signal: AbortSignal.timeout(3500) });
     return { records: (rows || []).map((row) => row.record_payload).filter(Boolean), source: "submitted-rotation" };
   } catch (error) {
     if (error?.statusCode !== 503 && error?.name !== "TimeoutError") throw error;
-    return { records: DAWSON_POC_SUBMITTED_ROTATION, source: "protected-proof-of-concept-snapshot" };
+    if (weekStart === effectiveWeekStart) return { records: DAWSON_POC_SUBMITTED_ROTATION, source: "protected-authoritative-template-snapshot" };
+    throw error;
   }
 }
 
@@ -46,20 +59,23 @@ export default async function handler(req, res) {
   }
 
   try {
+    const weekStart = req.body.weekStart;
     const [rotation, source] = await Promise.all([
-      loadSubmittedRotationRecords(),
+      loadSubmittedRotationRecords(weekStart),
       fs.readFile(DAWSON_MENU_TEMPLATE.templatePath),
     ]);
+    const sourceHash = crypto.createHash("sha256").update(source).digest("hex");
+    if (sourceHash !== DAWSON_MENU_TEMPLATE.sourceSha256) throw new Error("The authoritative Dawson menu template does not match its protected source identity.");
     const { records, source: selectionSource } = rotation;
     const header = records.find((record) => record?.["Record Type"] === "Rotation Header" && record?.Status === "Submitted");
-    if (!header) return res.status(409).json({ ok: false, message: "Submit Dawson’s December 7 rotation before generating the executive menu." });
-    const items = buildDawsonTemplatePricedItems(records);
+    if (!header) return res.status(409).json({ ok: false, message: `Submit Dawson’s ${weekStart} rotation before generating the executive menu.` });
+    const items = buildDawsonMenuItems(records);
     if (!items.length) return res.status(409).json({ ok: false, message: "The submitted Dawson rotation has no menu selections to generate." });
 
     const zip = await JSZip.loadAsync(source);
-    const sourceSlides = await Promise.all(Array.from({ length: 6 }, (_, index) => zip.file(`ppt/slides/slide${index + 1}.xml`)?.async("string")));
-    assertDawsonTemplatePriceEvidence(sourceSlides);
-    const slides = buildDawsonSlideXml(items, "December 7–11, 2026", "template-proof");
+    const sourceSlides = await Promise.all(Array.from({ length: 7 }, (_, index) => zip.file(`ppt/slides/slide${index + 1}.xml`)?.async("string")));
+    assertDawsonAuthoritativeTemplate(sourceSlides);
+    const slides = applyDawsonTemplateSelections(sourceSlides, items);
     slides.forEach((xml, index) => {
       const slidePath = `ppt/slides/slide${index + 1}.xml`;
       if (!zip.file(slidePath)) throw new Error(`The Dawson menu template is missing slide ${index + 1}.`);
@@ -67,10 +83,10 @@ export default async function handler(req, res) {
     });
     const output = await zip.generateAsync({ type: "nodebuffer", compression: "DEFLATE", compressionOptions: { level: 6 } });
     res.setHeader("Content-Type", "application/vnd.openxmlformats-officedocument.presentationml.presentation");
-    res.setHeader("Content-Disposition", 'attachment; filename="Dawson-menu-December-7-11-2026.pptx"');
+    res.setHeader("Content-Disposition", `attachment; filename="${dawsonOutputFileName(weekStart)}"`);
     res.setHeader("X-Menu-Template", DAWSON_MENU_TEMPLATE.id);
-    res.setHeader("X-Menu-Price-Coverage", `${items.filter((item) => item.seaPrice != null).length}/${items.length}`);
-    res.setHeader("X-Menu-Price-Source", "supplied-warehouse-template-proof-of-concept");
+    res.setHeader("X-Menu-Template-SHA256", sourceHash);
+    res.setHeader("X-Menu-Authority", "supplied-powerpoint-no-ssmt-enrichment");
     res.setHeader("X-Menu-Selection-Source", selectionSource);
     return res.status(200).send(output);
   } catch (error) {

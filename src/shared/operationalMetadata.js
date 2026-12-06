@@ -31,7 +31,7 @@ import { COMMISSARY_TEST_WEEK_CAFES, COMMISSARY_TEST_WEEK_DELIVERIES, COMMISSARY
 import { PREPARED_FOODS_RECIPE_COVERAGE, PREPARED_FOODS_RECIPE_SOURCE } from "../features/commissary-ordering/preparedFoodsRecipeCatalog.js";
 
 export const OPERATIONAL_METADATA_RECORD_ID = "platformMetadata|operations|current";
-export const OPERATIONAL_METADATA_VERSION = 54;
+export const OPERATIONAL_METADATA_VERSION = 55;
 
 const transferUnits = CAFE_UNITS.map(({ district, cafe }) => ({
   district,
@@ -63,6 +63,17 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
     culinaryProfilePersistence: "recipe-item-source-payload; reviewed profiles preserved; unresolved fields Needs review/Unknown",
   }),
   neighborhoodRotations: Object.freeze({
+    dawsonWarehouseMenu: Object.freeze({
+      effectiveWeek: "2026-12-07",
+      sourceAuthority: "WAREHOUSE MENU Dec 7-11.pptx",
+      sourceFileId: "file_0000000078e881fd9d8e35108457828f",
+      sourceSha256: "8b44509e3e7fe486f45d6525ccc2036b7e4c788156161ffcdf40dddcff1f72be",
+      templateVisibility: "server-only",
+      generation: "in-place-text-substitution-for-submitted-selections",
+      unselectedContent: "preserve-authoritative-template-exactly",
+      visualContract: "text-only; preserve-object-geometry-font-color-spacing-images-tables-and-peripheral-copy",
+      enrichment: "none; SSMT intentionally disconnected",
+    }),
     deliLto: Object.freeze({
       menuSelection: "required-before-sandwich-selection",
       itemFiltering: "selected-Supabase-master-menu-only",
