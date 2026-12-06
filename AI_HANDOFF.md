@@ -1,3 +1,7 @@
+## Pairwise browser-height correction - December 6, 2026
+
+Chief owns chief/culinary-intelligence-research-20261205 for Tyler request cfa90a3a874bcfd8259d5a3162724080530068123bd13045c5d758f3a0356912. Candidate 2026.12.06.008-pairwise-viewport caps the restored card at 100dvh with a shrinking flex matrix and two-axis scrolling. Width and optional Expand remain. Supersedes the taller sizing below. Solo implementation and self-review; no data changes. Rollback 8eca65d55f42b04391f871ac62a7560fa84cf214 / dpl_CTttetTPdDtGEX8LHQP4icB3ctJn. Evidence WORK_LOGS/PAIRWISE_VIEWPORT_2026_12_06.md.
+
 ## Pairwise restored sizing correction - December 6, 2026
 
 Chief owns chief/culinary-intelligence-research-20261205 for Tyler request 3661b74b72b074dbf5c1918c5205fe66ed276399189605c24a613eb0e4eaf170. Candidate 2026.12.06.007-pairwise-restored supersedes the automatic fullscreen behavior below: navigation and menu pair actions open restored. Expand remains optional. Restored outer width cap grows from 132rem to 165rem (+25%); matrix height grows from min(65vh,720px) to min(211.25vh,2340px) (+225%, 3.25 times). Width fits smaller browsers; tall restored content uses page scrolling plus retained matrix scrollbars. Hover labels, fixed 160px row labels and pair dialogs remain. No scoring, source, persistence or operational data changes. Solo implementation and self-review. Rollback 2f25dcfffc7868eb9bc8a5b9451508a2c06baa61 / dpl_BmN3UBN44h3y9j9QxwnFxbXJmy7x. Evidence: workspace WORK_LOGS/PAIRWISE_RESTORED_2026_12_06.md.

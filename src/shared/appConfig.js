@@ -1,1 +1,1 @@
-export const APP_VERSION_STAMP = "2026.12.06.007-pairwise-restored";
+export const APP_VERSION_STAMP = "2026.12.06.008-pairwise-viewport";

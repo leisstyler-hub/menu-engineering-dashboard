@@ -1,6 +1,6 @@
 import {expect,test} from '@playwright/test';
 import {openTool} from './smoke-helpers.js';
-for(const width of [4447,2400,1440,390])test(`Pairwise opens restored with requested larger dimensions at ${width}px`,async({page})=>{
+for(const width of [4447,2400,1440,390])test(`Pairwise opens restored with browser-bounded height at ${width}px`,async({page})=>{
  await page.setViewportSize({width,height:1328});
  await openTool(page,/open menu intelligence/i,/^Menu Intelligence$/);
  await page.getByRole('combobox',{name:'Comparison source'}).selectOption('history');
@@ -10,7 +10,9 @@ for(const width of [4447,2400,1440,390])test(`Pairwise opens restored with reque
  const grid=page.getByTestId('pairwise-matrix-grid');const box=await grid.boundingBox();
  const rem=await page.evaluate(()=>parseFloat(getComputedStyle(document.documentElement).fontSize));
  expect(box.width).toBeGreaterThan(Math.min(165*rem,width-24)-60);
- expect(box.height).toBeCloseTo(Math.min(1328*2.1125,2340),0);
+ expect(box.height).toBeLessThan(1328);
+ await grid.evaluate(n=>n.closest('section').scrollIntoView({block:'start'}));
+ const visible=await grid.boundingBox();expect(visible.y).toBeGreaterThanOrEqual(0);expect(visible.y+visible.height).toBeLessThanOrEqual(1329);
  if(width===4447)await page.screenshot({path:'../../.scratch/PAIRWISE_RESTORED_LOCAL.png'});
  await grid.evaluate(n=>n.scrollTo(n.scrollWidth,n.scrollHeight));
  await grid.locator('tbody tr:last-child td:last-child').scrollIntoViewIfNeeded();

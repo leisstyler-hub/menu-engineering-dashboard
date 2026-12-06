@@ -405,7 +405,7 @@ function PairwiseMatrix({ menus, pairs, maxOverlap, selectedPair, setSelectedPai
       className={
         isExpanded
           ? "fixed inset-0 z-50 !m-0 flex flex-col bg-slate-50 p-3 sm:p-5"
-          : "rounded-lg border border-slate-200 bg-white p-2 shadow-sm sm:p-5"
+          : "flex h-[100dvh] flex-col rounded-lg border border-slate-200 bg-white p-2 shadow-sm sm:p-5"
       }
     >
       <div className="flex flex-wrap items-start justify-between gap-3">
@@ -447,9 +447,8 @@ function PairwiseMatrix({ menus, pairs, maxOverlap, selectedPair, setSelectedPai
       >
         <div
           data-testid="pairwise-matrix-grid"
-          className={`pairwise-matrix-scroll min-h-0 rounded-lg border border-slate-200 ${isExpanded ? "flex-1" : "flex-none"}`}
+          className="pairwise-matrix-scroll min-h-0 flex-1 rounded-lg border border-slate-200"
           role="region" aria-label="Scrollable Pairwise matrix" tabIndex={0}
-          style={{ height: isExpanded ? undefined : 'min(211.25vh, 2340px)' }}
         >
           <table className="table-fixed border-collapse text-xs" style={{ width: `max(100%, ${160 + menus.length * 56}px)` }}>
             <colgroup>

@@ -1,5 +1,7 @@
 ## 2026-12-06
 
+- [Dec 6, 11:17 AM] Fit Pairwise height to the browser so both matrix scrollbars remain reachable.
+
 - [Dec 6, 10:45 AM] Open Pairwise restored with 25% more width and 225% more height; keep fullscreen available through Expand.
 
 - [Dec 6, 9:50 AM] Keep Pairwise row labels compact and spread matrix cells across the available browser width.
