@@ -135,6 +135,15 @@ test("unselected slots retain the exact deck text and the current protected snap
   assert.match(generated[6], /Warehouse 345 Soup/);
 });
 
+test("the saved Stuffed Squash alias retains the authored Stuffed Butternut Squash row", async () => {
+  const slides = await sourceSlides();
+  const generated = applyDawsonTemplateSelections(slides, buildDawsonMenuItems([
+    submitted({ "Station Key": "carvery", "Selection Type": "Carvery Protein", "Menu Item / Selection": "Monster Meatloaf", "Menu Item Sort Order": 1, Calories: 340 }),
+    submitted({ "Station Key": "carvery", "Selection Type": "Carvery Protein", "Menu Item / Selection": "Stuffed Squash", "Enticing Description": "", "Menu Item Sort Order": 2, Calories: "" }),
+  ]));
+  assert.equal(generated[3], slides[3]);
+});
+
 test("a changed selected item must carry safe authored menu text", async () => {
   const slides = await sourceSlides();
   assert.throws(() => applyDawsonTemplateSelections(slides, buildDawsonMenuItems([submitted({ "Enticing Description": "" })])), /no saved Neighborhood Rotation description/i);

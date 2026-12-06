@@ -1,5 +1,7 @@
 ## 2026-12-06
 
+- [Dec 6, 12:00 PM] Preserve the authoritative Stuffed Butternut Squash row when Dawson’s saved rotation uses its Stuffed Squash alias.
+
 - [Dec 6, 11:49 AM] Generate Dawson menus from the exact December Warehouse deck while changing selected text only and leaving SSMT disconnected.
 
 - [Dec 6, 11:17 AM] Fit Pairwise height to the browser so both matrix scrollbars remain reachable.

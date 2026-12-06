@@ -62,7 +62,10 @@ const TABLE_SLOTS = Object.freeze([
 ]);
 
 function cleanText(value = "") { return String(value ?? "").normalize("NFKC").trim().replace(/\s+/g, " "); }
-function normalizeName(value = "") { return cleanText(value).replace(/^fresh\s*5\s*:\s*/i, "").toLocaleLowerCase("en-US").replace(/[^a-z0-9]+/g, " ").trim(); }
+function normalizeName(value = "") {
+  const normalized = cleanText(value).replace(/^fresh\s*5\s*:\s*/i, "").toLocaleLowerCase("en-US").replace(/[^a-z0-9]+/g, " ").trim();
+  return normalized === "stuffed squash" ? "stuffed butternut squash" : normalized;
+}
 function positiveNumber(value) { const number = Number.parseFloat(String(value ?? "").replace(/[$,]/g, "")); return Number.isFinite(number) && number > 0 ? number : null; }
 function dietCode(value = "") { const normalized = cleanText(value).toLocaleLowerCase("en-US"); if (/\bvn\b|\bvegan\b/.test(normalized)) return "VN"; if (/\bv\b|\bvegetarian\b/.test(normalized)) return "V"; return ""; }
 export function normalizeExactMrn(value = "") { const normalized = cleanText(value); return normalized && normalized !== "—" ? normalized : ""; }
