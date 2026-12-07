@@ -70,7 +70,7 @@ test('report routes reject writes, queries and unauthorized cron; disabled reads
  delete process.env.MENU_INTELLIGENCE_REPORTS_ENABLED;process.env.CRON_SECRET='isolated-test-secret';
  let res=response();await reportRead({method:'POST',url:'/'},res);assert.equal(res.code,405);
  res=response();await reportRead({method:'GET',url:'/?url=untrusted'},res);assert.equal(res.code,400);
- res=response();await reportRead({method:'GET',url:'/'},res);assert.equal(res.body.status,'not-activated');
+ res=response();await reportRead({method:'GET',url:'/'},res);assert.equal(res.body.status,'not-activated');assert.equal(res.body.delivery,'bundled-snapshot');assert.ok(res.body.releases[0].rows.length>10);assert.equal(res.body.lastSuccessfulAt,null);
  res=response();await reportRefreshHandler({method:'GET',headers:{}},res);assert.equal(res.code,401);
  res=response();await reportRefreshHandler({method:'GET',headers:{authorization:'Bearer wrong'}},res);assert.equal(res.code,401);
  res=response();await reportRefreshHandler({method:'GET',headers:{authorization:'Bearer isolated-test-secret'}},res);assert.equal(res.body.status,'not-activated');

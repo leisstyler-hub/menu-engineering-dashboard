@@ -222,3 +222,14 @@ for(const width of [1440,390])test(`landing groups statistics and offers large P
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
  await page.screenshot({path:`../../.scratch/MENU_INTELLIGENCE_TABLE_${width}.png`,fullPage:true});
 });
+
+test('bundled release snapshot is useful without claiming automatic updates',async({page})=>{
+ await page.clock.setFixedTime(new Date('2026-12-07T12:00:00Z'));
+ await page.route('**/api/market-reports',r=>r.fulfill({json:{...reportFeedFixture,status:'not-activated',lastSuccessfulAt:null,delivery:'bundled-snapshot'}}));
+ await openTool(page,/open menu intelligence/i,/^Menu Intelligence$/);
+ await page.getByRole('button',{name:'Commodity Intelligence',exact:true}).click();
+ const signals=page.getByRole('region',{name:'Reported market signals'});
+ await expect(signals).toContainText('Automatic updates are not active');
+ await expect(signals.locator('tbody tr')).toHaveCount(30);
+ await expect(signals).not.toContainText('Last successful check:');
+});

@@ -1,5 +1,7 @@
 ## 2026-12-06
 
+- [Dec 6, 6:52 PM] Browse dated USDA regional reports in a searchable table while automatic-feed access is restored.
+
 - [Dec 6, 6:20 PM] Prepare automatic USDA report collection with a regional table and publication-based expiry. Activation remains pending.
 
 - [Dec 6, 5:35 PM] Record live Dawson SSMT coverage and Supabase metadata readback after publication.

@@ -1,6 +1,6 @@
 # Report feed activation candidate
 
-Owner: Chief. Requesting admin: Tyler (Buzz 252dde8ee29254b6fc04cf36d00d96d42b0b5076a2e9049ad09f74304b1c949e). Branch chief/culinary-intelligence-research-20261205, base b5c08b2463c479c732320cc8fef97b697fd334bc. Candidate only; no migration, feed activation or release performed.
+Owner: Chief. Requesting admin: Tyler (Buzz 252dde8ee29254b6fc04cf36d00d96d42b0b5076a2e9049ad09f74304b1c949e). Branch chief/culinary-intelligence-research-20261205, base b5c08b2463c479c732320cc8fef97b697fd334bc. Tyler approved deployment and this prepared report-only activation scope in event42741264c95bbdd312951abc2e4bcdd8d6293da94b68369af93b1c00cf8167e9. Fresh schema-access preflight still returned HTTP401. No migration or activation performed. App release proceeds with an explicitly labeled, date-filtered bundled snapshot.
 
 ## Concrete approval scope
 
@@ -10,7 +10,7 @@ Repository GOVERNANCE.md Current policy requires specific approval and recovery 
 
 ## Acceptance and recovery before activation
 
-1. Obtain approval for the exact additive scope above. Restore/revalidate authenticated schema access without exposing credentials.
+1. Approval is retained for the exact additive scope above. Restore/revalidate authenticated schema access without exposing credentials.
 2. Capture existing schema/function/privilege definitions and prove no collisions with proposed names. Save a recoverable inventory. Stop on unexpected existing definitions.
 3. Apply only the reviewed SQL. Verify anon/authenticated cannot read tables or execute RPCs, service role can, and competing claims cannot both succeed. Use only this public-report cache for production acceptance, never operational storage.
 4. Publish verified candidate; set server-only secret/flag. Invoke one authorized collection and read back exact hash, publication date, record count and skipped count. Repeat the same release and verify no new release or freshened publication/expiry.
