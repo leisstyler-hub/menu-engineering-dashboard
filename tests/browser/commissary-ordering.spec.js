@@ -961,3 +961,19 @@ test("the historical one-week reopening closes at Thursday 5 PM while later week
   await expect(page.getByLabel(/^(?:Delivery )?Friday \d+\/\d+ English Cucumbers, Fresh, Sliced, Half quantity$/)).toBeEnabled();
   expect(writes).toHaveLength(0);
 });
+test('Lotus excludes the retired roll from saved selections and all side choices',async({page})=>{
+ await page.clock.install({time:new Date('2026-12-08T20:00:00Z')});
+ const menu=GLOBAL_ORDERING_PROGRAM.cycleWeeks[4].menus.find(m=>m.menu==='AMZ: Lotus');
+ const egg=menu.items.find(i=>i.mrn==='78386.13');
+ const record=buildOrderRecord({cafe:'Nessie',weekStart:'2026-12-14',quantities:emptyQuantities(),now:new Date('2026-12-08T20:00:00Z')});
+ record.global={version:3,menu:menu.menu,selections:{entrees:[],sides:[egg.id],sauces:[]},quantities:{[egg.id]:{friday:12,monday:0,wednesday:0}},items:{[egg.id]:{...egg,item:egg.name,itemWasteCost:2}}};
+ await mockOrders(page,[record]);
+ await openTool(page,/open commissary ordering/i,/^Commissary Ordering Tool$/);
+ await page.getByLabel('Your cafe').selectOption('Nessie');
+ await page.getByLabel('Service week').selectOption('2026-12-14');
+ await page.getByLabel('Global menu').selectOption(menu.menu);
+ const global=page.getByTestId('commissary-global-order');
+ await expect(global.locator('option').filter({hasText:'Vegetarian Egg Roll'})).toHaveCount(0);
+ await expect(global.getByText('Vegetarian Egg Roll',{exact:true})).toHaveCount(0);
+ await expect(global.locator('option').filter({hasText:'Vegetable Lo Mein'}).first()).toHaveCount(1);
+});

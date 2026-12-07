@@ -1,3 +1,4 @@
+import { isExcludedGlobalOrderItem } from "./globalOrderingExclusions.js";
 import { COMMISSARY_ITEM_BY_ID, COMMISSARY_RETIRED_ORDER_ITEMS, SALAD_BAR_COST_SOURCE, commissaryItemMapForWeek, commissaryOrderItemsForWeek, isWholeUnitSaladItem } from "./commissaryCatalog.js";
 import { DEFAULT_COMMISSARY_METADATA } from "./commissaryMetadata.js";
 import { GRILL_LTO_PREP_ITEM_IDS, GRILL_LTO_PROGRAM } from "./grillLtoCatalog.js";
@@ -270,7 +271,7 @@ export function globalCycleForWeek(weekStart) {
   const cycle = GLOBAL_ORDERING_PROGRAM.cycleWeeks[cycleIndex] || null;
   return cycle ? {
     ...cycle,
-    menus: cycle.menus.map((menu) => ({ ...menu, items: menu.items.filter((item) => !isUnitLevelGlobalAlaCarteItem(item)) })),
+    menus: cycle.menus.map((menu) => ({ ...menu, items: menu.items.filter((item) => !isUnitLevelGlobalAlaCarteItem(item) && !isExcludedGlobalOrderItem(item)) })),
   } : null;
 }
 

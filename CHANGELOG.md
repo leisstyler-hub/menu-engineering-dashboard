@@ -1,5 +1,7 @@
 ## 2026-12-06
 
+- [Dec 6, 5:20 PM] Remove the Lotus Vegetarian Egg Roll from Commissary ordering, production, assembly, pack out and generated transfers.
+
 - [Dec 6, 5:09 PM] Alex Mobile Buzz Test. December 6, 2026 at 5:09 PM PST.
 
 - [Dec 6, 2:08 PM] Group simple ingredient preparation names, inspect category movement beside each ingredient, and archive older market reports.

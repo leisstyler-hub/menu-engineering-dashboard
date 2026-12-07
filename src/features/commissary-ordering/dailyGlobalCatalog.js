@@ -1,3 +1,4 @@
+import { isExcludedGlobalOrderItem } from "./globalOrderingExclusions.js";
 import { GLOBAL_ORDERING_PROGRAM } from "./globalCycleCatalog.js";
 import { COMMISSARY_TEST_WEEK_CAFES, COMMISSARY_TEST_WEEK_START, isCommissaryTestWeek } from "./commissaryTestWeek.js";
 
@@ -9,7 +10,7 @@ export const TWO_DAY_GLOBAL_BUILD_SLOTS = Object.freeze({ entrees: 3, sides: 4, 
 
 const catalogMenus = new Map();
 GLOBAL_ORDERING_PROGRAM.cycleWeeks.forEach(({ menus }) => menus.forEach((menu) => {
-  if (!catalogMenus.has(menu.menu)) catalogMenus.set(menu.menu, menu.items);
+  if (!catalogMenus.has(menu.menu)) catalogMenus.set(menu.menu, menu.items.filter((item) => !isExcludedGlobalOrderItem(item)));
 }));
 
 const BIBIMBOWL_OPTIONS = Object.freeze([
