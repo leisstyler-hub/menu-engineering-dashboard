@@ -23,7 +23,10 @@
 - Full repository verification: passed outside the restricted Windows process sandbox; 111 preverify tests, 146 SSMT/commissary tests, 2 input-performance tests, every scripted data contract, and the production Vite build passed. The initial sandboxed run was blocked by Windows `spawn EPERM` before affected tests executed.
 - Required Neighborhood Rotations browser suites: 52 passed and 2 explicitly historical tests skipped. The repository wrapper currently mishandles workspace paths containing spaces on Windows; the same two required specs were run directly against the local production preview and passed.
 - Seven-slide rendered packet inspection: passed locally; visible source layout, typography, colors, spacing and peripheral content preserved.
-- Production deployment and live SSMT coverage audit: pending.
+- Production deployment: commit `86862ec`, live version `2026.12.06.012-dawson-ssmt-regional-menus` at `https://project-d8v25.vercel.app`.
+- Supabase operational metadata readback: exactly one approved record, `platformMetadata|operations|current`, source `supabase`, metadata version 56.
+- Live Dec. 7 packet: HTTP 200, 2,191,697 bytes, seven-slide authoritative template SHA `8b44509e3e7fe486f45d6525ccc2036b7e4c788156161ffcdf40dddcff1f72be`, submitted-rotation source and SEA pricing area.
+- Live exact-MRN coverage: 15 matched, 4 unmatched, 1 of the unmatched set ambiguous, and 1 matched row missing SEA price. Safe-placeholder rows visible in the generated packet are Monster Meatloaf, Stuffed Squash, Succotash and Mushroom Pecan Rice Pilaf. Teriyaki Bacon Burger is the matched item without SEA price. No name fallback or guessed value was used.
 
 ## Rollback
 
