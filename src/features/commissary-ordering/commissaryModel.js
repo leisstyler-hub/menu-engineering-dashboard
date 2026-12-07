@@ -1590,6 +1590,8 @@ export function rolledUpPrepItems(records = [], options = {}) {
       category: line.category,
       station: line.station,
       orderUnit: line.orderUnit,
+      carryThroughPhases: Boolean(line.carryThroughPhases),
+      productionPhase: line.productionPhase || "",
       finishedDishes: new Set(),
       cafes: {},
       ...Object.fromEntries(PREP_DELIVERY_KEYS.map((delivery) => [delivery, 0])),
@@ -1848,6 +1850,52 @@ export function buildTabbedPrepBoard(records = [], options = {}) {
       PREP_DELIVERY_KEYS.forEach((delivery) => { packout[delivery] = Number((packout[delivery] + Number(values?.[delivery] || 0)).toFixed(4)); });
       packoutMap.set(packoutKey, packout);
     });
+  });
+
+  // Reviewed Balti marinades and curries are operational deliverables, not a
+  // finished plate assembled by Commissary. Carry those exact volume tasks
+  // through Assembly and per-cafe Pack Out while the receiving unit supplies
+  // and cooks the protein.
+  rolledUpPrepItems(records, { hub: options.hub, productionBoard: true }).filter((row) => row.carryThroughPhases).forEach((row) => {
+    const identity = prepBoardIdentity(row);
+    const unit = String(row.orderUnit || "").toLowerCase();
+    const productionId = productionIdByKey.get(`${identity}|${unit}`);
+    const assemblyKey = `${row.station}|phase-component|${identity}|${unit}`;
+    const assembly = assemblyMap.get(assemblyKey) || {
+      id: prepBoardCompletionId("assembly", assemblyKey),
+      phase: "assembly",
+      name: row.name,
+      mrn: row.mrn,
+      station: row.station,
+      orderUnit: row.orderUnit,
+      category: row.category,
+      productionPhase: row.productionPhase,
+      cafes: {},
+      dependencyIds: productionId ? [productionId] : [],
+      ...Object.fromEntries(PREP_DELIVERY_KEYS.map((delivery) => [delivery, 0])),
+    };
+    PREP_DELIVERY_KEYS.forEach((delivery) => { assembly[delivery] = Number((assembly[delivery] + Number(row[delivery] || 0)).toFixed(4)); });
+    Object.entries(row.cafes || {}).forEach(([cafe, values]) => {
+      assembly.cafes[cafe] ||= Object.fromEntries(PREP_DELIVERY_KEYS.map((delivery) => [delivery, 0]));
+      PREP_DELIVERY_KEYS.forEach((delivery) => { assembly.cafes[cafe][delivery] = Number((assembly.cafes[cafe][delivery] + Number(values?.[delivery] || 0)).toFixed(4)); });
+      const packoutKey = `${cafe}|phase-component|${assemblyKey}`;
+      const packout = packoutMap.get(packoutKey) || {
+        id: prepBoardCompletionId("packout", packoutKey),
+        phase: "packout",
+        name: row.name,
+        mrn: row.mrn,
+        cafe,
+        station: row.station,
+        orderUnit: row.orderUnit,
+        category: row.category,
+        productionPhase: row.productionPhase,
+        assemblyKey,
+        ...Object.fromEntries(PREP_DELIVERY_KEYS.map((delivery) => [delivery, 0])),
+      };
+      PREP_DELIVERY_KEYS.forEach((delivery) => { packout[delivery] = Number((packout[delivery] + Number(values?.[delivery] || 0)).toFixed(4)); });
+      packoutMap.set(packoutKey, packout);
+    });
+    assemblyMap.set(assemblyKey, assembly);
   });
 
   const stationIndex = (station) => {

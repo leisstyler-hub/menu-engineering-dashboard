@@ -1,3 +1,11 @@
+## Balti commissary marinade and sauce production - December 7, 2026
+
+Version `2026.12.07.001-balti-production` makes the original `AMZ: Balti` master menu and `Balti recipe pack.pdf` the production authority for all 23 Balti plate selections. `Balti Pilot` remains non-authoritative. Effective service week `2026-12-07`, each ordered plate projects a distinct sauce/curry task at one cup per portion and projects a marinade task at one tablespoon per portion only when the source recipe explicitly includes a marinade. Receiving units continue to buy and cook the proteins. Raita and spicy cilantro chutney retain their previously reviewed outputs.
+
+The tabbed Prep Board carries each reviewed Balti phase through Production, Assembly and per-cafe Pack Out. Cook-facing quantities retain the established quarter-gallon round-up, while generated transfers use the rounded recipe quantity and a source-backed non-protein allocation on Prepared Foods G/L `4111011`. The transfer projection rejects an unpriced unit-protein component instead of allowing protein cost to leak into the commissary transfer. Historical service weeks before `2026-12-07` retain the prior projection.
+
+The Dawson acceptance case is exact: 80 Chicken Palak plates produce 40 fl oz native Palak Chicken Marinade (displayed as 0.5 gallon after the board round-up) and 640 fl oz / 5 gallons Chicken Palak Sauce. Verification also asserts the live-style saved-order payload remains byte-for-byte unchanged and checks every Balti entree for the reviewed marinade/sauce shape, positive transfer value and absence of meat/seafood G/L rows. Shared operational metadata advances to version 57; the generated Ingredient Costing resource now includes the original Balti operational recipe trees for cross-tool use.
+
 ## Report table release and automatic-update access blocker - December 6, 2026
 
 Tyler authorizes deployment and the prepared automatic-report scope in event 42741264c95bbdd312951abc2e4bcdd8d6293da94b68369af93b1c00cf8167e9. Approval retained; do not ask again for unchanged report tables/activation. Fresh read-only management preflight still returns HTTP401. No authenticated local browser session is available at the established debugging endpoint. Current Vercel environment metadata has no CRON_SECRET or report flag. No schema migration, report-cache write or feed activation occurred.

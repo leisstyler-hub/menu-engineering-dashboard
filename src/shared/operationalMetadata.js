@@ -31,7 +31,7 @@ import { COMMISSARY_TEST_WEEK_CAFES, COMMISSARY_TEST_WEEK_DELIVERIES, COMMISSARY
 import { PREPARED_FOODS_RECIPE_COVERAGE, PREPARED_FOODS_RECIPE_SOURCE } from "../features/commissary-ordering/preparedFoodsRecipeCatalog.js";
 
 export const OPERATIONAL_METADATA_RECORD_ID = "platformMetadata|operations|current";
-export const OPERATIONAL_METADATA_VERSION = 56;
+export const OPERATIONAL_METADATA_VERSION = 57;
 
 const transferUnits = CAFE_UNITS.map(({ district, cafe }) => ({
   district,

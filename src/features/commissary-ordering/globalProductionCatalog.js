@@ -2,7 +2,7 @@
 // Reviewed recipe-output policy only; proprietary methods are not projected.
 
 export const GLOBAL_COMMISSARY_PRODUCTION = Object.freeze({
-  "version": 1,
+  "version": 2,
   "effectiveDate": "2026-11-16",
   "source": {
     "recipeGraph": "MenuWorks recipe books supplied 2026-10-22; bounded analysis only",
@@ -1578,6 +1578,94 @@ export const GLOBAL_COMMISSARY_PRODUCTION = Object.freeze({
           "glCode": "4111011",
           "sourceRecipeId": "BOOK_2-page-119"
         }
+      ],
+      "effectiveOverrides": [
+        {
+          "effectiveWeek": "2026-12-07",
+          "authority": "Original AMZ: Balti master-menu recipe and Balti recipe pack",
+          "evidence": "Balti pack pp. 38–39: Tikka Marinade and Makhni sauce.",
+          "replaceDirectComponents": true,
+          "outputs": [
+            {
+              "id": "global-production|81768",
+              "type": "subrecipe",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-126"
+            },
+            {
+              "id": "global-production|81281",
+              "type": "subrecipe",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-125"
+            },
+            {
+              "id": "global-production|balti|165741.16|marinade",
+              "type": "subrecipe",
+              "mrn": "165741.29",
+              "name": "Tikka Marinade",
+              "quantity": 0.5,
+              "unit": "fluid ounce",
+              "glCode": "4111011",
+              "sourceRecipeId": "165741.16",
+              "productionPhase": "marinade",
+              "carryThroughPhases": true
+            },
+            {
+              "id": "global-production|balti|165741.16|sauce",
+              "type": "subrecipe",
+              "mrn": "165741.16-sauce",
+              "name": "Butter Chicken Sauce",
+              "quantity": 8,
+              "unit": "fluid ounce",
+              "glCode": "4111011",
+              "sourceRecipeId": "165741.16",
+              "productionPhase": "sauce",
+              "carryThroughPhases": true
+            }
+          ],
+          "transferOutputs": [
+            {
+              "id": "global-transfer|production|81768",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|production|81281",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|balti|165741.16|sauce",
+              "mrn": "165741.16-sauce",
+              "name": "Butter Chicken Sauce",
+              "quantity": 8,
+              "unit": "fluid ounce",
+              "costPerPortion": 0.73,
+              "glCode": "4111011",
+              "sourceRecipeId": "165741.16",
+              "costBasis": "Lower source-backed non-protein value: recipe remainder 0.73; current component allocation 1.1341.",
+              "costReview": "Unpriced source components retained for review: 7710:Peppers, Chili, Serrano, Fresh; 7364:Spice, Coriander, Ground"
+            }
+          ]
+        }
       ]
     },
     "global|amz-balti|212486.4|1-serving-s": {
@@ -1616,6 +1704,94 @@ export const GLOBAL_COMMISSARY_PRODUCTION = Object.freeze({
           "costPerPortion": 0.016667,
           "glCode": "4111011",
           "sourceRecipeId": "BOOK_2-page-189"
+        }
+      ],
+      "effectiveOverrides": [
+        {
+          "effectiveWeek": "2026-12-07",
+          "authority": "Original AMZ: Balti master-menu recipe and Balti recipe pack",
+          "evidence": "Balti pack pp. 44–45: marinade and Bhuna sauce.",
+          "replaceDirectComponents": true,
+          "outputs": [
+            {
+              "id": "global-production|81768",
+              "type": "subrecipe",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-194"
+            },
+            {
+              "id": "global-production|81281",
+              "type": "subrecipe",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-193"
+            },
+            {
+              "id": "global-production|balti|165741.15|marinade",
+              "type": "subrecipe",
+              "mrn": "165741.15-marinade",
+              "name": "Chicken Bhuna Masala Marinade",
+              "quantity": 0.5,
+              "unit": "fluid ounce",
+              "glCode": "4111011",
+              "sourceRecipeId": "165741.15",
+              "productionPhase": "marinade",
+              "carryThroughPhases": true
+            },
+            {
+              "id": "global-production|balti|165741.15|sauce",
+              "type": "subrecipe",
+              "mrn": "165741.15-sauce",
+              "name": "Chicken Bhuna Masala",
+              "quantity": 8,
+              "unit": "fluid ounce",
+              "glCode": "4111011",
+              "sourceRecipeId": "165741.15",
+              "productionPhase": "sauce",
+              "carryThroughPhases": true
+            }
+          ],
+          "transferOutputs": [
+            {
+              "id": "global-transfer|production|81768",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|production|81281",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|balti|165741.15|sauce",
+              "mrn": "165741.15-sauce",
+              "name": "Chicken Bhuna Masala",
+              "quantity": 8,
+              "unit": "fluid ounce",
+              "costPerPortion": 0.35,
+              "glCode": "4111011",
+              "sourceRecipeId": "165741.15",
+              "costBasis": "Lower source-backed non-protein value: recipe remainder 0.35; current component allocation 0.9802.",
+              "costReview": "Unpriced source components retained for review: 56686:Marinade, Tandoori, Passport, Frozen; 7362:Spice, Cloves, Whole"
+            }
+          ]
         }
       ]
     },
@@ -1656,6 +1832,94 @@ export const GLOBAL_COMMISSARY_PRODUCTION = Object.freeze({
           "glCode": "4111011",
           "sourceRecipeId": "BOOK_2-page-202"
         }
+      ],
+      "effectiveOverrides": [
+        {
+          "effectiveWeek": "2026-12-07",
+          "authority": "Original AMZ: Balti master-menu recipe and Balti recipe pack",
+          "evidence": "Balti pack p. 46: Chettinad spice marinade and sauce.",
+          "replaceDirectComponents": true,
+          "outputs": [
+            {
+              "id": "global-production|81768",
+              "type": "subrecipe",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-211"
+            },
+            {
+              "id": "global-production|81281",
+              "type": "subrecipe",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-210"
+            },
+            {
+              "id": "global-production|balti|165741.42|marinade",
+              "type": "subrecipe",
+              "mrn": "165741.42-marinade",
+              "name": "Chicken Chettinad Marinade",
+              "quantity": 0.5,
+              "unit": "fluid ounce",
+              "glCode": "4111011",
+              "sourceRecipeId": "165741.42",
+              "productionPhase": "marinade",
+              "carryThroughPhases": true
+            },
+            {
+              "id": "global-production|balti|165741.42|sauce",
+              "type": "subrecipe",
+              "mrn": "165741.42-sauce",
+              "name": "Chicken Chettinad",
+              "quantity": 8,
+              "unit": "fluid ounce",
+              "glCode": "4111011",
+              "sourceRecipeId": "165741.42",
+              "productionPhase": "sauce",
+              "carryThroughPhases": true
+            }
+          ],
+          "transferOutputs": [
+            {
+              "id": "global-transfer|production|81768",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|production|81281",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|balti|165741.42|sauce",
+              "mrn": "165741.42-sauce",
+              "name": "Chicken Chettinad",
+              "quantity": 8,
+              "unit": "fluid ounce",
+              "costPerPortion": 0.0438,
+              "glCode": "4111011",
+              "sourceRecipeId": "165741.42",
+              "costBasis": "Lower source-backed non-protein value: recipe remainder 0.17; current component allocation 0.0438.",
+              "costReview": ""
+            }
+          ]
+        }
       ]
     },
     "global|amz-balti|212486.6|1-serving-s": {
@@ -1683,6 +1947,94 @@ export const GLOBAL_COMMISSARY_PRODUCTION = Object.freeze({
           "costPerPortion": 0.24,
           "glCode": "4111011",
           "sourceRecipeId": "BOOK_2-page-218"
+        }
+      ],
+      "effectiveOverrides": [
+        {
+          "effectiveWeek": "2026-12-07",
+          "authority": "Original AMZ: Balti master-menu recipe and Balti recipe pack",
+          "evidence": "Balti pack p. 47: marinated chicken.",
+          "replaceDirectComponents": true,
+          "outputs": [
+            {
+              "id": "global-production|81768",
+              "type": "subrecipe",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-219"
+            },
+            {
+              "id": "global-production|81281",
+              "type": "subrecipe",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-218"
+            },
+            {
+              "id": "global-production|balti|165741.43|marinade",
+              "type": "subrecipe",
+              "mrn": "165741.43-marinade",
+              "name": "Chicken Coconut Curry Marinade",
+              "quantity": 0.5,
+              "unit": "fluid ounce",
+              "glCode": "4111011",
+              "sourceRecipeId": "165741.43",
+              "productionPhase": "marinade",
+              "carryThroughPhases": true
+            },
+            {
+              "id": "global-production|balti|165741.43|sauce",
+              "type": "subrecipe",
+              "mrn": "165741.43-sauce",
+              "name": "Chicken Coconut Curry",
+              "quantity": 8,
+              "unit": "fluid ounce",
+              "glCode": "4111011",
+              "sourceRecipeId": "165741.43",
+              "productionPhase": "sauce",
+              "carryThroughPhases": true
+            }
+          ],
+          "transferOutputs": [
+            {
+              "id": "global-transfer|production|81768",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|production|81281",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|balti|165741.43|sauce",
+              "mrn": "165741.43-sauce",
+              "name": "Chicken Coconut Curry",
+              "quantity": 8,
+              "unit": "fluid ounce",
+              "costPerPortion": 1.2307,
+              "glCode": "4111011",
+              "sourceRecipeId": "165741.43",
+              "costBasis": "Lower source-backed non-protein value: recipe remainder 0; current component allocation 1.2307.",
+              "costReview": ""
+            }
+          ]
         }
       ]
     },
@@ -1756,6 +2108,94 @@ export const GLOBAL_COMMISSARY_PRODUCTION = Object.freeze({
           "glCode": "4111011",
           "sourceRecipeId": "BOOK_2-page-232"
         }
+      ],
+      "effectiveOverrides": [
+        {
+          "effectiveWeek": "2026-12-07",
+          "authority": "Original AMZ: Balti master-menu recipe and Balti recipe pack",
+          "evidence": "Balti pack p. 86: masala-marinated chicken.",
+          "replaceDirectComponents": true,
+          "outputs": [
+            {
+              "id": "global-production|81768",
+              "type": "subrecipe",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-241"
+            },
+            {
+              "id": "global-production|81281",
+              "type": "subrecipe",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-240"
+            },
+            {
+              "id": "global-production|balti|147061.1|marinade",
+              "type": "subrecipe",
+              "mrn": "147061.1-marinade",
+              "name": "Chicken Jalfrezi Marinade",
+              "quantity": 0.5,
+              "unit": "fluid ounce",
+              "glCode": "4111011",
+              "sourceRecipeId": "147061.1",
+              "productionPhase": "marinade",
+              "carryThroughPhases": true
+            },
+            {
+              "id": "global-production|balti|147061.1|sauce",
+              "type": "subrecipe",
+              "mrn": "147061.1-sauce",
+              "name": "Chicken Jalfrezi Sauce",
+              "quantity": 8,
+              "unit": "fluid ounce",
+              "glCode": "4111011",
+              "sourceRecipeId": "147061.1",
+              "productionPhase": "sauce",
+              "carryThroughPhases": true
+            }
+          ],
+          "transferOutputs": [
+            {
+              "id": "global-transfer|production|81768",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|production|81281",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|balti|147061.1|sauce",
+              "mrn": "147061.1-sauce",
+              "name": "Chicken Jalfrezi Sauce",
+              "quantity": 8,
+              "unit": "fluid ounce",
+              "costPerPortion": 0.219612,
+              "glCode": "4111011",
+              "sourceRecipeId": "147061.1",
+              "costBasis": "Lower source-backed non-protein value: recipe remainder 0.341625; current component allocation 0.219612.",
+              "costReview": "Unpriced source components retained for review: 1781:Cilantro, Fresh, Chopped; 7367:Spice, Cumin, Ground; 74348:Flour, Garbanzo Bean; 97028:Mace, Whole; 169286:Oil, Canola, 100%; 7411:Salt, Kosher; 7352:Spice, Bay Leaf, Whole; 7925:Spice, Cardamom, Ground; 127891:Spice, Nutmeg, Whole; 67366:Spice, Pepper, Black, Ground, Fresh"
+            }
+          ]
+        }
       ]
     },
     "global|amz-balti|212486.2|1-serving-s": {
@@ -1806,6 +2246,94 @@ export const GLOBAL_COMMISSARY_PRODUCTION = Object.freeze({
           "glCode": "4111011",
           "sourceRecipeId": "BOOK_2-page-248"
         }
+      ],
+      "effectiveOverrides": [
+        {
+          "effectiveWeek": "2026-12-07",
+          "authority": "Original AMZ: Balti master-menu recipe and Balti recipe pack",
+          "evidence": "Balti pack p. 48: chicken is marinated and roasted.",
+          "replaceDirectComponents": true,
+          "outputs": [
+            {
+              "id": "global-production|81768",
+              "type": "subrecipe",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-253"
+            },
+            {
+              "id": "global-production|81281",
+              "type": "subrecipe",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-252"
+            },
+            {
+              "id": "global-production|balti|165741.2|marinade",
+              "type": "subrecipe",
+              "mrn": "165741.2-marinade",
+              "name": "Chicken Korma Marinade",
+              "quantity": 0.5,
+              "unit": "fluid ounce",
+              "glCode": "4111011",
+              "sourceRecipeId": "165741.2",
+              "productionPhase": "marinade",
+              "carryThroughPhases": true
+            },
+            {
+              "id": "global-production|balti|165741.2|sauce",
+              "type": "subrecipe",
+              "mrn": "165741.2-sauce",
+              "name": "Chicken Korma",
+              "quantity": 8,
+              "unit": "fluid ounce",
+              "glCode": "4111011",
+              "sourceRecipeId": "165741.2",
+              "productionPhase": "sauce",
+              "carryThroughPhases": true
+            }
+          ],
+          "transferOutputs": [
+            {
+              "id": "global-transfer|production|81768",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|production|81281",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|balti|165741.2|sauce",
+              "mrn": "165741.2-sauce",
+              "name": "Chicken Korma",
+              "quantity": 8,
+              "unit": "fluid ounce",
+              "costPerPortion": 0.0761,
+              "glCode": "4111011",
+              "sourceRecipeId": "165741.2",
+              "costBasis": "Lower source-backed non-protein value: recipe remainder 0; current component allocation 0.0761.",
+              "costReview": "Unpriced source components retained for review: 7925:Spice, Cardamom, Ground"
+            }
+          ]
+        }
       ]
     },
     "global|amz-balti|212486.8|1-serving-s": {
@@ -1845,6 +2373,94 @@ export const GLOBAL_COMMISSARY_PRODUCTION = Object.freeze({
           "glCode": "4111011",
           "sourceRecipeId": "BOOK_2-page-260"
         }
+      ],
+      "effectiveOverrides": [
+        {
+          "effectiveWeek": "2026-12-07",
+          "authority": "Original AMZ: Balti master-menu recipe and Balti recipe pack",
+          "evidence": "Balti pack p. 59: Malai Chicken marinade.",
+          "replaceDirectComponents": true,
+          "outputs": [
+            {
+              "id": "global-production|81768",
+              "type": "subrecipe",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-263"
+            },
+            {
+              "id": "global-production|81281",
+              "type": "subrecipe",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-262"
+            },
+            {
+              "id": "global-production|balti|59049.1|marinade",
+              "type": "subrecipe",
+              "mrn": "59049.1-marinade",
+              "name": "Chicken Moilee Marinade",
+              "quantity": 0.5,
+              "unit": "fluid ounce",
+              "glCode": "4111011",
+              "sourceRecipeId": "59049.1",
+              "productionPhase": "marinade",
+              "carryThroughPhases": true
+            },
+            {
+              "id": "global-production|balti|59049.1|sauce",
+              "type": "subrecipe",
+              "mrn": "59049.1-sauce",
+              "name": "Chicken Moilee",
+              "quantity": 8,
+              "unit": "fluid ounce",
+              "glCode": "4111011",
+              "sourceRecipeId": "59049.1",
+              "productionPhase": "sauce",
+              "carryThroughPhases": true
+            }
+          ],
+          "transferOutputs": [
+            {
+              "id": "global-transfer|production|81768",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|production|81281",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|balti|59049.1|sauce",
+              "mrn": "59049.1-sauce",
+              "name": "Chicken Moilee",
+              "quantity": 8,
+              "unit": "fluid ounce",
+              "costPerPortion": 0.528928,
+              "glCode": "4111011",
+              "sourceRecipeId": "59049.1",
+              "costBasis": "Lower source-backed non-protein value: recipe remainder 0; current component allocation 0.528928.",
+              "costReview": "Unpriced source components retained for review: 7711:Peppers, Chili, Serrano, Fresh, Seeded, Minced; 7364:Spice, Coriander, Ground"
+            }
+          ]
+        }
       ]
     },
     "global|amz-balti|212486.3|1-serving-s": {
@@ -1883,6 +2499,94 @@ export const GLOBAL_COMMISSARY_PRODUCTION = Object.freeze({
           "costPerPortion": 0.016667,
           "glCode": "4111011",
           "sourceRecipeId": "BOOK_2-page-267"
+        }
+      ],
+      "effectiveOverrides": [
+        {
+          "effectiveWeek": "2026-12-07",
+          "authority": "Original AMZ: Balti master-menu recipe and Balti recipe pack",
+          "evidence": "Balti pack pp. 50–51: Palak chicken marinade and sauce.",
+          "replaceDirectComponents": true,
+          "outputs": [
+            {
+              "id": "global-production|81768",
+              "type": "subrecipe",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-272"
+            },
+            {
+              "id": "global-production|81281",
+              "type": "subrecipe",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-271"
+            },
+            {
+              "id": "global-production|balti|165741.14|marinade",
+              "type": "subrecipe",
+              "mrn": "165741.14-marinade",
+              "name": "Palak Chicken Marinade",
+              "quantity": 0.5,
+              "unit": "fluid ounce",
+              "glCode": "4111011",
+              "sourceRecipeId": "165741.14",
+              "productionPhase": "marinade",
+              "carryThroughPhases": true
+            },
+            {
+              "id": "global-production|balti|165741.14|sauce",
+              "type": "subrecipe",
+              "mrn": "165741.14-sauce",
+              "name": "Chicken Palak Sauce",
+              "quantity": 8,
+              "unit": "fluid ounce",
+              "glCode": "4111011",
+              "sourceRecipeId": "165741.14",
+              "productionPhase": "sauce",
+              "carryThroughPhases": true
+            }
+          ],
+          "transferOutputs": [
+            {
+              "id": "global-transfer|production|81768",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|production|81281",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|balti|165741.14|sauce",
+              "mrn": "165741.14-sauce",
+              "name": "Chicken Palak Sauce",
+              "quantity": 8,
+              "unit": "fluid ounce",
+              "costPerPortion": 0.22,
+              "glCode": "4111011",
+              "sourceRecipeId": "165741.14",
+              "costBasis": "Lower source-backed non-protein value: recipe remainder 0.22; current component allocation 0.6621.",
+              "costReview": ""
+            }
+          ]
         }
       ]
     },
@@ -1934,6 +2638,94 @@ export const GLOBAL_COMMISSARY_PRODUCTION = Object.freeze({
           "glCode": "4111011",
           "sourceRecipeId": "BOOK_2-page-299"
         }
+      ],
+      "effectiveOverrides": [
+        {
+          "effectiveWeek": "2026-12-07",
+          "authority": "Original AMZ: Balti master-menu recipe and Balti recipe pack",
+          "evidence": "Balti pack p. 88: masala-yogurt marinated chicken.",
+          "replaceDirectComponents": true,
+          "outputs": [
+            {
+              "id": "global-production|81768",
+              "type": "subrecipe",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-301"
+            },
+            {
+              "id": "global-production|81281",
+              "type": "subrecipe",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-300"
+            },
+            {
+              "id": "global-production|balti|84059|marinade",
+              "type": "subrecipe",
+              "mrn": "84059-marinade",
+              "name": "Chicken Tikka Masala Marinade",
+              "quantity": 0.5,
+              "unit": "fluid ounce",
+              "glCode": "4111011",
+              "sourceRecipeId": "84059",
+              "productionPhase": "marinade",
+              "carryThroughPhases": true
+            },
+            {
+              "id": "global-production|balti|84059|sauce",
+              "type": "subrecipe",
+              "mrn": "84059-sauce",
+              "name": "Chicken Tikka Masala",
+              "quantity": 8,
+              "unit": "fluid ounce",
+              "glCode": "4111011",
+              "sourceRecipeId": "84059",
+              "productionPhase": "sauce",
+              "carryThroughPhases": true
+            }
+          ],
+          "transferOutputs": [
+            {
+              "id": "global-transfer|production|81768",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|production|81281",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|balti|84059|sauce",
+              "mrn": "84059-sauce",
+              "name": "Chicken Tikka Masala",
+              "quantity": 8,
+              "unit": "fluid ounce",
+              "costPerPortion": 0.39565,
+              "glCode": "4111011",
+              "sourceRecipeId": "84059",
+              "costBasis": "Lower source-backed non-protein value: recipe remainder 1.410308; current component allocation 0.39565.",
+              "costReview": "Unpriced source components retained for review: 74348:Flour, Garbanzo Bean; 7925:Spice, Cardamom, Ground; 7367:Spice, Cumin, Ground; 7397:Spice, Pepper, White, Ground; 7407:Spice, Saffron"
+            }
+          ]
+        }
       ]
     },
     "global|amz-balti|212486.19|1-serving-s": {
@@ -1972,6 +2764,82 @@ export const GLOBAL_COMMISSARY_PRODUCTION = Object.freeze({
           "costPerPortion": 1.13,
           "glCode": "4111011",
           "sourceRecipeId": "BOOK_2-page-414"
+        }
+      ],
+      "effectiveOverrides": [
+        {
+          "effectiveWeek": "2026-12-07",
+          "authority": "Original AMZ: Balti master-menu recipe and Balti recipe pack",
+          "evidence": "Original recipe contains a curry/sauce phase and no separate marinade.",
+          "replaceDirectComponents": true,
+          "outputs": [
+            {
+              "id": "global-production|81768",
+              "type": "subrecipe",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-417"
+            },
+            {
+              "id": "global-production|81281",
+              "type": "subrecipe",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-416"
+            },
+            {
+              "id": "global-production|balti|118714|sauce",
+              "type": "subrecipe",
+              "mrn": "118714-sauce",
+              "name": "Coconut Mushroom Matar",
+              "quantity": 8,
+              "unit": "fluid ounce",
+              "glCode": "4111011",
+              "sourceRecipeId": "118714",
+              "productionPhase": "sauce",
+              "carryThroughPhases": true
+            }
+          ],
+          "transferOutputs": [
+            {
+              "id": "global-transfer|production|81768",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|production|81281",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|balti|118714|sauce",
+              "mrn": "118714-sauce",
+              "name": "Coconut Mushroom Matar",
+              "quantity": 8,
+              "unit": "fluid ounce",
+              "costPerPortion": 1.0128,
+              "glCode": "4111011",
+              "sourceRecipeId": "118714",
+              "costBasis": "Lower source-backed non-protein value: recipe remainder 1.13; current component allocation 1.0128.",
+              "costReview": "Unpriced source components retained for review: 76287:Curry Leaves, Fresh"
+            }
+          ]
         }
       ]
     },
@@ -2034,6 +2902,94 @@ export const GLOBAL_COMMISSARY_PRODUCTION = Object.freeze({
           "glCode": "4111011",
           "sourceRecipeId": "BOOK_2-page-858"
         }
+      ],
+      "effectiveOverrides": [
+        {
+          "effectiveWeek": "2026-12-07",
+          "authority": "Original AMZ: Balti master-menu recipe and Balti recipe pack",
+          "evidence": "Balti pack pp. 87 and 92: yogurt-marinated lamb and Rogan Josh gravy.",
+          "replaceDirectComponents": true,
+          "outputs": [
+            {
+              "id": "global-production|81768",
+              "type": "subrecipe",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-865"
+            },
+            {
+              "id": "global-production|81281",
+              "type": "subrecipe",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-862"
+            },
+            {
+              "id": "global-production|balti|146987|marinade",
+              "type": "subrecipe",
+              "mrn": "146987-marinade",
+              "name": "Lamb Rogan Josh Marinade",
+              "quantity": 0.5,
+              "unit": "fluid ounce",
+              "glCode": "4111011",
+              "sourceRecipeId": "146987",
+              "productionPhase": "marinade",
+              "carryThroughPhases": true
+            },
+            {
+              "id": "global-production|balti|146987|sauce",
+              "type": "subrecipe",
+              "mrn": "146987-sauce",
+              "name": "Lamb Rogan Josh",
+              "quantity": 8,
+              "unit": "fluid ounce",
+              "glCode": "4111011",
+              "sourceRecipeId": "146987",
+              "productionPhase": "sauce",
+              "carryThroughPhases": true
+            }
+          ],
+          "transferOutputs": [
+            {
+              "id": "global-transfer|production|81768",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|production|81281",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|balti|146987|sauce",
+              "mrn": "146987-sauce",
+              "name": "Lamb Rogan Josh",
+              "quantity": 8,
+              "unit": "fluid ounce",
+              "costPerPortion": 0.1648,
+              "glCode": "4111011",
+              "sourceRecipeId": "146987",
+              "costBasis": "Lower source-backed non-protein value: recipe remainder 1.92; current component allocation 0.1648.",
+              "costReview": "Unpriced source components retained for review: 1781:Cilantro, Fresh, Chopped; 169286:Oil, Canola, 100%; 65173:Spice, Cardamom, Pods; 7364:Spice, Coriander, Ground; 7367:Spice, Cumin, Ground"
+            }
+          ]
+        }
       ]
     },
     "global|amz-balti|212486.20|1-serving-s": {
@@ -2095,6 +3051,94 @@ export const GLOBAL_COMMISSARY_PRODUCTION = Object.freeze({
           "glCode": "4111011",
           "sourceRecipeId": "BOOK_2-page-880"
         }
+      ],
+      "effectiveOverrides": [
+        {
+          "effectiveWeek": "2026-12-07",
+          "authority": "Original AMZ: Balti master-menu recipe and Balti recipe pack",
+          "evidence": "Balti pack pp. 89 and 92: Marinated Lamb and Vindaloo sauce.",
+          "replaceDirectComponents": true,
+          "outputs": [
+            {
+              "id": "global-production|81768",
+              "type": "subrecipe",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-878"
+            },
+            {
+              "id": "global-production|81281",
+              "type": "subrecipe",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-877"
+            },
+            {
+              "id": "global-production|balti|84062.2|marinade",
+              "type": "subrecipe",
+              "mrn": "84062.2-marinade",
+              "name": "Lamb Vindaloo Marinade",
+              "quantity": 0.5,
+              "unit": "fluid ounce",
+              "glCode": "4111011",
+              "sourceRecipeId": "84062.2",
+              "productionPhase": "marinade",
+              "carryThroughPhases": true
+            },
+            {
+              "id": "global-production|balti|84062.2|sauce",
+              "type": "subrecipe",
+              "mrn": "84062.2-sauce",
+              "name": "Lamb Vindaloo",
+              "quantity": 8,
+              "unit": "fluid ounce",
+              "glCode": "4111011",
+              "sourceRecipeId": "84062.2",
+              "productionPhase": "sauce",
+              "carryThroughPhases": true
+            }
+          ],
+          "transferOutputs": [
+            {
+              "id": "global-transfer|production|81768",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|production|81281",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|balti|84062.2|sauce",
+              "mrn": "84062.2-sauce",
+              "name": "Lamb Vindaloo",
+              "quantity": 8,
+              "unit": "fluid ounce",
+              "costPerPortion": 0.289249,
+              "glCode": "4111011",
+              "sourceRecipeId": "84062.2",
+              "costBasis": "Lower source-backed non-protein value: recipe remainder 2.9075; current component allocation 0.289249.",
+              "costReview": "Unpriced source components retained for review: 65173:Spice, Cardamom, Pods; 7364:Spice, Coriander, Ground; 7367:Spice, Cumin, Ground"
+            }
+          ]
+        }
       ]
     },
     "global|amz-balti|212486.12|1-serving-s": {
@@ -2133,6 +3177,82 @@ export const GLOBAL_COMMISSARY_PRODUCTION = Object.freeze({
           "costPerPortion": 0.016667,
           "glCode": "4111011",
           "sourceRecipeId": "BOOK_2-page-909"
+        }
+      ],
+      "effectiveOverrides": [
+        {
+          "effectiveWeek": "2026-12-07",
+          "authority": "Original AMZ: Balti master-menu recipe and Balti recipe pack",
+          "evidence": "Original recipe contains a curry/sauce phase and no separate marinade.",
+          "replaceDirectComponents": true,
+          "outputs": [
+            {
+              "id": "global-production|81768",
+              "type": "subrecipe",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-916"
+            },
+            {
+              "id": "global-production|81281",
+              "type": "subrecipe",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-915"
+            },
+            {
+              "id": "global-production|balti|165741.23|sauce",
+              "type": "subrecipe",
+              "mrn": "165741.23-sauce",
+              "name": "Matar Paneer",
+              "quantity": 8,
+              "unit": "fluid ounce",
+              "glCode": "4111011",
+              "sourceRecipeId": "165741.23",
+              "productionPhase": "sauce",
+              "carryThroughPhases": true
+            }
+          ],
+          "transferOutputs": [
+            {
+              "id": "global-transfer|production|81768",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|production|81281",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|balti|165741.23|sauce",
+              "mrn": "165741.23-sauce",
+              "name": "Matar Paneer",
+              "quantity": 8,
+              "unit": "fluid ounce",
+              "costPerPortion": 1.5442,
+              "glCode": "4111011",
+              "sourceRecipeId": "165741.23",
+              "costBasis": "Lower source-backed non-protein value: recipe remainder 1.88; current component allocation 1.5442.",
+              "costReview": "Unpriced source components retained for review: 85770:Oil, Canola, Liquid Frying, Frilite"
+            }
+          ]
         }
       ]
     },
@@ -2173,6 +3293,82 @@ export const GLOBAL_COMMISSARY_PRODUCTION = Object.freeze({
           "glCode": "4111011",
           "sourceRecipeId": "BOOK_2-page-949"
         }
+      ],
+      "effectiveOverrides": [
+        {
+          "effectiveWeek": "2026-12-07",
+          "authority": "Original AMZ: Balti master-menu recipe and Balti recipe pack",
+          "evidence": "Original recipe contains a curry/sauce phase and no separate marinade.",
+          "replaceDirectComponents": true,
+          "outputs": [
+            {
+              "id": "global-production|81768",
+              "type": "subrecipe",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-956"
+            },
+            {
+              "id": "global-production|81281",
+              "type": "subrecipe",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-955"
+            },
+            {
+              "id": "global-production|balti|165741.5|sauce",
+              "type": "subrecipe",
+              "mrn": "165741.5-sauce",
+              "name": "Palak Paneer Sauce",
+              "quantity": 8,
+              "unit": "fluid ounce",
+              "glCode": "4111011",
+              "sourceRecipeId": "165741.5",
+              "productionPhase": "sauce",
+              "carryThroughPhases": true
+            }
+          ],
+          "transferOutputs": [
+            {
+              "id": "global-transfer|production|81768",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|production|81281",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|balti|165741.5|sauce",
+              "mrn": "165741.5-sauce",
+              "name": "Palak Paneer Sauce",
+              "quantity": 8,
+              "unit": "fluid ounce",
+              "costPerPortion": 0.6937,
+              "glCode": "4111011",
+              "sourceRecipeId": "165741.5",
+              "costBasis": "Lower source-backed non-protein value: recipe remainder 2.03; current component allocation 0.6937.",
+              "costReview": ""
+            }
+          ]
+        }
       ]
     },
     "global|amz-balti|212486|1-serving-s": {
@@ -2212,6 +3408,94 @@ export const GLOBAL_COMMISSARY_PRODUCTION = Object.freeze({
           "glCode": "4111011",
           "sourceRecipeId": "BOOK_2-page-964"
         }
+      ],
+      "effectiveOverrides": [
+        {
+          "effectiveWeek": "2026-12-07",
+          "authority": "Original AMZ: Balti master-menu recipe and Balti recipe pack",
+          "evidence": "Balti pack pp. 64–65: Tikka Marinade.",
+          "replaceDirectComponents": true,
+          "outputs": [
+            {
+              "id": "global-production|81768",
+              "type": "subrecipe",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-965"
+            },
+            {
+              "id": "global-production|81281",
+              "type": "subrecipe",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-964"
+            },
+            {
+              "id": "global-production|balti|165741.20|marinade",
+              "type": "subrecipe",
+              "mrn": "165741.29",
+              "name": "Tikka Marinade",
+              "quantity": 0.5,
+              "unit": "fluid ounce",
+              "glCode": "4111011",
+              "sourceRecipeId": "165741.20",
+              "productionPhase": "marinade",
+              "carryThroughPhases": true
+            },
+            {
+              "id": "global-production|balti|165741.20|sauce",
+              "type": "subrecipe",
+              "mrn": "165741.20-sauce",
+              "name": "Paneer Makhni",
+              "quantity": 8,
+              "unit": "fluid ounce",
+              "glCode": "4111011",
+              "sourceRecipeId": "165741.20",
+              "productionPhase": "sauce",
+              "carryThroughPhases": true
+            }
+          ],
+          "transferOutputs": [
+            {
+              "id": "global-transfer|production|81768",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|production|81281",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|balti|165741.20|sauce",
+              "mrn": "165741.20-sauce",
+              "name": "Paneer Makhni",
+              "quantity": 8,
+              "unit": "fluid ounce",
+              "costPerPortion": 1.1291,
+              "glCode": "4111011",
+              "sourceRecipeId": "165741.20",
+              "costBasis": "Lower source-backed non-protein value: recipe remainder 2.18; current component allocation 1.1291.",
+              "costReview": "Unpriced source components retained for review: 7710:Peppers, Chili, Serrano, Fresh; 7364:Spice, Coriander, Ground"
+            }
+          ]
+        }
       ]
     },
     "global|amz-balti|212486.22|1-serving-s": {
@@ -2239,6 +3523,82 @@ export const GLOBAL_COMMISSARY_PRODUCTION = Object.freeze({
           "costPerPortion": 0.24,
           "glCode": "4111011",
           "sourceRecipeId": "BOOK_2-page-1083"
+        }
+      ],
+      "effectiveOverrides": [
+        {
+          "effectiveWeek": "2026-12-07",
+          "authority": "Original AMZ: Balti master-menu recipe and Balti recipe pack",
+          "evidence": "Balti pack p. 67: Tandoori yogurt marinade; no curry/sauce phase.",
+          "replaceDirectComponents": true,
+          "outputs": [
+            {
+              "id": "global-production|81768",
+              "type": "subrecipe",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-1084"
+            },
+            {
+              "id": "global-production|81281",
+              "type": "subrecipe",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-1083"
+            },
+            {
+              "id": "global-production|balti|142401|marinade",
+              "type": "subrecipe",
+              "mrn": "142401-marinade",
+              "name": "Roasted Tandoori Salmon Marinade",
+              "quantity": 0.5,
+              "unit": "fluid ounce",
+              "glCode": "4111011",
+              "sourceRecipeId": "142401",
+              "productionPhase": "marinade",
+              "carryThroughPhases": true
+            }
+          ],
+          "transferOutputs": [
+            {
+              "id": "global-transfer|production|81768",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|production|81281",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|balti|142401|marinade",
+              "mrn": "142401-marinade",
+              "name": "Roasted Tandoori Salmon Marinade",
+              "quantity": 0.5,
+              "unit": "fluid ounce",
+              "costPerPortion": 0.0911,
+              "glCode": "4111011",
+              "sourceRecipeId": "142401",
+              "costBasis": "Lower source-backed non-protein value: recipe remainder 3.7237; current component allocation 0.0911.",
+              "costReview": "Unpriced source components retained for review: 56686:Marinade, Tandoori, Passport, Frozen; 7390:Spice, Pepper, Black, Ground"
+            }
+          ]
         }
       ]
     },
@@ -2279,6 +3639,94 @@ export const GLOBAL_COMMISSARY_PRODUCTION = Object.freeze({
           "glCode": "4111011",
           "sourceRecipeId": "BOOK_2-page-1149"
         }
+      ],
+      "effectiveOverrides": [
+        {
+          "effectiveWeek": "2026-12-07",
+          "authority": "Original AMZ: Balti master-menu recipe and Balti recipe pack",
+          "evidence": "Balti pack p. 68: Dhaba South Marinated Shrimp.",
+          "replaceDirectComponents": true,
+          "outputs": [
+            {
+              "id": "global-production|81768",
+              "type": "subrecipe",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-1156"
+            },
+            {
+              "id": "global-production|81281",
+              "type": "subrecipe",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-1155"
+            },
+            {
+              "id": "global-production|balti|165741.18|marinade",
+              "type": "subrecipe",
+              "mrn": "165741.18-marinade",
+              "name": "Shrimp Coconut Curry Marinade",
+              "quantity": 0.5,
+              "unit": "fluid ounce",
+              "glCode": "4111011",
+              "sourceRecipeId": "165741.18",
+              "productionPhase": "marinade",
+              "carryThroughPhases": true
+            },
+            {
+              "id": "global-production|balti|165741.18|sauce",
+              "type": "subrecipe",
+              "mrn": "165741.18-sauce",
+              "name": "Shrimp Coconut Curry",
+              "quantity": 8,
+              "unit": "fluid ounce",
+              "glCode": "4111011",
+              "sourceRecipeId": "165741.18",
+              "productionPhase": "sauce",
+              "carryThroughPhases": true
+            }
+          ],
+          "transferOutputs": [
+            {
+              "id": "global-transfer|production|81768",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|production|81281",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|balti|165741.18|sauce",
+              "mrn": "165741.18-sauce",
+              "name": "Shrimp Coconut Curry",
+              "quantity": 8,
+              "unit": "fluid ounce",
+              "costPerPortion": 1.0773,
+              "glCode": "4111011",
+              "sourceRecipeId": "165741.18",
+              "costBasis": "Lower source-backed non-protein value: recipe remainder 1.0773; current component allocation 1.3065.",
+              "costReview": ""
+            }
+          ]
+        }
       ]
     },
     "global|amz-balti|212486.17|1-serving-s": {
@@ -2317,6 +3765,94 @@ export const GLOBAL_COMMISSARY_PRODUCTION = Object.freeze({
           "costPerPortion": 0.016667,
           "glCode": "4111011",
           "sourceRecipeId": "BOOK_2-page-1149"
+        }
+      ],
+      "effectiveOverrides": [
+        {
+          "effectiveWeek": "2026-12-07",
+          "authority": "Original AMZ: Balti master-menu recipe and Balti recipe pack",
+          "evidence": "Balti pack pp. 69–70: Dhaba South Marinated Shrimp.",
+          "replaceDirectComponents": true,
+          "outputs": [
+            {
+              "id": "global-production|81768",
+              "type": "subrecipe",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-1166"
+            },
+            {
+              "id": "global-production|81281",
+              "type": "subrecipe",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-1165"
+            },
+            {
+              "id": "global-production|balti|165741.28|marinade",
+              "type": "subrecipe",
+              "mrn": "165741.28-marinade",
+              "name": "Shrimp Moilee Marinade",
+              "quantity": 0.5,
+              "unit": "fluid ounce",
+              "glCode": "4111011",
+              "sourceRecipeId": "165741.28",
+              "productionPhase": "marinade",
+              "carryThroughPhases": true
+            },
+            {
+              "id": "global-production|balti|165741.28|sauce",
+              "type": "subrecipe",
+              "mrn": "165741.28-sauce",
+              "name": "Shrimp Moilee",
+              "quantity": 8,
+              "unit": "fluid ounce",
+              "glCode": "4111011",
+              "sourceRecipeId": "165741.28",
+              "productionPhase": "sauce",
+              "carryThroughPhases": true
+            }
+          ],
+          "transferOutputs": [
+            {
+              "id": "global-transfer|production|81768",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|production|81281",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|balti|165741.28|sauce",
+              "mrn": "165741.28-sauce",
+              "name": "Shrimp Moilee",
+              "quantity": 8,
+              "unit": "fluid ounce",
+              "costPerPortion": 0.4292,
+              "glCode": "4111011",
+              "sourceRecipeId": "165741.28",
+              "costBasis": "Lower source-backed non-protein value: recipe remainder 0.6073; current component allocation 0.4292.",
+              "costReview": "Unpriced source components retained for review: 76287:Curry Leaves, Fresh; 7710:Peppers, Chili, Serrano, Fresh"
+            }
+          ]
         }
       ]
     },
@@ -2368,6 +3904,94 @@ export const GLOBAL_COMMISSARY_PRODUCTION = Object.freeze({
           "glCode": "4111011",
           "sourceRecipeId": "BOOK_2-page-1217"
         }
+      ],
+      "effectiveOverrides": [
+        {
+          "effectiveWeek": "2026-12-07",
+          "authority": "Original AMZ: Balti master-menu recipe and Balti recipe pack",
+          "evidence": "Balti pack p. 72: marinated chicken.",
+          "replaceDirectComponents": true,
+          "outputs": [
+            {
+              "id": "global-production|81768",
+              "type": "subrecipe",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-1225"
+            },
+            {
+              "id": "global-production|81281",
+              "type": "subrecipe",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-1224"
+            },
+            {
+              "id": "global-production|balti|165741.17|marinade",
+              "type": "subrecipe",
+              "mrn": "165741.17-marinade",
+              "name": "Spicy Andhra Chicken Curry Marinade",
+              "quantity": 0.5,
+              "unit": "fluid ounce",
+              "glCode": "4111011",
+              "sourceRecipeId": "165741.17",
+              "productionPhase": "marinade",
+              "carryThroughPhases": true
+            },
+            {
+              "id": "global-production|balti|165741.17|sauce",
+              "type": "subrecipe",
+              "mrn": "165741.17-sauce",
+              "name": "Spicy Andhra Chicken Curry",
+              "quantity": 8,
+              "unit": "fluid ounce",
+              "glCode": "4111011",
+              "sourceRecipeId": "165741.17",
+              "productionPhase": "sauce",
+              "carryThroughPhases": true
+            }
+          ],
+          "transferOutputs": [
+            {
+              "id": "global-transfer|production|81768",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|production|81281",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|balti|165741.17|sauce",
+              "mrn": "165741.17-sauce",
+              "name": "Spicy Andhra Chicken Curry",
+              "quantity": 8,
+              "unit": "fluid ounce",
+              "costPerPortion": 0.7446,
+              "glCode": "4111011",
+              "sourceRecipeId": "165741.17",
+              "costBasis": "Lower source-backed non-protein value: recipe remainder 0; current component allocation 0.7446.",
+              "costReview": "Unpriced source components retained for review: 76287:Curry Leaves, Fresh; 49473:Peppers, Chili, Arbol Pods, D'Allesandro; 7710:Peppers, Chili, Serrano, Fresh"
+            }
+          ]
+        }
       ]
     },
     "global|amz-balti|212486.14|1-serving-s": {
@@ -2406,6 +4030,82 @@ export const GLOBAL_COMMISSARY_PRODUCTION = Object.freeze({
           "costPerPortion": 1.64,
           "glCode": "4111011",
           "sourceRecipeId": "BOOK_2-page-1231"
+        }
+      ],
+      "effectiveOverrides": [
+        {
+          "effectiveWeek": "2026-12-07",
+          "authority": "Original AMZ: Balti master-menu recipe and Balti recipe pack",
+          "evidence": "Original recipe contains a curry/sauce phase and no separate marinade.",
+          "replaceDirectComponents": true,
+          "outputs": [
+            {
+              "id": "global-production|81768",
+              "type": "subrecipe",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-1235"
+            },
+            {
+              "id": "global-production|81281",
+              "type": "subrecipe",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-1234"
+            },
+            {
+              "id": "global-production|balti|165741.33|sauce",
+              "type": "subrecipe",
+              "mrn": "165741.33-sauce",
+              "name": "Spicy Andhra Vegetable Curry",
+              "quantity": 8,
+              "unit": "fluid ounce",
+              "glCode": "4111011",
+              "sourceRecipeId": "165741.33",
+              "productionPhase": "sauce",
+              "carryThroughPhases": true
+            }
+          ],
+          "transferOutputs": [
+            {
+              "id": "global-transfer|production|81768",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|production|81281",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|balti|165741.33|sauce",
+              "mrn": "165741.33-sauce",
+              "name": "Spicy Andhra Vegetable Curry",
+              "quantity": 8,
+              "unit": "fluid ounce",
+              "costPerPortion": 0.9822,
+              "glCode": "4111011",
+              "sourceRecipeId": "165741.33",
+              "costBasis": "Lower source-backed non-protein value: recipe remainder 1.64; current component allocation 0.9822.",
+              "costReview": "Unpriced source components retained for review: 76287:Curry Leaves, Fresh; 76965:Eggplant, Chinese, Fresh; 7710:Peppers, Chili, Serrano, Fresh"
+            }
+          ]
         }
       ]
     },
@@ -2446,6 +4146,82 @@ export const GLOBAL_COMMISSARY_PRODUCTION = Object.freeze({
           "glCode": "4111011",
           "sourceRecipeId": "BOOK_2-page-1360"
         }
+      ],
+      "effectiveOverrides": [
+        {
+          "effectiveWeek": "2026-12-07",
+          "authority": "Original AMZ: Balti master-menu recipe and Balti recipe pack",
+          "evidence": "Original recipe contains a curry/sauce phase and no separate marinade.",
+          "replaceDirectComponents": true,
+          "outputs": [
+            {
+              "id": "global-production|81768",
+              "type": "subrecipe",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-1364"
+            },
+            {
+              "id": "global-production|81281",
+              "type": "subrecipe",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-1363"
+            },
+            {
+              "id": "global-production|balti|165741.26|sauce",
+              "type": "subrecipe",
+              "mrn": "165741.26-sauce",
+              "name": "Vegetable Cashew Kurma",
+              "quantity": 8,
+              "unit": "fluid ounce",
+              "glCode": "4111011",
+              "sourceRecipeId": "165741.26",
+              "productionPhase": "sauce",
+              "carryThroughPhases": true
+            }
+          ],
+          "transferOutputs": [
+            {
+              "id": "global-transfer|production|81768",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|production|81281",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|balti|165741.26|sauce",
+              "mrn": "165741.26-sauce",
+              "name": "Vegetable Cashew Kurma",
+              "quantity": 8,
+              "unit": "fluid ounce",
+              "costPerPortion": 0.737,
+              "glCode": "4111011",
+              "sourceRecipeId": "165741.26",
+              "costBasis": "Lower source-backed non-protein value: recipe remainder 1.55; current component allocation 0.737.",
+              "costReview": "Unpriced source components retained for review: 76287:Curry Leaves, Fresh"
+            }
+          ]
+        }
       ]
     },
     "global|amz-balti|212486.16|1-serving-s": {
@@ -2485,6 +4261,82 @@ export const GLOBAL_COMMISSARY_PRODUCTION = Object.freeze({
           "glCode": "4111011",
           "sourceRecipeId": "BOOK_2-page-1371"
         }
+      ],
+      "effectiveOverrides": [
+        {
+          "effectiveWeek": "2026-12-07",
+          "authority": "Original AMZ: Balti master-menu recipe and Balti recipe pack",
+          "evidence": "Original recipe contains a curry/sauce phase and no separate marinade.",
+          "replaceDirectComponents": true,
+          "outputs": [
+            {
+              "id": "global-production|81768",
+              "type": "subrecipe",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-1375"
+            },
+            {
+              "id": "global-production|81281",
+              "type": "subrecipe",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-1374"
+            },
+            {
+              "id": "global-production|balti|165741.32|sauce",
+              "type": "subrecipe",
+              "mrn": "165741.32-sauce",
+              "name": "Vegetable Chettinad",
+              "quantity": 8,
+              "unit": "fluid ounce",
+              "glCode": "4111011",
+              "sourceRecipeId": "165741.32",
+              "productionPhase": "sauce",
+              "carryThroughPhases": true
+            }
+          ],
+          "transferOutputs": [
+            {
+              "id": "global-transfer|production|81768",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|production|81281",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|balti|165741.32|sauce",
+              "mrn": "165741.32-sauce",
+              "name": "Vegetable Chettinad",
+              "quantity": 8,
+              "unit": "fluid ounce",
+              "costPerPortion": 0.7031,
+              "glCode": "4111011",
+              "sourceRecipeId": "165741.32",
+              "costBasis": "Lower source-backed non-protein value: recipe remainder 2.1; current component allocation 0.7031.",
+              "costReview": "Unpriced source components retained for review: 49473:Peppers, Chili, Arbol Pods, D'Allesandro"
+            }
+          ]
+        }
       ]
     },
     "global|amz-balti|212486.11|1-serving-s": {
@@ -2512,6 +4364,82 @@ export const GLOBAL_COMMISSARY_PRODUCTION = Object.freeze({
           "costPerPortion": 0.24,
           "glCode": "4111011",
           "sourceRecipeId": "BOOK_2-page-1387"
+        }
+      ],
+      "effectiveOverrides": [
+        {
+          "effectiveWeek": "2026-12-07",
+          "authority": "Original AMZ: Balti master-menu recipe and Balti recipe pack",
+          "evidence": "Original recipe contains a curry/sauce phase and no separate marinade.",
+          "replaceDirectComponents": true,
+          "outputs": [
+            {
+              "id": "global-production|81768",
+              "type": "subrecipe",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-1388"
+            },
+            {
+              "id": "global-production|81281",
+              "type": "subrecipe",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011",
+              "sourceRecipeId": "BOOK_2-page-1387"
+            },
+            {
+              "id": "global-production|balti|165741.3|sauce",
+              "type": "subrecipe",
+              "mrn": "165741.3-sauce",
+              "name": "Vegetable Shahi Korma",
+              "quantity": 8,
+              "unit": "fluid ounce",
+              "glCode": "4111011",
+              "sourceRecipeId": "165741.3",
+              "productionPhase": "sauce",
+              "carryThroughPhases": true
+            }
+          ],
+          "transferOutputs": [
+            {
+              "id": "global-transfer|production|81768",
+              "mrn": "81768",
+              "name": "Spicy Cilantro Chutney",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.105,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|production|81281",
+              "mrn": "81281",
+              "name": "Raita Sauce",
+              "quantity": 1.5,
+              "unit": "ounce",
+              "costPerPortion": 0.24,
+              "glCode": "4111011"
+            },
+            {
+              "id": "global-transfer|balti|165741.3|sauce",
+              "mrn": "165741.3-sauce",
+              "name": "Vegetable Shahi Korma",
+              "quantity": 8,
+              "unit": "fluid ounce",
+              "costPerPortion": 0.8521,
+              "glCode": "4111011",
+              "sourceRecipeId": "165741.3",
+              "costBasis": "Lower source-backed non-protein value: recipe remainder 1.18; current component allocation 0.8521.",
+              "costReview": ""
+            }
+          ]
         }
       ]
     },

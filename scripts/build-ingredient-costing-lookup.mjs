@@ -3,10 +3,34 @@ import { dirname, resolve } from "node:path";
 import XLSX from "xlsx";
 
 import CATALOG from "../src/data/transferToolCatalog.json" with { type: "json" };
+import RECIPE_GRAPH from "../src/data/allMenusWpAnalysis.json" with { type: "json" };
 
 const root = process.cwd();
 const sourcePath = resolve(root, "public/resources/Ingredient_Costing_9.19.26.xlsx");
 const outputPath = resolve(root, "api/data/ingredientCosting91926.json");
+// These recipe MRNs are operational production authorities even though the
+// customer-facing Global menu orders the corresponding composite plate MRNs.
+// Keeping them in the shared lookup lets Commissary cost only the original
+// recipe's non-protein ingredients instead of falling back to the plate cost.
+const baltiOperationalRootMrns = new Set([
+  "165741.20", "165741.16", "165741.2", "165741.14", "165741.15", "165741.17",
+  "165741.43", "165741.42", "59049.1", "84059", "147061.1", "165741.3",
+  "165741.23", "165741.5", "165741.33", "165741.18", "165741.32", "165741.28",
+  "165741.26", "118714", "84062.2", "146987", "142401",
+]);
+const recipeGraphByMrn = new Map(RECIPE_GRAPH.recipes.map((recipe) => [String(recipe.mrn || ""), recipe]));
+const recipeGraphById = new Map(RECIPE_GRAPH.recipes.map((recipe) => [recipe.id, recipe]));
+const supplementalOperationalRecipeMrns = new Set();
+function collectOperationalRecipeMrns(recipeMrn) {
+  if (!recipeMrn || supplementalOperationalRecipeMrns.has(recipeMrn)) return;
+  supplementalOperationalRecipeMrns.add(recipeMrn);
+  const recipe = recipeGraphByMrn.get(recipeMrn);
+  for (const edge of recipe?.components || []) {
+    const child = recipeGraphById.get(edge.childId);
+    if (child?.mrn) collectOperationalRecipeMrns(String(child.mrn));
+  }
+}
+baltiOperationalRootMrns.forEach(collectOperationalRecipeMrns);
 const excludedIngredients = new Set(["water", "ice"]);
 const volumeUnitsInTablespoons = new Map([["gallon", 256], ["quart", 64], ["pint", 32], ["cup", 16], ["floz", 2], ["tbsp", 1], ["tsp", 1 / 3], ["liter", 67.628], ["ml", 0.067628]]);
 const weightUnitsInOunces = new Map([["pound", 16], ["ounce", 1], ["kg", 35.273962], ["g", 0.035273962]]);
@@ -343,7 +367,10 @@ function main() {
     unitPriceCandidates.set(row.ingredientMrn, candidates);
   }
 
-  const catalogMrns = new Set(CATALOG.items.map((item) => mrn(item.mrn)).filter(Boolean));
+  const catalogMrns = new Set([
+    ...CATALOG.items.map((item) => mrn(item.mrn)).filter(Boolean),
+    ...supplementalOperationalRecipeMrns,
+  ]);
   const canonicalCandidatesByAnchor = new Map();
   for (const candidate of canonicalPriceCandidates) {
     const anchors = new Set([

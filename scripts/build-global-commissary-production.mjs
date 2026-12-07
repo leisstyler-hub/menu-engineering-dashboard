@@ -1,6 +1,8 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import ANALYSIS from "../src/data/allMenusWpAnalysis.json" with { type: "json" };
+import COSTING from "../api/data/ingredientCosting91926.json" with { type: "json" };
+import { BALTI_PRODUCTION_BY_SOURCE, BALTI_PRODUCTION_EFFECTIVE_WEEK } from "../src/features/commissary-ordering/baltiProductionPolicy.js";
 import { GLOBAL_ORDERING_PROGRAM } from "../src/features/commissary-ordering/globalCycleCatalog.js";
 
 const root = resolve(import.meta.dirname, "..");
@@ -29,7 +31,25 @@ const reviewedSupplementalOutputs = Object.freeze({
   }],
 });
 const proteinName = /\b(chicken|beef|steak|brisket|pork|bacon|ham|turkey|lamb|duck|goat|salmon|tuna|shrimp|prawn|cod|steelhead|fish|seafood|crab|lobster|tilapia|mahi|pollock|trout|sausage|tofu|tempeh|paneer|jackfruit|portobello|eggplant)\b/i;
+const proteinRecipeName = /\b(?:murga tikka|laziz chicken|malai chicken|marinated lamb|marinated shrimp)\b/i;
 const unitPreparedName = /\b(rice|naan)\b/i;
+const rawAnimalProteinName = /\b(chicken|beef|steak|brisket|pork|bacon|ham|turkey|lamb|duck|goat|salmon|tuna|shrimp|prawn|cod|steelhead|fish|seafood|crab|lobster|tilapia|mahi|pollock|trout|sausage)\b/i;
+const preparedFlavorName = /\b(sauce|broth|stock|bouillon|base|seasoning|extract|gelatin)\b/i;
+const unitPlantProteinName = /\b(paneer|tofu|tempeh|plant[- ]?based|meatless)\b/i;
+const operationalUnitPrices = new Map([
+  // Alex review: 2.5 lb whole bag at a true cost of $6.00.
+  ["8061|ounce", 6 / 40],
+]);
+const transferPriceCandidates = new Map();
+for (const component of Object.values(GLOBAL_ORDERING_PROGRAM.itemTransferComponents || {}).flat()) {
+  const quantity = Number(component.quantity || 0);
+  const cost = Number(component.costPerPortion);
+  if (!(quantity > 0) || !(cost > 0) || !component.mrn) continue;
+  const key = String(component.mrn);
+  const rows = transferPriceCandidates.get(key) || [];
+  rows.push({ unit: clean(component.unit).toLowerCase(), unitPrice: cost / quantity });
+  transferPriceCandidates.set(key, rows);
+}
 
 function numberToken(value) {
   const token = clean(value).replace(/½/g, "1/2").replace(/¼/g, "1/4").replace(/¾/g, "3/4");
@@ -110,6 +130,143 @@ function collectOutputs(recipe, currentPortions = 1, seen = new Set()) {
   });
 }
 
+function baltiPhaseName(policy, phase) {
+  const base = policy.itemName.replace(/\s+Plate$/i, "").replace(/\s+\(Murgh Makhani\)$/i, "");
+  if (phase === "marinade") {
+    if (["165741.16", "165741.20"].includes(policy.mainRecipeMrn)) return "Tikka Marinade";
+    if (policy.mainRecipeMrn === "165741.14") return "Palak Chicken Marinade";
+    return `${base} Marinade`;
+  }
+  if (policy.mainRecipeMrn === "165741.14") return "Chicken Palak Sauce";
+  if (policy.mainRecipeMrn === "165741.16") return "Butter Chicken Sauce";
+  if (/\b(?:curry|sauce|gravy|masala|korma|kurma|moilee|vindaloo|rogan josh|chettinad|makhni|matar)\b/i.test(base)) return base;
+  return `${base} Sauce`;
+}
+
+function baltiPrepOutputs(policy, legacyOutputs = []) {
+  const support = legacyOutputs.filter(({ name }) => /\b(?:raita|chutney)\b/i.test(String(name || "")));
+  const phase = [];
+  if (policy.marinade) phase.push({
+    id: `global-production|balti|${policy.mainRecipeMrn}|marinade`,
+    type: "subrecipe",
+    mrn: ["165741.16", "165741.20"].includes(policy.mainRecipeMrn) ? "165741.29" : `${policy.mainRecipeMrn}-marinade`,
+    name: baltiPhaseName(policy, "marinade"),
+    quantity: 0.5,
+    unit: "fluid ounce",
+    glCode: "4111011",
+    sourceRecipeId: policy.mainRecipeMrn,
+    productionPhase: "marinade",
+    carryThroughPhases: true,
+  });
+  if (policy.sauce) phase.push({
+    id: `global-production|balti|${policy.mainRecipeMrn}|sauce`,
+    type: "subrecipe",
+    mrn: `${policy.mainRecipeMrn}-sauce`,
+    name: baltiPhaseName(policy, "sauce"),
+    quantity: 8,
+    unit: "fluid ounce",
+    glCode: "4111011",
+    sourceRecipeId: policy.mainRecipeMrn,
+    productionPhase: "sauce",
+    carryThroughPhases: true,
+  });
+  return [...support, ...phase];
+}
+
+function isUnitProteinIngredient(name = "") {
+  const value = String(name || "");
+  return unitPlantProteinName.test(value) || (rawAnimalProteinName.test(value) && !preparedFlavorName.test(value));
+}
+
+function convertedQuantity(quantity, fromUnit, toUnit) {
+  const aliases = new Map([["floz", "fluid ounce"], ["fl oz", "fluid ounce"], ["oz", "ounce"], ["lb", "pound"]]);
+  const from = aliases.get(fromUnit) || fromUnit;
+  const to = aliases.get(toUnit) || toUnit;
+  if (from === to) return quantity;
+  const weight = { pound: 16, ounce: 1, kg: 35.273962, g: 0.035273962 };
+  const volume = { gallon: 128, quart: 32, cup: 8, "fluid ounce": 1, tbsp: 0.5, tsp: 1 / 6 };
+  if (from in weight && to in weight) return quantity * weight[from] / weight[to];
+  if (from in volume && to in volume) return quantity * volume[from] / volume[to];
+  return null;
+}
+
+function resolvedAllocation(component) {
+  if (Number(component.allocationPerPortion) > 0) return Number(component.allocationPerPortion);
+  const requestedUnit = clean(component.unit).toLowerCase();
+  const requestedQuantity = Number(component.quantity || 0) / Number(component.recipeYield || 1);
+  const reviewedUnitPrice = operationalUnitPrices.get(`${component.ingredientMrn}|${requestedUnit}`);
+  if (reviewedUnitPrice != null) return round(requestedQuantity * reviewedUnitPrice);
+  for (const candidate of transferPriceCandidates.get(String(component.ingredientMrn || "")) || []) {
+    const converted = convertedQuantity(requestedQuantity, requestedUnit, candidate.unit);
+    if (converted != null) return round(converted * candidate.unitPrice);
+  }
+  return null;
+}
+
+function baltiTransferOutputs(policy, supportOutputs = []) {
+  const root = (recipesByMrn.get(policy.mainRecipeMrn) || [])[0];
+  if (!root) throw new Error(`Balti recipe graph is missing recipe ${policy.mainRecipeMrn}.`);
+  const proteinCosts = [];
+  const nonProteinCosts = [];
+  const unresolvedNonProtein = [];
+  const collectComponentCosts = (recipe, currentPortions = 1) => {
+    const costing = COSTING.recipes[String(recipe.mrn || "")];
+    for (const component of [...(costing?.components || []), ...(costing?.unpricedComponents || [])]) {
+      const allocation = resolvedAllocation(component);
+      if (isUnitProteinIngredient(component.ingredientName)) {
+        if (!(allocation > 0)) throw new Error(`Balti recipe ${recipe.mrn} has an unpriced unit-protein component: ${component.ingredientName}.`);
+        proteinCosts.push(round(allocation * currentPortions));
+      } else if (allocation > 0) nonProteinCosts.push(round(allocation * currentPortions));
+      else unresolvedNonProtein.push(`${component.ingredientMrn}:${component.ingredientName}`);
+    }
+  };
+  collectComponentCosts(root);
+  for (const edge of root.components || []) {
+    const child = recipesById.get(edge.childId);
+    if (!child || !(proteinName.test(child.name) || proteinRecipeName.test(child.name))) continue;
+    collectComponentCosts(child, childPortions(measurement(edge.quantity), child, root, 1));
+  }
+  const proteinCost = round(proteinCosts.reduce((sum, value) => sum + value, 0));
+  const directNonProteinCost = round(nonProteinCosts.reduce((sum, value) => sum + value, 0));
+  const recipeCost = Number(root.cost);
+  if (!(recipeCost > 0)) throw new Error(`Balti recipe ${policy.mainRecipeMrn} is missing its authoritative portion cost.`);
+  if ((rawAnimalProteinName.test(policy.itemName) || unitPlantProteinName.test(policy.itemName)) && !(proteinCost > 0)) {
+    throw new Error(`Balti recipe ${policy.mainRecipeMrn} did not expose a costed unit-protein component.`);
+  }
+  const recipeRemainder = round(Math.max(0, recipeCost - proteinCost));
+  // Both values are source-backed but answer different data vintages: the
+  // original recipe remainder uses its embedded protein price, while the
+  // component allocation uses current canonical ingredient snapshots. Use
+  // the lower positive value so a protein-price mismatch can never leak raw
+  // protein cost into the Commissary transfer.
+  const positiveCosts = [recipeRemainder, directNonProteinCost].filter((value) => value > 0);
+  if (!positiveCosts.length) throw new Error(`Balti recipe ${policy.mainRecipeMrn} has no defensible non-protein transfer cost.`);
+  const commissaryCost = round(Math.min(...positiveCosts));
+  const support = supportOutputs.filter(({ name }) => /\b(?:raita|chutney)\b/i.test(String(name || ""))).map((output) => ({
+    id: `global-transfer|production|${output.mrn || output.id}`,
+    mrn: output.mrn,
+    name: output.name,
+    quantity: output.quantity,
+    unit: output.unit,
+    costPerPortion: output.costPerPortion,
+    glCode: output.glCode || "4111011",
+  }));
+  const mainPhase = policy.sauce ? "sauce" : "marinade";
+  const phaseQuantity = mainPhase === "sauce" ? 8 : 0.5;
+  return [...support, {
+    id: `global-transfer|balti|${policy.mainRecipeMrn}|${mainPhase}`,
+    mrn: `${policy.mainRecipeMrn}-${mainPhase}`,
+    name: baltiPhaseName(policy, mainPhase),
+    quantity: phaseQuantity,
+    unit: "fluid ounce",
+    costPerPortion: commissaryCost,
+    glCode: "4111011",
+    sourceRecipeId: policy.mainRecipeMrn,
+    costBasis: `Lower source-backed non-protein value: recipe remainder ${recipeRemainder}; current component allocation ${directNonProteinCost}.`,
+    costReview: unresolvedNonProtein.length ? `Unpriced source components retained for review: ${[...new Set(unresolvedNonProtein)].join("; ")}` : "",
+  }];
+}
+
 const rules = {};
 for (const item of GLOBAL_ORDERING_PROGRAM.cycleWeeks.flatMap(({ menus }) => menus.flatMap(({ items }) => items)).filter(({ category }) => category === "entree")) {
   if (inUnitOnlyMrns.has(String(item.mrn))) {
@@ -131,11 +288,27 @@ for (const item of GLOBAL_ORDERING_PROGRAM.cycleWeeks.flatMap(({ menus }) => men
     } : output);
   }
   const deduped = [...aggregated.values()];
-  rules[item.id] = { mode: deduped.length ? "recipe-tree" : "direct-components", itemName: item.name, outputs: deduped };
+  const baltiPolicy = BALTI_PRODUCTION_BY_SOURCE[item.id];
+  const supportingOutputs = deduped.filter(({ name }) => /\b(?:raita|chutney)\b/i.test(String(name || "")));
+  rules[item.id] = {
+    mode: deduped.length ? "recipe-tree" : "direct-components",
+    itemName: item.name,
+    outputs: deduped,
+    ...(baltiPolicy ? {
+      effectiveOverrides: [{
+        effectiveWeek: BALTI_PRODUCTION_EFFECTIVE_WEEK,
+        authority: "Original AMZ: Balti master-menu recipe and Balti recipe pack",
+        evidence: baltiPolicy.evidence || "Original recipe contains a curry/sauce phase and no separate marinade.",
+        replaceDirectComponents: true,
+        outputs: baltiPrepOutputs(baltiPolicy, deduped),
+        transferOutputs: baltiTransferOutputs(baltiPolicy, deduped),
+      }],
+    } : {}),
+  };
 }
 
 const payload = {
-  version: 1,
+  version: 2,
   effectiveDate: "2026-11-16",
   source: {
     recipeGraph: ANALYSIS.basis,

@@ -82,6 +82,15 @@ function globalRule(sourceId = "") {
   return GLOBAL_COMMISSARY_PRODUCTION.rules[sourceId] || null;
 }
 
+function effectiveGlobalRule(sourceId = "", weekStart = "") {
+  const base = globalRule(sourceId);
+  if (!base || !weekStart) return base;
+  const override = [...(base.effectiveOverrides || [])]
+    .filter(({ effectiveWeek }) => String(effectiveWeek || "") <= String(weekStart || ""))
+    .sort((left, right) => String(right.effectiveWeek || "").localeCompare(String(left.effectiveWeek || "")))[0];
+  return override ? { ...base, ...override } : base;
+}
+
 function sourceUsesPlantProtein(sourceId = "") {
   return unitPlantProtein.test(String(globalRule(sourceId)?.itemName || ""));
 }
@@ -119,18 +128,21 @@ function withoutCypressUnitPrep(components = [], weekStart = "", sourceId = "") 
 
 export function prepareGlobalCommissaryComponents(components = [], weekStart = "", sourceId = "") {
   if (!weekStart || weekStart < GLOBAL_COMMISSARY_PRODUCTION.effectiveDate) return components.filter((component) => !isGlobalInUnitRiceComponent(component));
-  const rule = globalRule(sourceId);
+  const rule = effectiveGlobalRule(sourceId, weekStart);
   if (rule?.mode === "in-unit") return [];
-  if (rule?.outputs?.length) return withoutCypressUnitPrep(mergeGlobalProductionOutputs(rule.outputs, filteredGlobalDirectComponents(components, sourceId)), weekStart, sourceId);
+  if (rule?.outputs?.length) return withoutCypressUnitPrep(rule.replaceDirectComponents
+    ? rule.outputs
+    : mergeGlobalProductionOutputs(rule.outputs, filteredGlobalDirectComponents(components, sourceId)), weekStart, sourceId);
   if (!rule) return prepareCommissaryComponents(components, weekStart, sourceId).filter((component) => !isGlobalInUnitRiceComponent(component));
   return withoutCypressUnitPrep(filteredGlobalDirectComponents(components, sourceId), weekStart, sourceId);
 }
 
 export function prepareGlobalTransferComponents(components = [], weekStart = "", sourceId = "") {
   if (!weekStart || weekStart < GLOBAL_COMMISSARY_PRODUCTION.effectiveDate) return components.filter((component) => !isGlobalInUnitRiceComponent(component));
-  const rule = globalRule(sourceId);
+  const rule = effectiveGlobalRule(sourceId, weekStart);
   if (rule?.mode === "in-unit") return [];
-  const outputTransferComponents = (rule?.outputs || []).map((output) => ({
+  const transferSource = rule?.transferOutputs?.length ? rule.transferOutputs : (rule?.outputs || []);
+  const outputTransferComponents = transferSource.map((output) => ({
     id: `global-transfer|production|${output.mrn || output.id}`,
     mrn: output.mrn,
     name: output.name,
@@ -139,7 +151,9 @@ export function prepareGlobalTransferComponents(components = [], weekStart = "",
     costPerPortion: output.costPerPortion,
     glCode: output.glCode || "4111011",
   }));
-  if (outputTransferComponents.length) return withoutCypressUnitPrep(mergeGlobalProductionOutputs(outputTransferComponents, filteredGlobalDirectComponents(components, sourceId)), weekStart, sourceId);
+  if (outputTransferComponents.length) return withoutCypressUnitPrep(rule?.replaceDirectComponents
+    ? outputTransferComponents
+    : mergeGlobalProductionOutputs(outputTransferComponents, filteredGlobalDirectComponents(components, sourceId)), weekStart, sourceId);
   return withoutCypressUnitPrep(filteredGlobalDirectComponents(components, sourceId, { excludeLoose: false }), weekStart, sourceId);
 }
 

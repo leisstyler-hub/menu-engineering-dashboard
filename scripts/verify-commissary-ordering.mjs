@@ -17,6 +17,7 @@ import { buildPackoutPacket, buildPackoutPdfBytes } from "../src/features/commis
 import { GRILL_LTO_ITEM_MRNS, GRILL_LTO_PREP_ITEM_IDS, GRILL_LTO_PROGRAM } from "../src/features/commissary-ordering/grillLtoCatalog.js";
 import { DELI_ORDERING_ITEM_MRNS, DELI_ORDERING_PREP_ITEM_IDS, DELI_ORDERING_PROGRAM } from "../src/features/commissary-ordering/deliCycleCatalog.js";
 import { GLOBAL_ORDERING_ITEM_IDS, GLOBAL_ORDERING_PREP_ITEM_IDS, GLOBAL_ORDERING_PROGRAM } from "../src/features/commissary-ordering/globalCycleCatalog.js";
+import { BALTI_PRODUCTION_POLICIES } from "../src/features/commissary-ordering/baltiProductionPolicy.js";
 import { GLOBAL_PREP_DISPLAY_POLICY } from "../src/features/commissary-ordering/globalPrepDisplayPolicy.js";
 import { BREAKFAST_ORDERING_ITEM_IDS, BREAKFAST_ORDERING_PREP_ITEM_IDS, BREAKFAST_ORDERING_PROGRAM } from "../src/features/commissary-ordering/breakfastCatalog.js";
 import { COMMISSARY_SPANISH } from "../src/features/commissary-ordering/commissaryTranslations.js";
@@ -562,11 +563,44 @@ const baltiRecord = buildOrderRecord({ cafe: "Day 1", weekStart: "2026-12-07", g
 const baltiPrep = globalPrepLinesForCafe(baltiRecord);
 assert.ok(baltiPrep.some(({ name, mrn }) => name === "Tikka Marinade" && mrn === "165741.29"));
 const butterChickenSaucePrep = baltiPrep.find(({ name }) => name === "Butter Chicken Sauce");
-assert.deepEqual({ quantity: butterChickenSaucePrep.quantity, orderUnit: butterChickenSaucePrep.orderUnit }, { quantity: 60, orderUnit: "fluid ounce" }, "Butter Chicken Sauce must preserve the recipe's 3/4-cup (6-fl-oz) requirement per plate.");
+assert.deepEqual({ quantity: butterChickenSaucePrep.quantity, orderUnit: butterChickenSaucePrep.orderUnit }, { quantity: 80, orderUnit: "fluid ounce" }, "Reviewed Balti service uses one cup of curry/sauce per ordered plate.");
 const butterChickenSauceDisplay = prepDisplayQuantity({ ...butterChickenSaucePrep, friday: butterChickenSaucePrep.quantity, monday: 0, wednesday: 0, total: butterChickenSaucePrep.quantity }, { quarterGallonProduction: true });
-assert.deepEqual({ total: butterChickenSauceDisplay.total, orderUnit: butterChickenSauceDisplay.orderUnit }, { total: 0.5, orderUnit: "gallon" }, "Balti sauce must display as quarter-gallon-rounded volume.");
+assert.deepEqual({ total: butterChickenSauceDisplay.total, orderUnit: butterChickenSauceDisplay.orderUnit }, { total: 0.75, orderUnit: "gallon" }, "Balti sauce must display as quarter-gallon-rounded volume.");
 assert.equal(baltiPrep.some(({ name }) => /Chicken, Thigh/i.test(name)), false);
 assert.ok(globalTransferLinesForCafe(baltiRecord).some(({ name }) => name === "Butter Chicken Sauce"));
+
+const palak = emptyGlobalOrder("2026-12-07");
+const chickenPalak = baltiMenu.items.find(({ mrn }) => mrn === "212486.3");
+palak.menu = baltiMenu.menu;
+palak.selections.entrees[0] = chickenPalak.id;
+palak.items[chickenPalak.id] = { ...chickenPalak, item: chickenPalak.name, itemWasteCost: 2.66 };
+palak.quantities[chickenPalak.id] = { friday: 80, monday: 0, wednesday: 0 };
+const palakRecord = buildOrderRecord({ cafe: "Dawson", weekStart: "2026-12-07", global: palak, now: new Date("2026-12-01T12:00:00Z") });
+const preservedPalakOrder = JSON.stringify(palakRecord);
+const palakPrep = globalPrepLinesForCafe(palakRecord);
+assert.equal(palakPrep.find(({ name }) => name === "Palak Chicken Marinade")?.quantity, 40, "80 Chicken Palak plates require 5 cups / 40 fl oz of source-defined marinade before board rounding.");
+assert.equal(palakPrep.find(({ name }) => name === "Chicken Palak Sauce")?.quantity, 640, "80 Chicken Palak plates require 5 gallons / 640 fl oz of sauce.");
+const palakBoard = buildTabbedPrepBoard([palakRecord], { hub: "Cricket" });
+for (const phase of ["production", "assembly", "packout"]) {
+  const rows = palakBoard[phase];
+  assert.ok(rows.some(({ name, total, orderUnit }) => name === "Palak Chicken Marinade" && total === 0.5 && orderUnit === "gallon"), `${phase} must carry the quarter-gallon-rounded Palak marinade task.`);
+  assert.ok(rows.some(({ name, total, orderUnit }) => name === "Chicken Palak Sauce" && total === 5 && orderUnit === "gallon"), `${phase} must carry the five-gallon Palak sauce task.`);
+}
+const palakTransfer = globalTransferLinesForCafe(palakRecord);
+assert.ok(palakTransfer.some(({ name, quantity }) => name === "Chicken Palak Sauce" && quantity === 640), "Chicken Palak non-protein cost must transfer at the recipe-native sauce volume.");
+assert.ok(palakTransfer.reduce((sum, line) => sum + line.quantity * line.itemWasteCost, 0) > 0, "Chicken Palak transfer must retain a positive source-backed non-protein cost.");
+assert.equal(palakTransfer.some(({ glCode }) => ["4111003", "4111004"].includes(String(glCode))), false, "Balti transfers must never carry meat or seafood G/L rows.");
+assert.equal(JSON.stringify(palakRecord), preservedPalakOrder, "Balti derivation must not mutate the saved standing order.");
+
+for (const policy of BALTI_PRODUCTION_POLICIES) {
+  const prep = prepareGlobalCommissaryComponents([], "2026-12-07", policy.sourceId);
+  const transfer = prepareGlobalTransferComponents([], "2026-12-07", policy.sourceId);
+  assert.equal(prep.some(({ productionPhase }) => productionPhase === "marinade"), policy.marinade, `${policy.itemName} marinade presence must match the original recipe.`);
+  assert.equal(prep.some(({ productionPhase }) => productionPhase === "sauce"), policy.sauce, `${policy.itemName} sauce/curry presence must match the original recipe.`);
+  assert.ok(transfer.some(({ costPerPortion }) => Number(costPerPortion) > 0), `${policy.itemName} needs a positive non-protein transfer cost.`);
+  assert.equal(transfer.some(({ glCode }) => ["4111003", "4111004"].includes(String(glCode))), false, `${policy.itemName} transfer must exclude unit-purchased meat and seafood.`);
+}
+assert.equal(prepareGlobalCommissaryComponents([], "2026-11-30", chickenPalak.id).some(({ name }) => name === "Chicken Palak Sauce"), false, "Locked historical weeks must retain their original Balti projection.");
 
 const chiangMai = emptyGlobalOrder("2026-11-23");
 const chiangMaiMenu = globalCycleForWeek("2026-11-23").menus.find(({ menu }) => menu === "AMZ: Chiang Mai");

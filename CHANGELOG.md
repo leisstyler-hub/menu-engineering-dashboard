@@ -1,3 +1,7 @@
+## 2026-12-07
+
+- [Dec 7, 5:40 AM] Fix Balti prep so source-defined marinades and sauces scale correctly without proteins, while preserving standing orders.
+
 ## 2026-12-06
 
 - [Dec 6, 6:52 PM] Browse dated USDA regional reports in a searchable table while automatic-feed access is restored.
