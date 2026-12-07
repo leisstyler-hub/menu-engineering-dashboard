@@ -1,3 +1,4 @@
+import {reportFeedFixture} from './report-feed-fixture.js';
 import {expect,test} from '@playwright/test';
 import {openTool} from './smoke-helpers.js';
 import {buildRecipePairwiseData,projectRecipePresence} from '../../src/features/menu-cross-utilization/recipePairwiseModel.js';
@@ -89,13 +90,14 @@ test('common names retain original membership, exact overlap and accessible unkn
 
 test('expired reporting stays in the archive instead of appearing current',async({page})=>{
  await page.clock.setFixedTime(new Date('2027-02-01T12:00:00Z'));
+ await page.route('**/api/market-reports',r=>r.fulfill({json:reportFeedFixture}));
  await page.route('**/api/recipe-pairwise',r=>r.fulfill({json:{ok:true,data}}));
  await page.route('**/api/market-trends',r=>r.fulfill({status:503,json:{ok:false}}));
  await openTool(page,/open menu intelligence/i,/^Menu Intelligence$/);
  await page.getByRole('button',{name:'Commodity Intelligence',exact:true}).click();
  const reports=page.getByRole('region',{name:'Reported market signals',exact:true});
- await expect(reports.getByRole('article')).toHaveCount(0);
+ await expect(reports.locator('tbody tr')).toHaveCount(0);
  await reports.getByRole('checkbox',{name:'Include archived reports'}).check();
- await expect(reports.getByRole('article')).toHaveCount(5);
- await expect(reports.getByRole('article').first()).toContainText('Archived');
+ await expect(reports.locator('tbody tr')).toHaveCount(30);
+ await expect(reports.locator('tbody tr').first()).toContainText('Archived');
 });

@@ -1,5 +1,7 @@
 ## 2026-12-06
 
+- [Dec 6, 6:20 PM] Prepare automatic USDA report collection with a regional table and publication-based expiry. Activation remains pending.
+
 - [Dec 6, 5:35 PM] Record live Dawson SSMT coverage and Supabase metadata readback after publication.
 
 - [Dec 6, 5:34 PM] Connect Dawson menu generation to exact SSMT MRNs with unit-area pricing and styled placeholders for unmatched data; correct the visible second Grill LTO slot.

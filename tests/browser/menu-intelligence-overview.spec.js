@@ -1,3 +1,4 @@
+import {reportFeedFixture} from './report-feed-fixture.js';
 import {test,expect} from '@playwright/test';
 import {readFileSync} from 'node:fs';
 import {openTool} from './smoke-helpers.js';
@@ -123,7 +124,7 @@ test('failed markets retain measured menu statistics and the directory still exp
  const portfolio=page.getByRole('region',{name:'Commodity portfolio'});
  await expect(portfolio.getByRole('button',{name:'Active signals (0)',exact:true})).toHaveAttribute('aria-pressed','true');
  await expect(portfolio.getByRole('row',{name:/Chicken Thigh/})).toHaveCount(0);
- await expect(portfolio.getByRole('status')).toContainText('No published market signals');
+ await expect(portfolio.getByRole('status').filter({hasText:'No published market signals'})).toContainText('No published market signals');
  await portfolio.getByText('Coverage details',{exact:true}).click();
  await portfolio.getByRole('button',{name:'All ingredients (3)',exact:true}).click();
  await expect(portfolio.getByRole('row',{name:/Chicken Thigh/})).toBeVisible();
@@ -150,19 +151,26 @@ for(const width of [1440,390])test(`pair selection opens commodity analytics in 
  if(await page.getByRole('button',{name:'Restore',exact:true}).isVisible())await page.getByRole('button',{name:'Restore',exact:true}).click();await expect(popup).toHaveCount(0);
 });
 
-test('reported signals show attributed direction and scope without inventing a price change',async({page})=>{
+test('collected report table preserves qualified direction and source evidence',async({page})=>{
+ await page.clock.setFixedTime(new Date('2026-12-07T12:00:00Z'));
+ await page.route('**/api/market-reports',r=>r.fulfill({json:reportFeedFixture}));
  await openTool(page,/open menu intelligence/i,/^Menu Intelligence$/);
  await page.getByRole('button',{name:'Commodity Intelligence',exact:true}).click();
  const signals=page.getByRole('region',{name:'Reported market signals'});
- await expect(signals).toContainText('2026-11-27');await expect(signals).toContainText('Manually collected');
- const red=signals.getByRole('article',{name:'Michigan Red Delicious apples, 88s'});
- await expect(red).toContainText('Up');await expect(red).toContainText('Michigan');
- await expect(red.getByRole('link',{name:/USDA/})).toHaveAttribute('href',/mymarketnews.ams.usda.gov/);
- await expect(signals.getByRole('article',{name:'Michigan Honeycrisp apples'})).toContainText('Down');
- await expect(signals).toContainText('No numeric change inferred');
- await expect(signals.getByRole('article',{name:'Pakistan retail wheat flour'})).toHaveCount(0);
- await signals.getByRole('combobox',{name:'Report geography'}).selectOption('world');
- await expect(signals.getByRole('article',{name:'Pakistan retail wheat flour'})).toContainText('2026-11-12');
+ await expect(signals).toContainText('2026-12-01');
+ await expect(signals.locator('tbody tr')).toHaveCount(30);
+ await signals.evaluate(el=>el.scrollIntoView({block:'start'}));
+ await page.screenshot({path:'../../.scratch/REPORT_FEED_PREVIEW.png'});
+ await signals.getByRole('textbox',{name:'Find report'}).fill('blueberries');
+ const apple=signals.getByRole('row',{name:/BLUEBERRIES.*PERU/});await expect(apple).toContainText('Context');
+ await apple.getByText('Read market context').click();
+ await expect(apple).toContainText('Prices Conventional slightly higher; Organic Unchanged.');
+ await expect(apple.getByRole('link')).toHaveAttribute('href',/www.ams.usda.gov/);
+ await signals.getByRole('textbox',{name:'Find report'}).fill('texas');
+ await expect(signals.locator('tbody tr')).toHaveCount(30);
+ await expect(signals).toContainText('Down');
+ await page.setViewportSize({width:390,height:844});
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+1)).toBe(true);
 });
 
 for(const width of [1440,390])test(`tomato reporting drills through from Pairwise and returns to pair analytics at ${width}px`,async({page})=>{
