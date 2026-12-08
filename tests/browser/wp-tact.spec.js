@@ -49,3 +49,20 @@ test('recipe-backed planning tags contribute to the W&P wheel',async({page})=>{
  await expect(wheel).toContainText('1 color contributions');
  expect(writes).toEqual([]);expect(errors).toEqual([]);
 });
+
+test('name-model color appears in wheel but not station export',async({page})=>{
+ const rows=[{menu:'AMZ: Andes',item:'Spinach Dal',mrn:'0099.1',portion:'1 cup',portionOz:8,trueCost:1}];
+ await page.route('**/api/**',r=>r.fulfill({json:r.request().url().includes('recipe-library')?{ok:true,source:'supabase-recipe-items',rows}:{ok:true,records:[],rows:[]}}));
+ await page.setViewportSize({width:390,height:1000});
+ await openTool(page,/open menu analysis/i,/Menu Engineering/);
+ await page.getByRole('button',{name:'W&P Guidance',exact:true}).click();
+ await page.getByRole('group',{name:'Menu selection'}).getByRole('checkbox',{name:'AMZ: Andes',exact:true}).check();
+ await page.getByRole('region',{name:'W&P qualifying portfolio'}).getByRole('button',{name:'Select Spinach Dal',exact:true}).click();
+ const wheel=page.getByRole('region',{name:'Live TACT wheel'});
+ await expect(wheel.getByRole('button',{name:/Spinach Dal: Dark green|Spinach Dal: Green/})).toBeVisible();
+ const download=page.waitForEvent('download');
+ await page.getByRole('complementary',{name:'Station build'}).getByRole('button',{name:'Export station selections'}).click();
+ const book=XLSX.read(await readFile(await(await download).path()));
+ const exported=XLSX.utils.sheet_to_json(book.Sheets['Station selections'])[0];
+ expect(exported['TACT Color']).toBe('Needs review');
+});

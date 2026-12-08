@@ -1,5 +1,6 @@
 import approved from '../../data/wpApprovedTact.json' with {type:'json'};
 import planning from '../../data/wpPlanningTact.json' with {type:'json'};
+import {predictPlanningColor} from './wpColorPrediction.js';
 // Sensory proposals only. These rules never establish dietary or holding safety.
 export const TACT_VERSION=2;
 export const TACT_VOCABULARY=Object.freeze({
@@ -17,7 +18,7 @@ const rules={
 };
 const planningKey=(menu,mrn,portion)=>JSON.stringify([String(menu||'').trim().toLowerCase(),String(mrn??''),String(portion||'').trim().toLowerCase()]);
 const planningByIdentity=new Map(planning.records.map(record=>[planningKey(record.menu,record.mrn,record.portion),record]));
-export function tactProfile(food={}) {
+export function tactProfile(food={}, {planningVisualization=false}={}) {
  const sources=[['Name',food.name??food.item],['Description',food.description]]
   .filter(([,value])=>typeof value==='string'&&value.trim());
  if(Array.isArray(food.ingredients))for(const ingredient of food.ingredients){
@@ -55,8 +56,10 @@ export function tactProfile(food={}) {
    if(!values.includes(label))values.push(label);
    evidence.push({tag:label,source,phrase:match[0]});break;
   }
+  const predicted=dimension==='color'&&planningVisualization&&!values.length?predictPlanningColor(food):null;
+  if(predicted){values.push(predicted.tag);evidence.push({tag:predicted.tag,source:'Name-based planning model',phrase:predicted.phrase});}
   result[dimension]={values:values.slice(0,3),status:values.length?'Proposed':'Needs review',evidence,
-   basis:'Text-derived proposal; verify the finished food.',issues:[]};
+   basis:predicted?`Uncertain planning color estimate from food name (${predicted.rule}); not observed or chef-reviewed.`:'Text-derived proposal; verify the finished food.',issues:[]};
  }
  return result;
 }

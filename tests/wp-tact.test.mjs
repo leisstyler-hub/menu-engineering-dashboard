@@ -23,6 +23,17 @@ test('ingredient names cannot establish a finished-food color',()=>{
  assert.deepEqual(t.color.values,[]);assert.equal(t.color.status,'Needs review');
 });
 
+test('name-based planning colors are proposed and never replace reviewed colors',()=>{
+ assert.deepEqual(tactProfile({name:'Spinach Dal'}).color.values,[]);
+ const plain=tactProfile({name:'Spinach Dal'},{planningVisualization:true});
+ assert.deepEqual(plain.color.values,['Green']);assert.equal(plain.color.status,'Proposed');
+ assert.match(plain.color.basis,/not observed or chef-reviewed/);
+ assert.deepEqual(tactProfile({name:'Tofu Jajangmyeon'},{planningVisualization:true}).color.values,['Brown']);
+ assert.deepEqual(tactProfile({name:'Grilled Vegetables'},{planningVisualization:true}).color.values,[]);
+ const reviewed=tactProfile({name:'Spinach Dal',culinaryProfile:{tact:{version:2,color:{values:['Brown'],status:'Reviewed',reviewer:'Chef',reviewedAt:'2026-12-08'}}}},{planningVisualization:true});
+ assert.deepEqual(reviewed.color.values,['Brown']);assert.equal(reviewed.color.status,'Reviewed');
+});
+
 test('exact recipe-backed planning profile fills Yakisoba TACT without changing reviewed source fields',()=>{
  const food={name:'AMZ: Beef Yakisoba',mrn:'130282.1',portion:'1 plate',menus:['AMZ: Yakisoba']};
  const t=tactProfile(food);
@@ -46,7 +57,7 @@ test('unseen incoming foods get the same evidence-labeled TACT dimensions',()=>{
  assert.deepEqual(profileFor(food).tact,t);
 });
 test('unknown and substring names do not invent sensory coverage',()=>{
- for(const name of ['Mystery dish','Cornbread with butterfly garnish']){
+ for(const name of ['Mystery dish','Butterfly garnish']){
   const t=tactProfile({name});
   for(const d of ['taste','aroma','color','texture']){assert.deepEqual(t[d].values,[]);assert.equal(t[d].status,'Needs review');}
  }

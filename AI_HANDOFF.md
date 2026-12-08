@@ -1,3 +1,7 @@
+## W&P planning color estimates - December 8, 2026
+
+Candidate 2026.12.08.006-wp-planning-colors adds a limited W&P wheel-only name model for uncertain color planning. Reviewed and exact-identity Planning colors precede it. The Dec 8 current-catalog read-only audit found 1,361/1,628 named wheel colors, including 1,231 new estimates; 267 remain gray. Generic profile manifests and station exports continue to use explicit/source-backed colors. No shared profiles or operational data changed. Evidence: WORK_LOGS/WP_PLANNING_COLORS_2026_12_08.md.
+
 ## W&P service placement filter - December 8, 2026
 
 Candidate `2026.12.08.005-wp-service-filter` adds All/Hot/Cold/Ambient browse filtering to the W&P selector using existing source-linked proposed service placements. Foods with unresolved placement stay visible under All; toggling filters preserves station selections. The live read-only catalog audit found 130 color-mapped rows and 1,498 without defensible finished-food colors out of 1,628 rows. No color is inferred from ingredients or shared profile data changed. Evidence: workspace `WORK_LOGS/WP_SERVICE_FILTER_2026_12_08.md`.

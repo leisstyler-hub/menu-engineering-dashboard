@@ -1,8 +1,8 @@
 import {tactProfile,TACT_VOCABULARY} from './wpTactProfile.js';
 export const TACT_DIMENSIONS=Object.keys(TACT_VOCABULARY);
 const ordinal=(n,fallback)=>Number.isFinite(Number(n))&&Number(n)>=1&&Number(n)<=3?Number(n):fallback;
-export function weightedTact(food,entry={}) {
- const profile=tactProfile(food),result={};
+export function weightedTact(food,entry={}, {planningVisualization=true}={}) {
+ const profile=tactProfile(food,{planningVisualization}),result={};
  for(const dimension of TACT_DIMENSIONS){
   const values=(entry.tactTags?.[dimension]||profile[dimension].values).filter(tag=>TACT_VOCABULARY[dimension].includes(tag)).slice(0,3);
   const tags=values.map((tag,index)=>{
@@ -39,7 +39,7 @@ export function buildTactBalance(rows,basis='items') {
  return {basis,dimensions,coverage};
 }
 export function tactContrast(food,selected) {
- const candidate=weightedTact(food),others=selected.map(f=>weightedTact(f));let score=0;
+ const candidate=weightedTact(food,{}, {planningVisualization:false}),others=selected.map(f=>weightedTact(f,{}, {planningVisualization:false}));let score=0;
  for(const d of TACT_DIMENSIONS)for(const t of candidate[d])if(!others.some(p=>p[d].some(x=>x.tag===t.tag)))score+=t.share;
  return score;
 }
