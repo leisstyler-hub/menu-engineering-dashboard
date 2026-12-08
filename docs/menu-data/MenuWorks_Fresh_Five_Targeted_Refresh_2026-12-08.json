@@ -1,0 +1,212 @@
+{
+  "schemaVersion": 1,
+  "version": "menuworks-fresh-five-refresh-2026-12-08",
+  "authority": "User supplied a targeted Fresh Five metadata refresh for existing Grill, Deli and Salad identities; all other metadata must remain unchanged.",
+  "menu": "AMZ: Fresh Five",
+  "allowedStations": [
+    "Grill",
+    "Deli",
+    "Salad"
+  ],
+  "source": {
+    "version": "menuworks-fresh-five-refresh-2026-12-08",
+    "fileName": "MenuWorks_AMZ_Fresh_Five_2026-12-08.csv",
+    "sha256": "f83167fc9583124649e49387a382968f57b29bc2691ec7d8bfbd2043e6703104"
+  },
+  "currentCount": 19,
+  "incomingCount": 19,
+  "refreshedCount": 19,
+  "untouchedInMenuCount": 0,
+  "addedCount": 0,
+  "removedCount": 0,
+  "costChangeCount": 17,
+  "costChanges": [
+    {
+      "item_key": "menuworks:amz-fresh-five:salad:9888.16:1-serving-s:1",
+      "mrn": "9888.16",
+      "station": "Salad",
+      "item": "Balsamic Tofu Quinoa Lentil Salad",
+      "beforeItemCost": 2.506,
+      "afterItemCost": 2.5,
+      "beforeTrueCost": 2.6062,
+      "afterTrueCost": 2.6
+    },
+    {
+      "item_key": "row:1649",
+      "mrn": "83821.10",
+      "station": "Deli",
+      "item": "Chipotle Chicken Salad Sandwich",
+      "beforeItemCost": 2.536,
+      "afterItemCost": 2.533,
+      "beforeTrueCost": 2.6374,
+      "afterTrueCost": 2.6343
+    },
+    {
+      "item_key": "menuworks:amz-fresh-five:salad:191329.1:1-serving-s:1",
+      "mrn": "191329.1",
+      "station": "Salad",
+      "item": "Cucumber Fennel Salad",
+      "beforeItemCost": 2.271,
+      "afterItemCost": 2.268,
+      "beforeTrueCost": 2.3618,
+      "afterTrueCost": 2.3587
+    },
+    {
+      "item_key": "menuworks:amz-fresh-five:salad:29091.10:1-serving-s:1",
+      "mrn": "29091.10",
+      "station": "Salad",
+      "item": "Falafel Kale Salad",
+      "beforeItemCost": 2.55,
+      "afterItemCost": 2.502,
+      "beforeTrueCost": 2.652,
+      "afterTrueCost": 2.6021
+    },
+    {
+      "item_key": "menuworks:amz-fresh-five:salad:132011.3:1-serving-s:1",
+      "mrn": "132011.3",
+      "station": "Salad",
+      "item": "Hominy Confetti Salad",
+      "beforeItemCost": 1.654,
+      "afterItemCost": 1.666,
+      "beforeTrueCost": 1.7202,
+      "afterTrueCost": 1.7326
+    },
+    {
+      "item_key": "menuworks:amz-fresh-five:salad:140744.1:1-serving-s:1",
+      "mrn": "140744.1",
+      "station": "Salad",
+      "item": "Summer Squash Salad",
+      "beforeItemCost": 2.216,
+      "afterItemCost": 2.207,
+      "beforeTrueCost": 2.3046,
+      "afterTrueCost": 2.2953
+    },
+    {
+      "item_key": "row:1593",
+      "mrn": "10908.11",
+      "station": "Salad",
+      "item": "Thai Chicken Rice Noodle Salad With Peanuts",
+      "beforeItemCost": 2.63,
+      "afterItemCost": 2.632,
+      "beforeTrueCost": 2.7352,
+      "afterTrueCost": 2.7373
+    },
+    {
+      "item_key": "menuworks:amz-fresh-five:salad:78426.3:1-serving-s:1",
+      "mrn": "78426.3",
+      "station": "Salad",
+      "item": "Yakisoba Crunch Salad",
+      "beforeItemCost": 1.945,
+      "afterItemCost": 1.936,
+      "beforeTrueCost": 2.0228,
+      "afterTrueCost": 2.0134
+    },
+    {
+      "item_key": "row:1595",
+      "mrn": "64175.3",
+      "station": "Deli",
+      "item": "Tuscan Tuna Sandwich",
+      "beforeItemCost": 2.456,
+      "afterItemCost": 2.463,
+      "beforeTrueCost": 2.5542,
+      "afterTrueCost": 2.5615
+    },
+    {
+      "item_key": "row:1597",
+      "mrn": "133954.1",
+      "station": "Deli",
+      "item": "White Bean Hummus Veggie Wrap",
+      "beforeItemCost": 2.53,
+      "afterItemCost": 2.504,
+      "beforeTrueCost": 2.6312,
+      "afterTrueCost": 2.6042
+    },
+    {
+      "item_key": "row:1386",
+      "mrn": "217792",
+      "station": "Salad",
+      "item": "California Chicken Pasta Salad",
+      "beforeItemCost": 2.639,
+      "afterItemCost": 2.616,
+      "beforeTrueCost": 2.7446,
+      "afterTrueCost": 2.7206
+    },
+    {
+      "item_key": "row:1599",
+      "mrn": "79691.32",
+      "station": "Deli",
+      "item": "Edamame Cucumber Sandwich",
+      "beforeItemCost": 2.164,
+      "afterItemCost": 2.179,
+      "beforeTrueCost": 2.2506,
+      "afterTrueCost": 2.2662
+    },
+    {
+      "item_key": "menuworks:amz-fresh-five:salad:198522:1-serving-s:1",
+      "mrn": "198522",
+      "station": "Salad",
+      "item": "Lemon Pepper Bean And Pea Salad",
+      "beforeItemCost": 1.889,
+      "afterItemCost": 1.892,
+      "beforeTrueCost": 1.9646,
+      "afterTrueCost": 1.9677
+    },
+    {
+      "item_key": "menuworks:amz-fresh-five:salad:122676.3:1-serving-s:1",
+      "mrn": "122676.3",
+      "station": "Salad",
+      "item": "Strawberry Farro Salad",
+      "beforeItemCost": 2.784,
+      "afterItemCost": 2.763,
+      "beforeTrueCost": 2.8954,
+      "afterTrueCost": 2.8735
+    },
+    {
+      "item_key": "row:1423",
+      "mrn": "159013.1",
+      "station": "Grill",
+      "item": "Black Bean Burger",
+      "beforeItemCost": 2.572,
+      "afterItemCost": 2.568,
+      "beforeTrueCost": 2.6749,
+      "afterTrueCost": 2.6707
+    },
+    {
+      "item_key": "row:1424",
+      "mrn": "9268.7",
+      "station": "Grill",
+      "item": "Blackened Chicken Caesar Wrap",
+      "beforeItemCost": 2.212,
+      "afterItemCost": 2.206,
+      "beforeTrueCost": 2.3005,
+      "afterTrueCost": 2.2942
+    },
+    {
+      "item_key": "row:1441",
+      "mrn": "119416.1",
+      "station": "Deli",
+      "item": "Chicken Banh Mi",
+      "beforeItemCost": 2.324,
+      "afterItemCost": 2.323,
+      "beforeTrueCost": 2.417,
+      "afterTrueCost": 2.4159
+    }
+  ],
+  "nameChangeCount": 1,
+  "nameChanges": [
+    {
+      "mrn": "83821.10",
+      "station": "Deli",
+      "before": "Chipotle Chicken Salad Sliders",
+      "after": "Chipotle Chicken Salad Sandwich"
+    }
+  ],
+  "profiles": {
+    "rows": 19,
+    "storedProfiles": 19,
+    "reviewedProfilesPreserved": 0,
+    "needsReviewProfiles": 19,
+    "missingProfiles": 0
+  },
+  "profilePersistence": "Existing culinary classifications and identity links are preserved; refreshed provenance is stored with each shared Supabase recipe-item payload."
+}

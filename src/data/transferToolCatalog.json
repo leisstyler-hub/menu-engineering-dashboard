@@ -6441,7 +6441,7 @@
       "item": "Balsamic Tofu Quinoa Lentil Salad",
       "mrn": "9888.16",
       "portion": "1 serving(s)",
-      "itemWasteCost": 2.6062
+      "itemWasteCost": 2.6
     },
     {
       "id": "amz: fresh five|black bean burger|159013.1|1 each",
@@ -6449,7 +6449,7 @@
       "item": "Black Bean Burger",
       "mrn": "159013.1",
       "portion": "1 each",
-      "itemWasteCost": 2.6749
+      "itemWasteCost": 2.6707
     },
     {
       "id": "amz: fresh five|blackened chicken caesar wrap|9268.7|1 each",
@@ -6457,7 +6457,7 @@
       "item": "Blackened Chicken Caesar Wrap",
       "mrn": "9268.7",
       "portion": "1 each",
-      "itemWasteCost": 2.3005
+      "itemWasteCost": 2.2942
     },
     {
       "id": "amz: fresh five|california chicken pasta salad|217792|1 serving(s)",
@@ -6465,7 +6465,7 @@
       "item": "California Chicken Pasta Salad",
       "mrn": "217792",
       "portion": "1 serving(s)",
-      "itemWasteCost": 2.7446
+      "itemWasteCost": 2.7206
     },
     {
       "id": "amz: fresh five|chicken banh mi|119416.1|1 serving(s)",
@@ -6473,7 +6473,7 @@
       "item": "Chicken Banh Mi",
       "mrn": "119416.1",
       "portion": "1 serving(s)",
-      "itemWasteCost": 2.417
+      "itemWasteCost": 2.4159
     },
     {
       "id": "amz: fresh five|chicken quinoa roasted beet salad|217792.1|1 serving(s)",
@@ -6484,12 +6484,12 @@
       "itemWasteCost": 2.3899
     },
     {
-      "id": "amz: fresh five|chipotle chicken salad sliders|83821.10|1 each",
+      "id": "amz: fresh five|chipotle chicken salad sandwich|83821.10|1 each",
       "menu": "AMZ: Fresh Five",
-      "item": "Chipotle Chicken Salad Sliders",
+      "item": "Chipotle Chicken Salad Sandwich",
       "mrn": "83821.10",
       "portion": "1 each",
-      "itemWasteCost": 2.6374
+      "itemWasteCost": 2.6343
     },
     {
       "id": "amz: fresh five|cucumber fennel salad|191329.1|1 serving(s)",
@@ -6497,7 +6497,7 @@
       "item": "Cucumber Fennel Salad",
       "mrn": "191329.1",
       "portion": "1 serving(s)",
-      "itemWasteCost": 2.3618
+      "itemWasteCost": 2.3587
     },
     {
       "id": "amz: fresh five|edamame cucumber sandwich|79691.32|1 each",
@@ -6505,7 +6505,7 @@
       "item": "Edamame Cucumber Sandwich",
       "mrn": "79691.32",
       "portion": "1 each",
-      "itemWasteCost": 2.2506
+      "itemWasteCost": 2.2662
     },
     {
       "id": "amz: fresh five|falafel kale salad|29091.10|1 serving(s)",
@@ -6513,7 +6513,7 @@
       "item": "Falafel Kale Salad",
       "mrn": "29091.10",
       "portion": "1 serving(s)",
-      "itemWasteCost": 2.652
+      "itemWasteCost": 2.6021
     },
     {
       "id": "amz: fresh five|hominy confetti salad|132011.3|1 serving(s)",
@@ -6521,7 +6521,7 @@
       "item": "Hominy Confetti Salad",
       "mrn": "132011.3",
       "portion": "1 serving(s)",
-      "itemWasteCost": 1.7202
+      "itemWasteCost": 1.7326
     },
     {
       "id": "amz: fresh five|lemon pepper bean and pea salad|198522|1 serving(s)",
@@ -6529,7 +6529,7 @@
       "item": "Lemon Pepper Bean And Pea Salad",
       "mrn": "198522",
       "portion": "1 serving(s)",
-      "itemWasteCost": 1.9646
+      "itemWasteCost": 1.9677
     },
     {
       "id": "amz: fresh five|peanut butter jelly and banana sandwich|1424.40|1 each",
@@ -6545,7 +6545,7 @@
       "item": "Strawberry Farro Salad",
       "mrn": "122676.3",
       "portion": "1 serving(s)",
-      "itemWasteCost": 2.8954
+      "itemWasteCost": 2.8735
     },
     {
       "id": "amz: fresh five|summer squash salad|140744.1|1 serving(s)",
@@ -6553,7 +6553,7 @@
       "item": "Summer Squash Salad",
       "mrn": "140744.1",
       "portion": "1 serving(s)",
-      "itemWasteCost": 2.3046
+      "itemWasteCost": 2.2953
     },
     {
       "id": "amz: fresh five|thai chicken rice noodle salad with peanuts|10908.11|1 serving(s)",
@@ -6561,7 +6561,7 @@
       "item": "Thai Chicken Rice Noodle Salad With Peanuts",
       "mrn": "10908.11",
       "portion": "1 serving(s)",
-      "itemWasteCost": 2.7352
+      "itemWasteCost": 2.7373
     },
     {
       "id": "amz: fresh five|tuscan tuna sandwich|64175.3|1 sandwich",
@@ -6569,7 +6569,7 @@
       "item": "Tuscan Tuna Sandwich",
       "mrn": "64175.3",
       "portion": "1 sandwich",
-      "itemWasteCost": 2.5542
+      "itemWasteCost": 2.5615
     },
     {
       "id": "amz: fresh five|white bean hummus veggie wrap|133954.1|1 each",
@@ -6577,7 +6577,7 @@
       "item": "White Bean Hummus Veggie Wrap",
       "mrn": "133954.1",
       "portion": "1 each",
-      "itemWasteCost": 2.6312
+      "itemWasteCost": 2.6042
     },
     {
       "id": "amz: fresh five|yakisoba crunch salad|78426.3|1 serving(s)",
@@ -6585,7 +6585,7 @@
       "item": "Yakisoba Crunch Salad",
       "mrn": "78426.3",
       "portion": "1 serving(s)",
-      "itemWasteCost": 2.0228
+      "itemWasteCost": 2.0134
     },
     {
       "id": "amz: greens & grains|apple farro arugula salad|200784|1 serving(s)",

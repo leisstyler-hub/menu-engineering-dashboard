@@ -1,5 +1,7 @@
 ## 2026-12-08
 
+- [Dec 8, 5:04 AM] Refresh Fresh Five costs and rename the Chipotle Chicken Salad Sandwich while preserving all existing items and profiles.
+
 - [Dec 8, 4:48 AM] Remove two Fresh Five Grill items from Cricket-routed offerings while preserving saved orders and shared recipe records.
 
 ## 2026-12-07
