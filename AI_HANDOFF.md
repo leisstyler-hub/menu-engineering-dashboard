@@ -1,3 +1,7 @@
+## W&P service placement filter - December 8, 2026
+
+Candidate `2026.12.08.005-wp-service-filter` adds All/Hot/Cold/Ambient browse filtering to the W&P selector using existing source-linked proposed service placements. Foods with unresolved placement stay visible under All; toggling filters preserves station selections. The live read-only catalog audit found 130 color-mapped rows and 1,498 without defensible finished-food colors out of 1,628 rows. No color is inferred from ingredients or shared profile data changed. Evidence: workspace `WORK_LOGS/WP_SERVICE_FILTER_2026_12_08.md`.
+
 ## W&P capacity footer - December 8, 2026
 
 Candidate `2026.12.08.004-wp-capacity-footer` enlarges the docked Plan your W&P Bar footer to a readable planning panel with the existing filled Hot/Cold/Ambient display slots visible. A scroll-position check docks once the original settings leave the viewport. On phones, the panel sits above the global tool navigation and retains dietary priority and capacity editing. No profile, recipe, operational or shared data changes. Acceptance checks inspect actual docked geometry and slot visibility at desktop/phone widths while exercising planogram controls. Rollback source `30c044f`; release evidence in workspace `WORK_LOGS/WP_CAPACITY_FOOTER_2026_12_08.md`.

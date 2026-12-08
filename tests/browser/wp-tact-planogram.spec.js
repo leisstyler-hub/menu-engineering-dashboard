@@ -17,7 +17,13 @@ for(const width of [1440,390])test(`TACT weights, daily sales and fixed-size pla
  await expect(picker).toContainText('Barbanzo and Oregano');await expect(picker).toContainText('33.3%');
  await picker.getByRole('button',{name:'Add ingredient-fit partner Cypress',exact:true}).click();
  await expect(picker.getByRole('checkbox',{name:'AMZ: Cypress',exact:true})).toBeChecked();
+ const service=view.getByLabel('Service placement');
+ await service.selectOption('Hot');await expect(view.getByRole('button',{name:'Select Roasted carrots',exact:true})).toBeVisible();await expect(view.getByRole('button',{name:'Select Cucumber salad',exact:true})).toHaveCount(0);
+ await service.selectOption('Cold');await expect(view.getByRole('button',{name:'Select Cucumber salad',exact:true})).toBeVisible();await expect(view.getByRole('button',{name:'Select Roasted carrots',exact:true})).toHaveCount(0);
+ await service.selectOption('Ambient');await expect(view.getByRole('button',{name:'Select Roasted carrots',exact:true})).toHaveCount(0);
+ await service.selectOption('All');
  await view.getByRole('button',{name:'Select Roasted carrots',exact:true}).click();await view.getByRole('button',{name:'Select Crispy lemon chicken',exact:true}).click();
+ await service.selectOption('Cold');await expect(station.getByTestId('station-food')).toHaveCount(2);await service.selectOption('All');
  await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
  const dock=view.locator('.wp-bar-docked');
  await expect(dock).toBeVisible();
