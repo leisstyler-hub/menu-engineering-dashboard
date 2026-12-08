@@ -1,6 +1,6 @@
 ## 2026-12-08
 
-- [Dec 8, 4:48 AM] Remove the Black Bean Burger and Blackened Chicken Caesar Wrap from Cricket-routed Fresh Five offerings while preserving saved orders and shared recipe records.
+- [Dec 8, 4:48 AM] Remove two Fresh Five Grill items from Cricket-routed offerings while preserving saved orders and shared recipe records.
 
 ## 2026-12-07
 
