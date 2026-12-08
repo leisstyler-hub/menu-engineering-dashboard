@@ -13,7 +13,7 @@ export function serviceProfile(food, evidence=[]) {
  else if(!explicit.length){
   if(type==='Salad')placements=/\b(warm|hot)\b.*\bsalad\b/.test(main)?[]:['Cold'];
   else if(/\b(cold|chilled|cucumbers?|hummus|vinaigrette|yogurt|raita|tzatziki)\b/.test(main))placements=['Cold'];
-  else if(/butter chicken|\b(roasted|steamed|braised|grilled|seared|bulgogi|sauteed|saut\u00e9ed|poriyal|mashed|baked|curry|rice|broth|soup|noodles|pasta)\b/.test(main))placements=['Hot'];
+  else if(/butter chicken|\bcooked quinoa\b|\b(roasted|steamed|braised|grilled|seared|bulgogi|sauteed|saut\u00e9ed|poriyal|mashed|baked|curry|rice|broth|soup|noodles|pasta)\b/.test(main))placements=['Hot'];
   else if(/^(?:plain )?dinner rolls?$|^croutons?$|^toasted seeds$|^granola$/.test(main)&&!temperatureControlled)placements=['Ambient'];
  }
  const conflicts=[];

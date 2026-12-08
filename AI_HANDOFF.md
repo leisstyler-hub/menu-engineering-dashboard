@@ -1995,3 +1995,6 @@ Chief resumed approved activation. Report-only schema and cached December 1 repo
 
 ## Report worker packaging fix - December 7, 2026
 Candidate 2026.12.07.002-report-worker explicitly imports the pinned PDF.js worker before parsing so serverless dependency tracing includes it. Production diagnostic log identified the omitted worker as the collection failure. An isolated subprocess regression uses the captured public PDF with a deliberately unavailable fallback worker path; it fails before the fix and succeeds afterward with exact source hash, December 1 date and 192 rows. Source classification, expiry, storage permissions and report-only write scope remain unchanged. Full root suite 166/166; full verification and independent integration review pending at this entry. Final runtime evidence belongs in workspace WORK_LOGS/REPORT_FEED_ACTIVATION_2026_12_08.md.
+## W&P Cooked Quinoa auto-placement - December 8, 2026
+
+Candidate `2026.12.08.009-wp-quinoa-placement` gives Cooked Quinoa a bounded proposed Hot service placement so its pan appears in the bay diagram and planogram. The dock reports selected pans that cannot fit instead of silently hiding them. This is planning classification, not recipe service approval. No shared recipe, profile, SSMT or operational data changes.

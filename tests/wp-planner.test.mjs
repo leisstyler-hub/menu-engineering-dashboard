@@ -163,3 +163,13 @@ test('planogram auto-placement respects selected hot and cold bay types',()=>{
  const layout=planogramLayout([{key:'cold',name:'Cold salad',placement:'Cold',panSize:'full'},{key:'hot',name:'Hot rice',placement:'Hot',panSize:'full'}],2,['Hot','Cold']);
  assert.equal(layout[0].bay,2);assert.equal(layout[1].bay,1);
 });
+
+test('Andes cooked quinoa gets a proposed hot bay without changing its exact MRN',()=>{
+ const quinoa={key:'quinoa',name:'Cooked Quinoa',mrn:'73825.2',menus:['AMZ: Andes'],portion:'1 cup',category:'Grains'};
+ const profile=profileFor(quinoa);
+ assert.deepEqual(profile.placements,['Hot']);
+ const layout=planogramLayout([{key:quinoa.key,name:quinoa.name,mrn:quinoa.mrn,placement:profile.placements[0],panSize:'longhalf'}],1,['Hot']);
+ assert.equal(layout[0].bay,1);
+ assert.equal(layout[0].mrn,'73825.2');
+ assert.deepEqual(planogramWarnings(layout),[]);
+});
