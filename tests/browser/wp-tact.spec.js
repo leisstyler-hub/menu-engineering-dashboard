@@ -32,3 +32,20 @@ for(const width of [390,1440])test(`new menu arrival receives TACT display and e
  expect(writes).toEqual([]);expect(errors).toEqual([]);
  await page.screenshot({path:`test-results/wp-tact-${width}.png`,fullPage:true});
 });
+
+test('recipe-backed planning tags contribute to the W&P wheel',async({page})=>{
+ const writes=[],errors=collectUnexpectedPageErrors(page);
+ const rows=[{menu:'AMZ: Yakisoba',item:'Beef Yakisoba',mrn:'130282.1',portion:'1 plate',portionOz:16,trueCost:4}];
+ await page.route('**/api/**',r=>{
+  if(r.request().method()!=='GET'&&!r.request().url().includes('/traffic/'))writes.push(r.request().url());
+  return r.fulfill({json:r.request().url().includes('recipe-library')?{ok:true,source:'supabase-recipe-items',rows}:{ok:true,records:[],rows:[]}});
+ });
+ await openTool(page,/open menu analysis/i,/Menu Engineering/);
+ await page.getByRole('button',{name:'W&P Guidance',exact:true}).click();
+ await page.getByRole('group',{name:'Menu selection'}).getByRole('checkbox',{name:'AMZ: Yakisoba',exact:true}).check();
+ await page.getByRole('region',{name:'W&P qualifying portfolio'}).getByRole('button',{name:'Select Beef Yakisoba',exact:true}).click();
+ const wheel=page.getByRole('region',{name:'Live TACT wheel'});
+ await expect(wheel.getByRole('button',{name:'Beef Yakisoba: Brown'})).toBeVisible();
+ await expect(wheel).toContainText('1 color contributions');
+ expect(writes).toEqual([]);expect(errors).toEqual([]);
+});

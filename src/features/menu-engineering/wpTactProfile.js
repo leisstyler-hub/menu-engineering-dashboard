@@ -1,4 +1,5 @@
 import approved from '../../data/wpApprovedTact.json' with {type:'json'};
+import planning from '../../data/wpPlanningTact.json' with {type:'json'};
 // Sensory proposals only. These rules never establish dietary or holding safety.
 export const TACT_VERSION=2;
 export const TACT_VOCABULARY=Object.freeze({
@@ -14,6 +15,8 @@ const rules={
  color:[['Green',/\bgreen\b/i],['Red',/\bred\b/i],['Orange',/\borange[ -]colo(?:u)?red\b/i],['Yellow',/\byellow\b/i],['Purple',/\bpurple\b/i],['Brown',/\bbrown\b/i],['White/Cream',/\b(white|cream[ -]colo(?:u)?red)\b/i]],
  texture:[['Crisp/Crunchy',/\b(crisp|crispy|crunchy|crunch|croutons?)\b/i],['Creamy',/\b(creamy|puree|pureed|mashed|hummus)\b/i],['Tender',/\btender\b/i],['Chewy',/\bchewy\b/i],['Firm',/\bfirm\b/i],['Soft',/\bsoft\b/i],['Juicy',/\bjuicy\b/i]]
 };
+const planningKey=(menu,mrn,portion)=>JSON.stringify([String(menu||'').trim().toLowerCase(),String(mrn??''),String(portion||'').trim().toLowerCase()]);
+const planningByIdentity=new Map(planning.records.map(record=>[planningKey(record.menu,record.mrn,record.portion),record]));
 export function tactProfile(food={}) {
  const sources=[['Name',food.name??food.item],['Description',food.description]]
   .filter(([,value])=>typeof value==='string'&&value.trim());
@@ -23,6 +26,7 @@ export function tactProfile(food={}) {
  }
  const matches=approved.records.filter(r=>r.mrn===String(food.mrn??'')&&(food.menus||[]).includes(r.menu));
  const reviewed=matches.find(r=>r.portion===food.portion);
+ const proposal=(food.menus||[]).map(menu=>planningByIdentity.get(planningKey(menu,food.mrn,food.portion))).find(Boolean);
  const shared=food.culinaryProfile?.tact;
  const result={version:TACT_VERSION};
  for(const dimension of Object.keys(TACT_VOCABULARY)){
@@ -40,8 +44,13 @@ export function tactProfile(food={}) {
    result[dimension]={...saved,values:[...saved.values],evidence:[...(saved.evidence||[])],status:issues.length?'Needs review':saved.status,issues};
    continue;
   }
+  const planned=proposal?.tact?.[dimension];
+  if(planned?.values?.length&&planned.values.every(value=>TACT_VOCABULARY[dimension].includes(value))){
+   result[dimension]={...planned,values:[...planned.values],evidence:[...(planned.evidence||[])],issues:[...(planned.issues||[])]};
+   continue;
+  }
   const values=[],evidence=[];
-  for(const [label,re] of rules[dimension])for(const [source,value] of sources){
+  for(const [label,re] of rules[dimension])for(const [source,value] of (dimension==='color'?sources.filter(([kind])=>kind!=='Ingredient'):sources)){
    const match=value.match(re);if(!match)continue;
    if(!values.includes(label))values.push(label);
    evidence.push({tag:label,source,phrase:match[0]});break;

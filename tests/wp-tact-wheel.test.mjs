@@ -4,7 +4,8 @@ import {buildTactWheel} from '../src/features/menu-engineering/wpTactWheelModel.
 const row=(key,color,taste=['Umami'])=>({key,name:key,mrn:'001.20',food:{name:key},tactTags:{color,taste,aroma:['Herbal'],texture:['Tender']}});
 test('brightness alone never invents a food color',()=>{
  const wheel=buildTactWheel([row('unknown bright',['Bright']),row('unknown muted',['Muted'])]);
- assert.equal(wheel.colors.length,0);assert.equal(wheel.missingColors,2);
+ assert.equal(wheel.colors.length,2);assert.equal(wheel.missingColors,2);
+ assert.deepEqual(wheel.colors.map(c=>c.tag),['Unmapped color','Unmapped color']);
  assert.equal(buildTactWheel([row('red pepper',['Red','Bright'])]).colors[0].tag,'Bright red');
 });
 test('color contributions get equal angles in food addition order, including repeats',()=>{
@@ -25,8 +26,10 @@ test('outer rings retain first appearance and connect repeated attributes to all
 });
 test('unmapped colors remain explicit and never become invented contributions',()=>{
  const wheel=buildTactWheel([{key:'unknown',food:{name:'Mystery dish'}},row('known',['Green'])]);
- assert.equal(wheel.missingColors,1);assert.equal(wheel.colors.length,1);
- assert.equal(wheel.colors[0].end-wheel.colors[0].start,360);
+ assert.equal(wheel.missingColors,1);assert.equal(wheel.colors.length,2);
+ assert.equal(wheel.colors[0].tag,'Unmapped color');
+ assert.equal(wheel.colors[0].end-wheel.colors[0].start,180);
+ assert.equal(wheel.colors[1].end-wheel.colors[1].start,180);
  assert.equal(buildTactWheel([]).colors.length,0);
 });
 

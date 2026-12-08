@@ -4,6 +4,35 @@ import {tactProfile,TACT_VOCABULARY} from '../src/features/menu-engineering/wpTa
 import {profileFor} from '../src/features/menu-engineering/wpSmartModel.js';
 import {buildProfileManifest} from '../src/features/menu-engineering/wpProfileManifest.js';
 import {buildMenuAnalysisSource} from '../src/features/menu-engineering/menuAnalysisSource.js';
+import planning from '../src/data/wpPlanningTact.json' with {type:'json'};
+
+test('planning proposals have exact unique identities and auditable sources without guessed finished colors',()=>{
+ const identities=new Set();
+ for(const record of planning.records){
+  const identity=JSON.stringify([record.menu,record.mrn,record.portion]);
+  assert.ok(!identities.has(identity),`duplicate ${identity}`);identities.add(identity);
+  assert.match(record.source.sha256,/^[a-f0-9]{64}$/);
+  assert.ok(record.source.file&&record.source.variantKey&&record.source.pages.length);
+  if(record.tact.color.status!=='Planning')assert.deepEqual(record.tact.color.values,[]);
+ }
+ assert.equal(new Set(planning.records.map(record=>record.menu)).size,53);
+});
+
+test('ingredient names cannot establish a finished-food color',()=>{
+ const t=tactProfile({name:'House special',ingredients:['red pepper','green peas']});
+ assert.deepEqual(t.color.values,[]);assert.equal(t.color.status,'Needs review');
+});
+
+test('exact recipe-backed planning profile fills Yakisoba TACT without changing reviewed source fields',()=>{
+ const food={name:'AMZ: Beef Yakisoba',mrn:'130282.1',portion:'1 plate',menus:['AMZ: Yakisoba']};
+ const t=tactProfile(food);
+ assert.deepEqual(t.color.values,['Brown','Orange','Green']);
+ assert.equal(t.color.status,'Planning');
+ assert.ok(t.color.evidence.some(e=>e.source==='Recipe book'));
+ const reviewed=tactProfile({...food,culinaryProfile:{tact:{version:2,color:{values:['Purple'],status:'Reviewed',reviewer:'Chef',reviewedAt:'2026-12-08'}}}});
+ assert.deepEqual(reviewed.color.values,['Purple']);
+ assert.equal(reviewed.color.status,'Reviewed');
+});
 
 test('unseen incoming foods get the same evidence-labeled TACT dimensions',()=>{
  const food={mrn:'0001.20',name:'Crispy smoky lemon chicken with red peppers'};

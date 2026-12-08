@@ -1,5 +1,7 @@
 ## 2026-12-08
 
+- [Dec 8, 10:25 AM] Show source-linked planning TACT proposals across all 53 historically cataloged W&P menus, preserve reviewed profiles, and give every selected food an equal wheel slice even when its color is unknown.
+
 - [Dec 8, 5:04 AM] Refresh Fresh Five costs and rename the Chipotle Chicken Salad Sandwich while preserving all existing items and profiles.
 
 - [Dec 8, 4:48 AM] Remove two Fresh Five Grill items from Cricket-routed offerings while preserving saved orders and shared recipe records.

@@ -20,7 +20,7 @@ export function buildTactWheel(rows){
  for(const row of rows){
   const profile=row.food?weightedTact(row.food,row):null;
   const color=foodColor(row,profile);if(!color)missingColors++;
-  if(color)colors.push({...color,foodKey:row.key,foodName:row.name,contributors:[row.key]});
+  colors.push({...color||{tag:'Unmapped color',fill:'#c8ceca'},foodKey:row.key,foodName:row.name,contributors:[row.key]});
   for(const ring of rings)for(const t of profile?.[ring.dimension]||[]){
    const existing=ring.segments.find(s=>s.tag===t.tag);
    if(existing){if(!existing.contributors.includes(row.key))existing.contributors.push(row.key);}
