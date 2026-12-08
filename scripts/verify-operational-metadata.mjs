@@ -11,7 +11,7 @@ assert.equal(isApprovedOperationalMetadataRecord(record), true);
 assert.equal(resolveOperationalMetadata([record]).source, "supabase");
 assert.equal(resolveOperationalMetadata([]).source, "fallback");
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.orderItems.length, 41);
-assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 57);
+assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 58);
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.cafeTasting, {
   menuSource: "supabase.recipe_items through /api/recipe-library",
   menuScope: "all visible menus",
@@ -100,7 +100,7 @@ assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalInterface
   subrecipes: "automatic-from-recipe",
   deliveryQuantities: "whole-portions",
 });
-assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 57);
+assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 58);
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalProductionPolicy.version, 2);
 const chickenPalakOverride = DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalProductionPolicy.rules["global|amz-balti|212486.3|1-serving-s"].effectiveOverrides[0];
 assert.equal(chickenPalakOverride.effectiveWeek, "2026-12-07");
@@ -125,6 +125,11 @@ assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepBoard.version, 
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepBoard.cricketLegacyExceptionWeek, "2026-11-30");
 assert.match(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.roxanneCricketPrograms.prepProjection, /recipe-components.*assembly.*each-packout/i);
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.freshFiveProgram.tabbedPrepBoardProjection, "sandwiches-as-deli; salads-as-salad-bar; never-a-standalone-fresh-five-station");
+assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.freshFiveProgram.cricketOfferingExclusions, [
+  { mrn: "159013.1", name: "Black Bean Burger", effectiveWeek: "2026-12-07" },
+  { mrn: "9268.7", name: "Blackened Chicken Caesar Wrap", effectiveWeek: "2026-12-07" },
+]);
+assert.match(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.freshFiveProgram.standingOrderRule, /saved order.*positive.*no canonical recipe row is deleted/i);
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.freshFiveProgram.dailyServiceCadence, {
   effectiveWeek: "2026-12-07",
   cafes: ["Cricket", "Nessie", "Brazil Coffee", "Roxanne Coffee"],

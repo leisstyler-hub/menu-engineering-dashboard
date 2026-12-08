@@ -11,7 +11,7 @@ import { conciseS4Description } from "../src/features/transfer-tool/transferMode
 import { COMMISSARY_LEGACY_ORDER_ITEMS, COMMISSARY_ORDER_ITEMS, COMMISSARY_PREVIOUS_ORDER_ITEMS, COMMISSARY_RETIRED_ORDER_ITEMS, SALAD_BAR_COST_SOURCE, commissaryItemMapForWeek, commissaryOrderItemsForWeek } from "../src/features/commissary-ordering/commissaryCatalog.js";
 import { buildCommissaryBomWorkbook, buildCommissaryTransfer, buildEastsideSourceTransfers, buildEastsideSourceWorkbook, buildRoxanneDawsonTransfer, commissaryTransferValue } from "../src/features/commissary-ordering/commissaryExport.js";
 import { buildCommissaryMetadataRecord, DEFAULT_COMMISSARY_METADATA, isApprovedCommissaryMetadataRecord, resolveCommissaryMetadata } from "../src/features/commissary-ordering/commissaryMetadata.js";
-import { COMMISSARY_BREAKFAST_ORDER_VERSION, COMMISSARY_DELI_ORDER_VERSION, COMMISSARY_FINISHED_PREP_ITEM_IDS, COMMISSARY_GLOBAL_ORDER_VERSION, COMMISSARY_GRILL_ORDER_VERSION, COMMISSARY_ORDER_UNIT_VERSION, COMMISSARY_PACKOUT_PACKET_VERSION, COMMISSARY_PREP_BOARD_PILOT_WEEK, DELIVERY_KEYS, GLOBAL_UNIT_PREPARATION_NOTES, PRODUCTION_SECTION_ORDER, addDays, breakfastOrderLinesForCafe, breakfastPrepLinesForCafe, buildOrderRecord, buildPackoutPacketRecord, buildPrepProgressRecord, buildTabbedPrepBoard, dailyGlobalBuilderBlocksForWeek, dailyGlobalCycleForWeek, dailyGlobalOrderLinesForCafe, dailyGlobalPrepLinesForCafe, dailyGlobalTransferLinesForCafe, deliCycleForWeek, deliOrderLinesForCafe, deliPrepLinesForCafe, deliveriesForWeek, emptyBreakfastOrder, emptyDailyGlobalOrder, emptyDeliOrder, emptyEverestComposedSaladOrder, emptyFreshFiveOrder, emptyGlobalOrder, emptyGrillOrder, emptyQuantities, everestComposedSaladOrderLinesForCafe, firstOpenWeek, freshFiveOrderLinesForCafe, globalCycleForWeek, globalOrderLinesForCafe, globalPrepLinesForCafe, globalTransferLinesForCafe, grillCycleForWeek, grillOrderLinesForCafe, grillPrepLinesForCafe, grillTransferLinesForCafe, isGeneratedPrepCompletionId, isGrillCoreAvailable, isPrepBoardCompletionId, isTabbedPrepBoardForHub, isWeekLocked, latestPrepWeek, leoFreshFruitLinesForCafe, normalizeDailyGlobalOrder, normalizeDeliOrder, normalizePrepCompleted, normalizeQuantities, orderValue, prepDisplayQuantity, prepProductionType, rolledUpFinishedPrepItems, rolledUpPrepItems, roundedProductionEquivalentQuantity, standingOrderReductions, togglePrepCompleted, transferPeriod } from "../src/features/commissary-ordering/commissaryModel.js";
+import { COMMISSARY_BREAKFAST_ORDER_VERSION, COMMISSARY_DELI_ORDER_VERSION, COMMISSARY_FINISHED_PREP_ITEM_IDS, COMMISSARY_GLOBAL_ORDER_VERSION, COMMISSARY_GRILL_ORDER_VERSION, COMMISSARY_ORDER_UNIT_VERSION, COMMISSARY_PACKOUT_PACKET_VERSION, COMMISSARY_PREP_BOARD_PILOT_WEEK, DELIVERY_KEYS, GLOBAL_UNIT_PREPARATION_NOTES, PRODUCTION_SECTION_ORDER, addDays, breakfastOrderLinesForCafe, breakfastPrepLinesForCafe, buildOrderRecord, buildPackoutPacketRecord, buildPrepProgressRecord, buildTabbedPrepBoard, dailyGlobalBuilderBlocksForWeek, dailyGlobalCycleForWeek, dailyGlobalOrderLinesForCafe, dailyGlobalPrepLinesForCafe, dailyGlobalTransferLinesForCafe, deliCycleForWeek, deliOrderLinesForCafe, deliPrepLinesForCafe, deliveriesForWeek, emptyBreakfastOrder, emptyDailyGlobalOrder, emptyDeliOrder, emptyEverestComposedSaladOrder, emptyFreshFiveOrder, emptyGlobalOrder, emptyGrillOrder, emptyQuantities, everestComposedSaladOrderLinesForCafe, firstOpenWeek, freshFiveOrderLinesForCafe, globalCycleForWeek, globalOrderLinesForCafe, globalPrepLinesForCafe, globalTransferLinesForCafe, grillCycleForWeek, grillOrderLinesForCafe, grillPrepLinesForCafe, grillTransferLinesForCafe, isGeneratedPrepCompletionId, isGrillCoreAvailable, isPrepBoardCompletionId, isTabbedPrepBoardForHub, isWeekLocked, latestPrepWeek, leoFreshFruitLinesForCafe, normalizeDailyGlobalOrder, normalizeDeliOrder, normalizeFreshFiveOrder, normalizePrepCompleted, normalizeQuantities, orderValue, prepDisplayQuantity, prepProductionType, rolledUpFinishedPrepItems, rolledUpPrepItems, roundedProductionEquivalentQuantity, standingOrderReductions, togglePrepCompleted, transferPeriod } from "../src/features/commissary-ordering/commissaryModel.js";
 import { prepareGlobalCommissaryComponents, prepareGlobalTransferComponents } from "../src/features/commissary-ordering/commissaryPrepPolicy.js";
 import { buildPackoutPacket, buildPackoutPdfBytes } from "../src/features/commissary-ordering/commissaryPackout.js";
 import { GRILL_LTO_ITEM_MRNS, GRILL_LTO_PREP_ITEM_IDS, GRILL_LTO_PROGRAM } from "../src/features/commissary-ordering/grillLtoCatalog.js";
@@ -20,6 +20,7 @@ import { GLOBAL_ORDERING_ITEM_IDS, GLOBAL_ORDERING_PREP_ITEM_IDS, GLOBAL_ORDERIN
 import { BALTI_PRODUCTION_POLICIES } from "../src/features/commissary-ordering/baltiProductionPolicy.js";
 import { GLOBAL_PREP_DISPLAY_POLICY } from "../src/features/commissary-ordering/globalPrepDisplayPolicy.js";
 import { BREAKFAST_ORDERING_ITEM_IDS, BREAKFAST_ORDERING_PREP_ITEM_IDS, BREAKFAST_ORDERING_PROGRAM } from "../src/features/commissary-ordering/breakfastCatalog.js";
+import { FRESH_FIVE_ORDER_VERSION } from "../src/features/commissary-ordering/freshFiveCatalog.js";
 import { COMMISSARY_SPANISH } from "../src/features/commissary-ordering/commissaryTranslations.js";
 import { COMMISSARY_STATIONS, cafeRoutesToHub, cafeRoutesToPackoutHub, commissaryHubFor, isCafeStationEnabled, isCommissaryHub } from "../src/features/commissary-ordering/commissaryRouting.js";
 import { OPERATIONAL_METADATA_VERSION } from "../src/shared/operationalMetadata.js";
@@ -1000,6 +1001,20 @@ assert.deepEqual(buildRoxanneCricketSoupProjection(routedSoupRecords, "2026-12-0
 const freshFive = emptyFreshFiveOrder("Roxanne Coffee", "2026-12-07");
 assert.equal(Object.values(freshFive.items).some(({ mrn }) => mrn === "159013.1"), false, "Roxanne must never offer the Black Bean Burger.");
 assert.equal(Object.values(emptyFreshFiveOrder("Brazil Coffee", "2026-12-14").items).some(({ mrn }) => mrn === "159013.1"), false, "Brazil must never offer the Black Bean Burger.");
+for (const cafe of ["Cricket", "Nessie", "Brazil Coffee", "Roxanne Coffee", "Atlas"]) {
+  for (const weekStart of ["2026-12-07", "2026-12-14", "2026-12-21", "2026-12-28", "2027-01-04", "2027-01-11"]) {
+    const offeredMrns = Object.values(emptyFreshFiveOrder(cafe, weekStart).items).map(({ mrn }) => mrn);
+    assert.equal(offeredMrns.includes("159013.1"), false, `${cafe} must not offer the Black Bean Burger in ${weekStart}.`);
+    assert.equal(offeredMrns.includes("9268.7"), false, `${cafe} must not offer the Blackened Chicken Caesar Wrap in ${weekStart}.`);
+  }
+}
+const preservedFreshFiveStandingOrder = normalizeFreshFiveOrder({
+  version: FRESH_FIVE_ORDER_VERSION,
+  quantities: { "fresh-five|9268.7": { friday: 5, monday: 10, wednesday: 10 } },
+  serviceDayQuantities: { "fresh-five|9268.7": { monday: 5, tuesday: 5, wednesday: 5, thursday: 5, friday: 5 } },
+}, "Roxanne Coffee", "2026-12-07");
+assert.equal(preservedFreshFiveStandingOrder.items["fresh-five|9268.7"].mrn, "9268.7", "A positive saved Blackened Chicken Caesar Wrap order must remain available to prep and transfer outputs.");
+assert.deepEqual(preservedFreshFiveStandingOrder.quantities["fresh-five|9268.7"], { friday: 5, monday: 10, wednesday: 10 });
 const freshFiveSandwich = Object.values(freshFive.items).find(({ family }) => family === "sandwich");
 const freshFiveSalad = Object.values(freshFive.items).find(({ family }) => family === "salad");
 freshFive.serviceDayQuantities[freshFiveSandwich.id].monday = 4;
@@ -1014,7 +1029,7 @@ assert.ok(freshFiveBoard.packout.some(({ station }) => station === "Deli"));
 assert.ok(freshFiveBoard.packout.some(({ station }) => station === "Salad Bar"));
 
 const nessieFreshFive = emptyFreshFiveOrder("Nessie", "2026-12-07");
-assert.deepEqual(Object.values(nessieFreshFive.items).map(({ mrn }) => mrn), ["9268.7", "133954.1", "64175.3", "217792", "198522"]);
+assert.deepEqual(Object.values(nessieFreshFive.items).map(({ mrn }) => mrn), ["133954.1", "64175.3", "217792", "198522"]);
 const nessieSandwich = Object.values(nessieFreshFive.items).find(({ family }) => family === "sandwich");
 const nessieSalad = Object.values(nessieFreshFive.items).find(({ family }) => family === "salad");
 nessieFreshFive.serviceDayQuantities[nessieSandwich.id].monday = 3;

@@ -2,6 +2,10 @@ export const FRESH_FIVE_ORDER_VERSION = 4;
 export const FRESH_FIVE_EFFECTIVE_WEEK = "2026-11-30";
 export const DAILY_FRESH_FIVE_EFFECTIVE_WEEK = "2026-12-07";
 export const DAILY_FRESH_FIVE_CAFES = Object.freeze(["Cricket", "Nessie", "Brazil Coffee", "Roxanne Coffee"]);
+export const CRICKET_FRESH_FIVE_OFFERING_EXCLUSIONS = Object.freeze([
+  Object.freeze({ mrn: "159013.1", name: "Black Bean Burger", effectiveWeek: "2026-12-07" }),
+  Object.freeze({ mrn: "9268.7", name: "Blackened Chicken Caesar Wrap", effectiveWeek: "2026-12-07" }),
+]);
 export const FRESH_FIVE_SERVICE_DAYS = Object.freeze([
   Object.freeze({ key: "monday", label: "Monday", delivery: "friday" }),
   Object.freeze({ key: "tuesday", label: "Tuesday", delivery: "monday" }),
@@ -68,13 +72,14 @@ export const CRICKET_FRESH_FIVE_PROGRAM = Object.freeze({
   cycleLengthWeeks: 6,
   eligibleCafes: Object.freeze(["Cricket", "Nessie", "Brazil Coffee", "Roxanne Coffee", "Atlas"]),
   prepHub: "Cricket",
+  offeringExclusions: CRICKET_FRESH_FIVE_OFFERING_EXCLUSIONS,
   cycleWeeks: Object.freeze([
-    cycleWeek(1, ["159013.1", "133954.1", "64175.3", "217792", "198522"]),
-    cycleWeek(2, ["9268.7", "1424.40", "119416.1", "132011.3", "198522"]),
-    cycleWeek(3, ["159013.1", "79691.32", "83821.10", "217792.1", "78426.3"]),
-    cycleWeek(4, ["9268.7", "133954.1", "64175.3", "217792", "198522"]),
-    cycleWeek(5, ["159013.1", "1424.40", "119416.1", "132011.3", "198522"]),
-    cycleWeek(6, ["9268.7", "79691.32", "83821.10", "217792.1", "78426.3"]),
+    cycleWeek(1, ["133954.1", "64175.3", "217792", "198522"]),
+    cycleWeek(2, ["1424.40", "119416.1", "132011.3", "198522"]),
+    cycleWeek(3, ["79691.32", "83821.10", "217792.1", "78426.3"]),
+    cycleWeek(4, ["133954.1", "64175.3", "217792", "198522"]),
+    cycleWeek(5, ["1424.40", "119416.1", "132011.3", "198522"]),
+    cycleWeek(6, ["79691.32", "83821.10", "217792.1", "78426.3"]),
   ]),
 });
 
@@ -97,7 +102,10 @@ export function freshFiveCycleForWeek(cafe = "", weekStart = "") {
   const program = freshFiveProgramForCafe(cafe, weekStart);
   const cycle = program?.cycleWeeks[weekIndex(weekStart, program.anchorWeekStart, program.cycleLengthWeeks)] || null;
   if (!cycle) return null;
-  const excluded = new Set(FRESH_FIVE_CAFE_EXCLUSIONS[cafe] || []);
+  const excluded = new Set([
+    ...(FRESH_FIVE_CAFE_EXCLUSIONS[cafe] || []),
+    ...(program.offeringExclusions || []).filter(({ effectiveWeek }) => String(weekStart) >= effectiveWeek).map(({ mrn }) => mrn),
+  ]);
   return excluded.size ? Object.freeze({ ...cycle, items: Object.freeze(cycle.items.filter(({ mrn }) => !excluded.has(mrn))) }) : cycle;
 }
 

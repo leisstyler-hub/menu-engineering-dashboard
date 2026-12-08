@@ -24,14 +24,14 @@ import { GLOBAL_PREP_DISPLAY_POLICY } from "../features/commissary-ordering/glob
 import { COMMISSARY_CAFE_STATION_ACCESS, COMMISSARY_HIDDEN_CAFE_STATION_ACCESS, COMMISSARY_HIDDEN_HUB_ROUTING, COMMISSARY_HUB_ROUTING, COMMISSARY_HUBS, COMMISSARY_PACKOUT_HUB_ROUTING } from "../features/commissary-ordering/commissaryRouting.js";
 import { COMMISSARY_PREP_BOARD_START_WEEK, GLOBAL_UNIT_PREPARATION_NOTES, LEO_HAND_FRUIT, LEO_SITE_CAFES } from "../features/commissary-ordering/commissaryModel.js";
 import { CRICKET_SOUP_ROUTING_EFFECTIVE_WEEK, ROXANNE_CRICKET_EFFECTIVE_WEEK, ROXANNE_CRICKET_ORDER_VERSION, ROXANNE_FLATBREAD_PROGRAM, SOUP_BAIN_FL_OZ } from "../features/commissary-ordering/roxanneCricketPrograms.js";
-import { DAILY_FRESH_FIVE_CAFES, DAILY_FRESH_FIVE_EFFECTIVE_WEEK, FRESH_FIVE_EFFECTIVE_WEEK, FRESH_FIVE_ITEMS, FRESH_FIVE_ORDER_VERSION, FRESH_FIVE_PROGRAMS, FRESH_FIVE_SERVICE_DAYS } from "../features/commissary-ordering/freshFiveCatalog.js";
+import { CRICKET_FRESH_FIVE_OFFERING_EXCLUSIONS, DAILY_FRESH_FIVE_CAFES, DAILY_FRESH_FIVE_EFFECTIVE_WEEK, FRESH_FIVE_EFFECTIVE_WEEK, FRESH_FIVE_ITEMS, FRESH_FIVE_ORDER_VERSION, FRESH_FIVE_PROGRAMS, FRESH_FIVE_SERVICE_DAYS } from "../features/commissary-ordering/freshFiveCatalog.js";
 import { EVEREST_COMPOSED_SALAD_ITEMS, EVEREST_COMPOSED_SALAD_ORDER_VERSION, EVEREST_COMPOSED_SALAD_PROGRAM } from "../features/commissary-ordering/everestComposedSaladCatalog.js";
 import { COMPOSED_SALAD_ITEMS, COMPOSED_SALAD_ORDER_VERSION, COMPOSED_SALAD_PROGRAM } from "../features/commissary-ordering/composedSaladCatalog.js";
 import { COMMISSARY_TEST_WEEK_CAFES, COMMISSARY_TEST_WEEK_DELIVERIES, COMMISSARY_TEST_WEEK_START, COMMISSARY_TEST_WEEK_TITLE } from "../features/commissary-ordering/commissaryTestWeek.js";
 import { PREPARED_FOODS_RECIPE_COVERAGE, PREPARED_FOODS_RECIPE_SOURCE } from "../features/commissary-ordering/preparedFoodsRecipeCatalog.js";
 
 export const OPERATIONAL_METADATA_RECORD_ID = "platformMetadata|operations|current";
-export const OPERATIONAL_METADATA_VERSION = 57;
+export const OPERATIONAL_METADATA_VERSION = 58;
 
 const transferUnits = CAFE_UNITS.map(({ district, cafe }) => ({
   district,
@@ -332,6 +332,8 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
       sourceVersion: "menuworks-fresh-five-2026-11-27",
       sourceSha256: "61855481d6a2eac946facf245c267e652779f493ada616d425ca2b7cef96e858",
       inactiveSourceRule: "Hibernate and Do Not Use rows remain protected metadata references and are excluded from every user-facing picker and order surface",
+      cricketOfferingExclusions: CRICKET_FRESH_FIVE_OFFERING_EXCLUSIONS,
+      standingOrderRule: "excluded offerings remain in saved order, prep, packout and transfer outputs only when a stored quantity is already positive; no canonical recipe row is deleted",
       sandwichesRouteTo: "Deli",
       saladsRouteTo: "Salad Bar",
       tabbedPrepBoardProjection: "sandwiches-as-deli; salads-as-salad-bar; never-a-standalone-fresh-five-station",

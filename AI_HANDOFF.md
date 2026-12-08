@@ -1,3 +1,9 @@
+## Cricket-routed Fresh Five offering exclusions - December 8, 2026
+
+Version `2026.12.08.001-cricket-fresh-five-offerings` removes Black Bean Burger MRN `159013.1` and Blackened Chicken Caesar Wrap MRN `9268.7` from every current and future Fresh Five offering routed to the Cricket commissary hub: Cricket, Nessie, Brazil Coffee, Roxanne Coffee and the hidden Atlas wiring. The authoritative `AMZ: Fresh Five` Supabase master menu remains unchanged at 19 active rows so Recipe Library identity, costing, Culinary Tags profiles and cross-tool reference history are preserved.
+
+The projection is effective for service week `2026-12-07`. Positive quantities already stored for either removed offering remain in normalized order, prep, packout and transfer outputs; the items are not offered for new ordering. Shared operational metadata advances to version 58 and records both exclusions plus the standing-order preservation rule.
+
 ## Balti commissary marinade and sauce production - December 7, 2026
 
 Version `2026.12.07.001-balti-production` makes the original `AMZ: Balti` master menu and `Balti recipe pack.pdf` the production authority for all 23 Balti plate selections. `Balti Pilot` remains non-authoritative. Effective service week `2026-12-07`, each ordered plate projects a distinct sauce/curry task at one cup per portion and projects a marinade task at one tablespoon per portion only when the source recipe explicitly includes a marinade. Receiving units continue to buy and cook the proteins. Raita and spicy cilantro chutney retain their previously reviewed outputs.
