@@ -44,12 +44,12 @@ export function capacityIssues(entries,capacity) {
   if(!Object.hasOwn(counts,e.placement)){issues.push('Service Tag needs review to check equipment fit.');continue;}
   let footprint=1,count=1;
   if(e.totalPans!==undefined){
-   count=1;footprint=e.placement==='Ambient'?1:['half','longhalf'].includes(e.panSize)?.5:e.panSize==='bullet'?1/6:1;
+   count=1;footprint=e.placement==='Ambient'?1:['half','longhalf','bullet'].includes(e.panSize)?.5:1;
   }else if(e.quantityMode==='pan'){
    count=Number(e.openingPans);
    if(!Number.isInteger(count)||count<0){issues.push('Enter whole opening pan counts to check equipment fit.');continue;}
    if(e.placement!=='Ambient'){
-    footprint=['half','longhalf'].includes(e.panSize)?.5:e.panSize==='full'?1:e.totalPans!==undefined&&e.panSize==='bullet'?1/6:Number(e.footprint);
+    footprint=['half','longhalf','bullet'].includes(e.panSize)?.5:e.panSize==='full'?1:Number(e.footprint);
     if(!Number.isFinite(footprint)||footprint<=0){issues.push('Confirm the bullet pan footprint in full-pan spaces.');continue;}
    }
   }
@@ -60,8 +60,8 @@ export function capacityIssues(entries,capacity) {
 }
 export function displayFootprint(entry) {
  if(entry.quantityMode==='portions'||entry.quantityMode==='cups')return 0;
- if(entry.totalPans!==undefined)return entry.placement==='Ambient'?1:['half','longhalf'].includes(entry.panSize)?.5:entry.panSize==='bullet'?1/6:1;
- return entry.quantityMode==='pan'?Number(entry.openingPans)*(['half','longhalf'].includes(entry.panSize)?.5:entry.panSize==='full'?1:Number(entry.footprint)):1;
+ if(entry.totalPans!==undefined)return entry.placement==='Ambient'?1:['half','longhalf','bullet'].includes(entry.panSize)?.5:1;
+ return entry.quantityMode==='pan'?Number(entry.openingPans)*(['half','longhalf','bullet'].includes(entry.panSize)?.5:entry.panSize==='full'?1:Number(entry.footprint)):1;
 }
 export function spreadProgress(entries,foods,capacity) {
  const replacements=new Set(entries.filter(e=>e.lightning).map(e=>e.replacementKey).filter(Boolean));
@@ -107,10 +107,10 @@ export function suggestSpread(foods,entries,capacity) {
    };
    candidates.sort((a,b)=>score(b)-score(a)||a.name.localeCompare(b.name));
    const f=candidates[0];if(!f)break;
-   const p=profileFor(f),size=remaining[placement]>=1?'full':remaining[placement]>=.5?'half':remaining[placement]>=1/6-1e-8?'bullet':null;
+   const p=profileFor(f),size=remaining[placement]>=1?'full':remaining[placement]>=.5?'half':null;
    if(placement!=='individual'&&!size)break;
    chosen.push({key:f.key,name:f.name,mrn:f.mrn,menus:f.menus,pounds:'',quantityMode:placement==='individual'?'portions':'pan',panSize:size||'half',...(placement==='individual'?{expectedPortions:''}:{totalPans:'1'}),placement:placement==='individual'?p.placements[0]:placement,guidance:`Adds ${p.foodType.toLowerCase()}${p.premium?' / Premium highlight':''}${p.ingredientKeys.some(k=>profiles.some(c=>c.ingredientKeys?.includes(k)))?' / Shares source ingredients':''}`});
-   remaining[placement]-=placement==='individual'||placement==='Ambient'?1:size==='half'?.5:size==='bullet'?1/6:1;
+   remaining[placement]-=placement==='individual'||placement==='Ambient'?1:size==='half'?.5:1;
   }
   if(remaining[placement]>1e-8)messages.push(`${placement}: ${Number(remaining[placement].toFixed(2))} spaces remain; selected menus have no compatible additional items.`);
  }

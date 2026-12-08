@@ -17,7 +17,7 @@ export function fitsDiet(food,requirement='All') {
  const tags=dietaryTags(food);
  return requirement==='All'||tags.includes(requirement)||(requirement==='Vegetarian'&&tags.includes('Vegan'));
 }
-const shapes={full:[2,6],half:[2,3],longhalf:[1,6],bullet:[1,2]};
+export const PAN_SHAPES={full:[2,6],half:[2,3],longhalf:[1,6],bullet:[1,6]};
 export function planRevision(entries,station,bays) {
  let hash=2166136261;
  for(const character of JSON.stringify([entries,station,bays]))hash=Math.imul(hash^character.charCodeAt(0),16777619);
@@ -26,7 +26,7 @@ export function planRevision(entries,station,bays) {
 export function planogramLayout(entries,bays=4,bayTypes=[]) {
  const occupied=new Set();
  return entries.map(entry=>{
-  const [width,height]=shapes[entry.panSize]||shapes.half;
+  const [width,height]=PAN_SHAPES[entry.panSize]||PAN_SHAPES.half;
   let bay=Number(entry.bay),position=Number(entry.panPosition);
   const cellsAt=(b,p)=>{const x=(p-1)%2,y=Math.floor((p-1)/2);return Array.from({length:height},(_,dy)=>Array.from({length:width},(_,dx)=>({bay:b,x:x+dx,y:y+dy}))).flat();};
   if(!entry.bay&&!entry.panPosition){

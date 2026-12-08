@@ -1,7 +1,7 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {profileFor,suggestSpread} from '../src/features/menu-engineering/wpSmartModel.js';
-import {estimatePans} from '../src/features/menu-engineering/wpPanEstimate.js';
+import {profileFor,suggestSpread,displayFootprint} from '../src/features/menu-engineering/wpSmartModel.js';
+import {estimatePans,PAN_REFERENCE} from '../src/features/menu-engineering/wpPanEstimate.js';
 import {projectStation} from '../src/features/menu-engineering/wpStationModel.js';
 const food=(key,name,category='Vegetables')=>({key,mrn:key,name,category,portion:'1/2 cup',menus:['AMZ: Andes'],serviceReasons:[],cost:.5,massOz:4,costPerLb:2,foodCost:.2});
 test('salad keywords beat ingredient cooking words and crunch never proves ambient',()=>{
@@ -18,6 +18,15 @@ test('source volume estimates servings without manufacturing weight',()=>{
  const f=food('a','Carrot salad');
  const r=estimatePans({panSize:'half',totalPans:1},f,[{mrn:'a',menu:'AMZ: Andes',portion:'1/2 cup',massOz:'',cost:.5}]);
  assert.equal(r.servings,42.88);assert.equal(r.pounds,null);assert.equal(r.cost,21.44);
+});
+test('bullet occupies one lengthwise half bay and estimates half a half-pan volume',async()=>{
+ const {planogramLayout,planogramWarnings}=await import('../src/features/menu-engineering/wpPlanningModel.js');
+ assert.equal(PAN_REFERENCE.bullet.footprint,.5);
+ assert.equal(PAN_REFERENCE.bullet.quarts,PAN_REFERENCE.half.quarts/2);
+ assert.equal(displayFootprint({placement:'Cold',quantityMode:'pan',panSize:'bullet',totalPans:'1'}),.5);
+ const layout=planogramLayout([{key:'a',name:'A',panSize:'bullet'},{key:'b',name:'B',panSize:'bullet'}],1);
+ assert.deepEqual(layout.map(r=>[r.bay,r.panPosition,r.width,r.height]),[[1,1,1,6],[1,2,1,6]]);
+ assert.deepEqual(planogramWarnings(layout),[]);
 });
 test('count-based forecast uses compatible portion mass and cost',()=>{
  const f=food('a','Chicken salad');

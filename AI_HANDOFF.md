@@ -1,3 +1,7 @@
+## W&P bay orientation and salad default - December 8, 2026
+
+Candidate `2026.12.08.008-wp-bay-orientation` defaults salads to pan display while retaining expected portions as an option. Bullet pans occupy a lengthwise half-bay footprint in the docked diagrams and planogram, using a labeled half-of-half-pan volume estimate for planning. Dietary priority moves to Browse foods. No shared recipe, profile or operational data changes. Evidence: workspace `WORK_LOGS/WP_BAY_ORIENTATION_2026_12_08.md`.
+
 ## W&P exact-catalog color planning completion - December 8, 2026
 
 Candidate 2026.12.08.007-wp-complete-color-planning adds 261 exact menu/MRN/portion catalog hints for the 267 previously gray current rows. Read-only current catalog audit yields 1,628/1,628 named wheel colors, of which 1,498 are Proposed name/candidate estimates. Mixed dishes use a low-confidence representative planning accent, not an observed or dominant finished-food claim. Reviewed and existing Planning colors win; general profile manifests, exports and recommendation scoring remain unchanged. New ambiguous identities remain gray. Source audit: RESEARCH/WP_COLOR_GRAY_RESOLUTION_2026_12_08.json.

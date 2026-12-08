@@ -8,6 +8,36 @@ const rows=[
  {menu:'AMZ: Cypress',item:'Cucumber salad',mrn:'0003',trueCost:.2,portion:'1/2 cup',portionOz:4,dietTags:'Vegan'},
 ];
 const pairwise={source:'recipe-ingredient-presence',releaseVersion:'fixture-v1',menus:[{name:'Andes',pillar:'Latin',hasIngredientData:true,matchKeys:['x','y']},{name:'Cypress',pillar:'Mediterranean & Middle Eastern',hasIngredientData:true,matchKeys:['x','z']}],pairs:[],pillars:[]};
+test('salad starts in a bay, bullet pans run lengthwise, and the dock hides the duplicate filter',async({page})=>{
+ await page.route('**/api/**',r=>r.fulfill({json:r.request().url().includes('recipe-pairwise')?{ok:true,data:pairwise}:r.request().url().includes('recipe-library')?{ok:true,source:'supabase-recipe-items',rows}:{ok:true,rows:[],records:[]}}));
+ await openTool(page,/open menu analysis/i,/Menu Engineering/);
+ await page.getByRole('button',{name:'W&P Guidance',exact:true}).click();
+ const picker=page.getByRole('group',{name:'Menu selection'});
+ await picker.getByRole('checkbox',{name:'AMZ: Cypress',exact:true}).check();
+ const view=page.getByRole('region',{name:'W&P qualifying portfolio'});
+ await view.getByRole('button',{name:'Select Cucumber salad',exact:true}).click();
+ const station=view.getByRole('complementary',{name:'Station build'});
+ const card=station.getByTestId('station-food').filter({has:page.getByRole('button',{name:'Details for Cucumber salad',exact:true})});
+ await card.getByText(/Daily offer & replenishment/).click();
+ await expect(card.getByLabel('Serve Cucumber salad in pans')).toBeChecked();
+ await card.getByLabel('Serve Cucumber salad in pans').uncheck();
+ await expect(card.getByLabel('Expected salads for Cucumber salad')).toBeVisible();
+ await card.getByLabel('Serve Cucumber salad in pans').check();
+ await card.getByLabel('Pan size for Cucumber salad').selectOption('bullet');
+ await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+ const dock=view.locator('.wp-bar-docked');
+ await expect(dock).toBeVisible();
+ await expect(dock.getByLabel('Dietary priority')).toBeHidden();
+ await expect(dock.getByLabel('Cold slots').locator('.wp-mini-pan')).toHaveCount(1);
+ const pan=dock.getByLabel('Cold slots').locator('.wp-mini-pan');
+ expect((await pan.boundingBox()).height).toBeGreaterThan((await pan.boundingBox()).width);
+ await page.evaluate(()=>window.scrollTo(0,0));
+ await station.getByRole('button',{name:'Open planogram builder',exact:true}).click();
+ const dialog=page.getByRole('dialog',{name:'Pan planogram builder'});
+ const displayed=dialog.getByTestId('planogram-pan').filter({hasText:'Cucumber salad'});
+ await expect(displayed).toBeVisible();
+ expect((await displayed.boundingBox()).height).toBeGreaterThan((await displayed.boundingBox()).width);
+});
 for(const width of [1440,390])test(`TACT weights, daily sales and fixed-size planogram at ${width}`,async({page})=>{
  const writes=[],errors=collectUnexpectedPageErrors(page);
  await page.route('**/api/**',r=>{if(r.request().method()!=='GET'&&!r.request().url().includes('/traffic/'))writes.push(r.request().url());return r.fulfill({json:r.request().url().includes('recipe-pairwise')?{ok:true,data:pairwise}:r.request().url().includes('recipe-library')?{ok:true,source:'supabase-recipe-items',rows}:{ok:true,rows:[],records:[]}});});

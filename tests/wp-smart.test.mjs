@@ -48,11 +48,12 @@ test('beef and seafood do not carry blanket exclusions',()=>{
  for(const name of ['Roasted Salmon','Beef Bulgogi','Ground Beef']) assert.deepEqual(itemRestrictions({item:name,servingRole:'pan-ready'}).reasons,[]);
  assert.ok(itemRestrictions({item:'Chicken Sandwich'}).reasons.length);
 });
-test('capacity counts opening pans, not reserves, and flags unknown bullet footprint',()=>{
+test('capacity counts opening pans, not reserves, and uses a lengthwise half-bay bullet footprint',()=>{
  const e={placement:'Hot',quantityMode:'pan',panSize:'half',openingPans:4,reservePans:8};
  assert.equal(capacityIssues([e],{hot:2,cold:0,ambient:0}).length,0);
  assert.match(capacityIssues([e],{hot:1,cold:0,ambient:0})[0],/exceeds/);
- assert.match(capacityIssues([{...e,panSize:'bullet'}],{hot:10})[0],/footprint/);
+ assert.equal(capacityIssues([{...e,panSize:'bullet'}],{hot:2,cold:0,ambient:0}).length,0);
+ assert.match(capacityIssues([{...e,panSize:'bullet'}],{hot:1,cold:0,ambient:0})[0],/exceeds/);
 });
 test('invalid planning capacities do not build a misleading lineup',()=>{
  assert.equal(suggestSpread([food('a','Vegetables',1,'Roasted carrots')],[],{hot:1.5,cold:0,ambient:0}).entries.length,0);
