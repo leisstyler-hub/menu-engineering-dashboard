@@ -5,6 +5,20 @@ import {PGlite} from '@electric-sql/pglite';
 import {classifyPrice,collectShippingReport} from '../scripts/lib/shippingReportCollector.mjs';
 import {currentReportRows} from '../src/features/menu-cross-utilization/reportFeedModel.js';
 import {refreshReports} from '../api/_lib/reportRefresh.js';
+import {execFileSync} from 'node:child_process';
+test('collector supplies its PDF worker when runtime fallback resolution is unavailable',()=>{
+ const output=execFileSync(process.execPath,['--input-type=module','-e',`
+  import {readFileSync} from 'node:fs';
+  import {GlobalWorkerOptions} from 'pdfjs-dist/legacy/build/pdf.mjs';
+  import {collectShippingReport} from './scripts/lib/shippingReportCollector.mjs';
+  GlobalWorkerOptions.workerSrc=new URL('./missing-serverless-pdf-worker.mjs',import.meta.url).href;
+  const bytes=readFileSync('./tests/fixtures/shipping-report-2026-12-01.pdf');
+  const report=await collectShippingReport({fetchImpl:async()=>new Response(bytes),now:'2026-12-08T00:00:00Z'});
+  console.log(JSON.stringify({count:report.rows.length,publishedAt:report.publishedAt,hash:report.contentHash}));
+ `],{cwd:new URL('..',import.meta.url),encoding:'utf8'});
+ const report=JSON.parse(output.trim().split('\n').at(-1));
+ assert.deepEqual(report,{count:192,publishedAt:'2026-12-01',hash:'3696943fc0f109e1df1d3f0ae5074fb8bdeaa10179558c724adc869d1fd34d83'});
+});
 test('price direction never uses shipment movement or flattens form qualifications',()=>{
  assert.equal(classifyPrice('Movement expected higher. Prices Generally Unchanged.'),'Steady');
  assert.equal(classifyPrice('Prices Conventional higher; Organic unchanged.'),'Context');

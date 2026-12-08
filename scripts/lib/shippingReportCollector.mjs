@@ -54,6 +54,9 @@ export async function collectShippingReport({fetchImpl=fetch,now=new Date().toIS
   for await(const chunk of response.body){size+=chunk.length;if(size>5_000_000){throw Error('Report too large');}chunks.push(chunk);}
   const bytes=Buffer.concat(chunks);
   if(bytes.subarray(0,5).toString()!=='%PDF-')throw Error('Expected PDF');
+  // Explicit import keeps the worker in the serverless bundle and registers
+  // PDF.js's Node worker handler without relying on its computed import path.
+  await import('pdfjs-dist/legacy/build/pdf.worker.mjs');
   const {getDocument}=await import('pdfjs-dist/legacy/build/pdf.mjs');
   const doc=await getDocument({data:new Uint8Array(bytes),isEvalSupported:false,useSystemFonts:true}).promise;
   try{

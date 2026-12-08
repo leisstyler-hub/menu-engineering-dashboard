@@ -1,5 +1,7 @@
 ## 2026-12-07
 
+- [Dec 7, 6:26 PM] Include the PDF worker needed for automatic USDA report collection on the production server.
+
 - [Dec 7, 6:16 PM] Record report-refresh failures in server logs while preserving the last successful report.
 
 - [Dec 7, 5:40 AM] Fix Balti prep so source-defined marinades and sauces scale correctly without proteins, while preserving standing orders.
