@@ -17,7 +17,8 @@ export async function refreshReports({rpc=reportRpc,collect=collectShippingRepor
   const snapshot=validateReportRelease(await collect());
   const result=await rpc('finish_market_report_refresh',{p_token:token,p_snapshot:snapshot});
   if(!result?.saved)throw Error('Expired claim');return {status:'updated',publishedAt:snapshot.publishedAt,count:snapshot.rows.length};
- }catch{
+ }catch(error){
+  console.error('Market report refresh failed', {name:error?.name,code:error?.code,message:String(error?.message||'Unknown error').slice(0,500)});
   await rpc('finish_market_report_refresh',{p_token:token,p_snapshot:null});return {status:'failed'};
  }
 }

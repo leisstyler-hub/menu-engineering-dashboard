@@ -49,7 +49,7 @@ export function parseShippingPages(pages,{collectedAt=new Date().toISOString(),c
 }
 export async function collectShippingReport({fetchImpl=fetch,now=new Date().toISOString()}={}){
   const response=await fetchImpl(REPORT_URL,{signal:AbortSignal.timeout(20000),redirect:'error'});
-  if(!response.ok||!response.body)throw Error('Report download failed');
+  if(!response.ok||!response.body)throw Error(`Report download failed (HTTP ${response.status})`);
   const chunks=[];let size=0;
   for await(const chunk of response.body){size+=chunk.length;if(size>5_000_000){throw Error('Report too large');}chunks.push(chunk);}
   const bytes=Buffer.concat(chunks);

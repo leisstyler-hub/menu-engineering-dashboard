@@ -1,5 +1,7 @@
 ## 2026-12-07
 
+- [Dec 7, 6:16 PM] Record report-refresh failures in server logs while preserving the last successful report.
+
 - [Dec 7, 5:40 AM] Fix Balti prep so source-defined marinades and sauces scale correctly without proteins, while preserving standing orders.
 
 ## 2026-12-06
