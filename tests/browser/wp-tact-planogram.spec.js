@@ -18,6 +18,16 @@ for(const width of [1440,390])test(`TACT weights, daily sales and fixed-size pla
  await picker.getByRole('button',{name:'Add ingredient-fit partner Cypress',exact:true}).click();
  await expect(picker.getByRole('checkbox',{name:'AMZ: Cypress',exact:true})).toBeChecked();
  await view.getByRole('button',{name:'Select Roasted carrots',exact:true}).click();await view.getByRole('button',{name:'Select Crispy lemon chicken',exact:true}).click();
+ await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
+ const dock=view.locator('.wp-bar-docked');
+ await expect(dock).toBeVisible();
+ expect((await dock.boundingBox()).height).toBeGreaterThanOrEqual(170);
+ await expect(dock.getByLabel('Hot slots').locator('span').first()).toBeVisible();
+ await expect(dock.getByLabel('Cold slots').locator('span').first()).toBeVisible();
+ await expect(dock.getByText(/filled/).first()).toBeVisible();
+ if(width<768){const nav=page.locator('.global-mobile-tool-nav');expect((await dock.boundingBox()).y+(await dock.boundingBox()).height).toBeLessThanOrEqual((await nav.boundingBox()).y);}
+ await dock.screenshot({path:`test-results/wp-capacity-docked-${width}.png`});
+ await page.evaluate(()=>window.scrollTo(0,0));
  await expect(wheel).toContainText('2/2 foods represented');
  await wheel.getByText('Adjust planning tags and weights',{exact:true}).click();
  await wheel.getByLabel('Food to adjust TACT').selectOption({label:'Roasted carrots'});

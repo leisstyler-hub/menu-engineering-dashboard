@@ -82,12 +82,16 @@
 /* Compact controls dock after the menu selector leaves the viewport. */
 .wp-bar-plan.wp-capacity { display:block; margin-bottom:110px; }
 .wp-bar-settings { padding:12px; background:#e8f0e5; border:1px solid #bed0bd; border-radius:12px; }
-.wp-bar-settings.wp-bar-docked { position:fixed; bottom:0; left:0; right:0; z-index:40; border-radius:0; box-shadow:0 -3px 12px #243b3024; display:flex; align-items:center; gap:16px; padding:8px 16px; }
-.wp-bar-docked > p,.wp-bar-docked > .mt-5 { display:none; }
-.wp-bar-docked h3 { font-size:14px; }
-.wp-bar-docked > .grid { margin:0; flex:1; }
-.wp-bar-docked [aria-label$="slots"] { display:none; }
-.wp-bar-docked details[open] { position:absolute; bottom:100%; right:0; width:min(100vw,480px); background:#e8f0e5; padding:12px; border:1px solid #bed0bd; }
+.wp-bar-settings.wp-bar-docked { position:fixed; bottom:0; left:0; right:0; z-index:40; border-radius:0; box-shadow:0 -3px 12px #243b3024; display:grid; grid-template-columns:minmax(150px,200px) minmax(0,1fr) auto; align-items:center; gap:16px; min-height:176px; max-height:45vh; overflow-y:auto; padding:16px 22px max(16px,env(safe-area-inset-bottom)); }
+.wp-bar-docked > p { display:none; }
+.wp-bar-docked > .mt-5 { grid-column:1/-1; margin:0; }
+.wp-bar-docked > .mt-5 p { display:none; }
+.wp-bar-docked h3 { font-size:18px; }
+.wp-bar-docked > .grid { margin:0; align-self:stretch; align-items:center; }
+.wp-bar-docked [aria-label$="slots"] { display:flex; min-height:24px; }
+.wp-bar-docked [aria-label$="slots"] > span { width:32px; height:22px; }
+.wp-bar-docked details[open] { grid-column:1/-1; background:#e8f0e5; padding:12px; border:1px solid #bed0bd; }
+.wp-workbench:has(.wp-bar-docked) { padding-bottom:220px; }
 .wp-bar-sensory { border-left:0; padding:16px 0 0; }
 .wp-tact-graphic { width:min(100%,400px); }
-@media(max-width:767px){.wp-bar-docked h3{display:none}.wp-bar-settings.wp-bar-docked{gap:8px;padding:8px;font-size:11px}.wp-bar-docked > div:first-child{max-width:70px}.wp-tact-graphic{width:min(100%,340px)}}
+@media(max-width:767px){.wp-bar-settings.wp-bar-docked{bottom:calc(156px + env(safe-area-inset-bottom));grid-template-columns:minmax(0,1fr) auto;gap:8px;min-height:190px;padding:10px 12px;font-size:12px}.wp-bar-docked > .grid{grid-column:1/-1}.wp-bar-docked h3{font-size:16px}.wp-tact-graphic{width:min(100%,340px)}}

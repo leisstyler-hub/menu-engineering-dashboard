@@ -3,7 +3,7 @@ import {spreadProgress} from './wpSmartModel.js';
 const fields=[['hot','Hot','Hot full-pan spaces'],['cold','Cold','Cold full-pan spaces'],['ambient','Ambient','Ambient display positions']];
 export default function WpCapacity({entries,catalog,capacity,onChange,children,priorities}){
  const marker=useRef(null),[docked,setDocked]=useState(false),[height,setHeight]=useState(0);
- useEffect(()=>{const observer=new IntersectionObserver(([entry])=>{if(entry.isIntersecting)setHeight(entry.target.getBoundingClientRect().height);setDocked(!entry.isIntersecting&&entry.boundingClientRect.top<0);});observer.observe(marker.current);return ()=>observer.disconnect();},[]);
+ useEffect(()=>{const update=()=>{const rect=marker.current?.getBoundingClientRect();if(!rect)return;const shouldDock=rect.bottom<0;if(!shouldDock)setHeight(rect.height);setDocked(shouldDock);};update();window.addEventListener('scroll',update,{passive:true});window.addEventListener('resize',update);return ()=>{window.removeEventListener('scroll',update);window.removeEventListener('resize',update);};},[]);
  const progress=spreadProgress(entries,catalog,capacity);
  return <section aria-label="Spread capacity" className="wp-capacity wp-bar-plan rounded-2xl border p-4 md:p-5">
  <div ref={marker} style={{minHeight:docked?height:undefined}} className="wp-bar-anchor"><div className={`wp-bar-settings ${docked?'wp-bar-docked':''}`}><div className="flex flex-wrap items-center justify-between gap-2"><h3 className="text-xl font-bold">Plan your W&amp;P Bar</h3><strong role="status" className="text-xs">{progress.complete?'Spread complete':'Fill the open slots'}</strong></div>

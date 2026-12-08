@@ -1,5 +1,7 @@
 ## 2026-12-08
 
+- [Dec 8, 11:57 AM] Enlarge the docked W&P planning footer, show filling display slots, and keep it above phone navigation.
+
 - [Dec 8, 10:25 AM] Show source-linked planning TACT proposals across all 53 historically cataloged W&P menus, preserve reviewed profiles, and give every selected food an equal wheel slice even when its color is unknown.
 
 - [Dec 8, 5:04 AM] Refresh Fresh Five costs and rename the Chipotle Chicken Salad Sandwich while preserving all existing items and profiles.
