@@ -34,6 +34,17 @@ test('name-based planning colors are proposed and never replace reviewed colors'
  assert.deepEqual(reviewed.color.values,['Brown']);assert.equal(reviewed.color.status,'Reviewed');
 });
 
+test('mixed-dish accent is limited to the exact catalog identity',()=>{
+ const exact={name:'Fresh Fruit Cup',mrn:'13158.4',portion:'4 oz parfait',menus:['AMZ: Breakfast']};
+ const proposed=tactProfile(exact,{planningVisualization:true}).color;
+ assert.deepEqual(proposed.values,['Orange']);
+ assert.equal(proposed.status,'Proposed');
+ assert.match(proposed.basis,/Uncertain planning color estimate/);
+ assert.deepEqual(tactProfile(exact).color.values,[]);
+ assert.deepEqual(tactProfile({...exact,mrn:'other'},{planningVisualization:true}).color.values,[]);
+ assert.deepEqual(tactProfile({name:'Grilled Vegetables'},{planningVisualization:true}).color.values,[]);
+});
+
 test('exact recipe-backed planning profile fills Yakisoba TACT without changing reviewed source fields',()=>{
  const food={name:'AMZ: Beef Yakisoba',mrn:'130282.1',portion:'1 plate',menus:['AMZ: Yakisoba']};
  const t=tactProfile(food);

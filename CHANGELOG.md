@@ -1,5 +1,7 @@
 ## 2026-12-08
 
+- [Dec 8, 1:55 PM] Fill remaining W&P wheel gray rows with low-confidence, exact-catalog planning accents while preserving reviewed colors and keeping exports unchanged.
+
 - [Dec 8, 1:35 PM] Add uncertain name-modeled planning colors to the W&P wheel where reviewed and source-linked colors are absent; leave ambiguous foods gray and keep estimates out of shared profiles and exports.
 
 - [Dec 8, 12:13 PM] Filter W&P foods by Hot, Cold or Ambient service placement while keeping selected foods in the station.

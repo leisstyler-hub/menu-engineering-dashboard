@@ -1,3 +1,7 @@
+## W&P exact-catalog color planning completion - December 8, 2026
+
+Candidate 2026.12.08.007-wp-complete-color-planning adds 261 exact menu/MRN/portion catalog hints for the 267 previously gray current rows. Read-only current catalog audit yields 1,628/1,628 named wheel colors, of which 1,498 are Proposed name/candidate estimates. Mixed dishes use a low-confidence representative planning accent, not an observed or dominant finished-food claim. Reviewed and existing Planning colors win; general profile manifests, exports and recommendation scoring remain unchanged. New ambiguous identities remain gray. Source audit: RESEARCH/WP_COLOR_GRAY_RESOLUTION_2026_12_08.json.
+
 ## W&P planning color estimates - December 8, 2026
 
 Candidate 2026.12.08.006-wp-planning-colors adds a limited W&P wheel-only name model for uncertain color planning. Reviewed and exact-identity Planning colors precede it. The Dec 8 current-catalog read-only audit found 1,361/1,628 named wheel colors, including 1,231 new estimates; 267 remain gray. Generic profile manifests and station exports continue to use explicit/source-backed colors. No shared profiles or operational data changed. Evidence: WORK_LOGS/WP_PLANNING_COLORS_2026_12_08.md.

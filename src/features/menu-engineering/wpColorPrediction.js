@@ -1,3 +1,4 @@
+import catalogHints from '../../data/wpColorPlanningHints.json' with {type:'json'};
 // A planning prediction from the served food's name, never a reviewed color or
 // a claim that an ingredient's color survived preparation.
 const rules = [
@@ -40,9 +41,16 @@ const rules = [
   ['Brown', 'brewed black tea', /\bblack tea\b/i],
 ];
 
+// Bounded estimates for catalog names whose conventional appearance is not
+// captured by a generic token. These remain Proposed wheel hints, not evidence.
+const identityKey=(menu,mrn,portion)=>JSON.stringify([String(menu||'').trim().toLowerCase(),String(mrn??''),String(portion||'').trim().toLowerCase()]);
+const catalogByIdentity=new Map(catalogHints.records.map(r=>[identityKey(r.menu,r.mrn,r.portion),r]));
+
 export function predictPlanningColor(food = {}) {
   const name = String(food.name || food.item || '').trim();
   if (!name) return null;
+  const hint=(food.menus||[]).map(menu=>catalogByIdentity.get(identityKey(menu,food.mrn,food.portion))).find(r=>r?.item===name);
+  if(hint)return {tag:hint.color,rule:'exact catalog row planning accent',phrase:name};
   if (/\b(mixed vegetables|grilled vegetables|mezze platter|jewelled rice|rainbow|assorted)\b/i.test(name)) return null;
   for (const [tag, rule, pattern] of rules) {
     const match = name.match(pattern);

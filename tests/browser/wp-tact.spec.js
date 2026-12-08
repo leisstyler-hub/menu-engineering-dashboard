@@ -66,3 +66,16 @@ test('name-model color appears in wheel but not station export',async({page})=>{
  const exported=XLSX.utils.sheet_to_json(book.Sheets['Station selections'])[0];
  expect(exported['TACT Color']).toBe('Needs review');
 });
+
+test('exact catalog mixed-dish accent appears only in W&P wheel',async({page})=>{
+ const rows=[{menu:'AMZ: Anisa',item:'Grilled Vegetables',mrn:'172546',portion:'4 ounce',portionOz:4,trueCost:1}];
+ await page.route('**/api/**',r=>r.fulfill({json:r.request().url().includes('recipe-library')?{ok:true,source:'supabase-recipe-items',rows}:{ok:true,records:[],rows:[]}}));
+ await page.setViewportSize({width:390,height:1000});
+ await openTool(page,/open menu analysis/i,/Menu Engineering/);
+ await page.getByRole('button',{name:'W&P Guidance',exact:true}).click();
+ await page.getByRole('group',{name:'Menu selection'}).getByRole('checkbox',{name:'AMZ: Anisa',exact:true}).check();
+ await page.getByRole('region',{name:'W&P qualifying portfolio'}).getByRole('button',{name:'Select Grilled Vegetables',exact:true}).click();
+ const wheel=page.getByRole('region',{name:'Live TACT wheel'});
+ await expect(wheel.getByRole('button',{name:'Grilled Vegetables: Green'})).toBeVisible();
+ await expect(wheel).toContainText('1 color contributions');
+});
