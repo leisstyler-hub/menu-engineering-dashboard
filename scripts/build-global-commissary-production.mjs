@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import ANALYSIS from "../src/data/allMenusWpAnalysis.json" with { type: "json" };
 import COSTING from "../api/data/ingredientCosting91926.json" with { type: "json" };
 import { BALTI_PRODUCTION_BY_SOURCE, BALTI_PRODUCTION_EFFECTIVE_WEEK } from "../src/features/commissary-ordering/baltiProductionPolicy.js";
+import { BIBIMBOWL_OPTIONS } from "../src/features/commissary-ordering/dailyGlobalCatalog.js";
 import { GLOBAL_ORDERING_PROGRAM } from "../src/features/commissary-ordering/globalCycleCatalog.js";
 
 const root = resolve(import.meta.dirname, "..");
@@ -36,6 +37,8 @@ const unitPreparedName = /\b(rice|naan)\b/i;
 const rawAnimalProteinName = /\b(chicken|beef|steak|brisket|pork|bacon|ham|turkey|lamb|duck|goat|salmon|tuna|shrimp|prawn|cod|steelhead|fish|seafood|crab|lobster|tilapia|mahi|pollock|trout|sausage)\b/i;
 const preparedFlavorName = /\b(sauce|broth|stock|bouillon|base|seasoning|extract|gelatin)\b/i;
 const unitPlantProteinName = /\b(paneer|tofu|tempeh|plant[- ]?based|meatless)\b/i;
+const looseKitchenInputName = /\b(?:canola(?: oil)?|kosher salt|black pepper)\b|^spice,/i;
+const riceOrWaterName = /\b(?:rice|water)\b/i;
 const operationalUnitPrices = new Map([
   // Alex review: 2.5 lb whole bag at a true cost of $6.00.
   ["8061|ounce", 6 / 40],
@@ -130,6 +133,64 @@ function collectOutputs(recipe, currentPortions = 1, seen = new Set()) {
   });
 }
 
+function ingredientOutputs(item, { prep = false, excludeRiceWater = true } = {}) {
+  const costing = COSTING.recipes[String(item.mrn)] || {};
+  return [...(costing.components || []), ...(costing.unpricedComponents || [])].flatMap((component) => {
+    const name = clean(component.ingredientName);
+    if (isUnitProteinIngredient(name) || (excludeRiceWater && riceOrWaterName.test(name)) || (prep && looseKitchenInputName.test(name))) return [];
+    const quantity = Number(component.quantity || 0) / Number(component.recipeYield || 1);
+    if (!(quantity > 0)) return [];
+    return [{
+      id: `global-production|ingredient|${component.ingredientMrn}`,
+      type: "ingredient",
+      mrn: String(component.ingredientMrn || ""),
+      name,
+      quantity: round(quantity),
+      unit: clean(component.unit).toLowerCase(),
+      costPerPortion: Number(component.allocationPerPortion) > 0 ? round(component.allocationPerPortion) : null,
+      glCode: component.glCode || "4111011",
+      sourceRecipeId: String(item.mrn),
+      carryThroughPhases: true,
+      productionPhase: /sauce|glaze|mayo|dressing/i.test(name) ? "sauce" : "component",
+    }];
+  });
+}
+
+function carryReviewedOutput(output) {
+  return { ...output, carryThroughPhases: true, productionPhase: /sauce|glaze|mayo|dressing/i.test(output.name) ? "sauce" : "component" };
+}
+
+function aggregateOutputs(outputs = []) {
+  const aggregated = new Map();
+  for (const output of outputs) {
+    const key = `${output.mrn}|${output.name}|${output.unit}`;
+    const prior = aggregated.get(key);
+    aggregated.set(key, prior ? {
+      ...prior,
+      quantity: round(prior.quantity + output.quantity),
+      costPerPortion: Number.isFinite(Number(prior.costPerPortion)) && Number.isFinite(Number(output.costPerPortion))
+        ? round(Number(prior.costPerPortion) + Number(output.costPerPortion))
+        : prior.costPerPortion ?? output.costPerPortion,
+    } : output);
+  }
+  return [...aggregated.values()];
+}
+
+const bibimbowlSauces = Object.freeze([
+  { mrn: "142259", name: "Ssamjang Sauce", quantity: 1, unit: "fluid ounce", costPerPortion: 0.28 },
+  { mrn: "86977", name: "Unagi Sauce", quantity: 1, unit: "fluid ounce", costPerPortion: 0.1 },
+  { mrn: "147394", name: "Yuzu Mayo", quantity: 1, unit: "fluid ounce", costPerPortion: 0.65 },
+]);
+
+function bibimbowlOutputs(item, { prep = false } = {}) {
+  const recipeOutputs = collectOutputs(rootRecipe(item)).filter(({ mrn }) => !["5354.11", "86422", "86423", "86424", "86425", "86426"].includes(String(mrn))).map(carryReviewedOutput);
+  const direct = ingredientOutputs(item, { prep, excludeRiceWater: true }).filter(({ mrn }) => !prep || String(mrn) !== "7414");
+  const kimchi = direct.find(({ mrn }) => String(mrn) === "177813");
+  if (kimchi && !(kimchi.costPerPortion > 0)) kimchi.costPerPortion = 1.1533;
+  const sauces = bibimbowlSauces.map((output) => carryReviewedOutput({ id: `global-production|${output.mrn}`, type: "subrecipe", glCode: "4111011", sourceRecipeId: String(item.mrn), ...output }));
+  return aggregateOutputs([...recipeOutputs, ...direct, ...sauces]);
+}
+
 function baltiPhaseName(policy, phase) {
   const base = policy.itemName.replace(/\s+Plate$/i, "").replace(/\s+\(Murgh Makhani\)$/i, "");
   if (phase === "marinade") {
@@ -139,6 +200,7 @@ function baltiPhaseName(policy, phase) {
   }
   if (policy.mainRecipeMrn === "165741.14") return "Chicken Palak Sauce";
   if (policy.mainRecipeMrn === "165741.16") return "Butter Chicken Sauce";
+  if (policy.mainRecipeMrn === "165741.23") return "Matar Paneer Sauce";
   if (/\b(?:curry|sauce|gravy|masala|korma|kurma|moilee|vindaloo|rogan josh|chettinad|makhni|matar)\b/i.test(base)) return base;
   return `${base} Sauce`;
 }
@@ -168,6 +230,19 @@ function baltiPrepOutputs(policy, legacyOutputs = []) {
     glCode: "4111011",
     sourceRecipeId: policy.mainRecipeMrn,
     productionPhase: "sauce",
+    carryThroughPhases: true,
+  });
+  if (policy.mainRecipeMrn === "165741.23") phase.push({
+    id: "global-production|balti|165741.23|peas",
+    type: "ingredient",
+    mrn: "4877",
+    name: "Peas, Green, Frozen",
+    quantity: 1.333333,
+    unit: "ounce",
+    costPerPortion: 0.4533,
+    glCode: "4111009",
+    sourceRecipeId: policy.mainRecipeMrn,
+    productionPhase: "component",
     carryThroughPhases: true,
   });
   return [...support, ...phase];
@@ -253,18 +328,29 @@ function baltiTransferOutputs(policy, supportOutputs = []) {
   }));
   const mainPhase = policy.sauce ? "sauce" : "marinade";
   const phaseQuantity = mainPhase === "sauce" ? 8 : 0.5;
+  const matarPeaCost = policy.mainRecipeMrn === "165741.23" ? 0.4533 : 0;
+  const mainCost = round(Math.max(0, commissaryCost - matarPeaCost));
   return [...support, {
     id: `global-transfer|balti|${policy.mainRecipeMrn}|${mainPhase}`,
     mrn: `${policy.mainRecipeMrn}-${mainPhase}`,
     name: baltiPhaseName(policy, mainPhase),
     quantity: phaseQuantity,
     unit: "fluid ounce",
-    costPerPortion: commissaryCost,
+    costPerPortion: mainCost,
     glCode: "4111011",
     sourceRecipeId: policy.mainRecipeMrn,
     costBasis: `Lower source-backed non-protein value: recipe remainder ${recipeRemainder}; current component allocation ${directNonProteinCost}.`,
     costReview: unresolvedNonProtein.length ? `Unpriced source components retained for review: ${[...new Set(unresolvedNonProtein)].join("; ")}` : "",
-  }];
+  }, ...(matarPeaCost ? [{
+    id: "global-transfer|balti|165741.23|peas",
+    mrn: "4877",
+    name: "Peas, Green, Frozen",
+    quantity: 1.333333,
+    unit: "ounce",
+    costPerPortion: matarPeaCost,
+    glCode: "4111009",
+    sourceRecipeId: policy.mainRecipeMrn,
+  }] : [])];
 }
 
 const rules = {};
@@ -275,19 +361,7 @@ for (const item of GLOBAL_ORDERING_PROGRAM.cycleWeeks.flatMap(({ menus }) => men
   }
   const outputs = collectOutputs(rootRecipe(item));
   const combined = [...outputs, ...(reviewedSupplementalOutputs[item.id] || [])];
-  const aggregated = new Map();
-  for (const output of combined) {
-    const key = `${output.mrn}|${output.name}|${output.unit}`;
-    const prior = aggregated.get(key);
-    aggregated.set(key, prior ? {
-      ...prior,
-      quantity: round(prior.quantity + output.quantity),
-      costPerPortion: Number.isFinite(Number(prior.costPerPortion)) && Number.isFinite(Number(output.costPerPortion))
-        ? round(Number(prior.costPerPortion) + Number(output.costPerPortion))
-        : prior.costPerPortion ?? output.costPerPortion,
-    } : output);
-  }
-  const deduped = [...aggregated.values()];
+  const deduped = aggregateOutputs(combined);
   const baltiPolicy = BALTI_PRODUCTION_BY_SOURCE[item.id];
   const supportingOutputs = deduped.filter(({ name }) => /\b(?:raita|chutney)\b/i.test(String(name || "")));
   rules[item.id] = {
@@ -304,11 +378,47 @@ for (const item of GLOBAL_ORDERING_PROGRAM.cycleWeeks.flatMap(({ menus }) => men
         transferOutputs: baltiTransferOutputs(baltiPolicy, deduped),
       }],
     } : {}),
+    ...(item.menu === "AMZ: Lotus" ? {
+      authority: "AMZ: Lotus master-menu recipe costing",
+      replaceDirectComponents: true,
+      outputs: aggregateOutputs([...deduped.map(carryReviewedOutput), ...ingredientOutputs(item, { prep: true })]),
+      transferOutputs: aggregateOutputs([...deduped.map(carryReviewedOutput), ...ingredientOutputs(item, { prep: false })]),
+    } : {}),
+    ...(item.menu === "AMZ: House of Teriyaki" ? {
+      authority: "AMZ: House of Teriyaki master-menu recipe tree",
+      replaceDirectComponents: true,
+      outputs: deduped.map(carryReviewedOutput),
+      transferOutputs: deduped.map(carryReviewedOutput),
+    } : {}),
+  };
+}
+
+for (const item of BIBIMBOWL_OPTIONS.filter(({ category }) => category === "entree")) {
+  rules[item.id] = {
+    mode: "recipe-tree",
+    itemName: item.name,
+    authority: "AMZ: Bibimbowl master-menu recipe tree and reviewed commissary component policy",
+    replaceDirectComponents: true,
+    outputs: bibimbowlOutputs(item, { prep: true }),
+    transferOutputs: bibimbowlOutputs(item, { prep: false }),
+  };
+}
+
+for (const item of GLOBAL_ORDERING_PROGRAM.cycleWeeks.flatMap(({ menus }) => menus.flatMap(({ items }) => items)).filter(({ menu, category, name }) => menu === "AMZ: Lotus" && category === "side" && !/rice$/i.test(String(name)))) {
+  const prep = ingredientOutputs(item, { prep: true, excludeRiceWater: true });
+  const transfer = ingredientOutputs(item, { prep: false, excludeRiceWater: true });
+  rules[item.id] = {
+    mode: prep.length ? "recipe-tree" : "direct-components",
+    itemName: item.name,
+    authority: "AMZ: Lotus master-menu side recipe; composed at Commissary",
+    replaceDirectComponents: true,
+    outputs: prep,
+    transferOutputs: transfer,
   };
 }
 
 const payload = {
-  version: 2,
+  version: 3,
   effectiveDate: "2026-11-16",
   source: {
     recipeGraph: ANALYSIS.basis,

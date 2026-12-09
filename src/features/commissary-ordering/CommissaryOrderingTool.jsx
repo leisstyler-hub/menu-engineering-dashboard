@@ -9,7 +9,7 @@ import PlatformSettings from "../../shared/ui/PlatformSettings.jsx";
 import VersionStamp from "../../shared/ui/VersionStamp.jsx";
 import PrepListView from "./PrepListView.jsx";
 import TabbedPrepBoard from "./TabbedPrepBoard.jsx";
-import { SALAD_BAR_CATEGORY_ORDER, commissaryItemMapForWeek } from "./commissaryCatalog.js";
+import { SALAD_BAR_CATEGORY_ORDER, commissaryItemMapForCafeWeek } from "./commissaryCatalog.js";
 import { exportCommissaryBom, exportCommissaryTransfer } from "./commissaryExport.js";
 import { DEFAULT_COMMISSARY_METADATA, resolveCommissaryMetadata } from "./commissaryMetadata.js";
 import {
@@ -332,8 +332,8 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
   const roxanneProjection = useMemo(() => buildRoxanneDawsonProjection(rotationRecords, weekStart), [rotationRecords, weekStart]);
   const roxanneSoupProjection = useMemo(() => buildRoxanneCricketSoupProjection(rotationRecords, weekStart, cafe), [cafe, rotationRecords, weekStart]);
   const roxanneFlatbreadCycle = useMemo(() => roxanneFlatbreadCycleForWeek(weekStart), [weekStart]);
-  const saladBarItems = useMemo(() => [...commissaryItemMapForWeek(weekStart, currentRecord?.quantities).values()]
-    .sort((left, right) => SALAD_BAR_CATEGORY_ORDER.indexOf(left.category) - SALAD_BAR_CATEGORY_ORDER.indexOf(right.category) || Number(Boolean(left.retired)) - Number(Boolean(right.retired)) || left.name.localeCompare(right.name)), [currentRecord, weekStart]);
+  const saladBarItems = useMemo(() => [...commissaryItemMapForCafeWeek(cafe, weekStart, currentRecord?.quantities).values()]
+    .sort((left, right) => SALAD_BAR_CATEGORY_ORDER.indexOf(left.category) - SALAD_BAR_CATEGORY_ORDER.indexOf(right.category) || Number(Boolean(left.retired)) - Number(Boolean(right.retired)) || left.name.localeCompare(right.name)), [cafe, currentRecord, weekStart]);
   const currentValue = orderValue(quantities, grill, deli, global, cafe, breakfast, weekStart, dailyGlobal, roxanneDawson, roxanneSoup, roxanneFlatbreads, freshFive, composedSalads, everestComposedSalads);
   const currentHasOrder = hasCommissaryOrder({ cafe, weekStart, quantities, grill, deli, global, breakfast, dailyGlobal, freshFive, composedSalads, everestComposedSalads, roxanneDawson, roxanneSoup, roxanneFlatbreads });
   const period = transferPeriod(weekStart);
@@ -423,7 +423,8 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
     setQuantities(saladBarAvailable ? normalizeQuantities(currentRecord?.quantities || {}, {
       orderUnitVersion: currentRecord ? currentRecord.orderUnitVersion ?? 1 : undefined,
       weekStart,
-    }) : emptyQuantities(weekStart));
+      cafe,
+    }) : emptyQuantities(weekStart, cafe));
     const normalizedGrill = normalizeGrillOrder(currentRecord?.grill || {}, weekStart, cafe);
     normalizedGrill.core.items = Object.fromEntries(GRILL_LTO_PROGRAM.coreItems.flatMap(({ mrn }) => {
       const live = grillCatalogByMrn.get(mrn);

@@ -13,7 +13,7 @@ GLOBAL_ORDERING_PROGRAM.cycleWeeks.forEach(({ menus }) => menus.forEach((menu) =
   if (!catalogMenus.has(menu.menu)) catalogMenus.set(menu.menu, menu.items.filter((item) => !isExcludedGlobalOrderItem(item)));
 }));
 
-const BIBIMBOWL_OPTIONS = Object.freeze([
+export const BIBIMBOWL_OPTIONS = Object.freeze([
   Object.freeze({ id: "daily-bibimbowl|145714.3|1-bowl", menu: "AMZ: Bibimbowl", mrn: "145714.3", name: "Beef Bulgogi Bibimbap Bowl", portion: "1 bowl", category: "entree" }),
   Object.freeze({ id: "daily-bibimbowl|145714.1|1-bowl", menu: "AMZ: Bibimbowl", mrn: "145714.1", name: "Gochujang Chicken Bibimbap Bowl", portion: "1 bowl", category: "entree" }),
   Object.freeze({ id: "daily-bibimbowl|145714.4|1-bowl", menu: "AMZ: Bibimbowl", mrn: "145714.4", name: "Gochujang Pork Bibimbap Bowl", portion: "1 bowl", category: "entree" }),

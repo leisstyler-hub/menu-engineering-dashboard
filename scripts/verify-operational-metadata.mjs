@@ -11,7 +11,7 @@ assert.equal(isApprovedOperationalMetadataRecord(record), true);
 assert.equal(resolveOperationalMetadata([record]).source, "supabase");
 assert.equal(resolveOperationalMetadata([]).source, "fallback");
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.orderItems.length, 41);
-assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 58);
+assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 59);
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.cafeTasting, {
   menuSource: "supabase.recipe_items through /api/recipe-library",
   menuScope: "all visible menus",
@@ -83,7 +83,8 @@ assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.hiddenStationAc
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.leoSites.hiddenSaladBar.active, false);
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.leoSites.includedHandFruit.mrn, "1638.1");
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.stationAccess.Dynamo, ["deli"]);
-assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.hubRouting.Cricket.saladBar, ["Cricket", "Nessie", "Dawson", "Frontier"]);
+assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.hubRouting.Cricket.saladBar, ["Cricket", "Nessie", "Dawson", "Frontier", "Roxanne Coffee"]);
+assert.ok(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.stationAccess["Roxanne Coffee"].includes("saladBar"));
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.hubRouting.Cricket.deli, ["Cricket", "Nessie", "Dawson", "Brazil Coffee", "Roxanne Coffee", "Zoka Coffee"]);
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.hubRouting.Cricket.breakfast, ["Brazil Coffee", "Roxanne Coffee", "Zoka Coffee"]);
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.hubRouting.Sonic.deli, ["Sonic", "Blueshift", "105", "Dynamo", "Gemini", "Eclipse", "Odyssey", "Grace"]);
@@ -100,8 +101,8 @@ assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalInterface
   subrecipes: "automatic-from-recipe",
   deliveryQuantities: "whole-portions",
 });
-assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 58);
-assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalProductionPolicy.version, 2);
+assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 59);
+assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalProductionPolicy.version, 3);
 const chickenPalakOverride = DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalProductionPolicy.rules["global|amz-balti|212486.3|1-serving-s"].effectiveOverrides[0];
 assert.equal(chickenPalakOverride.effectiveWeek, "2026-12-07");
 assert.deepEqual(chickenPalakOverride.outputs.filter(({ productionPhase }) => productionPhase).map(({ name, quantity, unit }) => ({ name, quantity, unit })), [
@@ -216,7 +217,7 @@ assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalProgram.
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.twoTwoTwoGlobalProgram.anchorWeekStart, "2026-12-07");
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.twoTwoTwoGlobalProgram.cycleLengthWeeks, 12);
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.twoTwoTwoGlobalProgram.menuSequence, ["AMZ: Taco Total", "AMZ: Balti", "AMZ: House of Teriyaki", "AMZ: Porto", "AMZ: Cypress", "AMZ: Bibimbowl"]);
-assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalInterface.productionScope, "complete-commissary-hot-and-cold-plate-including-garnish-except-unit-prepared-jasmine-rice");
+assert.match(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalInterface.productionScope, /recipe-reviewed.*Bibimbowl.*omits unit rice and proteins/i);
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalInterface.plateContentsVisibility, "shown-beneath-each-protein-option");
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalInterface.weeklyOrderPlacement, "before-all-stations");
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.dailyGlobalInterface.version, 7);

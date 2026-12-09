@@ -46,7 +46,7 @@ export const COMMISSARY_CAFE_STATION_ACCESS = Object.freeze({
   Nitro: Object.freeze([COMMISSARY_STATIONS.SALAD_BAR, COMMISSARY_STATIONS.GRILL, COMMISSARY_STATIONS.GLOBAL]),
   "Re:Invent": ALL_CURRENT_STATIONS,
   "Brazil Coffee": Object.freeze([COMMISSARY_STATIONS.BREAKFAST, COMMISSARY_STATIONS.DELI, COMMISSARY_STATIONS.SOUPS, COMMISSARY_STATIONS.FLATBREADS, COMMISSARY_STATIONS.FRESH_FIVE]),
-  "Roxanne Coffee": Object.freeze([COMMISSARY_STATIONS.BREAKFAST, COMMISSARY_STATIONS.DELI, COMMISSARY_STATIONS.SOUPS, COMMISSARY_STATIONS.FLATBREADS, COMMISSARY_STATIONS.FRESH_FIVE]),
+  "Roxanne Coffee": Object.freeze([COMMISSARY_STATIONS.SALAD_BAR, COMMISSARY_STATIONS.BREAKFAST, COMMISSARY_STATIONS.DELI, COMMISSARY_STATIONS.SOUPS, COMMISSARY_STATIONS.FLATBREADS, COMMISSARY_STATIONS.FRESH_FIVE]),
   "Arizona Coffee": Object.freeze([COMMISSARY_STATIONS.BREAKFAST, COMMISSARY_STATIONS.DELI]),
   "Zoka Coffee": Object.freeze([COMMISSARY_STATIONS.BREAKFAST, COMMISSARY_STATIONS.DELI]),
   Atlas: Object.freeze([COMMISSARY_STATIONS.GRILL]),
@@ -69,7 +69,7 @@ export const COMMISSARY_HIDDEN_HUB_ROUTING = Object.freeze({
 
 export const COMMISSARY_HUB_ROUTING = Object.freeze({
   Cricket: Object.freeze({
-    saladBar: Object.freeze(["Cricket", "Nessie", "Dawson", "Frontier"]),
+    saladBar: Object.freeze(["Cricket", "Nessie", "Dawson", "Frontier", "Roxanne Coffee"]),
     grill: Object.freeze(["Cricket", "Nessie", "Dawson", "Atlas"]),
     deli: Object.freeze(["Cricket", "Nessie", "Dawson", "Brazil Coffee", "Roxanne Coffee", "Zoka Coffee"]),
     global: Object.freeze(["Cricket", "Nessie", "Dawson", "Frontier"]),

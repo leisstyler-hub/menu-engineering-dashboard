@@ -1,5 +1,7 @@
 ## 2026-12-08
 
+- [Dec 8, 7:25 PM] Correct Bibimbowl, Lotus, Balti and Teriyaki commissary projections and add Roxanne's two-item Salad Bar without changing standing orders.
+
 - [Dec 8, 3:34 PM] Place Cooked Quinoa in a proposed Hot display bay and show an alert when any selected pan cannot fit a bay.
 
 - [Dec 8, 1:55 PM] Default salads to pans, turn bullet pans lengthwise in W&P bay diagrams, and move dietary priority into Browse foods.

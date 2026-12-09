@@ -1,5 +1,5 @@
 import { isExcludedGlobalOrderItem } from "./globalOrderingExclusions.js";
-import { COMMISSARY_ITEM_BY_ID, COMMISSARY_RETIRED_ORDER_ITEMS, SALAD_BAR_COST_SOURCE, commissaryItemMapForWeek, commissaryOrderItemsForWeek, isWholeUnitSaladItem } from "./commissaryCatalog.js";
+import { COMMISSARY_ITEM_BY_ID, COMMISSARY_RETIRED_ORDER_ITEMS, SALAD_BAR_COST_SOURCE, commissaryItemMapForCafeWeek, commissaryItemMapForWeek, commissaryOrderItemsForCafeWeek, isWholeUnitSaladItem } from "./commissaryCatalog.js";
 import { DEFAULT_COMMISSARY_METADATA } from "./commissaryMetadata.js";
 import { GRILL_LTO_PREP_ITEM_IDS, GRILL_LTO_PROGRAM } from "./grillLtoCatalog.js";
 import { DELI_ORDERING_PREP_ITEM_IDS, DELI_ORDERING_PROGRAM } from "./deliCycleCatalog.js";
@@ -58,6 +58,23 @@ export const GLOBAL_UNIT_PREPARATION_NOTES = Object.freeze({
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const PREP_BOARD_COMPLETION_ID = /^prep-board\|(production|assembly|packout)\|[a-z0-9]{7}$/;
 const pad = (value) => String(value).padStart(2, "0");
+const GLOBAL_SOURCE_BY_MENU_MRN = new Map(GLOBAL_ORDERING_PROGRAM.cycleWeeks.flatMap(({ menus }) => menus.flatMap(({ items }) => items.map((item) => [`${item.menu}|${String(item.mrn)}`, item.id]))));
+
+function globalProductionSourceId(menu = "", mrn = "") {
+  const key = `${menu}|${String(mrn)}`;
+  return GLOBAL_SOURCE_BY_MENU_MRN.get(key)
+    || (menu === "AMZ: Bibimbowl" && mrn ? `daily-bibimbowl|${mrn}|1-bowl` : "");
+}
+
+function uniqueGlobalComponents(components = []) {
+  const rows = new Map();
+  components.forEach((component) => {
+    const identity = String(component.mrn || component.id || component.name || "");
+    const key = `${identity}|${String(component.unit || "").toLowerCase()}`;
+    if (!rows.has(key)) rows.set(key, component);
+  });
+  return [...rows.values()];
+}
 
 export function isPrepBoardCompletionId(value) {
   return PREP_BOARD_COMPLETION_ID.test(String(value || ""));
@@ -227,8 +244,8 @@ export function transferPeriod(weekStart) {
   return { start: addDays(weekStart, -3), end: addDays(weekStart, 3) };
 }
 
-export function emptyQuantities(weekStart) {
-  return Object.fromEntries(commissaryOrderItemsForWeek(weekStart).map(({ id }) => [id, Object.fromEntries(DELIVERY_KEYS.map((delivery) => [delivery, 0]))]));
+export function emptyQuantities(weekStart, cafe = "") {
+  return Object.fromEntries(commissaryOrderItemsForCafeWeek(cafe, weekStart).map(({ id }) => [id, Object.fromEntries(DELIVERY_KEYS.map((delivery) => [delivery, 0]))]));
 }
 
 const wholeQuantity = (value) => {
@@ -766,9 +783,9 @@ export function sanitizeQuantity(value) {
 
 export function normalizeQuantities(quantities = {}, options = {}) {
   const orderUnitVersion = Number(options.orderUnitVersion ?? COMMISSARY_ORDER_UNIT_VERSION);
-  const weekItems = commissaryOrderItemsForWeek(options.weekStart);
+  const weekItems = commissaryOrderItemsForCafeWeek(options.cafe, options.weekStart);
   const retainedRetiredItems = options.weekStart && options.weekStart < SALAD_BAR_COST_SOURCE.effectiveDate ? [] : COMMISSARY_RETIRED_ORDER_ITEMS.filter(({ id, legacyIds = [] }) => quantities?.[id] || legacyIds.some((legacyId) => quantities?.[legacyId]));
-  const catalogById = commissaryItemMapForWeek(options.weekStart, quantities);
+  const catalogById = commissaryItemMapForCafeWeek(options.cafe, options.weekStart, quantities);
   return Object.fromEntries([...weekItems, ...retainedRetiredItems].map(({ id, legacyIds = [] }) => {
     const source = quantities?.[id] || legacyIds.map((legacyId) => quantities?.[legacyId]).find(Boolean) || {};
     const catalog = catalogById.get(id);
@@ -828,7 +845,7 @@ export function invalidWholeUnitSaladQuantities(quantities = {}, weekStart) {
 }
 
 export function buildOrderRecord({ cafe, weekStart, quantities, grill, deli, global, breakfast, dailyGlobal, freshFive, composedSalads, everestComposedSalads, roxanneDawson, roxanneSoup, roxanneFlatbreads, standingOrderChangeApproval = null, now = new Date() }) {
-  const normalized = isCafeStationEnabled(cafe, COMMISSARY_STATIONS.SALAD_BAR) ? normalizeQuantities(quantities, { weekStart }) : emptyQuantities(weekStart);
+  const normalized = isCafeStationEnabled(cafe, COMMISSARY_STATIONS.SALAD_BAR) ? normalizeQuantities(quantities, { weekStart, cafe }) : emptyQuantities(weekStart, cafe);
   const normalizedGrill = normalizeGrillOrder(grill, weekStart, cafe);
   const normalizedDeli = normalizeDeliOrder(deli, weekStart, cafe);
   const normalizedGlobal = normalizeGlobalOrder(global, weekStart, cafe);
@@ -926,10 +943,10 @@ export function orderValue(quantities = {}, grill = {}, deli = {}, global = {}, 
 
 export function rolledUpItems(records = [], options = {}) {
   const scopedRecords = records.filter((record) => isCafeStationEnabled(record.cafe, COMMISSARY_STATIONS.SALAD_BAR, record.weekStart) && (!options.hub || cafeRoutesToHub(record.cafe, COMMISSARY_STATIONS.SALAD_BAR, options.hub, record.weekStart)));
-  const rowsById = new Map(scopedRecords.flatMap((record) => [...commissaryItemMapForWeek(record.weekStart, record.quantities).values()]).map((row) => [row.id, row]));
+  const rowsById = new Map(scopedRecords.flatMap((record) => [...commissaryItemMapForCafeWeek(record.cafe, record.weekStart, record.quantities).values()]).map((row) => [row.id, row]));
   return [...rowsById.values()].map((row) => {
     const cafes = Object.fromEntries(scopedRecords.map((record) => {
-      const values = normalizeQuantities(record.quantities, { orderUnitVersion: record.orderUnitVersion ?? 1, weekStart: record.weekStart })[row.id];
+      const values = normalizeQuantities(record.quantities, { orderUnitVersion: record.orderUnitVersion ?? 1, weekStart: record.weekStart, cafe: record.cafe })[row.id];
       return [record.cafe, values || Object.fromEntries(DELIVERY_KEYS.map((delivery) => [delivery, 0]))];
     }));
     const deliveryTotals = Object.fromEntries(DELIVERY_KEYS.map((delivery) => [delivery, Object.values(cafes).reduce((sum, value) => sum + value[delivery], 0)]));
@@ -939,8 +956,8 @@ export function rolledUpItems(records = [], options = {}) {
 
 export function orderLinesForCafe(record = {}) {
   if (!isCafeStationEnabled(record.cafe, COMMISSARY_STATIONS.SALAD_BAR)) return [];
-  const quantities = normalizeQuantities(record.quantities, { orderUnitVersion: record.orderUnitVersion ?? 1, weekStart: record.weekStart });
-  const catalogById = commissaryItemMapForWeek(record.weekStart, record.quantities);
+  const quantities = normalizeQuantities(record.quantities, { orderUnitVersion: record.orderUnitVersion ?? 1, weekStart: record.weekStart, cafe: record.cafe });
+  const catalogById = commissaryItemMapForCafeWeek(record.cafe, record.weekStart, record.quantities);
   return Object.entries(quantities).map(([id, values]) => {
     const catalog = catalogById.get(id);
     return catalog ? { ...catalog, ...values, total: DELIVERY_KEYS.reduce((sum, delivery) => sum + values[delivery], 0) } : null;
@@ -1309,6 +1326,11 @@ export function dailyGlobalPrepLinesForCafe(record = {}) {
       ...(proteinOptionId ? (dayDefinition.proteinOptions || []).filter(({ id }) => id === proteinOptionId) : []),
       ...(dayDefinition.componentOptions || []).filter(({ id }) => selectedComponents.has(id)),
     ];
+    const prescribedSourceId = globalProductionSourceId(dayDefinition.menu, protein.mrn);
+    const prescribedRecipeComponents = prescribedSourceId
+      ? prepareGlobalCommissaryComponents(GLOBAL_ORDERING_PROGRAM.itemPrepComponents?.[prescribedSourceId] || [], record.weekStart, prescribedSourceId)
+      : [];
+    const prescribedAccompaniments = dayDefinition.components.filter((component) => selectedComponents.has(component.id) && !isGlobalInUnitRiceComponent(component));
     const components = selectable
       ? selectableOptions.flatMap((option) => {
         const recipeComponents = prepareGlobalCommissaryComponents(GLOBAL_ORDERING_PROGRAM.itemPrepComponents?.[option.id] || [], record.weekStart, option.id);
@@ -1317,7 +1339,11 @@ export function dailyGlobalPrepLinesForCafe(record = {}) {
         // Global recipe components. Preserve their authoritative item cost.
         return String(option.id).startsWith("everest-side|") ? [{ ...option, quantity: 1, unit: option.portion || "portion", type: "ingredient" }] : [];
       })
-      : [
+      : prescribedRecipeComponents.length ? uniqueGlobalComponents([
+        ...prescribedRecipeComponents,
+        ...prescribedAccompaniments,
+        ...(selectedComponents.has(dayDefinition.garnish.id) ? [dayDefinition.garnish] : []),
+      ]) : [
         { id: `${line.id}|protein`, name: protein.name, mrn: protein.mrn, quantity: 1, unit: "plate portion", type: "protein" },
         ...dayDefinition.components.filter(({ id }) => selectedComponents.has(id)),
         ...(selectedComponents.has(dayDefinition.garnish.id) ? [dayDefinition.garnish] : []),
@@ -1358,6 +1384,22 @@ export function dailyGlobalTransferLinesForCafe(record = {}) {
       return;
     }
     if (!isSelectableDailyGlobalCafe(record.cafe, record.weekStart)) {
+      const dayKey = line.id.split("|")[1];
+      const dayDefinition = dayByKey.get(dayKey);
+      const sourceId = globalProductionSourceId(dayDefinition?.menu, line.mrn);
+      const entreeTransfers = sourceId ? prepareGlobalTransferComponents(GLOBAL_ORDERING_PROGRAM.itemTransferComponents?.[sourceId] || [], record.weekStart, sourceId) : [];
+      const reviewedTransfers = uniqueGlobalComponents(entreeTransfers).filter(({ costPerPortion }) => Number(costPerPortion) > 0);
+      if (reviewedTransfers.length) {
+        reviewedTransfers.forEach((component) => {
+          const quantityPerPortion = Number(component.quantity || 0);
+          if (!(quantityPerPortion > 0)) return;
+          const componentKey = `${dayKey}|${sourceId}|${component.id}|${component.costPerPortion}`;
+          const componentRow = rows.get(componentKey) || { id: `daily-global|${componentKey}`, menu: line.menu, name: component.name, finishedDish: line.finishedDish, finishedMrn: line.mrn, mrn: component.mrn, quantity: 0, orderUnit: component.unit, itemWasteCost: Number((Number(component.costPerPortion) / quantityPerPortion).toFixed(8)), glCode: component.glCode || "4111011", station: "Daily Global" };
+          componentRow.quantity = Number((componentRow.quantity + (quantityPerPortion * Number(line.total || 0))).toFixed(4));
+          rows.set(componentKey, componentRow);
+        });
+        return;
+      }
       const key = `${line.menu}|${line.mrn}|${line.orderUnitCost}`;
       const current = rows.get(key) || { id: `daily-global|${line.mrn}`, menu: line.menu, name: line.finishedDish, finishedDish: line.finishedDish, mrn: line.mrn, quantity: 0, itemWasteCost: line.orderUnitCost, glCode: "4111011", station: "Daily Global" };
       current.quantity += line.total;

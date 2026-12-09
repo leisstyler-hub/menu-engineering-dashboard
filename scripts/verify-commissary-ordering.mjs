@@ -887,10 +887,58 @@ assert.equal(dailyGlobalOrderLinesForCafe(dailyGlobalRecord).length, 3);
 assert.ok(dailyGlobalPrepLinesForCafe(dailyGlobalRecord).some(({ name, delivery }) => name === "Scallion garnish" && delivery === "friday"));
 assert.ok(dailyGlobalPrepLinesForCafe(dailyGlobalRecord).some(({ name, delivery }) => /coleslaw/i.test(name) && delivery === "tuesday"), "Wednesday Smokehouse prep must arrive Tuesday.");
 assert.equal(dailyGlobalPrepLinesForCafe(dailyGlobalRecord).some(({ name }) => /jasmine\s+rice|rice,\s*jasmine/i.test(name)), false, "Daily Global also keeps Jasmine rice in-unit.");
-assert.equal(dailyGlobalTransferLinesForCafe(dailyGlobalRecord).reduce((sum, line) => sum + line.quantity, 0), 9);
+assert.ok(dailyGlobalTransferLinesForCafe(dailyGlobalRecord).some(({ mrn }) => mrn === "83233"), "Prescribed Teriyaki plates must transfer the full two-call Teriyaki sauce requirement.");
+assert.equal(dailyGlobalTransferLinesForCafe(dailyGlobalRecord).some(({ name }) => /chicken|tofu|jasmine rice/i.test(name)), false, "Daily Global transfers must omit unit-purchased proteins and rice.");
 assert.equal(validateBeforeCutoff([dailyGlobalRecord]), "");
 assert.ok(rolledUpPrepItems([dailyGlobalRecord], { hub: "Blueshift" }).some(({ station }) => station === "Daily Global"));
 assert.equal(rolledUpPrepItems([dailyGlobalRecord], { hub: "Sonic" }).some(({ station }) => station === "Daily Global"), false);
+
+const bibimbowlSourceId = "daily-bibimbowl|145714.1|1-bowl";
+const bibimbowlPrep = prepareGlobalCommissaryComponents([], "2026-12-07", bibimbowlSourceId);
+const bibimbowlTransfer = prepareGlobalTransferComponents([], "2026-12-07", bibimbowlSourceId);
+for (const mrn of ["177813", "86904", "86907", "85525", "86906", "86471", "182611", "4241", "142259", "86977", "147394"]) {
+  assert.ok(bibimbowlPrep.some((row) => String(row.mrn) === mrn), `Bibimbowl prep must include reviewed MRN ${mrn}.`);
+  assert.ok(bibimbowlTransfer.some((row) => String(row.mrn) === mrn && Number(row.costPerPortion) > 0), `Bibimbowl transfer must include costed MRN ${mrn}.`);
+}
+assert.equal(bibimbowlPrep.some(({ name }) => /jasmine rice|chicken|pork|beef|shrimp|tofu/i.test(name)), false, "Bibimbowl prep must omit in-unit rice and proteins.");
+assert.ok(bibimbowlPrep.every(({ carryThroughPhases }) => carryThroughPhases), "Bibimbowl commissary outputs must carry through Production, Assembly and Pack Out.");
+
+const matarSourceId = "global|amz-balti|212486.12|1-serving-s";
+const matarPrep = prepareGlobalCommissaryComponents([], "2026-12-07", matarSourceId);
+const matarTransfer = prepareGlobalTransferComponents([], "2026-12-07", matarSourceId);
+assert.ok(matarPrep.some(({ name, quantity, unit, carryThroughPhases }) => name === "Matar Paneer Sauce" && quantity === 8 && unit === "fluid ounce" && carryThroughPhases));
+assert.ok(matarPrep.some(({ mrn, quantity, carryThroughPhases }) => mrn === "4877" && quantity === 1.333333 && carryThroughPhases));
+assert.equal(Number(matarTransfer.filter(({ name, mrn }) => name === "Matar Paneer Sauce" || mrn === "4877").reduce((sum, row) => sum + Number(row.costPerPortion), 0).toFixed(4)), 1.5442, "Splitting Matar peas from sauce must preserve the reviewed non-protein cost.");
+
+const lotusItems = GLOBAL_ORDERING_PROGRAM.cycleWeeks.flatMap(({ menus }) => menus.flatMap(({ items }) => items)).filter(({ menu }) => menu === "AMZ: Lotus");
+for (const item of lotusItems.filter(({ category }) => category === "entree")) {
+  const prep = prepareGlobalCommissaryComponents(GLOBAL_ORDERING_PROGRAM.itemPrepComponents[item.id] || [], "2026-12-07", item.id);
+  const transfer = prepareGlobalTransferComponents(GLOBAL_ORDERING_PROGRAM.itemTransferComponents[item.id] || [], "2026-12-07", item.id);
+  assert.ok(prep.length > 0 && transfer.length > 0, `${item.name} must expose commissary components and transfer costing.`);
+  assert.equal(prep.some(({ name }) => /\b(?:chicken|beef|pork|shrimp|tofu)\b/i.test(name)), false, `${item.name} must omit unit-purchased protein.`);
+  assert.ok(prep.every(({ carryThroughPhases }) => carryThroughPhases), `${item.name} components must carry through all prep-board phases.`);
+}
+const lotusFriedRice = lotusItems.find(({ mrn }) => String(mrn) === "165520.13");
+const lotusFriedRicePrep = prepareGlobalCommissaryComponents(GLOBAL_ORDERING_PROGRAM.itemPrepComponents[lotusFriedRice.id] || [], "2026-12-07", lotusFriedRice.id);
+assert.ok(lotusFriedRicePrep.length >= 3, "Lotus fried rice must expose its Commissary mix-ins.");
+assert.equal(lotusFriedRicePrep.some(({ name }) => /\b(?:rice|water)\b/i.test(name)), false, "Lotus fried rice must exclude rice and water from Commissary production.");
+
+for (const item of GLOBAL_ORDERING_PROGRAM.cycleWeeks.flatMap(({ menus }) => menus.flatMap(({ items }) => items)).filter(({ menu, category }) => menu === "AMZ: House of Teriyaki" && category === "entree")) {
+  const prep = prepareGlobalCommissaryComponents(GLOBAL_ORDERING_PROGRAM.itemPrepComponents[item.id] || [], "2026-12-07", item.id);
+  assert.ok(prep.some(({ name, carryThroughPhases }) => /teriyaki sauce/i.test(name) && carryThroughPhases), `${item.name} must generate Teriyaki sauce through every phase.`);
+  assert.equal(prep.some(({ name }) => /\b(?:chicken|beef|pork|tofu)\b/i.test(name)), false, `${item.name} must omit unit-purchased protein.`);
+}
+assert.equal(prepareGlobalCommissaryComponents([], "2026-12-07", "global|amz-house-of-teriyaki|83244.7|6-oz-portion").find(({ mrn }) => mrn === "83233")?.quantity, 2, "Chicken Teriyaki must retain both one-ounce sauce calls.");
+
+const roxanneQuantities = emptyQuantities("2026-12-07", "Roxanne Coffee");
+assert.deepEqual(Object.keys(roxanneQuantities).map((id) => COMMISSARY_ORDER_ITEMS.find((row) => row.id === id)?.mrn).sort(), ["167505", "63167.8"], "Roxanne Salad Bar must show only cooked tofu and grilled chicken.");
+const roxanneChickenId = COMMISSARY_ORDER_ITEMS.find(({ mrn }) => mrn === "63167.8").id;
+roxanneQuantities[roxanneChickenId].friday = 2;
+const roxanneInputSnapshot = structuredClone(roxanneQuantities);
+const roxanneSaladRecord = buildOrderRecord({ cafe: "Roxanne Coffee", weekStart: "2026-12-07", quantities: roxanneQuantities, now: new Date("2026-12-01T12:00:00Z") });
+assert.deepEqual(roxanneQuantities, roxanneInputSnapshot, "Projection must not rewrite standing Roxanne order quantities.");
+assert.equal(commissaryHubFor("Roxanne Coffee", COMMISSARY_STATIONS.SALAD_BAR), "Cricket");
+assert.ok(rolledUpPrepItems([roxanneSaladRecord], { hub: "Cricket" }).some(({ mrn }) => mrn === "63167.8"), "Roxanne Salad Bar orders must reach Cricket Salad prep.");
 const dailyPacket = buildPackoutPacket([dailyGlobalRecord], "2026-11-30", DEFAULT_COMMISSARY_METADATA, { selectedCafe: "Blueshift" });
 const dailyLines = dailyPacket.pages.flatMap(({ stations }) => stations.flatMap(({ lines }) => lines)).filter(({ meal }) => meal);
 assert.ok(dailyLines.some(({ meal }) => meal === "lunch") && dailyLines.some(({ meal }) => meal === "dinner"), "Packout must retain separate pastel meal rows.");

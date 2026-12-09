@@ -1,3 +1,13 @@
+## Reviewed Global recipe projections and Roxanne Salad Bar - December 8, 2026
+
+Version `2026.12.08.010-commissary-recipe-projections` advances shared operational metadata to version 59. It is a projection-only correction: saved Commissary Order records and standing quantities are not rewritten.
+
+Bibimbowl now projects the source recipe's kimchi MRN 177813, Korean spinach 86904, Korean radish 86907, soy-glazed shiitake mushrooms 85525, Korean cucumbers 86906, sesame carrots 86471, THJV fried egg 182611 and scallions 4241, plus Ssamjang 142259, Unagi 86977 and Yuzu Mayo 147394. Rice and the chicken, pork, beef, shrimp or tofu protein remain unit responsibility. Sesame seed remains in recipe-native transfer costing but is suppressed from cook-facing production as a minor ingredient. The reviewed components carry through Production, Assembly, Pack Out and transfer.
+
+Matar Paneer MRN 212486.12 now separates 8 fl oz Matar Paneer Sauce and 1.333333 oz frozen peas MRN 4877 per plate. The split preserves the reviewed $1.5442 non-protein transfer value per plate and keeps frozen peas on G/L 4111009. Lotus entree projections now use every source-recipe sauce and meaningful non-protein component; unit protein is excluded. Lotus side production uses source mix-ins and composed-side assembly/packout, with Vegetable Fried Rice explicitly excluding rice and water. Every House of Teriyaki entree now replaces unit protein with its recipe sauce output; Chicken Teriyaki 83244.7 retains both sauce calls for 2 oz Teriyaki Sauce 83233 per plate.
+
+Roxanne Coffee now has an operator-facing Salad Bar station containing only Herb Marinated Chicken Breast MRN 63167.8 and Garlic Herb Marinated Tofu MRN 167505 on every standard delivery. It routes to Cricket's Salad Bar prep, packout and transfer paths. Focused verification asserts exact reviewed MRNs and quantities, all-phase carry-through, absence of unit proteins/rice, the Matar cost reconciliation, Lotus fried-rice exclusions, Roxanne-only visibility/routing and standing-order input immutability.
+
 ## W&P bay orientation and salad default - December 8, 2026
 
 Candidate `2026.12.08.008-wp-bay-orientation` defaults salads to pan display while retaining expected portions as an option. Bullet pans occupy a lengthwise half-bay footprint in the docked diagrams and planogram, using a labeled half-of-half-pan volume estimate for planning. Dietary priority moves to Browse foods. No shared recipe, profile or operational data changes. Evidence: workspace `WORK_LOGS/WP_BAY_ORIENTATION_2026_12_08.md`.

@@ -31,7 +31,7 @@ import { COMMISSARY_TEST_WEEK_CAFES, COMMISSARY_TEST_WEEK_DELIVERIES, COMMISSARY
 import { PREPARED_FOODS_RECIPE_COVERAGE, PREPARED_FOODS_RECIPE_SOURCE } from "../features/commissary-ordering/preparedFoodsRecipeCatalog.js";
 
 export const OPERATIONAL_METADATA_RECORD_ID = "platformMetadata|operations|current";
-export const OPERATIONAL_METADATA_VERSION = 58;
+export const OPERATIONAL_METADATA_VERSION = 59;
 
 const transferUnits = CAFE_UNITS.map(({ district, cafe }) => ({
   district,
@@ -242,10 +242,10 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
       rotationSequence: Object.freeze(["Taco Total Burrito Bowl", "Balti", "Teriyaki", "Porto", "Cypress", "Bibimbap"]),
       plateContentsVisibility: "shown-beneath-each-protein-option",
       weeklyOrderPlacement: "before-all-stations",
-      productionScope: "complete-commissary-hot-and-cold-plate-including-garnish-except-unit-prepared-jasmine-rice",
+      productionScope: "recipe-reviewed commissary components; Bibimbowl omits unit rice and proteins while retaining vegetables, egg, scallion, kimchi and sauces",
       prepHub: "Blueshift",
       deliHub: "Sonic",
-      transferValuation: "finished-plate-item-plus-waste",
+      transferValuation: "recipe-native reviewed component quantities and costs when a commissary production rule exists; legacy finished-plate fallback otherwise",
       weekdayProgram: TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM,
       prescribedWeekdayProgram: PRESCRIBED_TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM,
       weekdayServiceCafes: Object.freeze(["Sonic", "Blueshift", "Grace", "Bingo", "Astra", "Everest"]),
@@ -264,6 +264,16 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
       displayUnit: "gallon",
       displayRounding: "always-up-to-0.25-gallon",
       costBasis: "recipe-native-transfer-quantity-and-unit; production-display-rounded-separately",
+    }),
+    reviewedRecipeProjection: Object.freeze({
+      version: 1,
+      effectiveWeek: "2026-12-07",
+      standingOrderBehavior: "projection-only; saved order records and quantities remain unchanged",
+      bibimbowl: Object.freeze({ unitPrepared: Object.freeze(["rice", "chicken", "pork", "beef", "shrimp", "tofu"]), commissaryComponents: Object.freeze(["177813", "86904", "86907", "85525", "86906", "86471", "182611", "4241", "142259", "86977", "147394"]), phases: Object.freeze(["production", "assembly", "packout", "transfer"]) }),
+      matarPaneer: Object.freeze({ finishedMrn: "212486.12", sauceMrn: "165741.23-sauce", sauceFluidOuncesPerPlate: 8, peasMrn: "4877", peasOuncesPerPlate: 1.333333, displayRounding: "quarter-gallon-up" }),
+      lotus: Object.freeze({ entreeRule: "all source recipe sauces and non-protein components from Commissary", unitPrepared: "protein", sideRule: "composed side with component production; fried rice excludes rice and water" }),
+      teriyaki: Object.freeze({ entreeRule: "source recipe sauce output required for every entree", chickenTeriyakiMrn: "83244.7", sauceMrn: "83233", sauceOuncesPerPlate: 2 }),
+      roxanneSaladBar: Object.freeze({ cafe: "Roxanne Coffee", itemMrns: Object.freeze(["63167.8", "167505"]), prepHub: "Cricket", station: "Salad Bar" }),
     }),
     prepBoardProductionUnits: Object.freeze({
       version: 3,

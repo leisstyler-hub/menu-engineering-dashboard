@@ -250,10 +250,22 @@ export function commissaryOrderItemsForWeek(weekStart) {
   return weekStart && weekStart < SALAD_BAR_COST_SOURCE.effectiveDate ? COMMISSARY_LEGACY_ORDER_ITEMS : COMMISSARY_ORDER_ITEMS;
 }
 
+export const ROXANNE_SALAD_BAR_ITEM_MRNS = Object.freeze(["63167.8", "167505"]);
+
+export function commissaryOrderItemsForCafeWeek(cafe, weekStart) {
+  const rows = commissaryOrderItemsForWeek(weekStart);
+  return cafe === "Roxanne Coffee" ? rows.filter(({ mrn }) => ROXANNE_SALAD_BAR_ITEM_MRNS.includes(String(mrn))) : rows;
+}
+
 export function commissaryItemMapForWeek(weekStart, quantities = {}) {
   const rows = commissaryOrderItemsForWeek(weekStart);
   const retainedRetired = weekStart && weekStart < SALAD_BAR_COST_SOURCE.effectiveDate ? [] : COMMISSARY_RETIRED_ORDER_ITEMS.filter(({ id, legacyIds = [] }) => quantities?.[id] || legacyIds.some((legacyId) => quantities?.[legacyId]));
   return new Map([...rows, ...retainedRetired].map((row) => [row.id, row]));
+}
+
+export function commissaryItemMapForCafeWeek(cafe, weekStart, quantities = {}) {
+  if (cafe !== "Roxanne Coffee") return commissaryItemMapForWeek(weekStart, quantities);
+  return new Map(commissaryOrderItemsForCafeWeek(cafe, weekStart).map((row) => [row.id, row]));
 }
 
 export const COMMISSARY_ITEM_BY_ID = new Map([...COMMISSARY_LEGACY_ORDER_ITEMS, ...COMMISSARY_PREVIOUS_ORDER_ITEMS, ...COMMISSARY_RETIRED_ORDER_ITEMS, ...COMMISSARY_ORDER_ITEMS].map((row) => [row.id, row]));
