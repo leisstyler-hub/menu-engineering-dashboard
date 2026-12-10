@@ -1,3 +1,7 @@
+## 2026-12-10
+
+- [Dec 10, 4:30 AM] Use the Culinary Platform changelog as the sole release changelog and keep complete operational metadata within production transport limits.
+
 ## 2026-12-09
 
 - [Dec 9, 6:50 PM] Restore commissary package units, carry every Deli and LEO recipe item through all phases, and add hub packout checker initials.

@@ -31,7 +31,31 @@ import { COMMISSARY_TEST_WEEK_CAFES, COMMISSARY_TEST_WEEK_DELIVERIES, COMMISSARY
 import { PREPARED_FOODS_RECIPE_COVERAGE, PREPARED_FOODS_RECIPE_SOURCE } from "../features/commissary-ordering/preparedFoodsRecipeCatalog.js";
 
 export const OPERATIONAL_METADATA_RECORD_ID = "platformMetadata|operations|current";
-export const OPERATIONAL_METADATA_VERSION = 61;
+export const OPERATIONAL_METADATA_VERSION = 62;
+
+const GLOBAL_PRODUCTION_CHANNELS = Object.freeze(["outputs", "transferOutputs", "leoOutputs", "leoTransferOutputs"]);
+
+const normalizeGlobalProductionPolicy = (catalog) => ({
+  version: catalog.version,
+  effectiveDate: catalog.effectiveDate,
+  source: catalog.source,
+  excludedRecipeMrns: catalog.excludedRecipeMrns,
+  inUnitOnlyMrns: catalog.inUnitOnlyMrns,
+  format: "normalized-components-v1",
+  rules: Object.fromEntries(Object.entries(catalog.rules).map(([ruleId, rule]) => {
+    const components = new Map();
+    GLOBAL_PRODUCTION_CHANNELS.forEach((channel) => {
+      (rule[channel] || []).forEach((component) => {
+        const signature = JSON.stringify(component);
+        const existing = components.get(signature) || { ...component, channels: [] };
+        existing.channels.push(channel);
+        components.set(signature, existing);
+      });
+    });
+    const { outputs, transferOutputs, leoOutputs, leoTransferOutputs, ...ruleMetadata } = rule;
+    return [ruleId, { ...ruleMetadata, components: [...components.values()] }];
+  })),
+});
 
 const transferUnits = CAFE_UNITS.map(({ district, cafe }) => ({
   district,
@@ -206,7 +230,7 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
     dailyGlobalProgram: LEO_DAILY_GLOBAL_PROGRAM,
     legacyDailyGlobalProgram: DAILY_GLOBAL_PROGRAM,
     twoTwoTwoGlobalProgram: TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM,
-    globalProductionPolicy: GLOBAL_COMMISSARY_PRODUCTION,
+    globalProductionPolicy: normalizeGlobalProductionPolicy(GLOBAL_COMMISSARY_PRODUCTION),
     breakfastProgram: BREAKFAST_ORDERING_PROGRAM,
     breakfastInterface: Object.freeze({
       menu: "AMZ: Breakfast",

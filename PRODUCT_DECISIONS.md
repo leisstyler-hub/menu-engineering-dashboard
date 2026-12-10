@@ -1,3 +1,9 @@
+## GOV-2026-12-10: Culinary Platform changelog is the sole release changelog
+
+Alex Neuse retired the separate Buzz Changelog requirement. Beginning December 10, 2026, Chief and Donnie record meaningful application and governance changes only in the Culinary Platform `CHANGELOG.md`. Release work must not create Buzz changelog posts, receipts or retry obligations. Existing historical Buzz references remain intact as audit history. This decision changes reporting workflow only; it does not alter release authorization, verification, data-protection or production-evidence requirements.
+
+Operational metadata version 62 normalizes repeated Global production outputs into one complete component record plus explicit phase-channel membership. This is a representation change required by the production transport ceiling, not a reduction in recipe, costing, LEO or phase coverage.
+
 ## COMMISSARY-2026-11-25: December routing and production cutover
 
 Beginning with service week `2026-12-07`, one Soup order is a whole 6-quart bain equal to 190 fluid ounces. Cost is the authoritative source Item + Waste value scaled from its recorded portion to 190 fl oz; missing cost remains unavailable. Cricket Soup selections route independently to Brazil Coffee and Roxanne Coffee only when the corresponding destination button is checked before submission. The tabbed Prep Board becomes the live shared production view at Cricket, Sonic and Blueshift for the Friday `2026-12-04` production delivery onward.
