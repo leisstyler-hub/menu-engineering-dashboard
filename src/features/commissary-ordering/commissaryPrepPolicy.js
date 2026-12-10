@@ -160,6 +160,26 @@ export function prepareGlobalTransferComponents(components = [], weekStart = "",
   return withoutCypressUnitPrep(filteredGlobalDirectComponents(components, sourceId, { excludeLoose: false }), weekStart, sourceId);
 }
 
+// LEO sites receive the complete hot-food plate from their commissary partner.
+// Their reviewed recipe tree intentionally bypasses the standard receiving-unit
+// protein/rice exclusions while retaining recipe-native quantities and costs.
+export function prepareLeoGlobalCommissaryComponents(components = [], weekStart = "", sourceId = "") {
+  const rule = effectiveGlobalRule(sourceId, weekStart);
+  if (rule?.leoOutputs?.length) return rule.leoOutputs;
+  return components;
+}
+
+export function prepareLeoGlobalTransferComponents(components = [], weekStart = "", sourceId = "") {
+  const rule = effectiveGlobalRule(sourceId, weekStart);
+  const source = rule?.leoTransferOutputs?.length ? rule.leoTransferOutputs : (rule?.leoOutputs || components);
+  return source.map((output) => ({
+    ...output,
+    id: `leo-global-transfer|${output.mrn || output.id}`,
+    costStatus: output.costStatus || (Number(output.costPerPortion) > 0 ? "Source backed" : "Unknown / Needs review"),
+    glCode: output.glCode || "4111011",
+  }));
+}
+
 export function isExcludedLoosePrepItem(name = "") {
   return excludedLoosePrepItem.test(String(name || ""));
 }

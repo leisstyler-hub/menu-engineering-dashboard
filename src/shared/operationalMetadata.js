@@ -22,7 +22,7 @@ import { BREAKFAST_ORDERING_PROGRAM } from "../features/commissary-ordering/brea
 import { DAILY_GLOBAL_ORDER_VERSION, DAILY_GLOBAL_PROGRAM, EVEREST_DAILY_GLOBAL_PROGRAM, EVEREST_HOT_TOPPER_SIDES, LEO_DAILY_GLOBAL_PROGRAM, PRESCRIBED_DAILY_GLOBAL_CAFES, PRESCRIBED_TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM, SELECTABLE_DAILY_GLOBAL_CAFES, TWO_DAY_GLOBAL_BUILDER_CAFES, TWO_DAY_GLOBAL_BUILD_SLOTS, TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM } from "../features/commissary-ordering/dailyGlobalCatalog.js";
 import { GLOBAL_PREP_DISPLAY_POLICY } from "../features/commissary-ordering/globalPrepDisplayPolicy.js";
 import { COMMISSARY_CAFE_STATION_ACCESS, COMMISSARY_HIDDEN_CAFE_STATION_ACCESS, COMMISSARY_HIDDEN_HUB_ROUTING, COMMISSARY_HUB_ROUTING, COMMISSARY_HUBS, COMMISSARY_PACKOUT_HUB_ROUTING } from "../features/commissary-ordering/commissaryRouting.js";
-import { COMMISSARY_PREP_BOARD_START_WEEK, GLOBAL_UNIT_PREPARATION_NOTES, LEO_HAND_FRUIT, LEO_SITE_CAFES } from "../features/commissary-ordering/commissaryModel.js";
+import { COMMISSARY_PACKOUT_CHECKERS_BY_HUB, COMMISSARY_PREP_BOARD_START_WEEK, GLOBAL_UNIT_PREPARATION_NOTES, LEO_HAND_FRUIT, LEO_SITE_CAFES } from "../features/commissary-ordering/commissaryModel.js";
 import { CRICKET_SOUP_ROUTING_EFFECTIVE_WEEK, ROXANNE_CRICKET_EFFECTIVE_WEEK, ROXANNE_CRICKET_ORDER_VERSION, ROXANNE_FLATBREAD_PROGRAM, SOUP_BAIN_FL_OZ } from "../features/commissary-ordering/roxanneCricketPrograms.js";
 import { CRICKET_FRESH_FIVE_OFFERING_EXCLUSIONS, DAILY_FRESH_FIVE_CAFES, DAILY_FRESH_FIVE_EFFECTIVE_WEEK, FRESH_FIVE_EFFECTIVE_WEEK, FRESH_FIVE_ITEMS, FRESH_FIVE_ORDER_VERSION, FRESH_FIVE_PROGRAMS, FRESH_FIVE_SERVICE_DAYS } from "../features/commissary-ordering/freshFiveCatalog.js";
 import { EVEREST_COMPOSED_SALAD_ITEMS, EVEREST_COMPOSED_SALAD_ORDER_VERSION, EVEREST_COMPOSED_SALAD_PROGRAM } from "../features/commissary-ordering/everestComposedSaladCatalog.js";
@@ -31,7 +31,7 @@ import { COMMISSARY_TEST_WEEK_CAFES, COMMISSARY_TEST_WEEK_DELIVERIES, COMMISSARY
 import { PREPARED_FOODS_RECIPE_COVERAGE, PREPARED_FOODS_RECIPE_SOURCE } from "../features/commissary-ordering/preparedFoodsRecipeCatalog.js";
 
 export const OPERATIONAL_METADATA_RECORD_ID = "platformMetadata|operations|current";
-export const OPERATIONAL_METADATA_VERSION = 60;
+export const OPERATIONAL_METADATA_VERSION = 61;
 
 const transferUnits = CAFE_UNITS.map(({ district, cafe }) => ({
   district,
@@ -408,6 +408,8 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
       globalRecipeResolution: "all-selectable-items-recursively-resolved-to-ingredient-level-responsibility; recipe names never remove an entree",
       proteinBoundary: "verified unit-supplied ingredient leaf only; retain every sauce marinade vegetable garnish and mix-in",
       phasePropagation: "every retained output carries through production assembly packout and transfer",
+      deliRecipeCoverage: "every direct recipe item remains visible in production assembly packout and transfer; missing cost stays Unknown / Needs review at zero rather than disappearing",
+      leoSitePolicy: Object.freeze({ cafes: LEO_SITE_CAFES, responsibility: "all-recipe-components-produced-packed-and-transferred-by-global-partner", futureChangeControl: "explicitly-confirm-whether-and-how-each-commissary-update-affects-LEO-sites" }),
       productionLabels: "dish-context sauce labels and grouped preparation labels retain canonical MRN identity",
       globalInUnitRice: "all-jasmine-rice-excluded-from-prep-and-transfer",
       globalInUnitExceptions: Object.freeze(["5365.6"]),
@@ -442,6 +444,7 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
         transferAndGlQuantities: "recipe-native-units-rounded-to-production-yield-from-2026-11-30",
       }),
       massDisplay: "kilograms-converted-to-pounds; deli-protein-ounces-converted-to-pounds",
+      purchasedPackaging: Object.freeze({ leafyGreens: "individual-source-bags", slicedDeliCheese: "half-pack-increments-one-half-pack-per-up-to-30-orders", saladBarChickenAndTofu: "rounded-whole-pounds" }),
       avocadoMashDisplay: "number-16-scoops-converted-to-gallons",
       grillHandScoopedAvocadoDisplay: "number-16-scoops-converted-to-gallons-for-prep-only",
       globalPrepDisplayPolicy: GLOBAL_PREP_DISPLAY_POLICY,
@@ -482,6 +485,8 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
         freshFiveStationProjection: "sandwiches-Deli; salads-Salad-Bar; no-standalone-Fresh-Five-station",
         hiddenMinorIngredients: Object.freeze(["pan grilling spray"]),
         hiddenIngredientScope: "spray-only; original recipe ingredients remain visible",
+        packoutCheckersByHub: COMMISSARY_PACKOUT_CHECKERS_BY_HUB,
+        packoutCheckerScope: "each-cafe-and-station-group-with-shared-completable-state",
       }),
     }),
     packoutPacket: Object.freeze({

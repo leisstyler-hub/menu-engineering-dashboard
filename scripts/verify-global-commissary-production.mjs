@@ -7,7 +7,7 @@ const items = new Map();
 for (const item of GLOBAL_ORDERING_PROGRAM.cycleWeeks.flatMap(({ menus }) => menus.flatMap(({ items: rows }) => rows))) items.set(item.id, item);
 for (const item of BIBIMBOWL_OPTIONS) items.set(item.id, item);
 
-assert.equal(GLOBAL_COMMISSARY_PRODUCTION.version, 4);
+assert.equal(GLOBAL_COMMISSARY_PRODUCTION.version, 5);
 assert.equal(Object.keys(GLOBAL_COMMISSARY_PRODUCTION.rules).length, items.size);
 for (const [id, item] of items) {
   const rule = GLOBAL_COMMISSARY_PRODUCTION.rules[id];
@@ -39,6 +39,9 @@ assert.equal(friedRice.outputs.some(({ mrn, name }) => mrn === "7119" || /^water
 
 const teriyaki = GLOBAL_COMMISSARY_PRODUCTION.rules["global|amz-house-of-teriyaki|83244.7|6-oz-portion"];
 assert.ok(teriyaki.outputs.some(({ mrn, quantity, unit }) => mrn === "83233" && quantity === 2 && unit === "ounce"));
+assert.ok(teriyaki.leoOutputs.some(({ name }) => /chicken/i.test(name)), "LEO output must retain the unit protein because the commissary partner produces the complete plate.");
+assert.ok(teriyaki.leoOutputs.some(({ name }) => /teriyaki sauce/i.test(name)), "LEO output must retain the full Teriyaki sauce recipe.");
+assert.ok(teriyaki.leoOutputs.every(({ carryThroughPhases }) => carryThroughPhases), "Every LEO recipe item must carry through all board phases.");
 
 const chickenPalak = GLOBAL_COMMISSARY_PRODUCTION.rules["global|amz-balti|212486.3|1-serving-s"].effectiveOverrides[0];
 assert.ok(chickenPalak.outputs.some(({ name, quantity, unit }) => name === "Palak Chicken Marinade" && quantity === 0.5 && unit === "fluid ounce"));

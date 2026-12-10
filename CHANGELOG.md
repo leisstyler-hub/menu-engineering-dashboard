@@ -1,5 +1,7 @@
 ## 2026-12-09
 
+- [Dec 9, 6:50 PM] Restore commissary package units, carry every Deli and LEO recipe item through all phases, and add hub packout checker initials.
+
 - [Dec 9, 4:55 AM] Resolve every selectable Global recipe by ingredient responsibility so sauces, marinades, vegetables and mix-ins reach Commissary while only verified unit proteins are excluded.
 
 ## 2026-12-08

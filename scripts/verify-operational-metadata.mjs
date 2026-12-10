@@ -11,7 +11,7 @@ assert.equal(isApprovedOperationalMetadataRecord(record), true);
 assert.equal(resolveOperationalMetadata([record]).source, "supabase");
 assert.equal(resolveOperationalMetadata([]).source, "fallback");
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.orderItems.length, 41);
-assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 60);
+assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 61);
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.cafeTasting, {
   menuSource: "supabase.recipe_items through /api/recipe-library",
   menuScope: "all visible menus",
@@ -101,8 +101,8 @@ assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalInterface
   subrecipes: "automatic-from-recipe",
   deliveryQuantities: "whole-portions",
 });
-assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 60);
-assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalProductionPolicy.version, 4);
+assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 61);
+assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalProductionPolicy.version, 5);
 const chickenPalakOverride = DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalProductionPolicy.rules["global|amz-balti|212486.3|1-serving-s"].effectiveOverrides[0];
 assert.equal(chickenPalakOverride.effectiveWeek, "2026-12-07");
 assert.deepEqual(chickenPalakOverride.outputs.filter(({ name }) => ["Palak Chicken Marinade", "Chicken Palak Sauce"].includes(name)).map(({ name, quantity, unit }) => ({ name, quantity, unit })), [
@@ -121,7 +121,11 @@ assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.workb
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.productionGrouping, ["Vegetable Production", "Sauces", "Meat Production", "Stocking"]);
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.visibleWorkbookColumns, ["Ingredient / item", "Total quantity", "Order unit", "Production section", "Finished dish"]);
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.finishedItemTabletCounts, { stations: ["Deli", "Breakfast"], placement: "before-component-prep", completion: "shared-touch-check" });
-assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.tabbedBoard, { activeFromServiceWeek: "2026-11-30", status: "live", legacyException: "Cricket keeps the legacy board for service week 2026-11-30; Sonic and Blueshift use the tabbed board", phases: ["Production", "Assembly", "Pack Out"], completionStorage: "commissary-prep-progress", currentAndFutureWeeks: true, productionDisplay: "each-for-reviewed-finished-items; quarter-gallon-volume-for-all-other-rows", nativeQuantitiesPreserved: true, roundedCostingPreserved: false, productionExactMatchRollup: "mrn-and-display-unit-with-dish-breakdown", assemblyRule: "two-or-more-distinct-production-inputs", singleComponentFlow: "production-direct-to-packout", classificationSource: "component-name-and-category-only; finished-dish names never reclassify components", flatbreadFlow: "recipe-components-by-production-category-to-flatbread-assembly-to-finished-each-packout", grillPackout: "individually-checkable-mise-components-per-cafe-with-supported-sandwiches-in-subtext", freshFiveStationProjection: "sandwiches-Deli; salads-Salad-Bar; no-standalone-Fresh-Five-station", hiddenMinorIngredients: ["pan grilling spray"], hiddenIngredientScope: "spray-only; original recipe ingredients remain visible" });
+assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.tabbedBoard.activeFromServiceWeek, "2026-11-30");
+assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.tabbedBoard.packoutCheckersByHub, { Cricket: ["MC", "SM", "DC", "JG", "AN"], Sonic: ["BH", "GM"], Blueshift: ["BW", "BP", "JD", "AG"] });
+assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.tabbedBoard.packoutCheckerScope, "each-cafe-and-station-group-with-shared-completable-state");
+assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.purchasedPackaging.slicedDeliCheese, "half-pack-increments-one-half-pack-per-up-to-30-orders");
+assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.componentProductionPolicy.leoSitePolicy.cafes, ["Gemini", "Odyssey", "Eclipse"]);
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepBoard.version, 3);
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepBoard.cricketLegacyExceptionWeek, "2026-11-30");
 assert.match(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.roxanneCricketPrograms.prepProjection, /recipe-components.*assembly.*each-packout/i);

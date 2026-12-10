@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { Boxes, Factory, PackageCheck } from "lucide-react";
 
-import { COMMISSARY_STATION_ORDER, PRODUCTION_SECTION_ORDER, buildTabbedPrepBoard, weekLabel } from "./commissaryModel.js";
+import { COMMISSARY_PACKOUT_CHECKERS_BY_HUB, COMMISSARY_STATION_ORDER, PRODUCTION_SECTION_ORDER, buildTabbedPrepBoard, packoutCheckerCompletionId, weekLabel } from "./commissaryModel.js";
 import { PrepCheck } from "./PrepListView.jsx";
 
 const PHASES = Object.freeze([
@@ -67,6 +67,18 @@ function BoardRow({ row, delivery, checked, disabled, onToggle, productionById, 
   );
 }
 
+function PackoutCheckers({ hub, cafe, station, delivery, completedIds, disabled, onToggle }) {
+  const initials = COMMISSARY_PACKOUT_CHECKERS_BY_HUB[hub] || [];
+  if (!initials.length) return null;
+  return <div className="mt-2 flex flex-wrap gap-2" aria-label={`${cafe} ${station} packout checks`}>
+    {initials.map((checker) => {
+      const id = packoutCheckerCompletionId(hub, cafe, station, checker);
+      const checked = completedIds.has(id);
+      return <button key={checker} type="button" aria-pressed={checked} disabled={disabled} onClick={() => onToggle(delivery, id)} className={`min-h-10 rounded-lg border-2 px-3 py-2 text-xs font-black transition ${checked ? "border-emerald-700 bg-emerald-700 text-white" : "border-violet-300 bg-white text-violet-950"}`}>{checked ? "✓ " : ""}{checker}</button>;
+    })}
+  </div>;
+}
+
 export default function TabbedPrepBoard({ records, weekStart, hub, completed, saving, onToggle, deliveries }) {
   const [delivery, setDelivery] = useState("friday");
   const [phase, setPhase] = useState("production");
@@ -98,10 +110,10 @@ export default function TabbedPrepBoard({ records, weekStart, hub, completed, sa
     const groups = new Map();
     rows.forEach((row) => {
       const key = `${row.cafe} · ${row.station}`;
-      if (!groups.has(key)) groups.set(key, []);
-      groups.get(key).push(row);
+      if (!groups.has(key)) groups.set(key, { cafe: row.cafe, station: row.station, rows: [] });
+      groups.get(key).rows.push(row);
     });
-    return [...groups].map(([label, items]) => ({ label, rows: items }));
+    return [...groups].map(([label, group]) => ({ label, ...group }));
   }, [phase, rows]);
 
   return (
@@ -120,7 +132,7 @@ export default function TabbedPrepBoard({ records, weekStart, hub, completed, sa
       <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 px-4 py-3 text-sm font-black md:px-6"><span>{completedCount} / {rows.length} complete</span><span className="text-slate-500">Touch and hold to change</span></div>
       {stations.length > 1 && <nav aria-label="Filter board station" className="flex gap-2 overflow-x-auto border-b border-slate-200 bg-white px-4 py-3 md:px-6">{["all", ...stations].map((stationName) => <button key={stationName} type="button" aria-pressed={station === stationName} onClick={() => setStation(stationName)} className={`min-h-10 whitespace-nowrap rounded-full border px-4 py-2 text-xs font-black ${station === stationName ? "border-slate-950 bg-slate-950 text-white" : "border-slate-300 bg-white text-slate-700"}`}>{stationName === "all" ? "All stations" : stationName}</button>)}</nav>}
 
-      {rows.length === 0 ? <div className="p-10 text-center"><p className="text-xl font-black text-slate-700">No draft work is loaded yet</p><p className="mt-2 text-sm font-semibold text-slate-500">Save January 4–8 cafe orders, then return to this hub board to populate all three phases.</p></div> : <div>{groupedRows.map((group) => <section key={group.label}><div className="border-b border-violet-200 bg-violet-50 px-4 py-3 md:px-6"><p className="text-xs font-black uppercase tracking-[0.16em] text-violet-900">{group.label}</p></div><div className="divide-y divide-slate-200">{group.rows.map((row) => <BoardRow key={row.id} row={row} delivery={delivery} checked={completedIds.has(row.id)} disabled={saving} onToggle={() => onToggle(delivery, row.id)} productionById={productionById} completedIds={completedIds} />)}</div></section>)}</div>}
+      {rows.length === 0 ? <div className="p-10 text-center"><p className="text-xl font-black text-slate-700">No draft work is loaded yet</p><p className="mt-2 text-sm font-semibold text-slate-500">Save January 4–8 cafe orders, then return to this hub board to populate all three phases.</p></div> : <div>{groupedRows.map((group) => <section key={group.label}><div className="border-b border-violet-200 bg-violet-50 px-4 py-3 md:px-6"><p className="text-xs font-black uppercase tracking-[0.16em] text-violet-900">{group.label}</p>{phase === "packout" && <PackoutCheckers hub={hub} cafe={group.cafe} station={group.station} delivery={delivery} completedIds={completedIds} disabled={saving} onToggle={onToggle} />}</div><div className="divide-y divide-slate-200">{group.rows.map((row) => <BoardRow key={row.id} row={row} delivery={delivery} checked={completedIds.has(row.id)} disabled={saving} onToggle={() => onToggle(delivery, row.id)} productionById={productionById} completedIds={completedIds} />)}</div></section>)}</div>}
     </section>
   );
 }

@@ -134,9 +134,9 @@ function recipeNeedsProteinDecomposition(recipe) {
   return recipeContainsUnitProtein(recipe) || proteinRecipeHint.test(String(recipe?.name || ""));
 }
 
-function componentOutput(component, recipe, currentPortions = 1, { prep = false, excludeRiceWater = true } = {}) {
+function componentOutput(component, recipe, currentPortions = 1, { prep = false, excludeRiceWater = true, includeUnitProteins = false } = {}) {
   const name = clean(component.ingredientName);
-  if (isUnitProteinIngredient(name)
+  if ((!includeUnitProteins && isUnitProteinIngredient(name))
     || (excludeRiceWater && isUnitRiceOrWaterIngredient(name))
     || (prep && looseKitchenInputName.test(name))) return null;
   const quantity = Number(component.quantity || 0) / Number(component.recipeYield || 1) * currentPortions;
@@ -179,7 +179,7 @@ function collectOutputs(recipe, currentPortions = 1, seen = new Set(), options =
     // Recipe names are never a responsibility boundary. Only a verified
     // unit-supplied protein ingredient causes decomposition of that recipe;
     // every non-protein child, sauce, vegetable and mix-in remains visible.
-    if (recipeNeedsProteinDecomposition(child) || unitPreparedStapleName.test(child.name)) {
+    if (options.expandAll || recipeNeedsProteinDecomposition(child) || unitPreparedStapleName.test(child.name)) {
       return collectOutputs(child, portions, nextSeen, options);
     }
     if (!(quantity > 0)) return [];
@@ -553,6 +553,10 @@ for (const item of catalogItemsById.values()) {
     ...(generatedTransfer.length ? [] : catalogFallbackOutputs(item, { prep: false })),
     ...(reviewedSupplementalOutputs[item.id] || []).map(carryReviewedOutput),
   ]);
+  let leoPrep = rootRecipeRow
+    ? collectOutputs(rootRecipeRow, 1, new Set(), { prep: false, excludeRiceWater: false, includeUnitProteins: true, expandAll: true })
+    : catalogFallbackOutputs(item, { prep: false });
+  let leoTransfer = [...leoPrep];
   const bibimbowl = BIBIMBOWL_OPTIONS.some(({ id }) => id === item.id) && item.category === "entree";
   if (bibimbowl) {
     prep = bibimbowlOutputs(item, { prep: true });
@@ -560,6 +564,8 @@ for (const item of catalogItemsById.values()) {
   }
   prep = contextualizeOutputs(item, prep);
   transfer = contextualizeOutputs(item, transfer);
+  leoPrep = contextualizeOutputs(item, aggregateOutputs(leoPrep));
+  leoTransfer = contextualizeOutputs(item, aggregateOutputs(leoTransfer));
   if (item.id === portoPotatoWedgeId) {
     const seasoningTablespoons = transfer
       .filter(({ name }) => looseKitchenInputName.test(String(name || "")) && !/canola/i.test(String(name || "")))
@@ -596,6 +602,8 @@ for (const item of catalogItemsById.values()) {
     replaceDirectComponents: true,
     outputs: explicitlyInUnit ? [] : prep,
     transferOutputs: explicitlyInUnit ? [] : transfer,
+    leoOutputs: leoPrep,
+    leoTransferOutputs: leoTransfer,
     ...(baltiPolicy ? {
       effectiveOverrides: [{
         effectiveWeek: BALTI_PRODUCTION_EFFECTIVE_WEEK,
@@ -618,7 +626,7 @@ const leakedProteins = Object.entries(rules).flatMap(([sourceId, rule]) => [
 if (leakedProteins.length) throw new Error(`Unit-supplied proteins leaked into commissary outputs: ${leakedProteins.join("; ")}`);
 
 const payload = {
-  version: 4,
+  version: 5,
   effectiveDate: "2026-11-16",
   source: {
     recipeGraph: ANALYSIS.basis,

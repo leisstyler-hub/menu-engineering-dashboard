@@ -1,5 +1,5 @@
 export const COMMISSARY_METADATA_RECORD_ID = "commissaryOrder|metadata|current";
-export const COMMISSARY_METADATA_VERSION = 7;
+export const COMMISSARY_METADATA_VERSION = 8;
 
 const RECEIVING_CAFES = Object.freeze([
   Object.freeze({ name: "Nessie", displayName: "Nessie", profitCenter: "30159" }),
@@ -37,6 +37,16 @@ export const DEFAULT_COMMISSARY_METADATA = Object.freeze({
   metadataVersion: COMMISSARY_METADATA_VERSION,
   receivingCafes: RECEIVING_CAFES,
   deliveries: DELIVERIES,
+  leoSitePolicy: Object.freeze({
+    cafes: Object.freeze(["Gemini", "Eclipse", "Odyssey"]),
+    responsibility: "commissary-partner-produces-and-transfers-every-recipe-component",
+    changeControl: "every-future-commissary-update-must-explicitly-confirm-LEO-impact",
+  }),
+  packoutCheckers: Object.freeze({
+    Cricket: Object.freeze(["MC", "SM", "DC", "JG", "AN"]),
+    Sonic: Object.freeze(["BH", "GM"]),
+    Blueshift: Object.freeze(["BW", "BP", "JD", "AG"]),
+  }),
   roxanneDawsonIntegration: Object.freeze({
     effectiveWeek: "2026-11-30",
     sourceCafe: "Dawson",
@@ -60,6 +70,8 @@ const comparableMetadata = (record = {}) => ({
   metadataVersion: Number(record.metadataVersion),
   receivingCafes: record.receivingCafes,
   deliveries: record.deliveries,
+  leoSitePolicy: record.leoSitePolicy,
+  packoutCheckers: record.packoutCheckers,
   roxanneDawsonIntegration: record.roxanneDawsonIntegration,
   roxanneCricketPrograms: record.roxanneCricketPrograms,
 });
