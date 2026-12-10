@@ -388,9 +388,9 @@ test("SSMT shows clickable Experience and IT handoff queues below the selector",
   const experienceQueue = selector.getByTestId("ssmt-handoff-Experience review");
   const itQueue = selector.getByTestId("ssmt-handoff-IT programming");
   await expect(experienceQueue.getByRole("heading", { name: /Experience Team/i })).toBeVisible();
-  await expect(experienceQueue.getByText(/1 menu ready for Experience Department review/i)).toBeVisible();
+  await expect(experienceQueue.getByText(/1 menu shared for Experience Department review/i)).toBeVisible();
   await expect(itQueue.getByRole("heading", { name: /IT Team/i })).toBeVisible();
-  await expect(itQueue.getByText(/1 menu ready for IT programming/i)).toBeVisible();
+  await expect(itQueue.getByText(/1 menu shared for IT programming/i)).toBeVisible();
   await expect(selector.getByTestId(/ssmt-phase-count-/)).toHaveCount(0);
   await experienceQueue.getByRole("button", { name: /Experience Handoff Menu/i }).click();
   await expect(page.getByRole("heading", { name: "Experience Handoff Menu" })).toBeVisible();
@@ -1470,7 +1470,7 @@ test("SSMT modifier groups are editable with typed group metadata and line-level
   await expect(modifierDialog.getByLabel(/Modifier name/i)).toHaveCount(1);
 
   await modifierDialog.getByLabel(/Modifier group type/i).last().selectOption("Addition");
-  await expect(modifierDialog.getByLabel(/Modifier group name/i).last()).toHaveValue("New modifier group");
+  await expect(modifierDialog.getByLabel(/Modifier group name/i).last()).toHaveValue("Make It Better");
   await modifierDialog.getByLabel(/Modifier group name/i).last().fill("Sauce Rules");
   await modifierDialog.getByLabel(/Minimum selections/i).last().fill("0");
   await modifierDialog.getByLabel(/Maximum selections/i).last().fill("3");

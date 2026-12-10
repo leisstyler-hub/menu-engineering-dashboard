@@ -1,4 +1,6 @@
 import useSsmtSessionGuard from "./useSsmtSessionGuard.js";
+import SsmtPresence from './SsmtPresence.jsx';
+import './ssmtRevamp.css';
 import SsmtSessionRecovery from "./SsmtSessionRecovery.jsx";
 import { useSsmtDialog } from "./ssmtDialog.js";
 import {
@@ -204,7 +206,8 @@ export default function SsmtAccessGate({ children, onBack }) {
   return (
     <>
       <div hidden={!!guard.block} inert={guard.block?"":undefined}>
-      <div className="flex flex-wrap items-center gap-3 border-b bg-white px-4 py-2 text-sm text-slate-900">
+      <div className="ssmt-shell-header">
+        <button className={cls} onClick={async()=>{if(await guard.canChangePassword())onBack();else setMessage('Exit paused: shared save is not confirmed. Save or download your private draft before leaving.');}}>Exit SSMT</button>
         <strong>{member.name || member.email}</strong>
         <span>
           {member.role}
@@ -229,6 +232,7 @@ export default function SsmtAccessGate({ children, onBack }) {
         >
           Sign out
         </button>
+        <SsmtPresence member={member} bridge={guard.bridge} panel={panel}/>
       </div>
       {message && <p role="status" className="px-4 py-2 text-sm">{message}</p>}
       {guard.notice&&<p role="status" className="px-4 py-2 text-sm">{guard.notice}</p>}

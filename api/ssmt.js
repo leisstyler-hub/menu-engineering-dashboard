@@ -19,6 +19,7 @@ import { publicCalendarMenus } from "../lib/ssmtCalendarPreview.js";
 import {validateOpeningChange,menuRevision} from "../src/features/ssmt/ssmtOpening.js";
 import { decodeSaveWorkspace } from "../lib/ssmtSaveTransport.js";
 import {commitQuietSave,quietSaveEnabled} from "../lib/ssmtQuietSave.js";
+import { updatePresence } from "../lib/ssmtPresence.js";
 const roles = new Set(["Chef", "Experience", "IT"]);
 async function requestSetupEmail(email) {
   await service(
@@ -119,6 +120,7 @@ export default async function handler(req, res) {
       });
     }
     const actor = await identity(req);
+    if (action === "presence") return res.status(200).json(await updatePresence(req.body,actor,service));
     if (action === "session")
       return res.status(200).json({ ok: true, member: publicMember(actor), expiresAt: sessionExpiresAt(actor.token) });
     if (action === "password") {

@@ -37,6 +37,30 @@ async function protectedDraft(page,text){
   const rows=await new Promise((resolve,reject)=>{const r=db.transaction('drafts').objectStore('drafts').getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});db.close();return rows.some(r=>(r.record?.draft||r.draft)?.menus?.some(m=>m.items?.some(i=>i.description===text))||(r.format==='ssmt-edits-v2'&&rows.some(p=>p.id===r.parentId&&p.generation===r.generation)&&r.changes?.some(c=>c.path.at(-1)==='description'&&c.after?.value===text)));
  },text)).toBe(true);
 }
+test('linked conflict names its dependency and allows private export without discarding work',async({page})=>{
+ const backend=server();await backend.attach(page);await open(page);
+ await page.getByLabel('Description',{exact:true}).first().fill('private description to retain');
+ backend.shared.menus[0].items[0].lockedForCentric=true;
+ await page.getByRole('button',{name:'Save SSMT workspace',exact:true}).click();
+ const dialog=page.getByRole('dialog',{name:'Review competing changes'});
+ await expect(dialog).toContainText('Quiet A / item lock');
+ await expect(dialog).toContainText('not sent to the team');
+ const download=page.waitForEvent('download');
+ await dialog.getByRole('button',{name:'Download private draft before choosing'}).click();
+ const exported=await download;expect(exported.suggestedFilename()).toMatch(/^SSMT_PRIVATE_DRAFT_/);
+ await dialog.getByRole('button',{name:'Keep both for later'}).click();
+ await expect(page.getByLabel('Description',{exact:true}).first()).toHaveValue('private description to retain');
+ expect(backend.shared.menus[0].items[0].description).toBe('Original A');
+ await page.getByRole('button',{name:'Save SSMT workspace',exact:true}).click();
+ await dialog.getByRole('button',{name:'Use shared version; retain my draft'}).click();
+ await page.getByRole('button',{name:'Drafts & recovery',exact:true}).click();
+ const recovery=page.getByRole('dialog',{name:'Drafts and recovery'});
+ await expect(recovery.locator('pre')).toHaveCount(0);
+ await recovery.locator('summary').filter({hasText:/^Retained /}).first().click();
+ await expect(recovery.locator('pre')).toHaveCount(0);
+ await recovery.locator('summary').filter({hasText:/^Quiet A/}).click();
+ await expect(recovery.locator('pre')).toContainText('private description to retain');
+});
 for(const width of [1440,390]){
  test(`two active accounts save independent menus without data loss at ${width}px`,async({page,context})=>{
   await page.setViewportSize({width,height:900});const backend=server();await backend.attach(page,'leo');const other=await context.newPage();await backend.attach(other,'tyler');

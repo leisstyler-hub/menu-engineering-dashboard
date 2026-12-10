@@ -1,3 +1,11 @@
+## SSMT-2026-12-10: Compact workspace and authored modifier defaults
+
+Tyler requested the whole-SSMT compact UI implementation at Buzz event `69d525ef080e19ec7c6e9cadcaadfe3ea5554d012cd6c664ff7481274f0ed32b`, preserving existing fields, exact data and responsiveness. Role-first queues, confirmed four-stage dots, admin navigation, persistent SSMT presence/location and guarded Exit are required. Presence must distinguish activity from a confirmed save. Existing Experience Review presentation and pricing source authority remain protected.
+
+For newly created untouched choices, Removal defaults to free prices, minimum 0, maximum choice count, and MRN `N/A` (clarification `9b70aaf882a2df3ca0c32ed759f7ce1ec0119d23abca1b8098d7a2b8cf5ede41`). Other new groups generally default maximum to twice choice count (`000543f9b2340c07eda6063a9150f514581c043aee88d3605d501680e34dbb44`). Forced means minimum greater than 0, independent of type name. Generated labels must not be mistaken for manually authored values. Existing/typed/copied values, including explicit blanks, are preserved rather than normalized retroactively. Hibernated and expired menus must not appear in modifier-loading selectors (`08e7a192e48b3033ad5e4d5f1a95bd361e1d7191bd10568fae8acfa2fd2797d1`); records remain retained.
+
+Implementation is a local candidate. These requests do not authorize canonical-data rewrites, schema activation or deployment. The existing two-minute shared-save cadence remains unchanged; shorter automatic publication requires an explicit behavior decision.
+
 ## COMMISSARY-2026-12-10: Phase-specific Deli Pack Out and reviewable transfer export
 
 Beginning with service week `2026-12-14`, Deli Production and Assembly retain every recipe component and generated transfers retain all costed recipe components, while Pack Out shows only finished sandwich each-counts by sandwich and receiving café. This phase-specific rule supersedes the earlier blanket instruction that every Deli component appear in Pack Out. Historical weeks retain their prior projection and the release must not rewrite any saved order quantity.

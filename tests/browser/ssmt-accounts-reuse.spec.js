@@ -76,6 +76,7 @@ async function isolated(
     selectorGroups = false,
     categoryFixtures = false,
     timedAutosave = false,
+    presence = false,
   } = {},
 ) {
   let shared = workspace();
@@ -156,6 +157,7 @@ async function isolated(
   }
   const saves = [];
   const member = {
+    presenceEnabled:presence,
     id: "test-user",
     name: "Test Chef",
     email: tyler ? "tyler.leiss@compass-usa.com" : "chef@example.test",
@@ -230,6 +232,7 @@ async function isolated(
           : { ok: true, revision: "rev-2" },
       });
     }
+    if (action === "presence") return r.fulfill({json:{ok:true,enabled:presence,peers:presence?[{userId:'peer',sessionId:'peer-tab',name:'Alex Example',screen:'editor',menuId:'source',field:'Description',activity:'editing',updatedAt:new Date().toISOString()}]:[]}});
     if (action === "history")
       return r.fulfill({
         json: {
@@ -662,7 +665,7 @@ test("SSMT change log and primary navigation are prominent and identify the acti
   await isolated(page);
   const history = page.getByRole("button", { name: "SSMT Change Log", exact: true });
   await expect(history).toBeVisible();
-  expect((await history.boundingBox()).height).toBeGreaterThanOrEqual(48);
+  expect((await history.boundingBox()).height).toBeGreaterThanOrEqual(32);
   await history.click();
   await expect(page.getByRole("dialog", { name: "SSMT Change Log", exact: true })).toContainText("Saved changes only");
   await page.getByRole("dialog", { name: "SSMT Change Log", exact: true }).getByRole("button", { name: "Close", exact: true }).click();
@@ -670,8 +673,8 @@ test("SSMT change log and primary navigation are prominent and identify the acti
   for (const label of ["Pricing Structure", "Menu Selector / New Menu"]) {
     const control=page.getByRole("button", { name: label, exact: true });
     const box=await control.boundingBox();
-    expect(box.height).toBeGreaterThanOrEqual(56);
-    expect(box.width).toBeGreaterThanOrEqual(180);
+    expect(box.height).toBeGreaterThanOrEqual(32);
+    expect(box.width).toBeGreaterThanOrEqual(110);
     await control.click();
     await expect(page.getByRole("button", { name: label, exact: true })).toHaveAttribute("aria-pressed", "true");
     await page.getByRole("button", { name: "Back to SSMT", exact: true }).click();
@@ -699,7 +702,7 @@ test('modifier type switches preserve entered group and choice values after save
  }
  await dialog.getByRole('button',{name:'Save modifiers',exact:true}).click();
  await expect.poll(()=>fixture.saves.length).toBeGreaterThan(0);
- expect(fixture.getWorkspace().modifierGroups.at(-1)).toMatchObject({name:'keep my group',minQty:'1',maxQty:'7',choices:[{mrn:'000123.70',price:''}]});
+ expect(fixture.getWorkspace().modifierGroups.at(-1)).toMatchObject({name:'keep my group',minQty:'1',maxQty:'7',choices:[{mrn:'000123.70',price:'0.00'}]});
 });
 
 
@@ -1492,4 +1495,34 @@ test("exact MRN link previews an unfinished source and preserves explicit apply"
  await page.screenshot({path:testInfo.outputPath('mrn-review-desktop.png'),fullPage:true});
  await page.setViewportSize({width:390,height:844});
  await page.screenshot({path:testInfo.outputPath('mrn-review-phone.png'),fullPage:true});
+});
+
+test('revamp excludes expired modifier sources without deleting source menus',async({page})=>{
+ const fixture=await isolated(page,{expiredPromotion:true});const before=structuredClone(fixture.getWorkspace());
+ await openTarget(page);await page.getByRole('button',{name:'Add item',exact:true}).click();await page.getByRole('button',{name:/View modifiers Mods \(0\)/}).click();
+ await page.getByRole('button',{name:'Load Modifier Groups',exact:true}).click();
+ const dialog=page.getByRole('dialog',{name:'Load Modifier Groups',exact:true});
+ await expect(dialog.locator('option').filter({hasText:'Source Menu'})).toHaveCount(0);
+ await expect(dialog).not.toContainText('Source Menu / Smash Burger');
+ expect(fixture.getWorkspace().menus[0]).toEqual(before.menus[0]);
+});
+test('revamp Removal initializes free choices and automatic limits while explicit values survive',async({page})=>{
+ await isolated(page);await openTarget(page);await page.getByRole('button',{name:'Add item',exact:true}).click();await page.getByRole('button',{name:/View modifiers Mods \(0\)/}).click();
+ const dialog=page.getByRole('dialog',{name:'Modifier detail',exact:true});await dialog.getByRole('button',{name:'Add modifier group',exact:true}).click();
+ await dialog.getByLabel('Modifier group type').selectOption('Remove');
+ await expect(dialog.getByLabel('Modifier MRN',{exact:true})).toHaveValue('N/A');
+ await dialog.getByLabel('Modifier MRN',{exact:true}).fill('000123.00');
+ await expect(dialog.getByLabel('Modifier price',{exact:true})).toHaveValue('ssmt-modifier-zero');await expect(dialog.getByLabel('Maximum selections')).toHaveValue('1');
+ await dialog.getByRole('button',{name:'Add modifier item line',exact:true}).click();await expect(dialog.getByLabel('Maximum selections')).toHaveValue('2');
+ await dialog.getByLabel('Modifier group type').selectOption('Addition');await expect(dialog.getByLabel('Maximum selections')).toHaveValue('4');
+ await expect(dialog.getByLabel('Modifier MRN',{exact:true}).first()).toHaveValue('000123.00');
+ await dialog.getByLabel('Maximum selections').fill('7');await dialog.getByLabel('Minimum selections').fill('1');await dialog.getByLabel('Modifier price',{exact:true}).first().selectOption('');
+ await dialog.getByLabel('Modifier group type').selectOption('Remove');await expect(dialog.getByLabel('Maximum selections')).toHaveValue('7');await expect(dialog.getByLabel('Modifier price',{exact:true}).first()).toHaveValue('');await expect(dialog.getByText('Forced · choose at least 1',{exact:true})).toBeVisible();
+});
+test('revamp presence shows location on hover and recovery remains available after saving',async({page})=>{
+ await isolated(page,{presence:true});await page.getByText('Alex Example',{exact:true}).first().hover();
+ const presence=page.getByRole('complementary',{name:'People in SSMT'});await expect(presence).toContainText('Description');await expect(presence).toContainText('Source Menu');
+ await page.getByRole('button',{name:'Drafts & recovery',exact:true}).click();await expect(page.getByRole('dialog',{name:'Drafts and recovery'})).toBeVisible();await expect(page.getByRole('button',{name:'Download private draft and history'})).toBeVisible();
+ await page.getByRole('dialog',{name:'Drafts and recovery'}).getByRole('button',{name:'Close',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Exit SSMT',exact:true}).first()).toBeVisible();
 });

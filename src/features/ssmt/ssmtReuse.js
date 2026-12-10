@@ -114,12 +114,15 @@ export function loadGroups(groups, existing = [], allowCopies = false) {
     )
     .map((group) => {
       const copy = clone(group);
+      copy.defaultFields = {};
       copy.id = newId("modifier");
       copy.independentCopy = true;
       copy.sourceGroupId = group.id;
       copy.lockedForCentric = false;
       copy.choices = (copy.choices || []).map((c) => ({
         ...c,
+        priceDefault: false,
+        mrnDefault: false,
         id: newId("choice"),
       }));
       return copy;
@@ -197,6 +200,27 @@ export function buildMrnMatchIndex(menus = []) {
     index.get(key).push({menuId:menu.id, menuName:menu.name, item});
   }
   return index;
+}
+// The editor supplies immutable menu objects. Reindex only changed menus while
+// keeping the previous index intact for existing renders and review snapshots.
+export function updateMrnMatchIndex(previous, menus = []) {
+  const byId=new Map(menus.map(menu=>[menu.id,menu]));
+  if(!previous || byId.size!==menus.length || previous.byId.size!==previous.menus.length)
+    return {menus,byId,index:buildMrnMatchIndex(menus)};
+  const changed=new Set([...previous.byId.keys(),...byId.keys()].filter(id=>previous.byId.get(id)!==byId.get(id)));
+  const reordered=menus.some((menu,i)=>previous.menus[i]?.id!==menu.id);
+  if(!changed.size&&!reordered)return previous;
+  const index=new Map(previous.index), additions=buildMrnMatchIndex(menus.filter(menu=>changed.has(menu.id)));
+  const affected=new Set(additions.keys());
+  for(const id of changed)for(const item of previous.byId.get(id)?.items||[])if(isMenuItem(item))affected.add(text(item.mrn));
+  const rank=new Map(menus.map((menu,i)=>[menu.id,i]));
+  for(const key of affected){
+    const matches=[...(index.get(key)||[]).filter(match=>!changed.has(match.menuId)),...(additions.get(key)||[])];
+    matches.sort((a,b)=>rank.get(a.menuId)-rank.get(b.menuId));
+    if(matches.length)index.set(key,matches);else index.delete(key);
+  }
+  if(reordered)for(const [key,matches] of index)if(!affected.has(key))index.set(key,[...matches].sort((a,b)=>rank.get(a.menuId)-rank.get(b.menuId)));
+  return {menus,byId,index};
 }
 export function matchingMrnItems(mrn, menus = [], menuId, itemId) {
   const exact = text(mrn);

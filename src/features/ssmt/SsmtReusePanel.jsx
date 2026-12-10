@@ -1,4 +1,5 @@
 import { useSsmtDialog } from "./ssmtDialog.js";
+import { modifierSourceMenus } from "./ssmtMenuVisibility.js";
 import React, { useState, useMemo } from "react";
 import {
   FOOD_TYPES,
@@ -55,8 +56,9 @@ export default function SsmtReusePanel({
   });
   const [matchIndex, setMatchIndex] = useState("");
   const alphabetically = (a, b) => String(a.label || a.name || "").localeCompare(String(b.label || b.name || ""), undefined, { sensitivity: "base", numeric: true });
-  const sourceMenus = [...(mode === "items" ? menus.filter(m => m.phase === "IT complete" || (matchMrn && replaceItemId && m.id === initialSourceId)) : menus)].sort(alphabetically);
-  const source = menus.find((m) => m.id === sourceId),
+  const groupSources = useMemo(() => modifierSourceMenus(menus), [menus]);
+  const sourceMenus = [...(mode === "items" ? menus.filter(m => m.phase === "IT complete" || (matchMrn && replaceItemId && m.id === initialSourceId)) : mode === "groups" ? groupSources : menus)].sort(alphabetically);
+  const source = sourceMenus.find((m) => m.id === sourceId),
     sourceItem = source?.items.find((i) => i.id === sourceItemId);
   const sourceItems = useMemo(() => (source?.items || []).filter(isMenuItem).sort(alphabetically).map(candidate => ({
     item: candidate, issue: importItemIssue(candidate, groups, source),
@@ -71,7 +73,7 @@ export default function SsmtReusePanel({
   const catalog = useMemo(
     () =>
       mode === "groups"
-        ? menus.flatMap((m) =>
+        ? groupSources.flatMap((m) =>
             (m.items || [])
               .filter(isMenuItem)
               .flatMap((i) =>
@@ -83,7 +85,7 @@ export default function SsmtReusePanel({
               ),
           )
         : [],
-    [mode, menus, groups],
+    [mode, groupSources, groups],
   );
   const seen = new Set();
   const candidates = catalog

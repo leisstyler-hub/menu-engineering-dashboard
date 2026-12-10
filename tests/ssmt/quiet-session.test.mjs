@@ -113,3 +113,33 @@ test('workspace returned to the editor cannot mutate retained branches after a s
  assert.equal(s.draft.menus[0].items[0].mrn,'000123');
  assert.equal(s.presentedDraft.menus[0].items[0].mrn,'000123');
 });
+
+test('failed protection during shared conflict choice preserves retry and original draft',async()=>{
+ const base=fixture(),draft=fixture(),shared=fixture();draft.menus[0].name='Mine';shared.menus[0].name='Theirs';
+ const j=journal([{base,draft}]),s=new QuietSaveSession({identity,journal:j,request:async()=>{throw Error('must not send');}});await s.initialize(shared,'latest');
+ const before=structuredClone({draft:s.draft,base:s.base,pending:s.pending,conflict:s.conflict,resolved:s.resolvedDrafts,recovery:s.recoveryConflicts});
+ const choices=Object.fromEntries(s.conflict.conflicts.map(c=>[JSON.stringify(c.path),'shared']));const put=j.put;j.put=async()=>{throw Error('Quota exceeded');};
+ await assert.rejects(s.resolve(choices),/Quota/);assert.deepEqual({draft:s.draft,base:s.base,pending:s.pending,conflict:s.conflict,resolved:s.resolvedDrafts,recovery:s.recoveryConflicts},before);
+ j.put=put;await s.resolve(choices);assert.equal(s.draft.menus[0].name,'Theirs');assert.equal(s.resolvedDrafts.length,1);assert.equal(s.resolvedDrafts[0].draft.menus[0].name,'Mine');
+});
+
+import {diffWorkspace,validateCommandGuards} from '../../src/features/ssmt/ssmtQuietMerge.js';
+test('description editing can merge beside unrelated modifier work but respects item lock',()=>{
+ const base=fixture(),draft=fixture(),shared=fixture();draft.menus[0].items[0].description='new description';shared.modifierGroups=[{id:'unrelated',name:'Other work',choices:[]}];
+ const changes=diffWorkspace(base,draft);validateCommandGuards(changes);const result=mergeWorkspaceChanges(shared,changes);assert.equal(result.conflicts.length,0);assert.equal(result.workspace.modifierGroups[0].name,'Other work');
+ shared.menus[0].items[0].lockedForCentric=true;assert.equal(mergeWorkspaceChanges(shared,changes).conflicts.length,1);
+ const forged=changes.map(c=>({...c,guards:c.guards.filter(g=>g.path.at(-1)!=='lockedForCentric')}));assert.throws(()=>validateCommandGuards(forged),/dependencies/);
+});
+test('editing while conflict protection is pending restores durable latest draft and retry state',async()=>{
+ const base=fixture(),draft=fixture(),shared=fixture();draft.menus[0].name='Mine';shared.menus[0].name='Theirs';
+ const j=journal([{base,draft}]),s=new QuietSaveSession({identity,journal:j,request:async()=>{throw Error('must not send');}});await s.initialize(shared,'latest');
+ const choices=Object.fromEntries(s.conflict.conflicts.map(c=>[JSON.stringify(c.path),'shared']));
+ const originalConflict=structuredClone(s.conflict);const put=j.put.bind(j);let release,entered;
+ const started=new Promise(r=>entered=r);let first=true;
+ j.put=async row=>{if(first){first=false;entered();await new Promise(r=>release=r);}await put(row);};
+ const resolving=s.resolve(choices);const rejected=assert.rejects(resolving,/changed/i);await started;
+ const next=structuredClone(s.draft);next.menus[0].items[0].description='Newest edit';const editing=s.edit(next);
+ release();await editing;await rejected;
+ assert.equal(s.draft.menus[0].items[0].description,'Newest edit');assert.deepEqual(s.conflict,originalConflict);
+ assert.equal(j.rows.at(-1).draft.menus[0].items[0].description,'Newest edit');assert.equal(s.resolvedDrafts.length,0);
+});

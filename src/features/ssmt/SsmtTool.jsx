@@ -1,6 +1,9 @@
 import { categoryPriceOptions, categoryPriceLabel } from "./ssmtPriceCategories.js";
 import { GUIDE_COLUMNS, isWorkbookPrice, isStarredPrice, guideColumnLabel } from "./ssmtPriceGuide.js";
-import { FREE_MODIFIER_PRICE_ID, selectModifierType, resizeModifierGroup } from "./ssmtModifierDefaults.js";
+import { FREE_MODIFIER_PRICE_ID, selectModifierType, resizeModifierGroup, modifierIsForced } from "./ssmtModifierDefaults.js";
+import SsmtDraftRecovery from "./SsmtDraftRecovery.jsx";
+import { menuIsAutoHibernated } from "./ssmtMenuVisibility.js";
+import './ssmtRevamp.css';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -38,7 +41,7 @@ import { loadSsmtWorkspaceFromSharedStorage, saveSsmtWorkspaceToSharedStorage } 
 
 import SsmtAccessGate from "./SsmtAccessGate.jsx";
 import SsmtReusePanel from "./SsmtReusePanel.jsx";
-import { buildMrnMatchIndex, matchingMrnItems, noExperienceReviewNeeded, isMenuItem } from "./ssmtReuse.js";
+import { updateMrnMatchIndex, matchingMrnItems, noExperienceReviewNeeded, isMenuItem } from "./ssmtReuse.js";
 import {renameItem, changeDesignation, sidesModifierGroup} from "./ssmtWorkflow.js";
 import SsmtExperienceReview, { TicketFormNotice } from "./SsmtExperienceReview.jsx";
 import SsmtOpeningPanel, {ItemRotationDetails, CleanMenuReview} from "./SsmtOpeningPanel.jsx";
@@ -880,12 +883,6 @@ function mergeMenuTypes(menuTypes = []) {
   return [...new Set([...menuTypes, ...DEFAULT_MENU_TYPES])];
 }
 
-function menuIsAutoHibernated(menu, today = new Date()) {
-  if (menu.type !== "Promotion" || !menu.activeEnd || menu.restoredActiveEnd === menu.activeEnd) return false;
-  const end = new Date(`${menu.activeEnd}T23:59:59`);
-  return Number.isFinite(end.getTime()) && end < today;
-}
-
 function menuIsVisible(menu, showHidden) {
   return showHidden || (!menu.hidden && !menuIsAutoHibernated(menu));
 }
@@ -954,6 +951,8 @@ function createDivider(menuId, dividerKind = "category") {
 
 function createBlankModifierChoice(groupId, areaOrder, index = 1) {
   return {
+    priceDefault: true,
+    mrnDefault: true,
     id: `${groupId}-choice-${Date.now()}-${index}`,
     label: "",
     description: "",
@@ -970,11 +969,12 @@ function createBlankModifierGroup(item, areaOrder) {
   return {
     id: groupId,
     name: "New modifier group",
+    defaultFields: {name:true,minQty:true,maxQty:true},
     modifierType: "Custom",
     sourceSheet: "Created in SSMT",
     menuName: item?.menuName || "Created in SSMT",
-    minQty: "",
-    maxQty: "",
+    minQty: "0",
+    maxQty: "2",
     lockedForCentric: false,
     copyBehavior: "Independent app-side modifier group",
     choices: [createBlankModifierChoice(groupId, areaOrder, 1)],
@@ -985,6 +985,8 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
   const [activeStationId,setActiveStationId] = useState("");
   const [rotationWeek,setRotationWeek] = useState(0);
   const [cleanReview,setCleanReview] = useState(false);
+  const [showDraftRecovery,setShowDraftRecovery] = useState(false);
+  const [builderQuery,setBuilderQuery] = useState('');
   const [showHibernated,setShowHibernated] = useState(false);
   const [reusePanel, setReusePanel] = useState(null);
   const [sidesPreview, setSidesPreview] = useState(null);
@@ -1013,7 +1015,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
     if (typeof window === "undefined") return false;
     return window.sessionStorage.getItem(UNLOCKED_KEY) === "true";
   });
-  const [activeView, setActiveView] = useState(accountMember?.role === "Experience" ? "menus" : "home");
+  const [activeView, setActiveView] = useState(accountMember ? "menus" : "home");
   const [experiencePreview, setExperiencePreview] = useState(false);
   const canPreviewExperience = accountMember?.isAdmin === true && accountMember?.role === "Chef" && accountMember?.email?.toLowerCase() === "tyler.leiss@compass-usa.com";
   const showItDietaryNames = accountMember?.role === "IT";
@@ -1183,11 +1185,13 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
 
   const recoveryBridgeRef=useRef(null);
   recoveryBridgeRef.current={
+   location:()=>({screen:activeView,menuId:activeView==='editor'?selectedMenuId:''}),
+   menuName:id=>latestWorkspaceRef.current.menus?.find(menu=>menu.id===id)?.name||'',
    info:()=>({loaded:dataStatus==="ready",dirty:workspaceSharedSignature(latestWorkspaceRef.current)!==lastSharedSaveSignatureRef.current,inFlight:saveInFlightRef.current,name:latestWorkspaceRef.current.menus?.find(m=>m.id===latestWorkspaceRef.current.selectedMenuId)?.name||"Menu",lastSavedAt}),
    save:async(permit=null)=>{if(saveInFlightRef.current)await saveSettledRef.current;if((permit!==null&&!sessionGuard?.isProtectionValid(permit))||(sessionGuard?.blocked&&!sessionGuard?.isProtectionValid(permit)))return false;if(workspaceSharedSignature(latestWorkspaceRef.current)===lastSharedSaveSignatureRef.current)return true;return manualSaveWorkspace("session protection",permit);},
    download:()=>{const quiet=quietSessionRef.current;const content={format:"ssmt-private-unsaved-draft-v1",ownerId:accountMember?.id,baseRevision:accountRevisionRef.current,exportedAt:new Date().toISOString(),workspace:latestWorkspaceRef.current,...(quiet?{base:quiet.base,pending:quiet.pending,recoveryConflicts:quiet.recoveryConflicts,resolvedDrafts:quiet.resolvedDrafts}:{})};const url=URL.createObjectURL(new Blob([JSON.stringify(content,null,2)],{type:"application/json"}));const link=document.createElement("a");link.href=url;link.download=`SSMT_PRIVATE_DRAFT_${Date.now()}.json`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
   };
-  useEffect(()=>{if(!sessionGuard)return;return sessionGuard.register({info:()=>recoveryBridgeRef.current.info(),save:permit=>recoveryBridgeRef.current.save(permit),download:()=>recoveryBridgeRef.current.download()});},[sessionGuard]);
+  useEffect(()=>{if(!sessionGuard)return;return sessionGuard.register({location:()=>recoveryBridgeRef.current.location(),menuName:id=>recoveryBridgeRef.current.menuName(id),info:()=>recoveryBridgeRef.current.info(),save:permit=>recoveryBridgeRef.current.save(permit),download:()=>recoveryBridgeRef.current.download()});},[sessionGuard]);
 
   useEffect(() => {
     let cancelled = false;
@@ -1375,7 +1379,8 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
   }, [dataStatus, accountMember?.role, ssmtData.plannedPriceBook]);
   const activeStation = selectedMenu.stations?.find(s=>s.id === activeStationId);
   const builderItems = stationRows(selectedMenu,activeStationId,selectedMenu.type===OPENING_TYPE?rotationWeek:0);
-  const mrnMatchIndex = useMemo(() => buildMrnMatchIndex(menus), [menus]);
+  const mrnIndexRef = useRef(null);
+  const mrnMatchIndex = useMemo(() => { mrnIndexRef.current=updateMrnMatchIndex(mrnIndexRef.current,menus);return mrnIndexRef.current.index; }, [menus]);
   const reuseDestination = {...selectedMenu,fixyDesignation:activeStation?.fixyDesignation || selectedMenu.fixyDesignation,items:selectedMenu.items.filter(row=>(!activeStation || row.stationId === activeStation.id) && row.id !== reusePanel?.replaceItemId)};
   useEffect(()=>{setActiveStationId("");setRotationWeek(0);setCleanReview(current=>current===selectedMenuId?current:false);},[selectedMenuId]);
   const selectedPrice = ssmtData.priceBook.find((row) => row.id === selectedPriceId) || ssmtData.priceBook[0];
@@ -1435,6 +1440,8 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
   const promotionCount = menus.filter((menu) => menu.type === "Promotion").length;
   const historicalCount = menus.filter((menu) => ["Thompson Hospitality", "Promotion"].includes(menu.type)).length;
   const flaggedMenus = menus.filter((menu) => menu.editSignal || (Array.isArray(menu.flags) && menu.flags.length));
+  const sharedMenus=quietSessionRef.current?.base?.menus||loadedWorkspaceRef.current?.menus;
+  const sharedMenuById=useMemo(()=>new Map((sharedMenus||[]).map(menu=>[menu.id,menu])),[sharedMenus]);
   const handoffQueues = [
     {
       phase: "Experience review",
@@ -1458,8 +1465,9 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
     },
   ].map((queue) => ({
     ...queue,
-    menus: visibleMenus.filter((menu) => menu.phase === queue.phase),
-  }));
+    menus: visibleMenus.filter((menu) => menu.phase === queue.phase && (!accountMode||sharedMenuById.get(menu.id)?.phase===queue.phase)),
+    pending: visibleMenus.filter((menu) => accountMode&&menu.phase === queue.phase&&sharedMenuById.get(menu.id)?.phase!==queue.phase),
+  })).sort((a,b)=>Number(b.phase===(accountMember?.role==='IT'?'IT programming':'Experience review'))-Number(a.phase===(accountMember?.role==='IT'?'IT programming':'Experience review')));
   const menuTypes = (ssmtData.menuTypes?.length ? ssmtData.menuTypes : DEFAULT_MENU_TYPES).filter((type) => type !== "Menu Library");
   const showActiveDates = activeDatesRequired(selectedMenu.type);
   const selectedItemRows = (selectedMenu.items || []).filter((item) => item.recordType !== "divider");
@@ -1780,6 +1788,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
 
   const openMenu = (menuId) => {
     setSelectedMenuId(menuId);
+    setBuilderQuery("");
     setActiveView("editor");
   };
 
@@ -1968,6 +1977,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
     const groupId = `${groupToPaste.id || "modifier-clipboard"}-paste-${Date.now()}`;
     const pastedGroup = normalizeModifierGroup({
       ...groupToPaste,
+      defaultFields: {},
       id: groupId,
       name: nextName,
       sourceSheet: `${groupToPaste.sourceSheet || "SSMT"} / pasted in SSMT`,
@@ -1975,6 +1985,8 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
       lockedForCentric: false,
       choices: (groupToPaste.choices || []).map((choice, index) => ({
         ...choice,
+        priceDefault: false,
+        mrnDefault: false,
         id: `${groupId}-choice-${index + 1}`,
       })),
     }, ssmtData.areaOrder, ssmtData.priceBook);
@@ -2019,10 +2031,15 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
     } : current);
   };
 
-  const updateModifierGroup = (groupId, patch) => {
+  const updateModifierGroup = (groupId, patch, {automatic = false} = {}) => {
     const existingGroup = ssmtData.modifierGroups.find((group) => group.id === groupId)
       || modifierDialog?.groups.find((group) => group.id === groupId)
       || {};
+    if(existingGroup.defaultFields && !automatic){
+      const defaults={...existingGroup.defaultFields};
+      for(const field of ['name','minQty','maxQty'])if(Object.prototype.hasOwnProperty.call(patch,field))defaults[field]=false;
+      patch={...patch,defaultFields:defaults};
+    }
     if (Object.prototype.hasOwnProperty.call(patch, "modifierType")) {
       patch = selectModifierType(existingGroup, patch.modifierType, modifierDialog?.item?.label || modifierDialog?.item?.name || "item", ssmtData.areaOrder);
     }
@@ -2121,10 +2138,10 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
     values.forEach((value, index) => {
       const at = start + index;
       const choice = choices[at] || createBlankModifierChoice(group.id, ssmtData.areaOrder, at + 1);
-      choices[at] = { ...choice, [field]: field === 'label' || field === 'description' ? normalizeDescription(value) : value };
+      choices[at] = { ...choice, [field]: field === 'label' || field === 'description' ? normalizeDescription(value) : value, ...(field === 'mrn' ? {mrnDefault:false} : {}) };
     });
     const resized = resizeModifierGroup({ ...group, choices }, ssmtData.areaOrder);
-    updateModifierGroup(group.id, { choices: resized.choices, maxQty: resized.maxQty });
+    updateModifierGroup(group.id, { choices: resized.choices, maxQty: resized.maxQty }, {automatic:true});
     setCopiedModifierNotice(`Pasted ${values.length} rows into ${event.target.getAttribute('aria-label')}.`);
   };
 
@@ -2156,8 +2173,10 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
         normalizedPatch.description = normalizeDescription(normalizedPatch.description);
       }
       const nextChoice = { ...choice, ...normalizedPatch };
+      if (Object.prototype.hasOwnProperty.call(patch, 'mrn')) nextChoice.mrnDefault = false;
       const priceRow = findPriceRow(priceBook, nextChoice.priceSelectorId);
       if (Object.prototype.hasOwnProperty.call(patch, "priceSelectorId")) {
+        nextChoice.priceDefault = false;
         nextChoice.price = patch.priceSelectorId === FREE_MODIFIER_PRICE_ID ? "0.00" : priceRow?.areas?.SEA || "";
         nextChoice.areaPrices = patch.priceSelectorId === FREE_MODIFIER_PRICE_ID ? Object.fromEntries(areaOrder.map(area => [area, "0.00"])) : priceRow?.areas || blankAreaPrices(areaOrder);
       }
@@ -2376,6 +2395,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
                   </label>
                 </div>
               </div>
+              {accountMember?.role==='Chef'&&<section aria-label="Your assigned menus" className="my-3 rounded border border-sky-200 bg-sky-50 p-3"><h3 className="text-sm font-bold">Your assigned menus to complete</h3><div className="mt-2 flex flex-wrap gap-2">{visibleMenus.filter(menu=>menu.phase==='Culinary draft'&&(menu.owners||[]).some(owner=>owner.id===accountMember.id)).map(menu=><button key={menu.id} onClick={()=>openMenu(menu.id)} className="rounded border bg-white px-3 py-2 text-sm"><strong>{menu.name}</strong>{menu.dueDate&&<span className="ml-2 text-xs">Due {menu.dueDate}</span>}</button>)}</div><p className="mt-1 text-xs text-slate-600">Assigned culinary drafts appear here. All other permitted menus remain below.</p></section>}
               {plannedPricingNotice && (
                 <div data-testid="ssmt-menu-pricing-warning" className="mt-4 rounded-lg border-2 border-amber-400 bg-amber-50 px-4 py-3 text-base font-black text-amber-950">{plannedPricingNotice}</div>
               )}
@@ -2396,7 +2416,8 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
                           <div>
                             <p className="text-[11px] font-black uppercase tracking-[0.18em] text-slate-500">{queue.eyebrow}</p>
                             <h3 className="mt-0.5 text-xl font-black text-slate-950">{queue.title}</h3>
-                            <p className="mt-1 text-sm font-bold text-slate-700">{queue.menus.length} {queue.menus.length === 1 ? "menu" : "menus"} ready for {queue.phase === "Experience review" ? "Experience Department review" : "IT programming"}</p>
+                            <p className="mt-1 text-sm font-bold text-slate-700">{queue.menus.length} {queue.menus.length === 1 ? "menu" : "menus"} shared for {queue.phase === "Experience review" ? "Experience Department review" : "IT programming"}</p>
+                            {queue.pending.length>0&&<p className="text-sm font-bold text-amber-800">{queue.pending.length} pending handoff; not shared yet: {queue.pending.map(m=>m.name).join(', ')}</p>}
                           </div>
                         </div>
                         <span className={`min-w-9 rounded-full px-3 py-1 text-center text-sm font-black ${queue.badgeClass}`}>{queue.menus.length}</span>
@@ -2429,7 +2450,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
                       <h3 className="text-sm font-black text-slate-950">{group.label}</h3>
                       <span className={`rounded px-2 py-1 text-[11px] font-black ${group.badgeClass}`}>{group.menus.length}</span>
                     </div>
-                    <div className="grid min-h-0 gap-1 overflow-y-auto pr-1">
+                    <div className="ssmt-bucket-cards grid min-h-0 gap-1 overflow-y-auto pr-1">
                       {group.menus.map((menu) => {
                         const needsEdits = Boolean(menu.editSignal || (Array.isArray(menu.flags) && menu.flags.length));
                         const isComplete = menu.phase === "IT complete";
@@ -2437,12 +2458,12 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
                         return (
                         <div
                           key={menu.id}
-                          className={`rounded-lg border bg-white p-2 text-left shadow-sm ${group.itemClass}`}
+                          className={`ssmt-menu-card rounded-lg border bg-white p-2 text-left shadow-sm ${group.itemClass}`}
                         >
                           <button type="button" data-menu-name={menu.name} onClick={() => openMenu(menu.id)} className="block w-full text-left">
                             <span className="block whitespace-normal break-words text-sm font-black leading-4 text-slate-950">{menu.name}</span>
+                            <span className="ssmt-stage-dots" aria-label={`Shared stage: ${accountMode?sharedMenuById.get(menu.id)?.phase||'Not yet shared':menu.phase}`}>{['Culinary draft','Experience review','IT programming','IT complete'].map((phase,index)=>{const current=['Culinary draft','Experience review','IT programming','IT complete'].indexOf(accountMode?sharedMenuById.get(menu.id)?.phase:menu.phase);return <i key={phase} title={phase} className={`${index<=current?'reached':''} ${index===current?'current':''}`}/>;})}</span>
                             <span className="mt-1 flex flex-wrap items-center gap-1 text-[11px] font-bold text-slate-600">
-                              <span>{menu.type}</span>
                               <span>{menu.phase}</span>
                               {Array.isArray(menu.flags) && menu.flags.length > 0 && <span>{menu.flags.length} flags</span>}
                               {(menu.hidden || menuIsAutoHibernated(menu)) && <span>Hibernated</span>}
@@ -2488,14 +2509,22 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
     setMenus(result.workspace.menus);
   };
   const quietNotices = <>
+        <nav aria-label={activeView==="home"?"Draft recovery":"SSMT sections"} className="ssmt-compact-nav">{activeView!=="home"&&<>
+          <button aria-pressed={activeView==="menus"||activeView==="editor"} onClick={()=>requestLeaveCurrentMenu(()=>{setCleanReview(false);setActiveView("menus");})}>Menu Selector / New Menu</button>
+          <button aria-pressed={activeView==="pricing"} onClick={()=>requestLeaveCurrentMenu(()=>{setCleanReview(false);setActiveView("pricing");})}>Pricing Structure</button>
+          {accountMember?.isAdmin&&<><button onClick={()=>requestLeaveCurrentMenu(()=>{setCleanReview(false);setActiveView("assignments");})}>Menu assignments</button><button onClick={onOpenUserAdmin}>Administration</button></>}
+          <button onClick={()=>requestLeaveCurrentMenu(()=>{setCleanReview(false);setActiveView("home");})}>Back to SSMT</button>
+        </>}
+        <button type="button" className="rounded border border-slate-300 bg-white px-3 py-1.5 text-sm font-bold text-slate-800" onClick={()=>setShowDraftRecovery(true)}>Drafts &amp; recovery</button></nav>
+        {showDraftRecovery&&<SsmtDraftRecovery session={quietSessionRef.current} onClose={()=>setShowDraftRecovery(false)} onDownload={()=>recoveryBridgeRef.current?.download()}/>}
 {quietSessionRef.current?.conflict&&<button type="button" className="rounded border p-3 font-bold" onClick={()=>setShowSaveConflict(true)}>Review competing changes</button>}
         {quietSessionRef.current?.recoveryConflicts.length>0&&<p role="alert">A recovered draft overlaps newer menu or linked data. Both versions remain protected. Contact your administrator to reconcile them.</p>}
-        {showSaveConflict&&quietSessionRef.current?.conflict&&<SsmtSaveConflict session={quietSessionRef.current} onClose={()=>setShowSaveConflict(false)} onResolved={async workspace=>{applyQuietWorkspace(workspace);setShowSaveConflict(false);setWorkspaceSync({state:"local",source:"unsaved",message:"Your choices are protected and waiting to save."});setTimeout(()=>void periodicSaveRef.current?.(),0);}}/>}
+        {showSaveConflict&&quietSessionRef.current?.conflict&&<SsmtSaveConflict onDownload={()=>recoveryBridgeRef.current.download()} session={quietSessionRef.current} onClose={()=>setShowSaveConflict(false)} onResolved={async workspace=>{applyQuietWorkspace(workspace);setShowSaveConflict(false);setWorkspaceSync({state:"local",source:"unsaved",message:"Your choices are protected and waiting to save."});setTimeout(()=>void periodicSaveRef.current?.(),0);}}/>}
   </>;
-  if (cleanReview) return <CleanMenuReview key={selectedMenu.id} menu={selectedMenu} menus={menus} groups={ssmtData.modifierGroups} onBack={()=>{setCleanReview(false);setActiveView(accountMember?.isAdmin?"assignments":"menus");}} backLabel={accountMember?.isAdmin?"Back to Menu Assignments":"Back to Menu Selector"}/>;
+  if (cleanReview) return <>{quietNotices}<CleanMenuReview key={selectedMenu.id} menu={selectedMenu} menus={menus} groups={ssmtData.modifierGroups} onBack={()=>{setCleanReview(false);setActiveView(accountMember?.isAdmin?"assignments":"menus");}} backLabel={accountMember?.isAdmin?"Back to Menu Assignments":"Back to Menu Selector"}/></>;
   if (activeView === "assignments" && accountMember?.isAdmin) return <div className="mx-auto max-w-6xl p-4">{quietNotices}<SsmtAssignments isPast={m=>!!m.hidden||m.phase==="Hibernated"||menuIsAutoHibernated(m)} onReview={id=>{setSelectedMenuId(id);setActiveView("editor");setCleanReview(id);}} menus={menus} onBaseline={initializeReviewBaseline} baselineRecorded={!!loadedWorkspaceRef.current.reviewBaseline} onOpen={id=>{setSelectedMenuId(id);setActiveView("editor");}} onAssign={assignMenu} onCreate={createAssignedMenu} onBack={()=>setActiveView("home")}/><button className="rounded border bg-sky-700 p-3 text-white" onClick={()=>manualSaveWorkspace()}>Save SSMT workspace</button></div>;
   if (accountMember?.role === "Experience" && activeView === "menus") {
-    return <div className="mx-auto max-w-[1800px] space-y-4 p-4 text-slate-950"><button type="button" onClick={onBackToPlatform}>Back to Platform</button><h1 className="text-2xl font-black">SSMT - Experience</h1>{quietNotices}<nav aria-label="SSMT sections" className="flex flex-wrap gap-3"><button type="button" onClick={()=>setActiveView("home")}>Back to SSMT</button><button type="button" onClick={()=>setActiveView("pricing")}>Pricing Structure</button><button type="button" onClick={()=>setActiveView("menus")}>Menu Selector</button></nav>{dataStatus === "ready" ? renderMenuSelector() : <p role="status">{dataStatus === "error" ? "Shared workspace could not be loaded." : "Loading shared SSMT workspace..."}</p>}</div>;
+    return <div className="mx-auto max-w-[1800px] space-y-4 p-4 text-slate-950"><button type="button" onClick={onBackToPlatform}>Back to Platform</button><h1 className="text-2xl font-black">SSMT - Experience</h1>{quietNotices}{dataStatus === "ready" ? renderMenuSelector() : <p role="status">{dataStatus === "error" ? "Shared workspace could not be loaded." : "Loading shared SSMT workspace..."}</p>}</div>;
   }
 
   if ((accountMember?.role === "Experience" && activeView === "editor") || (canPreviewExperience && experiencePreview)) {
@@ -2520,7 +2549,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
             <div className="flex flex-col gap-4 md:flex-row md:items-start md:justify-between">
               <div>
                 <button onClick={onBackToPlatform} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100">
-                  <ArrowLeft size={16} /> Back to Platform
+                  <ArrowLeft size={16} /> Exit SSMT
                 </button>
                 <p className="mt-5 text-xs font-black uppercase tracking-[0.22em] text-emerald-600">Passcode Required</p>
                 <h1 className="mt-2 text-4xl font-black">SSMT</h1>
@@ -2559,13 +2588,13 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
   }
 
   return (
-    <div data-testid="ssmt-page" className="ssmt-tool-page min-h-screen bg-[#f5f6f1] px-2 py-4 text-slate-950 md:px-3">
+    <div data-testid="ssmt-page" data-active-view={activeView} className="ssmt-tool-page min-h-screen bg-[#f5f6f1] px-2 py-4 text-slate-950 md:px-3">
       <div className="mx-auto w-full max-w-[2760px] space-y-3">
         <header className={`rounded-lg border border-slate-200 bg-white shadow-sm ${activeView === "editor" ? "p-3" : "p-4"}`}>
           <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
             <div className={activeView === "editor" ? "flex flex-wrap items-center gap-3" : ""}>
               <button onClick={() => requestLeaveCurrentMenu(onBackToPlatform)} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm font-bold text-slate-700 hover:bg-slate-100">
-                <ArrowLeft size={16} /> Back to Platform
+                <ArrowLeft size={16} /> Exit SSMT
               </button>
               {activeView !== "editor" && <p className="mt-3 text-xs font-black uppercase tracking-[0.22em] text-emerald-600">Culinary to IT programming</p>}
               <h1 className={activeView === "editor" ? "text-2xl font-black" : "mt-1 text-3xl font-black"}>SSMT</h1>
@@ -2614,17 +2643,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
         )}
         {quietNotices}
 
-        {activeView !== "home" && <nav aria-label="SSMT sections" className={`grid grid-cols-1 gap-2 rounded-xl border border-slate-200 bg-white shadow-sm sm:grid-cols-3 ${activeView === "editor" ? "p-2" : "p-3"}`}>
-          <button type="button" aria-pressed={activeView === "home"} onClick={() => requestLeaveCurrentMenu(() => setActiveView("home"))} className={`inline-flex items-center justify-center gap-3 rounded-lg border-2 text-base font-black shadow-sm ${activeView === "editor" ? "min-h-11 px-3 py-2" : "min-h-14 px-5 py-4"} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${activeView === "home" ? "border-slate-950 bg-slate-950 text-white" : "border-slate-300 bg-slate-100 text-slate-900 hover:border-slate-500"}`}>
-            <ListChecks size={24} aria-hidden="true" /> Back to SSMT
-          </button>
-          <button type="button" aria-pressed={activeView === "pricing"} onClick={() => requestLeaveCurrentMenu(() => setActiveView("pricing"))} className={`inline-flex items-center justify-center gap-3 rounded-lg border-2 text-base font-black shadow-sm ${activeView === "editor" ? "min-h-11 px-3 py-2" : "min-h-14 px-5 py-4"} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${activeView === "pricing" ? "border-emerald-800 bg-emerald-800 text-white" : "border-emerald-500 bg-emerald-50 text-emerald-950 hover:border-emerald-700 hover:bg-emerald-100"}`}>
-            <DollarSign size={24} aria-hidden="true" /> Pricing Structure
-          </button>
-          <button type="button" aria-pressed={activeView === "menus" || activeView === "editor"} onClick={() => requestLeaveCurrentMenu(() => setActiveView("menus"))} className={`inline-flex items-center justify-center gap-3 rounded-lg border-2 text-base font-black shadow-sm ${activeView === "editor" ? "min-h-11 px-3 py-2" : "min-h-14 px-5 py-4"} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${activeView === "menus" || activeView === "editor" ? "border-sky-800 bg-sky-800 text-white" : "border-sky-500 bg-sky-50 text-sky-950 hover:border-sky-700 hover:bg-sky-100"}`}>
-            <ClipboardCheck size={24} aria-hidden="true" /> Menu Selector / New Menu
-          </button>
-        </nav>}
+
 
         {dataStatus !== "ready" && (
           <section className={`rounded-lg border p-4 text-sm font-bold leading-6 ${dataStatus === "error" ? "border-red-200 bg-red-50 text-red-800" : "border-sky-200 bg-sky-50 text-sky-900"}`}>
@@ -2650,7 +2669,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
         )}
 
         {activeView === "home" && (
-          <main className="space-y-5">
+          <main className="ssmt-pricing-workspace space-y-5">
             <section className="grid gap-3 md:grid-cols-2 xl:grid-cols-4">
               <Metric icon={ClipboardCheck} label="Parsed menus" value={metricValue(ssmtData.workbookStats.parsedMenuCount)} />
               <Metric icon={Tags} label="Pricing rows" value={metricValue(ssmtData.priceBook.length || ssmtData.workbookStats.parsedPricingRows)} />
@@ -2681,9 +2700,15 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
         )}
 
         {activeView === "pricing" && (
+          <>
+          <nav aria-label="Pricing tables" className="ssmt-compact-nav">
+            <button aria-pressed={!pricingPlanMode&&!showPriceArchives} onClick={()=>{setPricingPlanMode(false);setShowPriceArchives(false);}}>Current table</button>
+            <button aria-pressed={pricingPlanMode&&!showPriceArchives} disabled={!ssmtData.plannedPriceBook} onClick={()=>{setPricingPlanMode(true);setShowPriceArchives(false);}}>Planned changes</button>
+            <button aria-pressed={showPriceArchives} onClick={()=>setShowPriceArchives(true)}>Archived tables</button>
+          </nav>
           <fieldset disabled={accountMember?.role === "Experience"} className="min-w-0">
           {accountMember?.role === "Experience" && <p className="mb-3 font-bold">Pricing Structure - view only</p>}
-          <main className="space-y-5">
+          <main className="ssmt-pricing-workspace space-y-5">
             {plannedPricingNotice && <section data-testid="ssmt-pricing-warning" className="rounded-lg border-2 border-amber-400 bg-amber-50 p-4 text-base font-black text-amber-950">{plannedPricingNotice}</section>}
             <section data-testid="ssmt-price-increase-panel" className="rounded-xl border-2 border-emerald-300 bg-gradient-to-br from-emerald-50 via-white to-sky-50 p-6 shadow-md">
               <div className="max-w-4xl">
@@ -2733,7 +2758,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
               </div>
             </section>
 
-            <section data-testid="ssmt-price-bracket" className={`overflow-hidden rounded-xl bg-white shadow-sm ${pricingPlanMode && ssmtData.plannedPriceBook ? "border-4 border-purple-500 ring-4 ring-purple-100" : "border-2 border-slate-300"}`}>
+            <section data-testid="ssmt-price-bracket" hidden={showPriceArchives} className={`overflow-hidden rounded-xl bg-white shadow-sm ${pricingPlanMode && ssmtData.plannedPriceBook ? "border-4 border-purple-500 ring-4 ring-purple-100" : "border-2 border-slate-300"}`}>
               <div className={`flex flex-col gap-1 border-b px-5 py-4 sm:flex-row sm:items-center sm:justify-between ${pricingPlanMode && ssmtData.plannedPriceBook ? "border-purple-300 bg-purple-50" : "border-slate-200 bg-slate-50"}`}>
                 <div>
                   <p className={`text-xs font-black uppercase tracking-[0.18em] ${pricingPlanMode && ssmtData.plannedPriceBook ? "text-purple-700" : "text-slate-600"}`}>{pricingPlanMode && ssmtData.plannedPriceBook ? "Planned / New Price Bracket" : "Current Price Bracket"}</p>
@@ -2800,6 +2825,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
             </section>
           </main>
           </fieldset>
+          </>
         )}
 
         {activeView === "menus" && (
@@ -2836,9 +2862,9 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
         )}
 
         {activeView === "editor" && (
-          <main className="space-y-3">
+          <main data-opening={selectedMenu.type===OPENING_TYPE} className="ssmt-editor-workspace space-y-3">
             <SsmtOpeningPanel menu={selectedMenu} menus={menus} mrnMatchIndex={mrnMatchIndex} groups={ssmtData.modifierGroups} stationId={activeStationId} onStation={setActiveStationId} week={rotationWeek} onWeek={setRotationWeek} onChange={updateSelectedMenu} onReview={()=>setCleanReview(true)}/>
-            <section className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white p-2.5 shadow-sm">
+            <section data-testid="ssmt-menu-title" className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white p-2.5 shadow-sm">
               <div className="min-w-0">
                 <h2 className="text-xl font-black">{selectedMenu.name || "Unnamed menu"}</h2>
                 <p className="text-sm font-bold text-slate-600">{selectedMenu.type}</p>
@@ -2881,8 +2907,8 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
                 </label>
             </section>
 
-            <section className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
-              <details open={selectedMenu.type !== OPENING_TYPE}><summary className="cursor-pointer font-bold">Menu details</summary><div aria-label="Menu details" className="grid gap-2 md:grid-cols-2">
+            <section data-testid="ssmt-menu-metadata" className="rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
+              <details open={selectedMenu.type !== OPENING_TYPE}><summary className="cursor-pointer font-bold">Menu details</summary><div aria-label="Menu details" className="grid gap-2 md:grid-cols-2 xl:grid-cols-4">
                 <label className="grid gap-1 text-sm font-bold text-slate-700">
                   <span className="flex items-center justify-between gap-2">
                     <span className="text-xs font-black uppercase tracking-[0.14em] text-slate-500">{selectedMenu.type===OPENING_TYPE?"Building Code":"Menu name"}</span>
@@ -3049,6 +3075,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
                   <span>Downstream SSMT menus appear here after this menu reaches IT complete.</span>
                 )}
               </div>
+              <label className="flex items-center gap-2 border-b border-slate-200 px-3 py-2 text-xs font-bold">Find item or MRN<input aria-label="Find builder item or MRN" type="search" value={builderQuery} onChange={event=>setBuilderQuery(event.target.value)} className="rounded border border-slate-300 px-2 py-1" placeholder="Name, description or exact MRN"/>{builderQuery&&<button type="button" onClick={()=>setBuilderQuery('')}>Show all rows</button>}</label>
               <div data-testid="ssmt-builder-scroll" className="max-h-[74vh] overflow-auto">
                 <table className="w-full min-w-[2680px] table-fixed border-collapse text-left text-xs">
                   <colgroup>
@@ -3081,7 +3108,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
                       let activeSectionTone = "main";
                       let activePalette = SSMT_BUILDER_MAIN_PALETTE;
                       let sectionColorIndex = 0;
-                      return visibleBuilderRows.map((item) => (
+                      return visibleBuilderRows.filter(item=>!builderQuery.trim()||item.recordType==="divider"||[item.name,item.label,item.description,item.mrn,item.fohColumn].some(value=>String(value||"").toLowerCase().includes(builderQuery.trim().toLowerCase()))).map((item) => (
                       item.recordType === "divider" ? (
                         (() => {
                           const isSubmenu = item.dividerKind === "submenu";
@@ -3292,6 +3319,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
                   </span>
                   <label className="grid gap-1">
                     <CentricIdBadge menu={selectedMenu} type="Modifier Groups" localId={group.id} />
+                    <span className={`text-xs font-bold ${modifierIsForced(group) ? "text-indigo-800" : "text-slate-600"}`} data-testid="modifier-required-status">{modifierIsForced(group) ? `Forced · choose at least ${group.minQty}` : "Optional · no minimum required"}</span>
                     <span className="text-xs font-black uppercase tracking-[0.14em] text-slate-500">Modifier group name</span>
                     <input
                       aria-label="Modifier group name"
@@ -3314,7 +3342,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
                       disabled={Boolean(group.lockedForCentric)}
                       className="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-black"
                     >
-                      {MODIFIER_TYPES.map((type) => <option key={type} value={type}>{{Force: "Make It Mine (Forced)", Remove: "Customize (Remove)", Addition: "Make It Better (Addition)", Custom: "Custom"}[type]}</option>)}
+                      {MODIFIER_TYPES.map((type) => <option key={type} value={type}>{{Force: "Make It Mine", Remove: "Customize (Remove)", Addition: "Make It Better (Addition)", Custom: "Custom"}[type]}</option>)}
                     </select>
                   </label>
                   <label className="grid min-w-0 gap-1">

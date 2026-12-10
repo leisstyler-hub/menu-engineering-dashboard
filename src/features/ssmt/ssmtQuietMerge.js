@@ -79,6 +79,7 @@ function set(workspace,path,next){
   if(next.exists){if(next.value?.id!==key.id)throw new Error('Row identity changed.');if(i<0)node.push(structuredClone(next.value));else node[i]=structuredClone(next.value);}else if(i>=0)node.splice(i,1);
  }
 }
+function independentItemText(path){return path.length===5&&path[0]==='menus'&&path[1]?.id&&path[2]==='items'&&path[3]?.id&&['description','photoLink'].includes(path[4]);}
 export function diffWorkspace(base,next,{localJournal=false}={}){
  const changes=[];
  function walk(a,b,path){
@@ -100,7 +101,8 @@ export function diffWorkspace(base,next,{localJournal=false}={}){
  for(const change of changes){
   const guards=[];
   if(change.path[0]==='menus'){
-   for(const root of ['priceBook','plannedPriceBook','priceBookEffectiveFrom','modifierGroups'])guards.push(guard([root]));
+   if(independentItemText(change.path))guards.push(guard([...change.path.slice(0,4),'lockedForCentric']));
+   else for(const root of ['priceBook','plannedPriceBook','priceBookEffectiveFrom','modifierGroups'])guards.push(guard([root]));
    const id=change.path[1]?.id, menu=base?.menus?.find(m=>m.id===id);
    if(menu){
     const mp=['menus',{id}];
@@ -131,7 +133,11 @@ export function validateCommandGuards(changes){
   validPath(change.path);
   const required=[];
   if(change.path[0]==='menus'){
-   for(const root of ['priceBook','plannedPriceBook','priceBookEffectiveFrom','modifierGroups'])required.push([root]);
+   // Old clients retain broad dependencies. New text-only commands must
+   // explicitly protect the row lock instead; other fields remain conservative.
+   const legacy=change.guards?.some(g=>equalJson(g.path,['modifierGroups']));
+   if(independentItemText(change.path)&&!legacy)required.push([...change.path.slice(0,4),'lockedForCentric']);
+   else for(const root of ['priceBook','plannedPriceBook','priceBookEffectiveFrom','modifierGroups'])required.push([root]);
    const id=change.path[1]?.id;
    if(id&&(change.path.length>2||change.before?.exists)){
     const menu=['menus',{id}];

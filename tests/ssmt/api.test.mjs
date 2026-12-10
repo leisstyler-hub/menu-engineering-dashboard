@@ -251,3 +251,19 @@ test("revision hashes survive PostgreSQL JSONB key ordering", async () => {
     }),
   );
 });
+
+test('presence rejects unauthenticated, cross-origin and malformed requests before storage writes',async()=>{
+ const names=['SSMT_ACCOUNTS_ENABLED','SSMT_PRESENCE_ENABLED','SSMT_APP_ORIGIN','SUPABASE_URL','SUPABASE_SERVICE_ROLE_KEY'];const old=names.map(name=>process.env[name]),original=globalThis.fetch;let writes=0;
+ Object.assign(process.env,{SSMT_ACCOUNTS_ENABLED:'true',SSMT_PRESENCE_ENABLED:'true',SSMT_APP_ORIGIN:'https://app.test',SUPABASE_URL:'https://db.test',SUPABASE_SERVICE_ROLE_KEY:'synthetic'});
+ globalThis.fetch=async(url,options)=>{if(options?.method==='POST'||options?.method==='DELETE')writes++;return {ok:true,json:async()=>String(url).includes('/auth/v1/user')?{id:'one'}:[{user_id:'one',active:true,work_role:'Chef'}]};};
+ const body={action:'presence',sessionId:'11111111-1111-4111-8111-111111111111',activity:'viewing',location:{screen:'menus',menuId:''}};
+ try {
+  for(const [req,status] of [
+   [{method:'POST',body,headers:{origin:'https://app.test'}},401],
+   [{method:'POST',body,headers:{origin:'https://evil.test',cookie:'__Host-ssmt=token'}},403],
+   [{method:'GET',query:{action:'presence'},headers:{cookie:'__Host-ssmt=token'}},405],
+   [{method:'POST',body:{...body,sessionId:'------------------------------------'},headers:{origin:'https://app.test',cookie:'__Host-ssmt=token'}},400],
+  ]){const res=response();await handler(req,res);assert.equal(res.code,status);}
+  assert.equal(writes,0);
+ }finally{globalThis.fetch=original;names.forEach((name,i)=>old[i]===undefined?delete process.env[name]:process.env[name]=old[i]);}
+});

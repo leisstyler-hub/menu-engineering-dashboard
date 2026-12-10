@@ -145,9 +145,20 @@ export class QuietSaveSession {
   }
   changes=changes.filter(change=>!drop.has(change));
   const merged=mergeWorkspaceChanges(workspace,changes);if(merged.conflicts.length)throw new Error('Additional linked changes need review. Both versions remain protected.');
-  this.resolvedDrafts.push({base:originalBase,draft:originalDraft,choices,at:new Date().toISOString()});
-  if(!recovery){this.base=structuredClone(workspace);this.revision=revision;this.pending=null;}else this.recoveryConflicts.shift();
-  this.draft=merged.workspace;this.conflict=null;this.offerRecovery();await this.protect();return this.present();
+  // Keep the displayed conflict and original draft usable until device storage
+  // confirms the choice. A quota failure must not consume the retry state.
+  const beforeDraft=this.draft,beforeConflict=this.conflict;
+  const staged=Object.assign(Object.create(Object.getPrototypeOf(this)),this,{
+   resolvedDrafts:[...this.resolvedDrafts,{base:originalBase,draft:originalDraft,choices,at:new Date().toISOString()}],
+   recoveryConflicts:[...this.recoveryConflicts],draft:merged.workspace,conflict:null,
+  });
+  if(!recovery){staged.base=structuredClone(workspace);staged.revision=revision;staged.pending=null;}else staged.recoveryConflicts.shift();
+  staged.offerRecovery();const protectedChoice=staged.protect();this.writeChain=staged.writeChain;await protectedChoice;
+  if(this.draft!==beforeDraft||this.conflict!==beforeConflict){
+   await this.protect();throw new Error('Your draft changed while resolving. Review the current choices again.');
+  }
+  for(const key of ['base','draft','revision','pending','conflict','resolvedDrafts','recoveryConflicts'])this[key]=staged[key];
+  return this.present();
  }
  async close(){this.closed=true;await this.writeChain;await this.journal.close();}
 }
