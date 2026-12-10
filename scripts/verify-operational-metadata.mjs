@@ -11,7 +11,7 @@ assert.equal(isApprovedOperationalMetadataRecord(record), true);
 assert.equal(resolveOperationalMetadata([record]).source, "supabase");
 assert.equal(resolveOperationalMetadata([]).source, "fallback");
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.orderItems.length, 41);
-assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 59);
+assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 60);
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.cafeTasting, {
   menuSource: "supabase.recipe_items through /api/recipe-library",
   menuScope: "all visible menus",
@@ -101,16 +101,16 @@ assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalInterface
   subrecipes: "automatic-from-recipe",
   deliveryQuantities: "whole-portions",
 });
-assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 59);
-assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalProductionPolicy.version, 3);
+assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 60);
+assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalProductionPolicy.version, 4);
 const chickenPalakOverride = DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalProductionPolicy.rules["global|amz-balti|212486.3|1-serving-s"].effectiveOverrides[0];
 assert.equal(chickenPalakOverride.effectiveWeek, "2026-12-07");
-assert.deepEqual(chickenPalakOverride.outputs.filter(({ productionPhase }) => productionPhase).map(({ name, quantity, unit }) => ({ name, quantity, unit })), [
+assert.deepEqual(chickenPalakOverride.outputs.filter(({ name }) => ["Palak Chicken Marinade", "Chicken Palak Sauce"].includes(name)).map(({ name, quantity, unit }) => ({ name, quantity, unit })), [
   { name: "Palak Chicken Marinade", quantity: 0.5, unit: "fluid ounce" },
   { name: "Chicken Palak Sauce", quantity: 8, unit: "fluid ounce" },
 ]);
 assert.equal(chickenPalakOverride.transferOutputs.some(({ glCode }) => ["4111003", "4111004"].includes(glCode)), false);
-assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalProductionPolicy.rules["global|amz-porto|121026|1-piece"].outputs[0].mrn, "120715");
+assert.ok(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalProductionPolicy.rules["global|amz-porto|121026|1-piece"].outputs.some(({ mrn }) => mrn === "120715"));
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalProductionPolicy.rules["global|amz-smokehouse-bbq|5365.6|5-ounce"].mode, "in-unit");
 assert.ok(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalProductionPolicy.excludedRecipeMrns.includes("60487"));
 assert.equal(Object.values(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalProductionPolicy.rules).flatMap(({ outputs }) => outputs).some(({ mrn }) => mrn === "60487"), false);
@@ -172,7 +172,7 @@ assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.globa
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.globalPrepDisplayPolicy.cutProduceCupsPerEach["50595"], 4);
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.autoReload.intervalSeconds, 15);
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.autoReload.pendingWriteProtection, "newer-local-progress-until-supabase-readback");
-assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.componentProductionPolicy.version, 5);
+assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.componentProductionPolicy.version, 6);
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.componentProductionPolicy.globalInUnitRice, "all-jasmine-rice-excluded-from-prep-and-transfer");
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.generatedCompletionIds, "validated dynamic prep identifiers persisted for all hubs");
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.roxanneDawsonIntegration.effectiveWeek, "2026-11-30");

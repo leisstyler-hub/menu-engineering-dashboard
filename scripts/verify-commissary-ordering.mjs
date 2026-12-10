@@ -597,7 +597,7 @@ for (const policy of BALTI_PRODUCTION_POLICIES) {
   const prep = prepareGlobalCommissaryComponents([], "2026-12-07", policy.sourceId);
   const transfer = prepareGlobalTransferComponents([], "2026-12-07", policy.sourceId);
   assert.equal(prep.some(({ productionPhase }) => productionPhase === "marinade"), policy.marinade, `${policy.itemName} marinade presence must match the original recipe.`);
-  assert.equal(prep.some(({ productionPhase }) => productionPhase === "sauce"), policy.sauce, `${policy.itemName} sauce/curry presence must match the original recipe.`);
+  assert.equal(prep.some(({ productionPhase, name }) => productionPhase === "sauce" && !/\b(?:raita|chutney)\b/i.test(name)), policy.sauce, `${policy.itemName} sauce/curry presence must match the original recipe.`);
   assert.ok(transfer.some(({ costPerPortion }) => Number(costPerPortion) > 0), `${policy.itemName} needs a positive non-protein transfer cost.`);
   assert.equal(transfer.some(({ glCode }) => ["4111003", "4111004"].includes(String(glCode))), false, `${policy.itemName} transfer must exclude unit-purchased meat and seafood.`);
 }
@@ -662,10 +662,13 @@ smokehouse.quantities[kielbasa.id] = { friday: 6, monday: 0, wednesday: 0 };
 const kielbasaRecord = buildOrderRecord({ cafe: "Day 1", weekStart: "2026-12-21", global: smokehouse, now: new Date("2026-12-15T12:00:00Z") });
 assert.equal(globalPrepLinesForCafe(kielbasaRecord).length, 0, "Kielbasa is wholly in-unit.");
 assert.equal(globalTransferLinesForCafe(kielbasaRecord).length, 0, "Kielbasa must not reach Commissary transfers.");
-assert.deepEqual(prepareGlobalCommissaryComponents([
+const plantKoftaPrep = prepareGlobalCommissaryComponents([
   { name: "Plant-Based Beef Crumble", quantity: 4, unit: "ounce" },
   { name: "Kofta Sauce", quantity: 2, unit: "fluid ounce" },
-], "2026-11-30", "global|amz-cypress|132544.5|1-each").map(({ name }) => name), ["Kofta Sauce"], "Direct-build plant protein stays in-unit while its preparation remains.");
+], "2026-11-30", "global|amz-cypress|132544.5|1-each");
+assert.equal(plantKoftaPrep.some(({ name }) => /plant[- ]?based beef crumble/i.test(name)), false, "Direct-build plant protein stays in-unit.");
+assert.ok(plantKoftaPrep.some(({ name }) => /kofta.*sauce/i.test(name)), "The Kofta sauce remains Commissary production.");
+assert.ok(plantKoftaPrep.some(({ mrn }) => String(mrn) === "51971"), "Non-protein gyro vegetables must remain Commissary production.");
 assert.match(validateBeforeCutoff([{ ...globalRecord, global: { ...globalRecord.global, quantities: { ...globalRecord.global.quantities, [globalOption.id]: { friday: 0.5, monday: 0, wednesday: 0 } } } }]), /whole portions/i);
 assert.match(validateBeforeCutoff([{ ...globalRecord, global: { ...globalRecord.global, menu: "AMZ: Taco Total" } }]), /outside the selected menu/i);
 const legacyMultiMenu = emptyGlobalOrder("2026-11-16");
@@ -915,13 +918,13 @@ for (const item of lotusItems.filter(({ category }) => category === "entree")) {
   const prep = prepareGlobalCommissaryComponents(GLOBAL_ORDERING_PROGRAM.itemPrepComponents[item.id] || [], "2026-12-07", item.id);
   const transfer = prepareGlobalTransferComponents(GLOBAL_ORDERING_PROGRAM.itemTransferComponents[item.id] || [], "2026-12-07", item.id);
   assert.ok(prep.length > 0 && transfer.length > 0, `${item.name} must expose commissary components and transfer costing.`);
-  assert.equal(prep.some(({ name }) => /\b(?:chicken|beef|pork|shrimp|tofu)\b/i.test(name)), false, `${item.name} must omit unit-purchased protein.`);
+  assert.equal(prep.some(({ name }) => /\b(?:chicken|beef|pork|shrimp|tofu)\b/i.test(name) && !/\b(?:sauce|marinade|seasoning|base|glaze)\b/i.test(name)), false, `${item.name} must omit unit-purchased protein while retaining named sauces and marinades.`);
   assert.ok(prep.every(({ carryThroughPhases }) => carryThroughPhases), `${item.name} components must carry through all prep-board phases.`);
 }
 const lotusFriedRice = lotusItems.find(({ mrn }) => String(mrn) === "165520.13");
 const lotusFriedRicePrep = prepareGlobalCommissaryComponents(GLOBAL_ORDERING_PROGRAM.itemPrepComponents[lotusFriedRice.id] || [], "2026-12-07", lotusFriedRice.id);
 assert.ok(lotusFriedRicePrep.length >= 3, "Lotus fried rice must expose its Commissary mix-ins.");
-assert.equal(lotusFriedRicePrep.some(({ name }) => /\b(?:rice|water)\b/i.test(name)), false, "Lotus fried rice must exclude rice and water from Commissary production.");
+assert.equal(lotusFriedRicePrep.some(({ mrn, name }) => String(mrn) === "7119" || /^water\b/i.test(name)), false, "Lotus fried rice must exclude rice and water from Commissary production.");
 
 for (const item of GLOBAL_ORDERING_PROGRAM.cycleWeeks.flatMap(({ menus }) => menus.flatMap(({ items }) => items)).filter(({ menu, category }) => menu === "AMZ: House of Teriyaki" && category === "entree")) {
   const prep = prepareGlobalCommissaryComponents(GLOBAL_ORDERING_PROGRAM.itemPrepComponents[item.id] || [], "2026-12-07", item.id);

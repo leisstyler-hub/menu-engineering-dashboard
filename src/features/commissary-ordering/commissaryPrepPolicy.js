@@ -150,6 +150,9 @@ export function prepareGlobalTransferComponents(components = [], weekStart = "",
     unit: output.unit,
     costPerPortion: output.costPerPortion,
     glCode: output.glCode || "4111011",
+    canonicalName: output.canonicalName,
+    forItemName: output.forItemName,
+    productionGroupLabel: output.productionGroupLabel,
   }));
   if (outputTransferComponents.length) return withoutCypressUnitPrep(rule?.replaceDirectComponents
     ? outputTransferComponents

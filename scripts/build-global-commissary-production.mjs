@@ -13,6 +13,7 @@ const clean = (value) => String(value ?? "").normalize("NFKC").trim().replace(/\
 const stripPrefix = (value) => clean(value).replace(/^(?:AMZ|EURNA|EUR|THJV|THS|RA|EXC|SUB):\s*/i, "");
 
 const inUnitOnlyMrns = new Set(["5365.6"]); // Kielbasa Sausage — Alex review, 2026-11-05.
+const portoPotatoWedgeId = "global|amz-porto|121015|4-oz-portion";
 const excludedRecipeMrns = new Set(["60487"]); // Pork Brine is excluded from Week 3 production.
 const reviewedSupplementalOutputs = Object.freeze({
   "global|amz-balti|212486.1|1-serving-s": [{
@@ -31,14 +32,13 @@ const reviewedSupplementalOutputs = Object.freeze({
     sourceRecipeId: "BOOK_2-page-119",
   }],
 });
-const proteinName = /\b(chicken|beef|steak|brisket|pork|bacon|ham|turkey|lamb|duck|goat|salmon|tuna|shrimp|prawn|cod|steelhead|fish|seafood|crab|lobster|tilapia|mahi|pollock|trout|sausage|tofu|tempeh|paneer|jackfruit|portobello|eggplant)\b/i;
-const proteinRecipeName = /\b(?:murga tikka|laziz chicken|malai chicken|marinated lamb|marinated shrimp)\b/i;
-const unitPreparedName = /\b(rice|naan)\b/i;
+const unitPreparedStapleName = /\b(rice|naan)\b/i;
 const rawAnimalProteinName = /\b(chicken|beef|steak|brisket|pork|bacon|ham|turkey|lamb|duck|goat|salmon|tuna|shrimp|prawn|cod|steelhead|fish|seafood|crab|lobster|tilapia|mahi|pollock|trout|sausage)\b/i;
 const preparedFlavorName = /\b(sauce|broth|stock|bouillon|base|seasoning|extract|gelatin)\b/i;
 const unitPlantProteinName = /\b(paneer|tofu|tempeh|plant[- ]?based|meatless)\b/i;
-const looseKitchenInputName = /\b(?:canola(?: oil)?|kosher salt|black pepper)\b|^spice,/i;
-const riceOrWaterName = /\b(?:rice|water)\b/i;
+const proteinRecipeHint = /\b(chicken|beef|steak|brisket|pork|bacon|ham|turkey|lamb|duck|goat|salmon|tuna|shrimp|prawn|cod|steelhead|fish|seafood|crab|lobster|tilapia|mahi|pollock|trout|sausage|tofu|tempeh|paneer|plant[- ]?based|meatless)\b/i;
+const looseKitchenInputName = /\b(?:canola(?: oil)?|kosher salt|salt,\s*kosher|black pepper|pepper,\s*black)\b|^spice,/i;
+const waterName = /\bwater\b/i;
 const operationalUnitPrices = new Map([
   // Alex review: 2.5 lb whole bag at a true cost of $6.00.
   ["8061|ounce", 6 / 40],
@@ -52,6 +52,16 @@ for (const component of Object.values(GLOBAL_ORDERING_PROGRAM.itemTransferCompon
   const rows = transferPriceCandidates.get(key) || [];
   rows.push({ unit: clean(component.unit).toLowerCase(), unitPrice: cost / quantity });
   transferPriceCandidates.set(key, rows);
+}
+const ingredientPriceCandidates = new Map();
+for (const costing of Object.values(COSTING.recipes || {})) {
+  for (const component of costing.components || []) {
+    if (!(Number(component.unitPrice) > 0) || !component.ingredientMrn) continue;
+    const key = String(component.ingredientMrn);
+    const rows = ingredientPriceCandidates.get(key) || [];
+    rows.push({ unit: clean(component.priceSourceUnit || component.unit).toLowerCase(), unitPrice: Number(component.unitPrice) });
+    ingredientPriceCandidates.set(key, rows);
+  }
 }
 
 function numberToken(value) {
@@ -108,16 +118,70 @@ function childPortions(edgeMeasure, child, parent, currentPortions) {
   return currentPortions;
 }
 
-function collectOutputs(recipe, currentPortions = 1, seen = new Set()) {
+function directCostingComponents(recipe) {
+  const costing = COSTING.recipes[String(recipe?.mrn || "")] || {};
+  return [...(costing.components || []), ...(costing.unpricedComponents || [])];
+}
+
+function recipeContainsUnitProtein(recipe, seen = new Set()) {
+  if (!recipe || seen.has(recipe.id)) return false;
+  if (directCostingComponents(recipe).some(({ ingredientName }) => isUnitProteinIngredient(ingredientName))) return true;
+  const nextSeen = new Set(seen).add(recipe.id);
+  return (recipe.components || []).some(({ childId }) => recipeContainsUnitProtein(recipesById.get(childId), nextSeen));
+}
+
+function recipeNeedsProteinDecomposition(recipe) {
+  return recipeContainsUnitProtein(recipe) || proteinRecipeHint.test(String(recipe?.name || ""));
+}
+
+function componentOutput(component, recipe, currentPortions = 1, { prep = false, excludeRiceWater = true } = {}) {
+  const name = clean(component.ingredientName);
+  if (isUnitProteinIngredient(name)
+    || (excludeRiceWater && isUnitRiceOrWaterIngredient(name))
+    || (prep && looseKitchenInputName.test(name))) return null;
+  const quantity = Number(component.quantity || 0) / Number(component.recipeYield || 1) * currentPortions;
+  if (!(quantity > 0)) return null;
+  const allocation = resolvedAllocation(component);
+  const costPerPortion = allocation > 0 ? round(allocation * currentPortions) : null;
+  return {
+    id: `global-production|ingredient|${component.ingredientMrn}`,
+    type: "ingredient",
+    mrn: String(component.ingredientMrn || ""),
+    name,
+    quantity: round(quantity),
+    unit: clean(component.unit).toLowerCase(),
+    costPerPortion,
+    costStatus: costPerPortion > 0 ? "Source backed" : "Unknown / Needs review",
+    costReview: costPerPortion > 0 ? "" : "Canonical ingredient allocation unavailable; no whole-entrée or protein cost substituted.",
+    glCode: component.glCode || "4111011",
+    sourceRecipeId: String(recipe?.mrn || ""),
+    carryThroughPhases: true,
+    productionPhase: productionPhase(name),
+  };
+}
+
+function directIngredientOutputs(recipe, currentPortions = 1, options = {}) {
+  return directCostingComponents(recipe)
+    .map((component) => componentOutput(component, recipe, currentPortions, options))
+    .filter(Boolean);
+}
+
+function collectOutputs(recipe, currentPortions = 1, seen = new Set(), options = {}) {
   if (!recipe || seen.has(recipe.id)) return [];
   const nextSeen = new Set(seen).add(recipe.id);
-  return (recipe.components || []).flatMap((edge) => {
+  const direct = directIngredientOutputs(recipe, currentPortions, options);
+  const nested = (recipe.components || []).flatMap((edge) => {
     const child = recipesById.get(edge.childId);
-    if (!child || excludedRecipeMrns.has(String(child.mrn)) || unitPreparedName.test(child.name)) return [];
+    if (!child || excludedRecipeMrns.has(String(child.mrn))) return [];
     const edgeMeasure = measurement(edge.quantity);
     const quantity = edgeMeasure ? currentPortions * edgeMeasure.value / Number(recipe.batchServings || 1) : null;
     const portions = childPortions(edgeMeasure, child, recipe, currentPortions);
-    if (proteinName.test(child.name)) return collectOutputs(child, portions, nextSeen);
+    // Recipe names are never a responsibility boundary. Only a verified
+    // unit-supplied protein ingredient causes decomposition of that recipe;
+    // every non-protein child, sauce, vegetable and mix-in remains visible.
+    if (recipeNeedsProteinDecomposition(child) || unitPreparedStapleName.test(child.name)) {
+      return collectOutputs(child, portions, nextSeen, options);
+    }
     if (!(quantity > 0)) return [];
     return [{
       id: `global-production|${child.mrn || child.id}`,
@@ -129,35 +193,25 @@ function collectOutputs(recipe, currentPortions = 1, seen = new Set()) {
       costPerPortion: Number.isFinite(Number(child.cost)) ? round(Number(child.cost) * portions) : null,
       glCode: "4111011",
       sourceRecipeId: child.id,
+      carryThroughPhases: true,
+      productionPhase: productionPhase(child.name),
     }];
   });
+  return aggregateOutputs([...direct, ...nested]);
 }
 
 function ingredientOutputs(item, { prep = false, excludeRiceWater = true } = {}) {
-  const costing = COSTING.recipes[String(item.mrn)] || {};
-  return [...(costing.components || []), ...(costing.unpricedComponents || [])].flatMap((component) => {
-    const name = clean(component.ingredientName);
-    if (isUnitProteinIngredient(name) || (excludeRiceWater && riceOrWaterName.test(name)) || (prep && looseKitchenInputName.test(name))) return [];
-    const quantity = Number(component.quantity || 0) / Number(component.recipeYield || 1);
-    if (!(quantity > 0)) return [];
-    return [{
-      id: `global-production|ingredient|${component.ingredientMrn}`,
-      type: "ingredient",
-      mrn: String(component.ingredientMrn || ""),
-      name,
-      quantity: round(quantity),
-      unit: clean(component.unit).toLowerCase(),
-      costPerPortion: Number(component.allocationPerPortion) > 0 ? round(component.allocationPerPortion) : null,
-      glCode: component.glCode || "4111011",
-      sourceRecipeId: String(item.mrn),
-      carryThroughPhases: true,
-      productionPhase: /sauce|glaze|mayo|dressing/i.test(name) ? "sauce" : "component",
-    }];
-  });
+  return directIngredientOutputs(rootRecipe(item) || { mrn: item.mrn }, 1, { prep, excludeRiceWater });
+}
+
+function productionPhase(name = "") {
+  if (/\b(?:sauce|glaze|mayo|aioli|dressing|vinaigrette|marinade|curry|gravy|chutney|raita|hummus|salsa)\b/i.test(name)) return "sauce";
+  if (/\b(?:chopped|diced|sliced|julienne|minced|roasted|sauteed|sautéed|blanched|vegetables?|peppers?|onions?|tomatoes?|cucumbers?|peas?|beans?|broccoli|eggplant|mushrooms?|spinach|kale|cabbage|carrots?|scallions?)\b/i.test(name)) return "vegetable";
+  return "component";
 }
 
 function carryReviewedOutput(output) {
-  return { ...output, carryThroughPhases: true, productionPhase: /sauce|glaze|mayo|dressing/i.test(output.name) ? "sauce" : "component" };
+  return { ...output, carryThroughPhases: true, productionPhase: productionPhase(output.name) };
 }
 
 function aggregateOutputs(outputs = []) {
@@ -174,6 +228,26 @@ function aggregateOutputs(outputs = []) {
     } : output);
   }
   return [...aggregated.values()];
+}
+
+function contextualizeOutputs(item, outputs = []) {
+  const baseName = stripPrefix(item.name).replace(/\s+(?:Plate|Bowl)$/i, "").trim();
+  const sauceCandidates = outputs
+    .map((output, index) => ({ output, index }))
+    .filter(({ output }) => output.productionPhase === "sauce" && /^sauce[,\s]/i.test(String(output.name || "")))
+    .sort((left, right) => Number(right.output.quantity || 0) - Number(left.output.quantity || 0));
+  const primarySauceIndex = sauceCandidates[0]?.index;
+  return outputs.map((output, index) => ({
+    ...output,
+    ...(index === primarySauceIndex ? {
+      canonicalName: output.name,
+      name: /\bsauce$/i.test(baseName) ? baseName : `${baseName} Sauce`,
+    } : {}),
+    forItemName: item.name,
+    ...(/fried rice/i.test(String(item.name || "")) && output.productionPhase === "vegetable"
+      ? { productionGroupLabel: `${baseName} Vegetables` }
+      : {}),
+  }));
 }
 
 const bibimbowlSauces = Object.freeze([
@@ -217,6 +291,7 @@ function baltiPrepOutputs(policy, legacyOutputs = []) {
     unit: "fluid ounce",
     glCode: "4111011",
     sourceRecipeId: policy.mainRecipeMrn,
+    forItemName: policy.itemName,
     productionPhase: "marinade",
     carryThroughPhases: true,
   });
@@ -229,6 +304,7 @@ function baltiPrepOutputs(policy, legacyOutputs = []) {
     unit: "fluid ounce",
     glCode: "4111011",
     sourceRecipeId: policy.mainRecipeMrn,
+    forItemName: policy.itemName,
     productionPhase: "sauce",
     carryThroughPhases: true,
   });
@@ -242,6 +318,7 @@ function baltiPrepOutputs(policy, legacyOutputs = []) {
     costPerPortion: 0.4533,
     glCode: "4111009",
     sourceRecipeId: policy.mainRecipeMrn,
+    forItemName: policy.itemName,
     productionPhase: "component",
     carryThroughPhases: true,
   });
@@ -250,7 +327,14 @@ function baltiPrepOutputs(policy, legacyOutputs = []) {
 
 function isUnitProteinIngredient(name = "") {
   const value = String(name || "");
-  return unitPlantProteinName.test(value) || (rawAnimalProteinName.test(value) && !preparedFlavorName.test(value));
+  return (unitPlantProteinName.test(value) || rawAnimalProteinName.test(value)) && !preparedFlavorName.test(value);
+}
+
+function isUnitRiceOrWaterIngredient(name = "") {
+  const value = clean(name);
+  if (waterName.test(value)) return true;
+  if (/\b(?:noodle|vinegar|flour|paper|cake|cracker|wine)\b/i.test(value)) return false;
+  return /^(?:rice\b|.*\b(?:jasmine|basmati|brown|white|steamed|cooked|cilantro lime) rice\b)/i.test(value);
 }
 
 function convertedQuantity(quantity, fromUnit, toUnit) {
@@ -275,7 +359,74 @@ function resolvedAllocation(component) {
     const converted = convertedQuantity(requestedQuantity, requestedUnit, candidate.unit);
     if (converted != null) return round(converted * candidate.unitPrice);
   }
+  for (const candidate of ingredientPriceCandidates.get(String(component.ingredientMrn || "")) || []) {
+    const converted = convertedQuantity(requestedQuantity, requestedUnit, candidate.unit);
+    if (converted != null) return round(converted * candidate.unitPrice);
+  }
   return null;
+}
+
+function estimateExcludedUnitCost(recipe, currentPortions = 1, seen = new Set()) {
+  if (!recipe || seen.has(recipe.id)) return { cost: 0, unresolved: [] };
+  const nextSeen = new Set(seen).add(recipe.id);
+  let cost = 0;
+  const unresolved = [];
+  for (const component of directCostingComponents(recipe)) {
+    if (!isUnitProteinIngredient(component.ingredientName) && !isUnitRiceOrWaterIngredient(component.ingredientName)) continue;
+    const allocation = resolvedAllocation(component);
+    if (allocation > 0) cost += allocation * currentPortions;
+    else unresolved.push(`${component.ingredientMrn}:${component.ingredientName}`);
+  }
+  for (const edge of recipe.components || []) {
+    const child = recipesById.get(edge.childId);
+    if (!child) continue;
+    const portions = childPortions(measurement(edge.quantity), child, recipe, currentPortions);
+    if (unitPreparedStapleName.test(child.name)) {
+      if (Number(child.cost) > 0) cost += Number(child.cost) * portions;
+      else unresolved.push(`${child.mrn}:${child.name}`);
+      continue;
+    }
+    if (!recipeNeedsProteinDecomposition(child)) continue;
+    const nested = estimateExcludedUnitCost(child, portions, nextSeen);
+    cost += nested.cost;
+    unresolved.push(...nested.unresolved);
+    if (!(nested.cost > 0) && !nested.unresolved.length && Number(child.cost) > 0) {
+      const retainedCost = collectOutputs(child, portions, nextSeen, { prep: false, excludeRiceWater: true })
+        .reduce((sum, output) => sum + Number(output.costPerPortion || 0), 0);
+      cost += Math.max(0, Number(child.cost) * portions - retainedCost);
+    }
+  }
+  return { cost: round(cost), unresolved: [...new Set(unresolved)] };
+}
+
+function reconcileTransferCosts(item, recipe, outputs = []) {
+  const unpriced = outputs.filter((output) => !(Number(output.costPerPortion) > 0));
+  if (!recipe || !(Number(recipe.cost) > 0)) {
+    return { outputs, status: unpriced.length ? "Needs review" : "Source backed", note: unpriced.length ? "Authoritative recipe portion cost is unavailable and retained components need pricing." : "All retained components use source-backed current allocations." };
+  }
+  const excluded = estimateExcludedUnitCost(recipe);
+  const target = round(Math.max(0, Number(recipe.cost) - excluded.cost));
+  const priced = round(outputs.reduce((sum, output) => sum + Number(output.costPerPortion || 0), 0));
+  const gap = round(target - priced);
+  const note = excluded.unresolved.length
+    ? `Unit-supplied cost could not be resolved for: ${excluded.unresolved.join("; ")}`
+    : "";
+  if (gap <= 0.000001 || excluded.unresolved.length) {
+    return {
+      outputs,
+      status: unpriced.length ? "Needs review" : "Source backed",
+      note: unpriced.length
+        ? `${note ? `${note} ` : ""}${unpriced.length} retained component allocation(s) still need pricing.`
+        : "Retained components use current source-backed allocations; the older embedded recipe total is not used to suppress them.",
+    };
+  }
+  return {
+    status: unpriced.length ? "Needs review" : "Source backed",
+    note: unpriced.length
+      ? `${unpriced.length} retained component allocation(s) still need pricing; no whole-entrée or protein cost was substituted.`
+      : "All retained components use source-backed current allocations; no whole-entrée or protein cost was substituted.",
+    outputs,
+  };
 }
 
 function baltiTransferOutputs(policy, supportOutputs = []) {
@@ -298,7 +449,7 @@ function baltiTransferOutputs(policy, supportOutputs = []) {
   collectComponentCosts(root);
   for (const edge of root.components || []) {
     const child = recipesById.get(edge.childId);
-    if (!child || !(proteinName.test(child.name) || proteinRecipeName.test(child.name))) continue;
+    if (!child || !recipeNeedsProteinDecomposition(child)) continue;
     collectComponentCosts(child, childPortions(measurement(edge.quantity), child, root, 1));
   }
   const proteinCost = round(proteinCosts.reduce((sum, value) => sum + value, 0));
@@ -339,6 +490,7 @@ function baltiTransferOutputs(policy, supportOutputs = []) {
     costPerPortion: mainCost,
     glCode: "4111011",
     sourceRecipeId: policy.mainRecipeMrn,
+    forItemName: policy.itemName,
     costBasis: `Lower source-backed non-protein value: recipe remainder ${recipeRemainder}; current component allocation ${directNonProteinCost}.`,
     costReview: unresolvedNonProtein.length ? `Unpriced source components retained for review: ${[...new Set(unresolvedNonProtein)].join("; ")}` : "",
   }, ...(matarPeaCost ? [{
@@ -350,80 +502,128 @@ function baltiTransferOutputs(policy, supportOutputs = []) {
     costPerPortion: matarPeaCost,
     glCode: "4111009",
     sourceRecipeId: policy.mainRecipeMrn,
+    forItemName: policy.itemName,
   }] : [])];
 }
 
+function catalogFallbackOutputs(item, { prep = false } = {}) {
+  const source = prep
+    ? GLOBAL_ORDERING_PROGRAM.itemPrepComponents?.[item.id]
+    : GLOBAL_ORDERING_PROGRAM.itemTransferComponents?.[item.id];
+  return aggregateOutputs((source || []).flatMap((component) => {
+    const child = (recipesByMrn.get(String(component.mrn || "")) || [])
+      .sort((left, right) => (right.components?.length || 0) - (left.components?.length || 0))[0];
+    if (child && recipeNeedsProteinDecomposition(child)) {
+      const childPortion = measurement(child.portion);
+      const sourceMeasure = measurement(`${component.quantity || 0} ${component.unit || ""}`);
+      const portions = childPortion && sourceMeasure && childPortion.family === sourceMeasure.family && childPortion.value > 0
+        ? sourceMeasure.value / childPortion.value
+        : 1;
+      return collectOutputs(child, portions, new Set(), { prep, excludeRiceWater: true });
+    }
+    if (isUnitProteinIngredient(component.name)
+      || isUnitRiceOrWaterIngredient(component.name)
+      || (prep && looseKitchenInputName.test(String(component.name || "")))) return [];
+    return [carryReviewedOutput(component)];
+  }));
+}
+
+const catalogItemsById = new Map();
+for (const item of GLOBAL_ORDERING_PROGRAM.cycleWeeks.flatMap(({ menus }) => menus.flatMap(({ items }) => items))) {
+  catalogItemsById.set(item.id, item);
+}
+for (const item of BIBIMBOWL_OPTIONS) catalogItemsById.set(item.id, item);
+
 const rules = {};
-for (const item of GLOBAL_ORDERING_PROGRAM.cycleWeeks.flatMap(({ menus }) => menus.flatMap(({ items }) => items)).filter(({ category }) => category === "entree")) {
-  if (inUnitOnlyMrns.has(String(item.mrn))) {
-    rules[item.id] = { mode: "in-unit", itemName: item.name, outputs: [] };
-    continue;
+for (const item of catalogItemsById.values()) {
+  const rootRecipeRow = rootRecipe(item);
+  const generatedPrep = rootRecipeRow
+    ? collectOutputs(rootRecipeRow, 1, new Set(), { prep: true, excludeRiceWater: true })
+    : [];
+  const generatedTransfer = rootRecipeRow
+    ? collectOutputs(rootRecipeRow, 1, new Set(), { prep: false, excludeRiceWater: true })
+    : [];
+  let prep = aggregateOutputs([
+    ...generatedPrep,
+    ...(generatedPrep.length ? [] : catalogFallbackOutputs(item, { prep: true })),
+    ...(reviewedSupplementalOutputs[item.id] || []).map(carryReviewedOutput),
+  ]);
+  let transfer = aggregateOutputs([
+    ...generatedTransfer,
+    ...(generatedTransfer.length ? [] : catalogFallbackOutputs(item, { prep: false })),
+    ...(reviewedSupplementalOutputs[item.id] || []).map(carryReviewedOutput),
+  ]);
+  const bibimbowl = BIBIMBOWL_OPTIONS.some(({ id }) => id === item.id) && item.category === "entree";
+  if (bibimbowl) {
+    prep = bibimbowlOutputs(item, { prep: true });
+    transfer = bibimbowlOutputs(item, { prep: false });
   }
-  const outputs = collectOutputs(rootRecipe(item));
-  const combined = [...outputs, ...(reviewedSupplementalOutputs[item.id] || [])];
-  const deduped = aggregateOutputs(combined);
+  prep = contextualizeOutputs(item, prep);
+  transfer = contextualizeOutputs(item, transfer);
+  if (item.id === portoPotatoWedgeId) {
+    const seasoningTablespoons = transfer
+      .filter(({ name }) => looseKitchenInputName.test(String(name || "")) && !/canola/i.test(String(name || "")))
+      .reduce((sum, component) => sum + Number(component.quantity || 0) * (/^tsp$/i.test(component.unit) ? 1 / 3 : 1), 0);
+    if (seasoningTablespoons > 0) prep.push({
+      id: "global-prep|recipe|porto-piri-piri-potato-wedge-spice-mix|tbsp",
+      type: "subrecipe",
+      mrn: "",
+      name: "Piri Piri Potato Wedge Spice Mix",
+      quantity: round(seasoningTablespoons),
+      unit: "tbsp",
+      carryThroughPhases: true,
+      productionPhase: "component",
+      forItemName: item.name,
+    });
+  }
+
+  const costReconciliation = reconcileTransferCosts(item, rootRecipeRow, transfer);
+  transfer = costReconciliation.outputs;
+
+  const explicitlyInUnit = inUnitOnlyMrns.has(String(item.mrn))
+    || (unitPreparedStapleName.test(String(item.name || "")) && !prep.length && !transfer.length);
   const baltiPolicy = BALTI_PRODUCTION_BY_SOURCE[item.id];
-  const supportingOutputs = deduped.filter(({ name }) => /\b(?:raita|chutney)\b/i.test(String(name || "")));
   rules[item.id] = {
-    mode: deduped.length ? "recipe-tree" : "direct-components",
+    mode: explicitlyInUnit ? "in-unit" : (prep.length || transfer.length ? "recipe-tree" : "direct-components"),
     itemName: item.name,
-    outputs: deduped,
+    menu: item.menu,
+    category: item.category,
+    costStatus: costReconciliation.status,
+    costReview: costReconciliation.note || "",
+    authority: bibimbowl
+      ? "AMZ: Bibimbowl master-menu recipe tree and reviewed commissary component policy"
+      : `${item.menu} master-menu recipe tree and canonical ingredient costing`,
+    replaceDirectComponents: true,
+    outputs: explicitlyInUnit ? [] : prep,
+    transferOutputs: explicitlyInUnit ? [] : transfer,
     ...(baltiPolicy ? {
       effectiveOverrides: [{
         effectiveWeek: BALTI_PRODUCTION_EFFECTIVE_WEEK,
         authority: "Original AMZ: Balti master-menu recipe and Balti recipe pack",
         evidence: baltiPolicy.evidence || "Original recipe contains a curry/sauce phase and no separate marinade.",
         replaceDirectComponents: true,
-        outputs: baltiPrepOutputs(baltiPolicy, deduped),
-        transferOutputs: baltiTransferOutputs(baltiPolicy, deduped),
+        outputs: baltiPrepOutputs(baltiPolicy, prep),
+        transferOutputs: baltiTransferOutputs(baltiPolicy, transfer),
       }],
     } : {}),
-    ...(item.menu === "AMZ: Lotus" ? {
-      authority: "AMZ: Lotus master-menu recipe costing",
-      replaceDirectComponents: true,
-      outputs: aggregateOutputs([...deduped.map(carryReviewedOutput), ...ingredientOutputs(item, { prep: true })]),
-      transferOutputs: aggregateOutputs([...deduped.map(carryReviewedOutput), ...ingredientOutputs(item, { prep: false })]),
-    } : {}),
-    ...(item.menu === "AMZ: House of Teriyaki" ? {
-      authority: "AMZ: House of Teriyaki master-menu recipe tree",
-      replaceDirectComponents: true,
-      outputs: deduped.map(carryReviewedOutput),
-      transferOutputs: deduped.map(carryReviewedOutput),
-    } : {}),
   };
 }
 
-for (const item of BIBIMBOWL_OPTIONS.filter(({ category }) => category === "entree")) {
-  rules[item.id] = {
-    mode: "recipe-tree",
-    itemName: item.name,
-    authority: "AMZ: Bibimbowl master-menu recipe tree and reviewed commissary component policy",
-    replaceDirectComponents: true,
-    outputs: bibimbowlOutputs(item, { prep: true }),
-    transferOutputs: bibimbowlOutputs(item, { prep: false }),
-  };
-}
-
-for (const item of GLOBAL_ORDERING_PROGRAM.cycleWeeks.flatMap(({ menus }) => menus.flatMap(({ items }) => items)).filter(({ menu, category, name }) => menu === "AMZ: Lotus" && category === "side" && !/rice$/i.test(String(name)))) {
-  const prep = ingredientOutputs(item, { prep: true, excludeRiceWater: true });
-  const transfer = ingredientOutputs(item, { prep: false, excludeRiceWater: true });
-  rules[item.id] = {
-    mode: prep.length ? "recipe-tree" : "direct-components",
-    itemName: item.name,
-    authority: "AMZ: Lotus master-menu side recipe; composed at Commissary",
-    replaceDirectComponents: true,
-    outputs: prep,
-    transferOutputs: transfer,
-  };
-}
+const missingRules = [...catalogItemsById.keys()].filter((id) => !rules[id]);
+if (missingRules.length) throw new Error(`Global commissary coverage is missing ${missingRules.length} selectable items: ${missingRules.join(", ")}`);
+const leakedProteins = Object.entries(rules).flatMap(([sourceId, rule]) => [
+  ...(rule.outputs || []).filter(({ name, type }) => type !== "cost-reconciliation" && isUnitProteinIngredient(name)).map(({ name }) => `${sourceId}:prep:${name}`),
+  ...(rule.transferOutputs || []).filter(({ name, type }) => type !== "cost-reconciliation" && isUnitProteinIngredient(name)).map(({ name }) => `${sourceId}:transfer:${name}`),
+]);
+if (leakedProteins.length) throw new Error(`Unit-supplied proteins leaked into commissary outputs: ${leakedProteins.join("; ")}`);
 
 const payload = {
-  version: 3,
+  version: 4,
   effectiveDate: "2026-11-16",
   source: {
     recipeGraph: ANALYSIS.basis,
     sourceSha256: ANALYSIS.sourceSha256,
-    review: "Alex week-by-week Global commissary production review, 2026-11-05",
+    review: "Ingredient-level commissary responsibility boundary and full selectable-item coverage, 2026-12-09",
   },
   excludedRecipeMrns: [...excludedRecipeMrns],
   inUnitOnlyMrns: [...inUnitOnlyMrns],

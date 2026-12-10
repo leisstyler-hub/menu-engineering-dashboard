@@ -31,7 +31,7 @@ import { COMMISSARY_TEST_WEEK_CAFES, COMMISSARY_TEST_WEEK_DELIVERIES, COMMISSARY
 import { PREPARED_FOODS_RECIPE_COVERAGE, PREPARED_FOODS_RECIPE_SOURCE } from "../features/commissary-ordering/preparedFoodsRecipeCatalog.js";
 
 export const OPERATIONAL_METADATA_RECORD_ID = "platformMetadata|operations|current";
-export const OPERATIONAL_METADATA_VERSION = 59;
+export const OPERATIONAL_METADATA_VERSION = 60;
 
 const transferUnits = CAFE_UNITS.map(({ district, cafe }) => ({
   district,
@@ -397,7 +397,7 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
       sectionLayout: "single-section-lto-before-core",
     }),
     componentProductionPolicy: Object.freeze({
-      version: 5,
+      version: 6,
       effectiveDate: "2026-11-16",
       stations: Object.freeze(["Grill", "Global"]),
       rawAnimalProteins: "unit-supplied-excluded-from-prep-and-transfer",
@@ -405,7 +405,10 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
       grillUnitSuppliedComponents: Object.freeze(["170538", "144591.1", "7411"]),
       transferValuation: "recipe-native-priced-retained-components; quarter-gallon production rounding increases equivalent transferred portions from 2026-11-30",
       unresolvedComponentCost: "excluded-no-invented-allocation",
-      globalRecipeResolution: "reviewed-nested-recipe-output-plus-required-direct-components",
+      globalRecipeResolution: "all-selectable-items-recursively-resolved-to-ingredient-level-responsibility; recipe names never remove an entree",
+      proteinBoundary: "verified unit-supplied ingredient leaf only; retain every sauce marinade vegetable garnish and mix-in",
+      phasePropagation: "every retained output carries through production assembly packout and transfer",
+      productionLabels: "dish-context sauce labels and grouped preparation labels retain canonical MRN identity",
       globalInUnitRice: "all-jasmine-rice-excluded-from-prep-and-transfer",
       globalInUnitExceptions: Object.freeze(["5365.6"]),
       globalExcludedSubrecipes: Object.freeze(["60487"]),

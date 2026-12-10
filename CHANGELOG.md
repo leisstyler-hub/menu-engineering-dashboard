@@ -1,3 +1,7 @@
+## 2026-12-09
+
+- [Dec 9, 4:55 AM] Resolve every selectable Global recipe by ingredient responsibility so sauces, marinades, vegetables and mix-ins reach Commissary while only verified unit proteins are excluded.
+
 ## 2026-12-08
 
 - [Dec 8, 7:25 PM] Correct Bibimbowl, Lotus, Balti and Teriyaki commissary projections and add Roxanne's two-item Salad Bar without changing standing orders.
