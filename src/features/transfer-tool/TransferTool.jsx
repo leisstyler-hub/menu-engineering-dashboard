@@ -10,7 +10,7 @@ import PlatformSettings from "../../shared/ui/PlatformSettings.jsx";
 import VersionStamp from "../../shared/ui/VersionStamp.jsx";
 import { cafeProfitCenter } from "./cafeProfitCenters.js";
 import { exportTransferWorkbook, exportTransferZip } from "./transferExport.js";
-import { applyPreparedFoodsFallback, applySoupPreparedFoodsAllocation, balanceIngredientAllocations, isSoupTransferItem, normalizeTransferItemAllocations, normalizeTransferTitle, refreshCopiedItems, S4_EXPORT_VERSION, transferRecordId, transferTotal, validateS4Transfer, validateTransfer } from "./transferModel.js";
+import { applyPreparedFoodsFallback, applySoupPreparedFoodsAllocation, balanceIngredientAllocations, isSoupTransferItem, normalizeTransferItemAllocations, normalizeTransferTitle, prepareTransferForExport, refreshCopiedItems, S4_EXPORT_VERSION, transferRecordId, transferTotal, validateS4Transfer, validateS4TransferWithOptions, validateTransfer } from "./transferModel.js";
 import { deleteTransfer, loadIngredientAllocations, loadTransfers, refreshTransferCatalogCosts, saveTransfer } from "./transferStorage.js";
 
 const today = () => {
@@ -101,7 +101,7 @@ export default function TransferTool({ onBackToPlatform, onOpenSmartsheetHealth 
         if (!active) return;
         setCatalogItems([]);
         setDraft((current) => ({ ...current, items: current.items.map((item) => item.catalogId ? { ...item, itemWasteCost: null } : item) }));
-        setCostStatus({ state: "error", message: error.message || "Live Item + Waste Cost refresh is unavailable. Saving, copying, and export are blocked." });
+        setCostStatus({ state: "error", message: error.message || "Live Item + Waste Cost refresh is unavailable. Adding, saving, and copying are blocked; an existing draft may still export after a review warning." });
       });
     return () => { active = false; };
   }, []);
@@ -147,6 +147,7 @@ export default function TransferTool({ onBackToPlatform, onOpenSmartsheetHealth 
       mrn: selected.mrn,
       portion: selected.portion,
       itemWasteCost: selected.itemWasteCost,
+      glReliability: selected.sharedCostSource === "operational-metadata" ? "source-backed" : "",
       allocationPerPortion: null,
       mappedAllocationPerPortion: null,
       sourceMappedAllocationPerPortion: null,
@@ -307,20 +308,18 @@ export default function TransferTool({ onBackToPlatform, onOpenSmartsheetHealth 
   };
 
   const exportCurrent = async () => {
-    if (!costsReady) {
-      setCostStatus((current) => ({ ...current, message: "Live Item + Waste Costs must be verified before export." }));
-      return;
-    }
+    const prepared = prepareTransferForExport({ ...draft, items: draft.items.filter((item) => item.catalogId) });
     const validation = {
-      ...validateTransfer(draft, draft.recordId ? transfers.filter((record) => (record["Record ID"] || record.recordId) !== draft.recordId) : transfers),
-      ...validateS4Transfer(draft),
+      ...validateTransfer(prepared.transfer, draft.recordId ? transfers.filter((record) => (record["Record ID"] || record.recordId) !== draft.recordId) : transfers, { allowReviewRows: true }),
+      ...validateS4TransferWithOptions(prepared.transfer, { allowReviewRows: true }),
     };
     setErrors(validation);
     if (Object.keys(validation).length) return;
+    if (prepared.issues.length && !window.confirm(`${prepared.issues.length} transfer row${prepared.issues.length === 1 ? "" : "s"} use a Prepared Foods fallback or contain cost/G/L information that needs verification. They will be highlighted in the workbook. Generate the transfer anyway?`)) return;
     setExporting(true);
     try {
-      await exportTransferWorkbook({ ...draft, items: draft.items.filter((item) => item.catalogId) });
-      setStatus({ tone: "saved", message: "Downloaded the current transfer in the S4 expense-transfer format." });
+      await exportTransferWorkbook(prepared.transfer);
+      setStatus({ tone: "saved", message: prepared.issues.length ? "Downloaded the S4 transfer with review rows highlighted." : "Downloaded the current transfer in the S4 expense-transfer format." });
     } catch (error) {
       setStatus({ tone: "error", message: error.message || "Unable to export the S4 workbook." });
     } finally {
@@ -384,14 +383,17 @@ export default function TransferTool({ onBackToPlatform, onOpenSmartsheetHealth 
 
   const exportBatch = async () => {
     const selected = Object.values(batchDrafts);
-    const invalid = selected.map((transfer) => ({ transfer, errors: validateS4Transfer(transfer) })).filter(({ errors: batchErrors }) => Object.keys(batchErrors).length);
     if (!selected.length) return setBatchError("Select at least one saved transfer.");
+    const prepared = selected.map((transfer) => prepareTransferForExport(transfer));
+    const invalid = prepared.map(({ transfer }) => ({ transfer, errors: validateS4TransferWithOptions(transfer, { allowReviewRows: true }) })).filter(({ errors: batchErrors }) => Object.keys(batchErrors).length);
     if (invalid.length) return setBatchError(`Complete S4 fields for ${invalid.map(({ transfer }) => transfer.title).join(", ")}.`);
+    const issueCount = prepared.reduce((sum, result) => sum + result.issues.length, 0);
+    if (issueCount && !window.confirm(`${issueCount} transfer row${issueCount === 1 ? "" : "s"} across this batch need cost or G/L verification. Prepared Foods remains the fallback and the rows will be highlighted. Generate the ZIP anyway?`)) return;
     setExporting(true);
     setBatchError("");
     try {
-      await exportTransferZip(selected);
-      setStatus({ tone: "saved", message: `Downloaded ${selected.length} S4 workbook${selected.length === 1 ? "" : "s"} in one ZIP. Saved transfers were not changed.` });
+      await exportTransferZip(prepared.map(({ transfer }) => transfer));
+      setStatus({ tone: "saved", message: `Downloaded ${selected.length} S4 workbook${selected.length === 1 ? "" : "s"} in one ZIP${issueCount ? " with review rows highlighted" : ""}. Saved transfers were not changed.` });
     } catch (error) {
       setBatchError(error.message || "Unable to export the selected transfers.");
     } finally {
@@ -437,7 +439,7 @@ export default function TransferTool({ onBackToPlatform, onOpenSmartsheetHealth 
                 <div className="flex flex-wrap gap-2">
                   <button type="button" onClick={() => { setDraft(blankDraft()); setErrors({}); }} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-black hover:bg-slate-50"><Plus size={16} /> New</button>
                   <button type="button" disabled={!costsReady} onClick={() => copyTransfer(draft)} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-black hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50"><Copy size={16} /> Copy Transfer</button>
-                  <button type="button" disabled={!costsReady || exporting} onClick={exportCurrent} className="inline-flex items-center gap-2 rounded-lg border border-sky-200 bg-sky-50 px-4 py-2 text-sm font-black text-sky-900 hover:bg-sky-100 disabled:cursor-not-allowed disabled:opacity-50"><Download size={16} /> Export S4 Excel</button>
+                  <button type="button" disabled={exporting} onClick={exportCurrent} className="inline-flex items-center gap-2 rounded-lg border border-sky-200 bg-sky-50 px-4 py-2 text-sm font-black text-sky-900 hover:bg-sky-100 disabled:cursor-not-allowed disabled:opacity-50"><Download size={16} /> Export S4 Excel</button>
                   <button type="button" disabled={saving || !costsReady} onClick={persist} className="inline-flex items-center gap-2 rounded-lg bg-slate-950 px-4 py-2 text-sm font-black text-white hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"><Save size={16} /> {saving ? "Saving…" : "Save Draft"}</button>
                 </div>
               </div>

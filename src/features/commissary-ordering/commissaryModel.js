@@ -30,6 +30,7 @@ export const COMMISSARY_PACKOUT_PACKET_VERSION = 3;
 export const COMMISSARY_STATION_ORDER = Object.freeze(["Salad Bar", "Composed Salads", "Everest Composed Salads", "Fresh Five", "Soups", "Flatbreads", "Breakfast", "Deli", "Grill", "Daily Global", "Global"]);
 export const COMMISSARY_PREP_BOARD_PILOT_WEEK = "2027-01-04";
 export const COMMISSARY_PREP_BOARD_START_WEEK = "2026-11-30";
+export const DELI_FINISHED_PACKOUT_EFFECTIVE_WEEK = "2026-12-14";
 export const COMMISSARY_PREP_BOARD_PHASES = Object.freeze(["production", "assembly", "packout"]);
 export const COMMISSARY_FINISHED_PREP_ITEM_IDS = Object.freeze([
   ...new Set(DELI_ORDERING_PROGRAM.cycleWeeks.flatMap(({ items }) => items.map(({ mrn }) => `prep-finished|deli|${mrn}`))
@@ -1080,6 +1081,7 @@ export function leoFreshFruitLinesForCafe(record = {}) {
 }
 
 export function deliPrepLinesForCafe(record = {}) {
+  const packoutMode = String(record.weekStart || "") >= DELI_FINISHED_PACKOUT_EFFECTIVE_WEEK ? "finished-item-only" : "component";
   const sandwichPrep = deliOrderLinesForCafe(record).flatMap((line) => (PREPARED_FOODS_RECIPES[line.mrn]?.components || []).flatMap((component) => DELIVERY_KEYS.map((delivery) => {
     const slicedCheese = /cheese/i.test(String(component.name || "")) && /(?:pre[- ]?sliced|\bsliced\b)/i.test(String(component.name || ""));
     return ({
@@ -1092,6 +1094,7 @@ export function deliPrepLinesForCafe(record = {}) {
     delivery,
     quantity: Number(((slicedCheese ? 1 : component.quantity) * line[delivery]).toFixed(4)),
     carryThroughPhases: true,
+    packoutMode,
     productionPhase: prepProductionType(component),
     ...(slicedCheese ? { packageCoverageOrders: 30, packageIncrement: 0.5, packageDisplayUnit: "pack" } : {}),
   });
@@ -1670,6 +1673,7 @@ export function rolledUpPrepItems(records = [], options = {}) {
       station: line.station,
       orderUnit: line.orderUnit,
       carryThroughPhases: Boolean(line.carryThroughPhases),
+      packoutMode: line.packoutMode || "component",
       productionPhase: line.productionPhase || "",
       packageCoverageOrders: line.packageCoverageOrders,
       packageIncrement: line.packageIncrement,
@@ -1964,25 +1968,27 @@ export function buildTabbedPrepBoard(records = [], options = {}) {
     Object.entries(row.cafes || {}).forEach(([cafe, values]) => {
       assembly.cafes[cafe] ||= Object.fromEntries(PREP_DELIVERY_KEYS.map((delivery) => [delivery, 0]));
       PREP_DELIVERY_KEYS.forEach((delivery) => { assembly.cafes[cafe][delivery] = Number((assembly.cafes[cafe][delivery] + Number(values?.[delivery] || 0)).toFixed(4)); });
-      const packoutKey = `${cafe}|phase-component|${assemblyKey}`;
-      const packout = packoutMap.get(packoutKey) || {
-        id: prepBoardCompletionId("packout", packoutKey),
-        phase: "packout",
-        name: row.name,
-        mrn: row.mrn,
-        cafe,
-        station: row.station,
-        orderUnit: row.orderUnit,
-        category: row.category,
-        productionPhase: row.productionPhase,
-        packageCoverageOrders: row.packageCoverageOrders,
-        packageIncrement: row.packageIncrement,
-        packageDisplayUnit: row.packageDisplayUnit,
-        assemblyKey,
-        ...Object.fromEntries(PREP_DELIVERY_KEYS.map((delivery) => [delivery, 0])),
-      };
-      PREP_DELIVERY_KEYS.forEach((delivery) => { packout[delivery] = Number((packout[delivery] + Number(values?.[delivery] || 0)).toFixed(4)); });
-      packoutMap.set(packoutKey, packout);
+      if (!(row.station === "Deli" && row.packoutMode === "finished-item-only")) {
+        const packoutKey = `${cafe}|phase-component|${assemblyKey}`;
+        const packout = packoutMap.get(packoutKey) || {
+          id: prepBoardCompletionId("packout", packoutKey),
+          phase: "packout",
+          name: row.name,
+          mrn: row.mrn,
+          cafe,
+          station: row.station,
+          orderUnit: row.orderUnit,
+          category: row.category,
+          productionPhase: row.productionPhase,
+          packageCoverageOrders: row.packageCoverageOrders,
+          packageIncrement: row.packageIncrement,
+          packageDisplayUnit: row.packageDisplayUnit,
+          assemblyKey,
+          ...Object.fromEntries(PREP_DELIVERY_KEYS.map((delivery) => [delivery, 0])),
+        };
+        PREP_DELIVERY_KEYS.forEach((delivery) => { packout[delivery] = Number((packout[delivery] + Number(values?.[delivery] || 0)).toFixed(4)); });
+        packoutMap.set(packoutKey, packout);
+      }
     });
     assemblyMap.set(assemblyKey, assembly);
   });

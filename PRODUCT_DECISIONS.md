@@ -1,3 +1,11 @@
+## COMMISSARY-2026-12-10: Phase-specific Deli Pack Out and reviewable transfer export
+
+Beginning with service week `2026-12-14`, Deli Production and Assembly retain every recipe component and generated transfers retain all costed recipe components, while Pack Out shows only finished sandwich each-counts by sandwich and receiving café. This phase-specific rule supersedes the earlier blanket instruction that every Deli component appear in Pack Out. Historical weeks retain their prior projection and the release must not rewrite any saved order quantity.
+
+Prepared Foods G/L `4111011` remains the mandatory fallback when an automatic ingredient G/L is unavailable; blank G/L export rows are not permitted. If a source G/L or cost amount is unreliable, operators receive a confirmation warning and may continue. The generated workbook highlights the entire affected row in pastel amber. Unknown costs export as zero for verification rather than being invented. Deliberate soup Prepared Foods defaults are not treated as unreliable fallbacks.
+
+Before publishing a future rule that conflicts with an effective prior instruction, the agent must identify the conflict and obtain an explicit precedence decision. Non-conflicting work may continue while that decision is pending, but the contradictory portion may not be released by assumption.
+
 ## GOV-2026-12-10: Culinary Platform changelog is the sole release changelog
 
 Alex Neuse retired the separate Buzz Changelog requirement. Beginning December 10, 2026, Chief and Donnie record meaningful application and governance changes only in the Culinary Platform `CHANGELOG.md`. Release work must not create Buzz changelog posts, receipts or retry obligations. Existing historical Buzz references remain intact as audit history. This decision changes reporting workflow only; it does not alter release authorization, verification, data-protection or production-evidence requirements.

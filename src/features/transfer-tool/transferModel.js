@@ -13,6 +13,7 @@ export const S4_MAX_ROWS = 450;
 export const PREPARED_FOODS_GL_CODE = "4111011";
 export const PREPARED_FOODS_GL_LABEL = "Prepared Foods";
 const SOUP_PATTERN = /\bsoup\b/i;
+const REVIEW_COST_STATUS = /(?:unknown|needs review|unpriced|unreliable|missing)/i;
 
 export const isSoupTransferItem = (item = {}) => SOUP_PATTERN.test(`${item.menu || ""} ${item.item || ""}`);
 
@@ -320,11 +321,94 @@ export function refreshCopiedItems(items = [], catalogItems = []) {
       item: latest.item,
       mrn: latest.mrn,
       portion: latest.portion,
+      glReliability: latest.sharedCostSource === "operational-metadata" ? "source-backed" : itemWithoutGl.glReliability,
     }, latest.itemWasteCost) : normalizeTransferItemAllocations(itemWithoutGl);
   });
 }
 
 export function validateS4Transfer(transfer = {}) {
+  return validateS4TransferWithOptions(transfer);
+}
+
+export function prepareTransferForExport(transfer = {}) {
+  const issues = [];
+  const items = (transfer.items || []).map((item, itemIndex) => {
+    if (!item.catalogId) return item;
+    const itemCost = Number(item.itemWasteCost);
+    const itemReasons = [];
+    if (!Number.isFinite(itemCost) || itemCost <= 0) itemReasons.push("Item + Waste Cost is missing or not positive");
+    if ((item.unpricedComponents || []).length) itemReasons.push(`${item.unpricedComponents.length} ingredient price${item.unpricedComponents.length === 1 ? " is" : "s are"} unresolved`);
+    if (REVIEW_COST_STATUS.test(String(item.costStatus || ""))) itemReasons.push(`cost status is ${item.costStatus}`);
+    if (item.requiresVerification) itemReasons.push(...(item.verificationReasons || ["source mapping requires operator verification"]));
+
+    const sourceAllocations = Array.isArray(item.ingredientAllocations) ? item.ingredientAllocations : [];
+    let allocations = sourceAllocations.length ? sourceAllocations : [{
+      ingredientMrn: item.mrn || "prepared-foods-review",
+      ingredientName: item.item || "Prepared Foods review line",
+      glCode: PREPARED_FOODS_GL_CODE,
+      allocationPerPortion: Number.isFinite(itemCost) && itemCost > 0 ? itemCost : 0,
+      isPreparedFoodsFallback: true,
+      requiresVerification: true,
+      verificationReasons: ["No ingredient allocation was available"],
+    }];
+
+    allocations = allocations.map((allocation) => {
+      const reasons = [...itemReasons, ...(allocation.verificationReasons || [])];
+      const originalGl = String(allocation.glCode || "");
+      const originalAmount = Number(allocation.allocationPerPortion);
+      if (!S4_GL_ACCOUNT_CODES.has(originalGl)) reasons.push("automatic G/L was unavailable; Prepared Foods fallback applied");
+      if (!Number.isFinite(originalAmount) || originalAmount <= 0) reasons.push("allocation cost amount is missing or not positive");
+      if (allocation.isPreparedFoodsFallback && !allocation.isSoupPreparedFoodsDefault && item.glReliability !== "source-backed") reasons.push("Prepared Foods fallback requires inspection");
+      if (allocation.isSubstitutePrice) reasons.push("substitute ingredient price requires inspection");
+      if (allocation.requiresVerification) reasons.push("source allocation is marked for verification");
+      const uniqueReasons = [...new Set(reasons.filter(Boolean))];
+      return {
+        ...allocation,
+        glCode: S4_GL_ACCOUNT_CODES.has(originalGl) ? originalGl : PREPARED_FOODS_GL_CODE,
+        allocationPerPortion: Number.isFinite(originalAmount) && originalAmount > 0 ? originalAmount : 0,
+        requiresVerification: uniqueReasons.length > 0,
+        verificationReasons: uniqueReasons,
+      };
+    });
+
+    const allocated = allocationTotal(allocations);
+    if (Number.isFinite(itemCost) && itemCost > allocated + 0.0001) {
+      const remainder = rounded(itemCost - allocated);
+      allocations.push({
+        ingredientMrn: "prepared-foods-review-residual",
+        ingredientName: "Prepared Foods review residual",
+        quantity: 1,
+        unit: "portion",
+        recipeYield: 1,
+        glCode: PREPARED_FOODS_GL_CODE,
+        allocationPerPortion: remainder,
+        isPreparedFoodsFallback: true,
+        requiresVerification: true,
+        verificationReasons: ["Item + Waste Cost remainder lacked a reliable ingredient allocation"],
+      });
+    }
+
+    const preparedItem = { ...item, ingredientAllocations: allocations };
+    allocations.forEach((allocation, allocationIndex) => {
+      if (!allocation.requiresVerification) return;
+      issues.push({
+        itemIndex,
+        allocationIndex,
+        item: item.item || item.mrn || `Item ${itemIndex + 1}`,
+        ingredient: allocation.ingredientName || allocation.ingredientMrn || `Allocation ${allocationIndex + 1}`,
+        reasons: allocation.verificationReasons,
+      });
+    });
+    return preparedItem;
+  });
+  return { transfer: { ...transfer, items }, issues };
+}
+
+export function transferReviewIssues(transfer = {}) {
+  return prepareTransferForExport(transfer).issues;
+}
+
+export function validateS4TransferWithOptions(transfer = {}, { allowReviewRows = false } = {}) {
   const errors = {};
   const items = (transfer.items || []).filter((item) => item.catalogId);
   if (!/^\d{5}$/.test(String(transfer.receivingProfitCenter || ""))) {
@@ -333,20 +417,22 @@ export function validateS4Transfer(transfer = {}) {
   if (String(transfer.eventId || "").length > 18) errors.eventId = "Event ID cannot exceed 18 characters.";
   const allocations = items.flatMap((item) => Array.isArray(item.ingredientAllocations) ? item.ingredientAllocations : []);
   if (allocations.length > S4_MAX_ROWS) errors.items = `S4 exports support up to ${S4_MAX_ROWS} ingredient lines.`;
-  if (items.some((item) => !Array.isArray(item.ingredientAllocations) || !item.ingredientAllocations.length)) errors.s4Lines = "Every selected item needs a priced ingredient allocation before it can export.";
-  if (allocations.some((allocation) => !S4_GL_ACCOUNT_CODES.has(String(allocation.glCode || "")) || !(Number(allocation.allocationPerPortion) > 0))) {
-    errors.s4Lines = "Every ingredient allocation needs an approved G/L code and amount greater than zero.";
+  if (items.some((item) => !Array.isArray(item.ingredientAllocations) || !item.ingredientAllocations.length)) errors.s4Lines = "Every selected item needs an ingredient allocation before it can export.";
+  if (allocations.some((allocation) => !S4_GL_ACCOUNT_CODES.has(String(allocation.glCode || "")) || (allowReviewRows ? !Number.isFinite(Number(allocation.allocationPerPortion)) || Number(allocation.allocationPerPortion) < 0 : !(Number(allocation.allocationPerPortion) > 0)))) {
+    errors.s4Lines = allowReviewRows
+      ? "Every export row needs an approved G/L code and a non-negative amount."
+      : "Every ingredient allocation needs an approved G/L code and amount greater than zero.";
   }
-  if (items.some((item) => Number(item.residualCost) > 0 && !item.residualGlCode)) {
+  if (!allowReviewRows && items.some((item) => Number(item.residualCost) > 0 && !item.residualGlCode)) {
     errors.s4Lines = "Choose one chef-reviewed G/L code for every remaining Item + Waste Cost before export.";
   }
-  if (!errors.s4Lines && items.some((item) => Math.abs(allocationTotal(item.ingredientAllocations) - Number(item.itemWasteCost)) >= 0.0001)) {
+  if (!allowReviewRows && !errors.s4Lines && items.some((item) => Math.abs(allocationTotal(item.ingredientAllocations) - Number(item.itemWasteCost)) >= 0.0001)) {
     errors.s4Lines = "Every ingredient allocation must equal its current Item + Waste Cost before export.";
   }
   return errors;
 }
 
-export function validateTransfer(draft, transfers = []) {
+export function validateTransfer(draft, transfers = [], { allowReviewRows = false } = {}) {
   const errors = {};
   const title = String(draft.title || "").trim();
   if (title.length < 3 || title.length > 100) errors.title = "Enter a title between 3 and 100 characters.";
@@ -360,12 +446,12 @@ export function validateTransfer(draft, transfers = []) {
   if (!draft.transferDate) errors.transferDate = "Choose a transfer date.";
   const completeItems = (draft.items || []).filter((item) => item.catalogId);
   if (!completeItems.length) errors.items = "Add at least one menu item.";
-  if (completeItems.some((item) => item.itemWasteCost == null || !Number.isFinite(Number(item.itemWasteCost)))) errors.items = "Every selected item needs an Item + Waste Cost before this transfer can be saved.";
-  if (completeItems.some((item) => Number(item.residualCost) > 0 && !item.residualGlCode)) errors.items = "Choose one chef-reviewed G/L code for every remaining Item + Waste Cost before saving.";
-  if (!errors.items && completeItems.some((item) => Math.abs(allocationTotal(item.ingredientAllocations) - Number(item.itemWasteCost)) >= 0.0001)) errors.items = "Every ingredient allocation must equal its current Item + Waste Cost before saving.";
+  if (!allowReviewRows && completeItems.some((item) => item.itemWasteCost == null || !Number.isFinite(Number(item.itemWasteCost)))) errors.items = "Every selected item needs an Item + Waste Cost before this transfer can be saved.";
+  if (!allowReviewRows && completeItems.some((item) => Number(item.residualCost) > 0 && !item.residualGlCode)) errors.items = "Choose one chef-reviewed G/L code for every remaining Item + Waste Cost before saving.";
+  if (!allowReviewRows && !errors.items && completeItems.some((item) => Math.abs(allocationTotal(item.ingredientAllocations) - Number(item.itemWasteCost)) >= 0.0001)) errors.items = "Every ingredient allocation must equal its current Item + Waste Cost before saving.";
   if (completeItems.some((item) => !Number.isInteger(Number(item.quantity)) || Number(item.quantity) < 1)) {
     errors.items = "Every item count must be a whole number of 1 or more.";
   }
-  if (draft.s4ExportVersion) Object.assign(errors, validateS4Transfer(draft));
+  if (draft.s4ExportVersion) Object.assign(errors, validateS4TransferWithOptions(draft, { allowReviewRows }));
   return errors;
 }

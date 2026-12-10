@@ -1,3 +1,11 @@
+## Deli finished-count Pack Out and reviewable transfer exports - December 10, 2026
+
+Candidate `2026.12.10.002-deli-packout-transfer-review` advances shared operational metadata to version 63. Effective service week `2026-12-14`, Deli Production and Assembly retain the complete recipe-component projection and transfers retain all costed recipe components. The tabbed Pack Out phase now contains only finished sandwich each-counts by item and receiving café. Historical weeks keep the prior component Pack Out projection. The change is projection-only: regression coverage deep-compares the input Deli order and verifies every saved Friday, Monday and Wednesday quantity is unchanged.
+
+Transfer export now distinguishes structural validity from source reliability. Missing or unapproved G/L mappings still fall back to `4111011` Prepared Foods; blank G/L rows are never emitted. Missing cost amounts remain zero rather than being invented. Before exporting a current, batch or commissary-generated transfer containing fallback or unresolved rows, the operator receives a confirmation warning. Every affected workbook row is shaded pastel amber across all six S4 columns. Profit-center, Event ID and row-limit validation remain enforced, and deliberate Soup Prepared Foods defaults are not falsely flagged.
+
+Shared-profile persistence status: unchanged. This release does not add or update Supabase recipe items, Culinary Tags profiles, source identity links or reviewed classifications. Only the shared operational policy record changes.
+
 ## Reviewed Global recipe projections and Roxanne Salad Bar - December 8, 2026
 
 Version `2026.12.08.010-commissary-recipe-projections` advances shared operational metadata to version 59. It is a projection-only correction: saved Commissary Order records and standing quantities are not rewritten.

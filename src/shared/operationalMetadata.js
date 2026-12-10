@@ -31,7 +31,7 @@ import { COMMISSARY_TEST_WEEK_CAFES, COMMISSARY_TEST_WEEK_DELIVERIES, COMMISSARY
 import { PREPARED_FOODS_RECIPE_COVERAGE, PREPARED_FOODS_RECIPE_SOURCE } from "../features/commissary-ordering/preparedFoodsRecipeCatalog.js";
 
 export const OPERATIONAL_METADATA_RECORD_ID = "platformMetadata|operations|current";
-export const OPERATIONAL_METADATA_VERSION = 62;
+export const OPERATIONAL_METADATA_VERSION = 63;
 
 const GLOBAL_PRODUCTION_CHANNELS = Object.freeze(["outputs", "transferOutputs", "leoOutputs", "leoTransferOutputs"]);
 
@@ -138,6 +138,13 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
     maxIngredientLines: 450,
     menuItemSource: "supabase.recipe_items",
     ingredientAllocationSource: "supabase recipe components + Ingredient Costing snapshots",
+    reviewableExport: Object.freeze({
+      preparedFoodsFallback: "mandatory-4111011-when-automatic-gl-is-unavailable",
+      blankGlRows: "never",
+      operatorConfirmation: "required-before-export-when-cost-or-gl-needs-verification",
+      workbookTreatment: "highlight-entire-review-row-pastel-amber",
+      missingCostAmount: "export-as-zero-for-verification; never-invent-cost",
+    }),
   }),
   cafeTasting: Object.freeze({
     menuSource: "supabase.recipe_items through /api/recipe-library",
@@ -443,6 +450,14 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
       stationOrder: Object.freeze(["Salad Bar", "Composed Salads", "Everest Composed Salads", "Soups", "Flatbreads", "Breakfast", "Deli", "Grill", "Daily Global", "Global"]),
       stationTabletFilter: Object.freeze({ enabled: true, includesAllStationsView: true }),
       productionGrouping: Object.freeze(["Vegetable Production", "Sauces", "Meat Production", "Stocking"]),
+      deliPhaseContract: Object.freeze({
+        effectiveWeek: "2026-12-14",
+        production: "all-recipe-components",
+        assembly: "all-recipe-components-and-finished-sandwich-assembly",
+        packout: "finished-sandwich-each-counts-by-item-and-receiving-cafe-only",
+        transfer: "all-costed-recipe-components",
+        standingOrders: "projection-only; preserve-all-saved-quantities",
+      }),
       familyAdjacency: true,
       sauceVolumeDisplay: "all-sauces-in-gallons; weight-derived-at-8-ounces-per-cup-except-pico-de-gallo-at-7",
       productionVolumeRounding: Object.freeze({

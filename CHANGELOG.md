@@ -1,5 +1,7 @@
 ## 2026-12-10
 
+- [Dec 10, 4:59 AM] Show Deli Pack Out as finished sandwich counts and warn/highlight transfer rows with unresolved cost or G/L mappings.
+
 - [Dec 10, 4:30 AM] Use the Culinary Platform changelog as the sole release changelog and keep complete operational metadata within production transport limits.
 
 ## 2026-12-09

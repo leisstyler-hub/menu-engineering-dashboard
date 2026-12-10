@@ -11,7 +11,7 @@ assert.equal(isApprovedOperationalMetadataRecord(record), true);
 assert.equal(resolveOperationalMetadata([record]).source, "supabase");
 assert.equal(resolveOperationalMetadata([]).source, "fallback");
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.orderItems.length, 41);
-assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 62);
+assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 63);
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.cafeTasting, {
   menuSource: "supabase.recipe_items through /api/recipe-library",
   menuScope: "all visible menus",
@@ -101,7 +101,7 @@ assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalInterface
   subrecipes: "automatic-from-recipe",
   deliveryQuantities: "whole-portions",
 });
-assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 62);
+assert.equal(DEFAULT_OPERATIONAL_METADATA.metadataVersion, 63);
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalProductionPolicy.version, 5);
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalProductionPolicy.format, "normalized-components-v1");
 const chickenPalakOverride = DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.globalProductionPolicy.rules["global|amz-balti|212486.3|1-serving-s"].effectiveOverrides[0];
@@ -120,6 +120,14 @@ assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.packoutPacket.email
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.stationOrder, ["Salad Bar", "Composed Salads", "Everest Composed Salads", "Soups", "Flatbreads", "Breakfast", "Deli", "Grill", "Daily Global", "Global"]);
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.workbookVersion, 5);
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.productionGrouping, ["Vegetable Production", "Sauces", "Meat Production", "Stocking"]);
+assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.deliPhaseContract, {
+  effectiveWeek: "2026-12-14",
+  production: "all-recipe-components",
+  assembly: "all-recipe-components-and-finished-sandwich-assembly",
+  packout: "finished-sandwich-each-counts-by-item-and-receiving-cafe-only",
+  transfer: "all-costed-recipe-components",
+  standingOrders: "projection-only; preserve-all-saved-quantities",
+});
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.visibleWorkbookColumns, ["Ingredient / item", "Total quantity", "Order unit", "Production section", "Finished dish"]);
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.finishedItemTabletCounts, { stations: ["Deli", "Breakfast"], placement: "before-component-prep", completion: "shared-touch-check" });
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.prepInterface.tabbedBoard.activeFromServiceWeek, "2026-11-30");
@@ -244,6 +252,13 @@ assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.breakfastProgram.it
 assert.ok(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.breakfastProgram.items.some(({ mrn }) => mrn === "17350.24"));
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.breakfastProgram.eligibleCafes, ["Brazil Coffee", "Roxanne Coffee", "Arizona Coffee", "Zoka Coffee"]);
 assert.equal(DEFAULT_OPERATIONAL_METADATA.transferTool.units.length, 29);
+assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.transferTool.reviewableExport, {
+  preparedFoodsFallback: "mandatory-4111011-when-automatic-gl-is-unavailable",
+  blankGlRows: "never",
+  operatorConfirmation: "required-before-export-when-cost-or-gl-needs-verification",
+  workbookTreatment: "highlight-entire-review-row-pastel-amber",
+  missingCostAmount: "export-as-zero-for-verification; never-invent-cost",
+});
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.receivingCafes.length, 23);
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.componentProductionPolicy.effectiveDate, "2026-11-16");
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.grillInterface.coreItems, "permanent-optional-whole-item-quantities");

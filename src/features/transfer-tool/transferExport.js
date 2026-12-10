@@ -1,6 +1,6 @@
 import JSZip from "jszip";
 
-import { S4_MAX_ROWS, defaultTransferDescription, trimToLength, validateS4Transfer } from "./transferModel.js";
+import { S4_MAX_ROWS, defaultTransferDescription, prepareTransferForExport, trimToLength, validateS4TransferWithOptions } from "./transferModel.js";
 
 export const S4_TEMPLATE_URL = "/templates/ExpenseTransfer_Between_PC_Template.xlsx";
 export const S4_TEMPLATE_SHA256 = "AD2AAA07280553F0FBB2B1F1A3DCE94101F478BB5A27AC7891A70F4BF80AE8E0";
@@ -12,8 +12,9 @@ const xmlEscape = (value) => String(value ?? "")
   .replaceAll('"', "&quot;")
   .replaceAll("'", "&apos;");
 
-const stringCell = (column, row, value) => `<c r="${column}${row}" t="inlineStr"><is><t xml:space="preserve">${xmlEscape(value)}</t></is></c>`;
-const numberCell = (column, row, value) => `<c r="${column}${row}" t="n"><v>${Number(Number(value).toFixed(2))}</v></c>`;
+const styleAttribute = (styleIndex) => Number.isInteger(styleIndex) ? ` s="${styleIndex}"` : "";
+const stringCell = (column, row, value, styleIndex) => `<c r="${column}${row}"${styleAttribute(styleIndex)} t="inlineStr"><is><t xml:space="preserve">${xmlEscape(value)}</t></is></c>`;
+const numberCell = (column, row, value, styleIndex) => `<c r="${column}${row}"${styleAttribute(styleIndex)} t="n"><v>${Number(Number(value).toFixed(2))}</v></c>`;
 
 export function transferExportFileName(title = "Transfer") {
   const safe = String(title).trim().replace(/[\\/:*?"<>|]+/g, "-").replace(/\s+/g, " ").slice(0, 90) || "Transfer";
@@ -25,9 +26,10 @@ export function transferZipFileName() {
 }
 
 export function buildS4Rows(transfer = {}) {
-  const errors = validateS4Transfer(transfer);
+  const prepared = prepareTransferForExport(transfer);
+  const errors = validateS4TransferWithOptions(prepared.transfer, { allowReviewRows: true });
   if (Object.keys(errors).length) throw new Error(Object.values(errors)[0]);
-  return (transfer.items || []).filter((item) => item.catalogId).flatMap((line) => (
+  return (prepared.transfer.items || []).filter((item) => item.catalogId).flatMap((line) => (
     reconcileLineAmounts(line).map(({ allocation, transferAmount }) => ({
       fromGlAccount: String(allocation.glCode),
       receivingProfitCenter: String(transfer.receivingProfitCenter),
@@ -35,16 +37,22 @@ export function buildS4Rows(transfer = {}) {
       description: line.description ? trimToLength(line.description, 50) : defaultTransferDescription(`${line.item} ${allocation.ingredientName}`, transfer.title),
       transferAmount,
       eventId: trimToLength(transfer.eventId, 18),
+      requiresVerification: Boolean(allocation.requiresVerification),
+      verificationReasons: allocation.verificationReasons || [],
     }))
   )).slice(0, S4_MAX_ROWS);
 }
 
 function reconcileLineAmounts(line) {
-  const targetCents = Math.round(Number(line.quantity) * Number(line.itemWasteCost) * 100);
+  const itemCost = Number(line.itemWasteCost);
   const amounts = line.ingredientAllocations.map((allocation) => ({
     allocation,
     cents: Math.round(Number(line.quantity) * Number(allocation.allocationPerPortion) * 100),
   }));
+  const allocatedCents = amounts.reduce((sum, amount) => sum + amount.cents, 0);
+  const targetCents = Number.isFinite(itemCost) && itemCost > 0
+    ? Math.round(Number(line.quantity) * itemCost * 100)
+    : allocatedCents;
   let difference = targetCents - amounts.reduce((sum, amount) => sum + amount.cents, 0);
   const adjustmentOrder = amounts
     .map((amount, index) => ({ index, cents: amount.cents }))
@@ -65,6 +73,9 @@ function reconcileLineAmounts(line) {
 export async function buildS4Workbook(templateBytes, transfer) {
   const rows = buildS4Rows(transfer);
   const zip = await JSZip.loadAsync(templateBytes);
+  const reviewStyleIndex = rows.some(({ requiresVerification }) => requiresVerification)
+    ? await addReviewStyle(zip)
+    : null;
   const sheetPath = "xl/worksheets/sheet1.xml";
   const worksheet = await zip.file(sheetPath)?.async("string");
   if (!worksheet) throw new Error("The S4 template is missing its Template worksheet.");
@@ -72,7 +83,8 @@ export async function buildS4Workbook(templateBytes, transfer) {
   if (!header) throw new Error("The S4 template header row could not be read.");
   const dataRows = rows.map((line, index) => {
     const row = index + 2;
-    return `<row r="${row}" spans="1:6">${stringCell("A", row, line.fromGlAccount)}${stringCell("B", row, line.receivingProfitCenter)}${stringCell("C", row, line.toGlAccount)}${stringCell("D", row, line.description)}${numberCell("E", row, line.transferAmount)}${stringCell("F", row, line.eventId)}</row>`;
+    const styleIndex = line.requiresVerification ? reviewStyleIndex : null;
+    return `<row r="${row}" spans="1:6">${stringCell("A", row, line.fromGlAccount, styleIndex)}${stringCell("B", row, line.receivingProfitCenter, styleIndex)}${stringCell("C", row, line.toGlAccount, styleIndex)}${stringCell("D", row, line.description, styleIndex)}${numberCell("E", row, line.transferAmount, styleIndex)}${stringCell("F", row, line.eventId, styleIndex)}</row>`;
   });
   const lastRow = Math.max(1, rows.length + 1);
   const patched = worksheet
@@ -80,6 +92,26 @@ export async function buildS4Workbook(templateBytes, transfer) {
     .replace(/<sheetData>[\s\S]*?<\/sheetData>/, `<sheetData>${header}${dataRows.join("")}</sheetData>`);
   zip.file(sheetPath, patched);
   return zip.generateAsync({ type: "uint8array", compression: "DEFLATE", compressionOptions: { level: 6 } });
+}
+
+async function addReviewStyle(zip) {
+  const stylesPath = "xl/styles.xml";
+  const source = await zip.file(stylesPath)?.async("string");
+  if (!source) throw new Error("The S4 template is missing its style definitions.");
+  const fillsMatch = source.match(/<fills count="(\d+)">/);
+  const xfsMatch = source.match(/<cellXfs count="(\d+)">/);
+  if (!fillsMatch || !xfsMatch) throw new Error("The S4 template style definitions could not be read.");
+  const fillId = Number(fillsMatch[1]);
+  const styleIndex = Number(xfsMatch[1]);
+  const reviewFill = '<fill><patternFill patternType="solid"><fgColor rgb="FFFFE699"/><bgColor indexed="64"/></patternFill></fill>';
+  const reviewXf = `<xf numFmtId="0" fontId="0" fillId="${fillId}" borderId="0" xfId="0" applyFill="1"/>`;
+  const patched = source
+    .replace(/<fills count="\d+">/, `<fills count="${fillId + 1}">`)
+    .replace("</fills>", `${reviewFill}</fills>`)
+    .replace(/<cellXfs count="\d+">/, `<cellXfs count="${styleIndex + 1}">`)
+    .replace("</cellXfs>", `${reviewXf}</cellXfs>`);
+  zip.file(stylesPath, patched);
+  return styleIndex;
 }
 
 async function fetchTemplate() {

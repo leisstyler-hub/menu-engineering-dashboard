@@ -6,7 +6,7 @@ import CATALOG from "../src/data/transferToolCatalog.json" with { type: "json" }
 import INGREDIENT_COSTING_LOOKUP from "../api/data/ingredientCosting91926.json" with { type: "json" };
 import { buildS4Rows, buildS4Workbook, S4_TEMPLATE_SHA256 } from "../src/features/transfer-tool/transferExport.js";
 import { cafeProfitCenter } from "../src/features/transfer-tool/cafeProfitCenters.js";
-import { applyPreparedFoodsFallback, applySoupPreparedFoodsAllocation, balanceIngredientAllocations, defaultTransferDescription, isSoupTransferItem, normalizeTransferItemAllocations, normalizeTransferTitle, PREPARED_FOODS_GL_CODE, refreshCopiedItems, S4_EXPORT_VERSION, transferRecordId, transferTotal, validateS4Transfer, validateTransfer } from "../src/features/transfer-tool/transferModel.js";
+import { applyPreparedFoodsFallback, applySoupPreparedFoodsAllocation, balanceIngredientAllocations, defaultTransferDescription, isSoupTransferItem, normalizeTransferItemAllocations, normalizeTransferTitle, prepareTransferForExport, PREPARED_FOODS_GL_CODE, refreshCopiedItems, S4_EXPORT_VERSION, transferRecordId, transferTotal, validateS4Transfer, validateS4TransferWithOptions, validateTransfer } from "../src/features/transfer-tool/transferModel.js";
 import { CAFE_UNITS } from "../src/shared/cafeUnits.js";
 import { COMMISSARY_ORDER_ITEMS, saladBarTransferCatalogItems } from "../src/features/commissary-ordering/commissaryCatalog.js";
 
@@ -248,6 +248,24 @@ const sheetXml = await exportZip.file("xl/worksheets/sheet1.xml").async("string"
 if (!sheetXml.includes('r="A2" t="inlineStr"') || !sheetXml.includes("=Formula-like item") || sheetXml.includes("<f>")) fail("S4 text cells are not safely emitted as inline strings");
 if (!sheetXml.includes('r="E2" t="n"><v>2.47</v>')) fail("S4 amount does not round quantity x cost to two decimal places");
 if ((sheetXml.match(/<row r="2"/g) || []).length !== 1) fail("S4 export did not create one row per transfer line");
+const reviewTransfer = {
+  title: "Reviewable Missing Allocation",
+  receivingProfitCenter: "30159",
+  items: [{ catalogId: "review", item: "Needs Review Ingredient", mrn: "review", quantity: 2, itemWasteCost: null, ingredientAllocations: [{ ingredientMrn: "review-component", ingredientName: "Needs Review Ingredient", glCode: "", allocationPerPortion: null }] }],
+};
+const preparedReviewTransfer = prepareTransferForExport(reviewTransfer);
+if (preparedReviewTransfer.issues.length !== 1 || preparedReviewTransfer.transfer.items[0].ingredientAllocations[0].glCode !== PREPARED_FOODS_GL_CODE || preparedReviewTransfer.transfer.items[0].ingredientAllocations[0].allocationPerPortion !== 0) {
+  fail("unreliable transfer rows must retain Prepared Foods fallback, zero unknown cost, and explicit review status");
+}
+if (Object.keys(validateS4TransferWithOptions(preparedReviewTransfer.transfer, { allowReviewRows: true })).length) fail("reviewable transfer rows must be allowed to export after operator confirmation");
+const reviewRows = buildS4Rows(reviewTransfer);
+if (reviewRows.length !== 1 || reviewRows[0].fromGlAccount !== PREPARED_FOODS_GL_CODE || reviewRows[0].transferAmount !== 0 || !reviewRows[0].requiresVerification) fail("reviewable S4 row did not export with Prepared Foods and a highlight marker");
+const reviewWorkbookBytes = await buildS4Workbook(templateBytes, reviewTransfer);
+const reviewZip = await JSZip.loadAsync(reviewWorkbookBytes);
+const [reviewSheetXml, reviewStylesXml] = await Promise.all([reviewZip.file("xl/worksheets/sheet1.xml").async("string"), reviewZip.file("xl/styles.xml").async("string")]);
+if (!reviewSheetXml.match(/<c r="A2" s="\d+"/) || !reviewSheetXml.match(/<c r="F2" s="\d+"/) || !reviewStylesXml.includes('rgb="FFFFE699"')) fail("rows requiring cost/G/L inspection must be highlighted across the generated workbook row");
+const fallbackReview = prepareTransferForExport({ ...reviewTransfer, items: [{ catalogId: "fallback-review", item: "Fallback Review", quantity: 1, itemWasteCost: 2.45, ...applyPreparedFoodsFallback(2.45, "No reliable automatic G/L") }] });
+if (!fallbackReview.issues.length || !fallbackReview.transfer.items[0].ingredientAllocations[0].requiresVerification) fail("Prepared Foods fallback rows must warn the operator even when the fallback makes the export structurally valid");
 const cappedExportRows = buildS4Rows({
   title: "Capped Export",
   receivingProfitCenter: "30159",

@@ -1,7 +1,7 @@
 import XLSX from "xlsx-js-style";
 
 import { buildS4Workbook, transferExportFileName } from "../transfer-tool/transferExport.js";
-import { conciseS4Description } from "../transfer-tool/transferModel.js";
+import { conciseS4Description, prepareTransferForExport } from "../transfer-tool/transferModel.js";
 import { COMMISSARY_DEPARTING_UNIT } from "./commissaryCatalog.js";
 import { DEFAULT_COMMISSARY_METADATA } from "./commissaryMetadata.js";
 import { PRODUCTION_SECTION_ORDER, breakfastOrderLinesForCafe, breakfastPrepLinesForCafe, composedSaladOrderLinesForCafe, composedSaladTransferLinesForCafe, dailyGlobalPrepLinesForCafe, dailyGlobalTransferLinesForCafe, deliOrderLinesForCafe, deliTransferLinesForCafe, deliveryDateForWeek, everestComposedSaladOrderLinesForCafe, formatShortDate, freshFiveOrderLinesForCafe, freshFiveTransferLinesForCafe, globalPrepLinesForCafe, globalTransferLinesForCafe, grillPrepLinesForCafe, grillTransferLinesForCafe, leoFreshFruitLinesForCafe, orderLinesForCafe, prepDisplayQuantity, rolledUpPrepItems, roundedProductionEquivalentQuantity, roxanneFlatbreadPrepLinesForCafe, roxanneSoupPrepLinesForCafe, transferPeriod, weekLabel } from "./commissaryModel.js";
@@ -524,8 +524,15 @@ export async function exportCommissaryTransfer(record, metadata = DEFAULT_COMMIS
   const response = await fetch(S4_TEMPLATE_URL);
   if (!response.ok) throw new Error("The required S4 transfer template is unavailable.");
   const transfer = buildCommissaryTransfer(record, metadata);
-  const templateBytes = await response.arrayBuffer();
   const dawsonTransfer = buildRoxanneDawsonTransfer(record, metadata);
+  const reviewTransfers = EASTSIDE_DUAL_SOURCE_CAFES.has(record.cafe)
+    ? buildEastsideSourceTransfers(record, metadata).map(({ transfer: sourceTransfer }) => sourceTransfer)
+    : record.cafe === "Roxanne Coffee" && dawsonTransfer.items.length
+      ? [transfer, dawsonTransfer]
+      : [transfer];
+  const reviewCount = reviewTransfers.reduce((sum, sourceTransfer) => sum + prepareTransferForExport(sourceTransfer).issues.length, 0);
+  if (reviewCount && typeof window !== "undefined" && !window.confirm(`${reviewCount} transfer row${reviewCount === 1 ? "" : "s"} use a Prepared Foods fallback or contain cost/G/L information that needs verification. They will be highlighted in the workbook. Generate the transfer anyway?`)) return;
+  const templateBytes = await response.arrayBuffer();
   const bytes = EASTSIDE_DUAL_SOURCE_CAFES.has(record.cafe)
     ? await buildEastsideSourceWorkbook(templateBytes, record, metadata)
     : record.cafe === "Roxanne Coffee" && dawsonTransfer.items.length
