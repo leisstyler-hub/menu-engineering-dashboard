@@ -1526,3 +1526,28 @@ test('revamp presence shows location on hover and recovery remains available aft
  await page.getByRole('dialog',{name:'Drafts and recovery'}).getByRole('button',{name:'Close',exact:true}).click();
  await expect(page.getByRole('button',{name:'Exit SSMT',exact:true}).first()).toBeVisible();
 });
+
+for (const width of [1440, 390]) test(`compact selector has one navigation control and short rows at ${width}`,async({page})=>{
+ await page.setViewportSize({width,height:900});
+ const fixture=await isolated(page,{tyler:true,selectorGroups:true});
+ await page.getByRole('button',{name:'Menu Selector / New Menu',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Exit SSMT',exact:true})).toHaveCount(1);
+ await expect(page.getByRole('button',{name:/^Menu assignments$/i})).toHaveCount(1);
+ await expect(page.getByRole('button',{name:'Sign out',exact:true})).toHaveCount(0);
+ const selector=page.getByTestId('ssmt-menu-selector');
+ const row=selector.locator('.ssmt-menu-card').filter({has:page.locator('[data-menu-name="Source Menu"]')});
+ const box=await row.boundingBox();expect(box.height).toBeLessThanOrEqual(width===390?116:76);
+ const action=row.getByRole('button',{name:'Hibernate',exact:true});await expect(action).toBeVisible();
+ const actionBox=await action.boundingBox();expect(actionBox.x+actionBox.width).toBeLessThanOrEqual(box.x+box.width);
+ await page.screenshot({path:`test-results/ssmt-compact-all-${width}.png`,fullPage:true});
+ await selector.getByRole('button',{name:'Core',exact:true}).click();
+ await expect(selector.locator('[data-menu-name="Source Menu"]')).toBeVisible();
+ await selector.getByRole('button',{name:'Global',exact:true}).click();
+ await expect(selector.locator('[data-menu-name="Source Menu"]')).toHaveCount(0);
+ await selector.getByRole('button',{name:'All menus',exact:true}).click();
+ await selector.getByPlaceholder('Search menus...').fill('Source');
+ await expect(selector.locator('[data-menu-name]')).toHaveCount(1);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ await page.screenshot({path:`test-results/ssmt-compact-${width}.png`,fullPage:true});
+ expect(fixture.saves).toHaveLength(0);
+});

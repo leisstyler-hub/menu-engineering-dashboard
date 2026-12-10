@@ -1,3 +1,9 @@
+## SSMT compact selector correction - December 10, 2026
+
+Candidate `2026.12.10.005-ssmt-compact-selector`, Chief on existing `chief/ssmt-save-compression`, follows deployed f0c3383. Tyler request 479e84fd authorizes compact menu rows and removal of duplicate Exit SSMT / Menu Assignments controls and the Sign out button. Bucket filters retain the existing menu groups, search, role queues, shared stage dots and Hibernate/Restore actions. Signed-in users have one guarded exit in the account header; the legacy passcode view retains its exit. Automatic session expiry and recovery remain unchanged. Routine UI release scope only; no schema or canonical data writes. Browser checks use intercepted APIs and fixtures. Rollback is f0c3383 with presence enabled, retaining menus, drafts and history. Verification and release evidence: workspace `WORK_LOGS/SSMT_COMPACT_SELECTOR_2026_12_10.md`.
+
+Prior presence activation: production table and flag enabled under Tyler approval; deployment dpl_5RM5yHGFxxTBgBZyUHDc7aoRffgA READY on f0c3383 at 22:51:28Z. RLS/grants and unauthorized rejection verified. Two real signed-in users seeing each other remains unconfirmed. The prior local-only/save-repair and prepared-only presence paragraphs below are historical.
+
 ## SSMT scoped-save follow-up - December 10, 2026
 
 Version `2026.12.10.004-ssmt-scoped-saving`, local only, continues 0a2ae27 on Chief's existing branch. Tyler 6acf6f66 requests simultaneous editing reliability; 4086a38d requests GitHub alternatives; fa7d5f2f prioritizes near-10 ms typing, saving and an error download/email path. No deployment, activation, schema or operational data write is authorized by this continuation.

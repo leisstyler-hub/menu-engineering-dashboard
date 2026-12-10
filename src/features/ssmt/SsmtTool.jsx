@@ -1027,6 +1027,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
   const [deletedMenuKeys, setDeletedMenuKeys] = useState([]);
   const [selectedPriceId, setSelectedPriceId] = useState("");
   const [search, setSearch] = useState("");
+  const [menuBucket, setMenuBucket] = useState("all");
   const [newMenuName, setNewMenuName] = useState("");
   const [newMenuType, setNewMenuType] = useState("Core");
   const [newMenuNotice, setNewMenuNotice] = useState("");
@@ -2386,7 +2387,6 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
                   <h2 className="mt-1 text-2xl font-black">Menu Selector</h2>
                 </div>
                 <div className="flex w-full flex-col gap-2 md:max-w-xl md:flex-row md:items-center">
-                  {accountMember?.isAdmin&&<button type="button" className="rounded-lg border border-indigo-300 bg-indigo-50 px-3 py-2 text-sm font-bold" onClick={()=>setActiveView("assignments")}>Menu Assignments</button>}
                   <label className="relative block flex-1">
                     <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
                     <input value={search} onChange={(event) => setSearch(event.target.value)} placeholder="Search menus..." className="w-full rounded-lg border border-slate-300 bg-white py-3 pl-10 pr-3 text-sm font-bold outline-none focus:border-emerald-500" />
@@ -2439,19 +2439,23 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
                   );
                 })}
               </div>
-              <div data-testid="ssmt-menu-selector-grid" className="mt-4 grid gap-2 lg:grid-cols-4 xl:grid-cols-5">
-                {menuGroups.map((group) => (
+              <nav aria-label="Menu buckets" className="ssmt-bucket-filters">
+                <button type="button" aria-pressed={menuBucket === "all"} onClick={()=>setMenuBucket("all")}>All menus</button>
+                {menuGroups.map(group=><button key={group.type} type="button" aria-label={group.label} aria-pressed={menuBucket === group.type} onClick={()=>setMenuBucket(group.type)}>{group.label} <span aria-hidden="true">{group.menus.length}</span></button>)}
+              </nav>
+              <div data-testid="ssmt-menu-selector-grid" className="ssmt-menu-list">
+                {menuGroups.filter(group=>menuBucket === "all" || menuBucket === group.type).map((group) => (
                   <section
                     key={group.type}
                     data-testid={`ssmt-menu-group-${group.type}`}
                     data-menu-type={group.type}
-                    className={`flex max-h-[76vh] min-h-0 flex-col rounded-lg border p-3 ${group.groupClass}`}
+                    className={`ssmt-menu-group rounded-lg border p-2 ${group.groupClass}`}
                   >
                     <div className="mb-2 flex items-center justify-between gap-2">
                       <h3 className="text-sm font-black text-slate-950">{group.label}</h3>
                       <span className={`rounded px-2 py-1 text-[11px] font-black ${group.badgeClass}`}>{group.menus.length}</span>
                     </div>
-                    <div className="ssmt-bucket-cards grid min-h-0 gap-1 overflow-y-auto pr-1">
+                    <div className="ssmt-bucket-cards grid gap-1">
                       {group.menus.map((menu) => {
                         const needsEdits = Boolean(menu.editSignal || (Array.isArray(menu.flags) && menu.flags.length));
                         const isComplete = menu.phase === "IT complete";
@@ -2461,7 +2465,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
                           key={menu.id}
                           className={`ssmt-menu-card rounded-lg border bg-white p-2 text-left shadow-sm ${group.itemClass}`}
                         >
-                          <button type="button" data-menu-name={menu.name} onClick={() => openMenu(menu.id)} className="block w-full text-left">
+                          <button type="button" data-menu-name={menu.name} onClick={() => openMenu(menu.id)} className="ssmt-menu-open text-left">
                             <span className="block whitespace-normal break-words text-sm font-black leading-4 text-slate-950">{menu.name}</span>
                             <span className="ssmt-stage-dots" aria-label={`Shared stage: ${accountMode?sharedMenuById.get(menu.id)?.phase||'Not yet shared':menu.phase}`}>{['Culinary draft','Experience review','IT programming','IT complete'].map((phase,index)=>{const current=['Culinary draft','Experience review','IT programming','IT complete'].indexOf(accountMode?sharedMenuById.get(menu.id)?.phase:menu.phase);return <i key={phase} title={phase} className={`${index<=current?'reached':''} ${index===current?'current':''}`}/>;})}</span>
                             <span className="mt-1 flex flex-wrap items-center gap-1 text-[11px] font-bold text-slate-600">
@@ -2514,7 +2518,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
         <nav aria-label={activeView==="home"?"Draft recovery":"SSMT sections"} className="ssmt-compact-nav">{activeView!=="home"&&<>
           <button aria-pressed={activeView==="menus"||activeView==="editor"} onClick={()=>requestLeaveCurrentMenu(()=>{setCleanReview(false);setActiveView("menus");})}>Menu Selector / New Menu</button>
           <button aria-pressed={activeView==="pricing"} onClick={()=>requestLeaveCurrentMenu(()=>{setCleanReview(false);setActiveView("pricing");})}>Pricing Structure</button>
-          {accountMember?.isAdmin&&<><button onClick={()=>requestLeaveCurrentMenu(()=>{setCleanReview(false);setActiveView("assignments");})}>Menu assignments</button><button onClick={onOpenUserAdmin}>Administration</button></>}
+          {accountMember?.isAdmin&&<><button onClick={()=>requestLeaveCurrentMenu(()=>{setCleanReview(false);setActiveView("assignments");})}>Menu Assignments</button><button onClick={onOpenUserAdmin}>Administration</button></>}
           <button onClick={()=>requestLeaveCurrentMenu(()=>{setCleanReview(false);setActiveView("home");})}>Back to SSMT</button>
         </>}
         <button type="button" className="rounded border border-slate-300 bg-white px-3 py-1.5 text-sm font-bold text-slate-800" onClick={()=>setShowDraftRecovery(true)}>Drafts &amp; recovery</button></nav>
@@ -2526,7 +2530,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
   if (cleanReview) return <>{quietNotices}<CleanMenuReview key={selectedMenu.id} menu={selectedMenu} menus={menus} groups={ssmtData.modifierGroups} onBack={()=>{setCleanReview(false);setActiveView(accountMember?.isAdmin?"assignments":"menus");}} backLabel={accountMember?.isAdmin?"Back to Menu Assignments":"Back to Menu Selector"}/></>;
   if (activeView === "assignments" && accountMember?.isAdmin) return <div className="mx-auto max-w-6xl p-4">{quietNotices}<SsmtAssignments isPast={m=>!!m.hidden||m.phase==="Hibernated"||menuIsAutoHibernated(m)} onReview={id=>{setSelectedMenuId(id);setActiveView("editor");setCleanReview(id);}} menus={menus} onBaseline={initializeReviewBaseline} baselineRecorded={!!loadedWorkspaceRef.current.reviewBaseline} onOpen={id=>{setSelectedMenuId(id);setActiveView("editor");}} onAssign={assignMenu} onCreate={createAssignedMenu} onBack={()=>setActiveView("home")}/><button className="rounded border bg-sky-700 p-3 text-white" onClick={()=>manualSaveWorkspace()}>Save SSMT workspace</button></div>;
   if (accountMember?.role === "Experience" && activeView === "menus") {
-    return <div className="mx-auto max-w-[1800px] space-y-4 p-4 text-slate-950"><button type="button" onClick={onBackToPlatform}>Back to Platform</button><h1 className="text-2xl font-black">SSMT - Experience</h1>{quietNotices}{dataStatus === "ready" ? renderMenuSelector() : <p role="status">{dataStatus === "error" ? "Shared workspace could not be loaded." : "Loading shared SSMT workspace..."}</p>}</div>;
+    return <div className="mx-auto max-w-[1800px] space-y-4 p-4 text-slate-950"><h1 className="text-2xl font-black">SSMT - Experience</h1>{quietNotices}{dataStatus === "ready" ? renderMenuSelector() : <p role="status">{dataStatus === "error" ? "Shared workspace could not be loaded." : "Loading shared SSMT workspace..."}</p>}</div>;
   }
 
   if ((accountMember?.role === "Experience" && activeView === "editor") || (canPreviewExperience && experiencePreview)) {
@@ -2595,9 +2599,9 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
         <header className={`rounded-lg border border-slate-200 bg-white shadow-sm ${activeView === "editor" ? "p-3" : "p-4"}`}>
           <div className="flex flex-col gap-3 md:flex-row md:items-start md:justify-between">
             <div className={activeView === "editor" ? "flex flex-wrap items-center gap-3" : ""}>
-              <button onClick={() => requestLeaveCurrentMenu(onBackToPlatform)} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm font-bold text-slate-700 hover:bg-slate-100">
+              {!accountMode && <button onClick={() => requestLeaveCurrentMenu(onBackToPlatform)} className="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-sm font-bold text-slate-700 hover:bg-slate-100">
                 <ArrowLeft size={16} /> Exit SSMT
-              </button>
+              </button>}
               {activeView !== "editor" && <p className="mt-3 text-xs font-black uppercase tracking-[0.22em] text-emerald-600">Culinary to IT programming</p>}
               <h1 className={activeView === "editor" ? "text-2xl font-black" : "mt-1 text-3xl font-black"}>SSMT</h1>
               {activeView !== "editor" && <p className="mt-2 max-w-4xl text-sm font-semibold leading-5 text-slate-600">

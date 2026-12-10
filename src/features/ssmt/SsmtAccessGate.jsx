@@ -224,14 +224,6 @@ export default function SsmtAccessGate({ children, onBack }) {
         <button className={cls} onClick={async()=>{if(await guard.canChangePassword())setSetup(true);else setMessage("Save was not confirmed. Your menu is still open; save or download your draft before changing password.");}}>
           Change password
         </button>
-        <button
-          className={cls}
-          onClick={async () => {
-            await guard.pause();
-          }}
-        >
-          Sign out
-        </button>
         <SsmtPresence member={member} bridge={guard.bridge} panel={panel}/>
       </div>
       {message && <p role="status" className="px-4 py-2 text-sm">{message}</p>}

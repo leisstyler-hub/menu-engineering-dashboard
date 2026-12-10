@@ -112,7 +112,7 @@ test("SSMT uses a deliberate dark palette without changing light mode", async ({
   await expect(page.getByTestId(/ssmt-menu-group-/)).toHaveCount(5);
   await expect(page.getByTestId("ssmt-menu-group-Menu Library")).toHaveCount(0);
   await expect(page.getByLabel(/New menu type/i).locator('option[value="Menu Library"]')).toHaveCount(0);
-  await expect(page.getByTestId("ssmt-menu-group-Core")).toHaveClass(/max-h-\[76vh\]/);
+  await expect(page.getByTestId("ssmt-menu-group-Core")).toHaveCSS("max-height", "none");
   await page.getByRole("button", { name: /Save SSMT workspace/i }).click();
   await expect.poll(() => savedBodies.length).toBeGreaterThan(0);
   const savedRecord = savedBodies.flatMap((body) => body?.records || []).find((candidate) => candidate?.["Record ID"] === "ssmt|workspace|current");
@@ -836,14 +836,9 @@ test("SSMT selector and builder keep dense records and wide tables usable withou
 
   const selectorGrid = page.getByTestId("ssmt-menu-selector-grid");
   await expect(selectorGrid).toBeVisible();
-  const selectorColumns = await selectorGrid.evaluate((node) => getComputedStyle(node).gridTemplateColumns.split(" ").length);
-  expect(selectorColumns).toBeGreaterThanOrEqual(4);
-
-  for (const type of ["Core", "Global", "Promotion", "Thompson Hospitality"]) {
-    const box = await page.getByTestId(`ssmt-menu-group-${type}`).boundingBox();
-    expect(box?.y).toBeGreaterThanOrEqual(0);
-    expect(box?.height).toBeGreaterThanOrEqual(600);
-  }
+  await expect(page.getByRole("navigation", {name:"Menu buckets"})).toBeVisible();
+  const menuRow = selectorGrid.locator(".ssmt-menu-card").first();
+  expect((await menuRow.boundingBox()).height).toBeLessThanOrEqual(76);
 
   await page.getByRole("button", { name: /^The Daily/i }).click();
   const builderScroll = page.getByTestId("ssmt-builder-scroll");
