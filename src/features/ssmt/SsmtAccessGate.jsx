@@ -314,7 +314,7 @@ function AccountPanel({ type, onClose }) {
       role="dialog"
       aria-modal="true"
       aria-label={type === "history" ? "SSMT Change Log" : "Manage access"}
-      className="fixed inset-0 z-[100] overflow-y-auto bg-slate-950/60 p-2 sm:p-4"
+      className={`ssmt-account-dialog ${type === "members" ? "ssmt-admin-dialog" : ""} fixed inset-0 z-[100] overflow-y-auto bg-slate-950/60 p-2 sm:p-4`}
     >
       <section className={`mx-auto my-3 max-w-5xl space-y-4 rounded-xl bg-white p-4 text-slate-950 shadow-2xl sm:p-6 ${type === "members" ? "max-h-[90dvh] overflow-y-auto" : ""}`}>
         <div className="sticky top-0 z-10 flex items-center justify-between gap-3 bg-white py-2">
@@ -442,7 +442,7 @@ function AccountPanel({ type, onClose }) {
               <label className="text-sm"><input type="checkbox" checked={showRemoved} onChange={e=>setShowRemoved(e.target.checked)}/> Show removed accounts</label>
               <span className="text-sm text-slate-600">{data.filter(m=>m.active).length} active</span>
             </div>
-            <div className="space-y-3">
+            <div className="ssmt-admin-people">
               {data.filter(m=>(showRemoved || m.active) && `${m.display_name} ${m.email}`.toLowerCase().includes(search.toLowerCase())).map((m) => (
                 <MemberRow
                   key={`${m.user_id}-${m.work_role}-${m.is_admin}-${m.active}`}
@@ -463,7 +463,7 @@ function MemberRow({ member: m, busy, onSave, onEmail }) {
   const [role, setRole] = useState(m.work_role),
     [admin, setAdmin] = useState(m.is_admin);
   return (
-    <div role="group" aria-label={`Account for ${m.email}`} className="grid min-w-0 gap-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:grid-cols-2">
+    <div role="group" aria-label={`Account for ${m.email}`} className="ssmt-admin-person grid min-w-0 gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:grid-cols-2">
       <div className="min-w-0 space-y-1 break-words">
       <strong>{m.display_name || m.email}</strong>
       <span className="block text-sm text-slate-500">

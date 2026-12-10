@@ -1313,10 +1313,11 @@ test("category pricing hides individual grill choices and preserves saved links 
   await page.getByRole('button',{name:'Pricing Structure',exact:true}).click();
   const bracket = page.getByTestId('ssmt-price-bracket');
   await expect(bracket.getByText('$9.20 - Brunch Burger',{exact:true})).toBeVisible();
+  await page.getByText('Add pricing rows, export audit & source guidance',{exact:true}).click();
   await expect(page.getByText(/Deli and grill guidance: no included sides/)).toBeVisible();
   await page.screenshot({path:testInfo.outputPath("category-pricing.png"),fullPage:true});
   await expect(bracket.getByText('$9.20 - Brunch Burger',{exact:true})).toBeVisible();
-  await page.getByRole('button',{name:/Edit Planned Prices/}).click();
+  await page.getByRole('button',{name:'Planned changes',exact:true}).click();
   await expect(bracket.getByText('$9.20 - Brunch Burger',{exact:true})).toBeVisible();
   await expect(bracket.getByText('$9.20 - Brunch Burger',{exact:true})).toBeVisible();
   await page.getByRole('button',{name:'Save SSMT workspace',exact:true}).click();
@@ -1536,7 +1537,8 @@ for (const width of [1440, 390]) test(`compact selector has one navigation contr
  await expect(page.getByRole('button',{name:'Sign out',exact:true})).toHaveCount(0);
  const selector=page.getByTestId('ssmt-menu-selector');
  const row=selector.locator('.ssmt-menu-card').filter({has:page.locator('[data-menu-name="Source Menu"]')});
- const box=await row.boundingBox();expect(box.height).toBeLessThanOrEqual(width===390?116:76);
+ const box=await row.boundingBox();expect(box.height).toBeLessThanOrEqual(116);
+ if(width===1440){const cards=await selector.locator('.ssmt-menu-card').evaluateAll(nodes=>nodes.map(n=>({x:n.getBoundingClientRect().x,y:n.getBoundingClientRect().y})));expect(cards.some((c,i)=>cards.some((d,j)=>i!==j&&Math.abs(c.y-d.y)<2&&c.x!==d.x))).toBe(true);}
  const action=row.getByRole('button',{name:'Hibernate',exact:true});await expect(action).toBeVisible();
  const actionBox=await action.boundingBox();expect(actionBox.x+actionBox.width).toBeLessThanOrEqual(box.x+box.width);
  await page.screenshot({path:`test-results/ssmt-compact-all-${width}.png`,fullPage:true});

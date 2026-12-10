@@ -71,3 +71,41 @@
  .ssmt-menu-open>span:last-child{grid-column:1/-1;font-size:.625rem}
  .ssmt-menu-card>button:last-child:not(:first-child){padding:6px;font-size:.625rem}
 }
+
+/* Compact cards wrap across the available width; controls retain their own space. */
+.ssmt-bucket-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:8px}
+.ssmt-menu-open{grid-template-columns:minmax(0,1fr) 48px;gap:4px 8px}
+.ssmt-menu-open>span:last-child{grid-column:1/-1;font-size:.6875rem}
+.ssmt-menu-card{gap:8px}
+.ssmt-pricing-workspace{display:grid;gap:10px;min-width:0}
+.ssmt-pricing-workspace>*{margin-top:0!important;min-width:0}
+.ssmt-pricing-actions{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ssmt-pricing-actions h2{margin-right:auto}
+.ssmt-pricing-tools>div>div{flex:1;min-width:0}
+.ssmt-pricing-workspace [data-testid="ssmt-price-bracket"]>div:not(.ssmt-pricing-scroll){padding:10px 12px;gap:8px}
+.ssmt-pricing-workspace [data-testid="ssmt-price-bracket"] h3{font-size:1rem}
+.ssmt-pricing-scroll{position:relative;scrollbar-gutter:stable;scrollbar-width:auto}
+.ssmt-pricing-scroll th:first-child,.ssmt-pricing-scroll td:first-child{position:sticky;left:0;z-index:1;background:#f8fafc;min-width:220px;max-width:260px;border-right:1px solid #cbd5e1}
+.ssmt-pricing-scroll thead th:first-child{z-index:3}
+.ssmt-admin-dialog{font-family:Arial,Helvetica,sans-serif;font-size:.8125rem}
+.ssmt-admin-dialog>section{max-width:1200px;padding:16px}
+.ssmt-admin-dialog input:not([type=checkbox]),.ssmt-admin-dialog select,.ssmt-admin-dialog button{min-height:36px;padding:6px 10px;font-size:.8125rem;border-radius:5px}
+.ssmt-admin-people{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:10px}
+.ssmt-admin-person{padding:12px;gap:8px;border-radius:6px;align-content:start}
+.ssmt-admin-person>div{min-width:0}
+.ssmt-admin-person>div:nth-child(2){padding:8px;gap:8px}
+.ssmt-admin-person>div:last-child{padding-top:8px}
+@media(max-width:640px){.ssmt-pricing-scroll th:first-child,.ssmt-pricing-scroll td:first-child{min-width:150px;max-width:150px}.ssmt-pricing-add input{min-width:0;width:100%}.ssmt-admin-dialog>section{padding:12px}}
+
+.ssmt-tool-page nav button[aria-pressed="true"]{background:#0f172a;color:#fff;border-color:#0f172a}
+.ssmt-tool-page[data-active-view="pricing"]>div>header{padding:8px 12px;box-shadow:none}
+.ssmt-tool-page[data-active-view="pricing"]>div>header h1{font-size:1.125rem}
+.ssmt-tool-page[data-active-view="pricing"]>div>header>div>div>p{display:none}
+.ssmt-tool-page[data-active-view="pricing"]>div>header svg[aria-label="Compass One"]{height:28px;width:92px}
+
+@media(max-width:640px){
+ .ssmt-tool-page[data-active-view="pricing"]>div>header{padding:8px 10px!important;border-radius:8px!important}
+ .ssmt-tool-page[data-active-view="pricing"]>div>header h1{font-size:1.125rem!important}
+ .ssmt-pricing-workspace button,.ssmt-pricing-workspace input:not([type=checkbox]){border-radius:5px!important;min-height:36px;padding:6px 8px!important}
+ .ssmt-pricing-workspace>section{border-radius:8px!important}
+}

@@ -150,6 +150,7 @@ test('current price deletion warns with linked counts, blocks used rows and pres
  await page.screenshot({path:`../../WORK_LOGS/SSMT_PRICE_DELETE_${environment}_PHONE.png`});
  await page.setViewportSize({width:1280,height:720});
  await dialog.getByRole('button',{name:'Cancel',exact:true}).click();
+ await page.getByText('Add pricing rows, export audit & source guidance',{exact:true}).click();
  await page.getByLabel('New pricing category',{exact:true}).fill('Test Row');
  await page.getByLabel('New SEA price',{exact:true}).fill('1.25');
  await page.getByRole('button',{name:'Add pricing row',exact:true}).click();
@@ -250,6 +251,7 @@ test('Pricing Structure shows muted exact linked-item counts beside each price',
 test('finance pricing audit downloads current prices and modifier parents on desktop and phone',async({page})=>{
  const {saves}=await fixture(page,true,true,[{id:'unused',category:'Unused',selectorLabel:'$20.00 - Unused',areas:{SEA:'$20.00',AUS:'',BNA:0}}],[{id:'hidden',name:'Hidden Menu',hidden:true,phase:'IT complete',items:[{id:'h',label:'Hidden Burger',mrn:'000125',priceSelectorId:'burger',modifierGroups:['extras']}]}]);
  await page.getByRole('button',{name:'Pricing Structure',exact:true}).click();
+ await page.getByText('Add pricing rows, export audit & source guidance',{exact:true}).click();
  const button=page.getByRole('button',{name:'Export Pricing Audit',exact:true});
  await expect(button).toBeVisible();
  const downloadPromise=page.waitForEvent('download');await button.click();const file=await downloadPromise;
@@ -275,6 +277,7 @@ test('finance pricing audit downloads current prices and modifier parents on des
 test('finance workbook presentation is legible and preserves styled summary headers',async({page})=>{
  await fixture(page,false,true);
  await page.getByRole('button',{name:'Pricing Structure',exact:true}).click();
+ await page.getByText('Add pricing rows, export audit & source guidance',{exact:true}).click();
  const pending=page.waitForEvent('download');await page.getByRole('button',{name:'Export Pricing Audit',exact:true}).click();
  const file=await pending;await file.saveAs('.scratch/SSMT_PRICING_AUDIT_SAMPLE.xlsx');
  const wb=XLSX.read(readFileSync(await file.path()),{cellStyles:true});
@@ -300,5 +303,29 @@ test('menu and modifier selectors star E-S workbook brackets while keeping old s
  const modifier=page.getByLabel('Modifier price',{exact:true}).first();
  await expect(modifier.locator('option[value="workbook-source"]')).toHaveText('\u2605 $8.00 - New workbook');
  await expect(modifier.locator('option[value="ssmt-modifier-zero"]')).toHaveText('$0.00 - Modifier Free');
+ expect(saves).toHaveLength(0);
+});
+
+for(const width of [1440,390]) test(`pricing workspace compact layout at ${width}`,async({page})=>{
+ await page.setViewportSize({width,height:900});
+ const {saves}=await fixture(page);
+ await page.getByRole('button',{name:'Pricing Structure',exact:true}).click();
+ await expect(page.getByRole('button',{name:'Current table',exact:true})).toHaveCount(1);
+ await expect(page.getByRole('button',{name:'Archived tables',exact:true})).toHaveCount(1);
+ const region=page.getByRole('region',{name:'All pricing brackets'});
+ await expect(region).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
+ const first=region.locator('tbody td').first(),before=await first.boundingBox();
+ await region.evaluate(e=>e.scrollLeft=350);
+ expect(Math.abs((await first.boundingBox()).x-before.x)).toBeLessThan(2);
+ await page.screenshot({path:`test-results/pricing-ui-${width}.png`,fullPage:true});
+ await page.getByRole('button',{name:'Archived tables',exact:true}).click();
+ await expect(page.getByTestId('ssmt-price-archives')).toBeVisible();
+ await expect(region).not.toBeVisible();
+ await page.getByRole('button',{name:'Planning New Price Increase',exact:true}).click();
+ await expect(region).toBeVisible();
+ await expect(page.getByRole('button',{name:'Planned changes',exact:true})).toHaveAttribute('aria-pressed','true');
+ await page.getByRole('button',{name:'Current table',exact:true}).click();
+ await expect(region).toBeVisible();
  expect(saves).toHaveLength(0);
 });

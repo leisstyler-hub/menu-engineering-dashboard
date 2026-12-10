@@ -182,6 +182,7 @@ test("SSMT opens behind passcode and separates pricing from menu building", asyn
 
   await page.getByRole("button", { name: "Pricing Structure", exact: true }).click();
   await expect(page.getByRole("heading", { name: /^Pricing Structure$/ })).toBeVisible();
+ await page.getByText('Add pricing rows, export audit & source guidance',{exact:true}).click();
   await expect(page.getByText(/AUS, BNA, BOS, BWI, DEN, IAD, JFK, LAX, SAN, SNA, SEA, SJC, WAS, YVR, YYZ, MCO/i)).toBeVisible();
   await expect(page.getByRole("columnheader", { name: "SEA price + category" })).toBeVisible();
   await page.getByLabel(/New pricing category/i).fill("Smoke test price");
@@ -215,8 +216,8 @@ test("SSMT opens behind passcode and separates pricing from menu building", asyn
   await plannedSeaPrice.fill("19.99");
   await expect(plannedSeaPrice).toHaveClass(/bg-emerald-100/);
   await expect(page.getByTestId("ssmt-pricing-warning")).toContainText(/2099-12-31/);
-  await expect(page.getByTestId("ssmt-price-increase-panel")).toContainText(/schedule a complete replacement price table/i);
-  await expect(page.getByRole("button", { name: /Planning New Price Increase/i })).toHaveClass(/text-lg/);
+  await expect(page.getByTestId("ssmt-price-increase-panel")).toContainText(/Plans copy active prices/i);
+  await expect(page.getByRole('button', { name: /Planning New Price Increase/i })).toBeVisible();
   await page.getByRole("button", { name: "Menu Selector / New Menu", exact: true }).click();
   await expect(page.getByRole("heading", { name: /^Menu Selector$/ })).toBeVisible();
   await expect(page.getByText(/Loading current SSMT seed data/i)).toHaveCount(0, { timeout: 20_000 });
@@ -1435,6 +1436,7 @@ test("SSMT modifier groups are editable with typed group metadata and line-level
   await page.getByLabel(/SSMT passcode/i).fill("0411");
   await page.getByRole("button", { name: /unlock ssmt/i }).click();
   await page.getByRole("button", { name: "Pricing Structure", exact: true }).click();
+ await page.getByText('Add pricing rows, export audit & source guidance',{exact:true}).click();
   await page.getByLabel(/New pricing category/i).fill("Modifier Free");
   await page.getByLabel(/New SEA price/i).fill("$0.00");
   await page.getByLabel(/New price modifier only/i).check();

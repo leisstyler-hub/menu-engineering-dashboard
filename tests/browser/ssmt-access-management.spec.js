@@ -14,12 +14,12 @@ test('manage access resends without permission edits and removes from default li
  await card.getByRole('button',{name:'Send setup/reset email',exact:true}).click();
  expect(actions).toEqual([{action:'resend',userId:member.user_id}]);
  failure=true;await card.getByRole('button',{name:'Send setup/reset email',exact:true}).click();await expect(dialog.getByRole('status')).toBeInViewport();await expect(dialog.getByRole('status')).toContainText('sending limit');
- await page.screenshot({path:'C:/Users/leiss/.buzz/WORK_LOGS/SSMT_ACCESS_FEEDBACK_2026_11_24.png'});
+ await page.screenshot({path:'C:/Users/leiss/.buzz/WORK_LOGS/SSMT_ACCESS_FEEDBACK_2026_12_10.png'});
  page.on('dialog',d=>d.accept());await card.getByRole('button',{name:'Remove',exact:true}).click();
  await expect(dialog.getByText('Test Person',{exact:true})).toHaveCount(0);
  expect(actions[2]).toMatchObject({action:'member',active:false,role:'Experience',isAdmin:false});
  await dialog.getByLabel('Show removed accounts').check();await expect(dialog.getByText('Test Person',{exact:true})).toBeVisible();await expect(card.getByRole('button',{name:'Send setup/reset email',exact:true})).toBeDisabled();
- await page.screenshot({path:'C:/Users/leiss/.buzz/WORK_LOGS/SSMT_ACCESS_DESKTOP_2026_11_24.png'});
+ await page.screenshot({path:'C:/Users/leiss/.buzz/WORK_LOGS/SSMT_ACCESS_DESKTOP_2026_12_10.png'});
  await page.setViewportSize({width:390,height:844});expect(await dialog.evaluate(e=>e.scrollWidth<=e.clientWidth)).toBe(true);
- await page.screenshot({path:'C:/Users/leiss/.buzz/WORK_LOGS/SSMT_ACCESS_PHONE_2026_11_24.png'});
+ await page.screenshot({path:'C:/Users/leiss/.buzz/WORK_LOGS/SSMT_ACCESS_PHONE_2026_12_10.png'});
 });

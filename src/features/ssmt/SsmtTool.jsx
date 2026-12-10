@@ -2717,25 +2717,21 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
           <main className="ssmt-pricing-workspace space-y-5">
             {plannedPricingNotice && <section data-testid="ssmt-pricing-warning" className="rounded-lg border-2 border-amber-400 bg-amber-50 p-4 text-base font-black text-amber-950">{plannedPricingNotice}</section>}
             <section data-testid="ssmt-price-increase-panel" className="rounded-xl border-2 border-emerald-300 bg-gradient-to-br from-emerald-50 via-white to-sky-50 p-6 shadow-md">
-              <div className="max-w-4xl">
-                <p className="text-xs font-black uppercase tracking-[0.2em] text-emerald-700">SSMT Price Increase Center</p>
-                <h2 className="mt-2 text-3xl font-black text-slate-950">Plan, launch, and safely roll back pricing</h2>
-                <p className="mt-3 text-base font-semibold leading-7 text-slate-700">Create and schedule a complete replacement price table without changing today&apos;s prices. The plan copies every active price, marks edits green, warns teams before launch, activates across SSMT on the confirmed date, and archives the outgoing table. If pricing needs to be reversed, select an archived table to create a guarded rollback plan and choose a new effective date.</p>
+              <div className="ssmt-pricing-actions">
+                <h2 className="font-black">Pricing Structure</h2>
+                <button type="button" onClick={() => { setShowPriceArchives(false); startPricingPlan(); }} className="rounded border bg-emerald-700 text-white font-bold">Planning New Price Increase</button>
+                {ssmtData.plannedPriceBook && <button type="button" onClick={deletePricingPlan} className="rounded border border-rose-300 text-rose-900 font-bold">Delete Planned Price Set</button>}
               </div>
-              <div className="mt-5 grid gap-3 md:grid-cols-2 xl:grid-cols-4">
-                <button type="button" onClick={startPricingPlan} className="min-h-20 rounded-xl bg-emerald-700 px-6 py-4 text-left text-lg font-black text-white shadow-sm hover:bg-emerald-800">Planning New Price Increase<span className="mt-1 block text-sm font-bold text-emerald-100">Copy active pricing into a scheduled plan</span></button>
-                {ssmtData.plannedPriceBook && <button type="button" onClick={() => setPricingPlanMode((current) => !current)} className="min-h-20 rounded-xl border-2 border-sky-300 bg-sky-50 px-6 py-4 text-left text-lg font-black text-sky-950 hover:bg-sky-100">{pricingPlanMode ? "View Active Prices" : "Edit Planned Prices"}<span className="mt-1 block text-sm font-bold text-sky-700">Switch views without changing either table</span></button>}
-                <button type="button" onClick={() => setShowPriceArchives((current) => !current)} className="min-h-20 rounded-xl border-2 border-slate-300 bg-white px-6 py-4 text-left text-lg font-black text-slate-950 hover:bg-slate-50">Price Table Archive ({ssmtData.priceBookArchives?.length || 0})<span className="mt-1 block text-sm font-bold text-slate-600">Review history or plan a rollback</span></button>
-                {ssmtData.plannedPriceBook && <button type="button" onClick={deletePricingPlan} className="min-h-20 rounded-xl border-2 border-rose-300 bg-rose-50 px-6 py-4 text-left text-lg font-black text-rose-900 hover:bg-rose-100">Delete Planned Price Set<span className="mt-1 block text-sm font-bold text-rose-700">Keep current active pricing unchanged</span></button>}
-              </div>
+              <details className="mt-2 text-sm text-slate-600"><summary className="cursor-pointer font-bold">How scheduled pricing works</summary><p>Plans copy active prices without changing today's table. Changed cells turn green. Confirm an effective date to schedule activation; the outgoing table is archived. Archived tables can become a new rollback plan.</p></details>
               {pricingPlanMode && ssmtData.plannedPriceBook && <div className="mt-5 rounded-xl border-2 border-purple-400 bg-purple-50 p-5"><p className="text-lg font-black text-purple-950">Editing the New Price Bracket. Green cells changed; gray cells still match the Current Price Bracket.</p>{ssmtData.plannedPriceBook.sourceArchiveId && <p className="mt-1 font-bold text-purple-800">Rollback plan copied from the table that began {ssmtData.plannedPriceBook.sourceArchiveEffectiveFrom}.</p>}<label className="mt-4 grid max-w-sm gap-2 text-base font-black">Effective date<input aria-label="Planned pricing effective date" type="date" min={localDateKey()} value={ssmtData.plannedPriceBook.effectiveDate || ""} onChange={(event) => setPlannedEffectiveDate(event.target.value)} className="rounded-lg border-2 border-purple-400 bg-white px-4 py-3 text-lg" /></label></div>}
               {showPriceArchives && <div data-testid="ssmt-price-archives" className="mt-5 space-y-3 rounded-xl border-2 border-slate-300 bg-slate-50 p-5"><h3 className="text-2xl font-black">Price Table Archive</h3><p className="font-semibold text-slate-700">Archived tables remain read-only. Planning a rollback copies the selected table into a new scheduled plan; it never overwrites active prices immediately.</p>{(ssmtData.priceBookArchives || []).length === 0 ? <p className="text-sm font-bold text-slate-600">No prior price tables have gone out of effect yet.</p> : ssmtData.priceBookArchives.map((archive) => <details key={archive.id} className="rounded-lg border border-slate-200 bg-white p-4"><summary className="cursor-pointer text-base font-black">Effective {archive.effectiveFrom} through {archive.effectiveTo} · {archive.priceBook.length} rows</summary><p className="mt-3 text-sm font-semibold text-slate-600">Read-only historical price table retained for audit.</p><button type="button" onClick={() => restoreArchivedPriceBook(archive)} className="mt-3 rounded-lg border-2 border-amber-400 bg-amber-50 px-4 py-2 font-black text-amber-950 hover:bg-amber-100">Plan rollback to this price table</button></details>)}</div>}
             </section>
-            <section className="rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
-              <div className="flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
+            <details className="ssmt-pricing-tools rounded-lg border border-slate-200 bg-white p-3" hidden={showPriceArchives}>
+              <summary className="cursor-pointer text-sm font-bold">Add pricing rows, export audit & source guidance</summary>
+              <div className="mt-3 flex flex-col gap-3 lg:flex-row lg:items-end lg:justify-between">
                 <div>
                   <p className="text-xs font-black uppercase tracking-[0.2em] text-emerald-600">SEA price + category</p>
-                  <h2 className="mt-1 text-2xl font-black">Pricing Structure</h2>
+                  <h3 className="font-bold">Pricing tools</h3>
                   <p className="mt-2 text-sm font-semibold text-slate-600">{ssmtData.areaOrder.join(", ")}</p>
                   <p className="mt-3 text-sm font-semibold text-slate-700">Deli and grill guidance: no included sides. The workbook guide retains its exact source names and values.</p>
                   <p className="mt-2 text-xs text-slate-600">All brackets appear in one table. ★ identifies a workbook bracket or an approved no-side bracket. No-side brackets use the approved retained market schedule; workbook brackets keep their original source prices. Unstarred brackets are retained for reassignment and removal.</p>
@@ -2744,7 +2740,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
                   </button>
                   <p className="mt-1 text-xs text-slate-600">Excel report of current loaded prices and all menu/modifier links, including hidden menus. Save status is recorded in the report.</p>
                 </div>
-                <div className="grid gap-2 sm:grid-cols-[minmax(180px,1fr)_150px_150px_auto]">
+                <div className="ssmt-pricing-add grid gap-2 sm:grid-cols-2">
                   <label className="grid gap-1 text-sm font-bold text-slate-700">
                     <span className="text-xs font-black uppercase tracking-[0.14em] text-slate-500">New pricing category</span>
                     <input aria-label="New pricing category" value={newPriceCategory} onChange={(event) => setNewPriceCategory(event.target.value)} className="rounded-lg border border-slate-300 bg-white px-3 py-2 font-bold outline-none focus:border-emerald-500" />
@@ -2762,7 +2758,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
                   </button>
                 </div>
               </div>
-            </section>
+            </details>
 
             <section data-testid="ssmt-price-bracket" hidden={showPriceArchives} className={`overflow-hidden rounded-xl bg-white shadow-sm ${pricingPlanMode && ssmtData.plannedPriceBook ? "border-4 border-purple-500 ring-4 ring-purple-100" : "border-2 border-slate-300"}`}>
               <div className={`flex flex-col gap-1 border-b px-5 py-4 sm:flex-row sm:items-center sm:justify-between ${pricingPlanMode && ssmtData.plannedPriceBook ? "border-purple-300 bg-purple-50" : "border-slate-200 bg-slate-50"}`}>
@@ -2778,7 +2774,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
                 <p className="py-2 text-sm text-slate-600">{displayedPriceOptions.filter(isWorkbookPrice).length} starred · {displayedPriceOptions.filter(price => !isWorkbookPrice(price)).length} unstarred · {filteredPriceOptions.length} shown</p>
                 <p className="w-full text-xs text-slate-600">E-S labels match workbook columns. File values stay visible below campus inputs; Missing means the file is blank. Tier and Canada values are source references, not campus assignments. Canada is CAD; other source columns are USD.</p>
               </div>
-              <div className="max-h-[65vh] overflow-auto" role="region" aria-label="All pricing brackets" tabIndex={0}>
+              <div className="ssmt-pricing-scroll max-h-[65vh] overflow-auto" role="region" aria-label="All pricing brackets" tabIndex={0}>
                 <table className="min-w-[1800px] w-full border-collapse text-left text-sm">
                   <thead className="sticky top-0 z-10 bg-slate-50 text-xs font-black uppercase tracking-[0.12em] text-slate-500">
                     <tr>

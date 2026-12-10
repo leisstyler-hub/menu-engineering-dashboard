@@ -1,5 +1,7 @@
 ## 2026-12-10
 
+- [Dec 10, 3:17 PM] Arrange compact SSMT menus side by side and simplify pricing and administrator layouts.
+
 - [Dec 10, 3:01 PM] Replace oversized SSMT menu tiles with compact rows and bucket filters; remove duplicate navigation and the Sign out button.
 
 - [Dec 10, 2:04 PM] Protect concurrent item locking and retain older pending drafts when save safety checks require an update.
