@@ -38,6 +38,13 @@ export class QuietSaveSession {
      base=result.workspace;
      replayed=true;
     }catch(error){
+     if(error.status===409&&error.details?.code==='SSMT_SAVE_GUARDS_UPGRADE_REQUIRED'&&error.details.workspace){
+      // Definitive non-commit: preserve the immutable old request, then rebase
+      // from its original journal baseline using the current safety rules.
+      this.resolvedDrafts.push({base,draft,pending:row.pending,reason:'Save safety rules updated',at:new Date().toISOString()});
+      this.base=structuredClone(error.details.workspace);this.draft=structuredClone(error.details.workspace);this.revision=error.details.revision;
+      restore.push({base,draft});replayed=true;continue;
+     }
      if(error.status===409&&error.details?.workspace&&error.details?.conflicts){
       if(!conflicted)conflicted={row,details:error.details};else this.recoveryConflicts.push({base,draft,conflicts:error.details.conflicts});
       continue;
@@ -115,6 +122,16 @@ export class QuietSaveSession {
    await this.protect(); // Must commit device queue before any network request.
    let result;
    try{result=await this.request(this.pending);}catch(error){
+    if(error.status===409&&error.details?.code==='SSMT_SAVE_GUARDS_UPGRADE_REQUIRED'){
+     const beforeDraft=this.draft,beforePending=this.pending;
+     const staged=Object.assign(Object.create(Object.getPrototypeOf(this)),this,{
+      pending:null,conflict:null,resolvedDrafts:[...this.resolvedDrafts,{base:this.base,draft:this.draft,pending:this.pending,reason:'Save safety rules updated',at:new Date().toISOString()}],
+     });
+     const protectedUpgrade=staged.protect();this.writeChain=staged.writeChain;await protectedUpgrade;
+     if(this.draft!==beforeDraft||this.pending!==beforePending){await this.protect();throw Object.assign(new Error('Your draft changed during the safety update. Retry Save; your original request is retained.'),{status:428});}
+     this.pending=null;this.conflict=null;this.resolvedDrafts=staged.resolvedDrafts;
+     throw Object.assign(new Error('Save safety checks updated. Your draft is protected. Retry Save to check it against the shared version.'),{status:428});
+    }
     if(error.status===409&&error.details?.conflicts){this.conflict=error.details;}
     throw error;
    }

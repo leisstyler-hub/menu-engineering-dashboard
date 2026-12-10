@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 import {decodeSaveWorkspace} from '../../lib/ssmtSaveTransport.js';
-import {mergeWorkspaceChanges,expandChanges} from '../../src/features/ssmt/ssmtQuietMerge.js';
+import {mergeWorkspaceChanges,expandChanges,validateCommandGuards} from '../../src/features/ssmt/ssmtQuietMerge.js';
 import {gzipSync} from 'node:zlib';
 const fixture=()=>({menus:['A','B'].map(id=>({id,name:`Quiet ${id}`,type:'Core',phase:'Culinary draft',items:[{id:`item-${id}`,label:`DISH ${id}`,name:`DISH ${id}`,mrn:`000${id==='A'?'123.10':'456'}`,description:`Original ${id}`,modifierGroups:[],seaPrice:0}]})),modifierGroups:[],priceBook:[],deletedMenuKeys:[],priceBookArchives:[],seedMenuTypeCorrectionsApplied:true});
 function server(initial=fixture()){
@@ -16,7 +16,8 @@ function server(initial=fixture()){
     if(!enabled)return route.fulfill({status:503,json:{ok:false,message:'Background collaboration is not activated. Your draft remains protected on this device.'}});
     commands++;let result=receipts.get(body.commandId);
     if(!result){
-     const merged=mergeWorkspaceChanges(shared,expandChanges(decodeSaveWorkspace(body)));
+     const changes=expandChanges(decodeSaveWorkspace(body));validateCommandGuards(changes);
+     const merged=mergeWorkspaceChanges(shared,changes);
      if(merged.conflicts.length)return route.fulfill({status:409,json:{...reply({conflicts:merged.conflicts}),ok:false,message:'Both versions are retained.'}});
      shared=merged.workspace;shared.updatedAt=new Date().toISOString();revision++;result=reply({commandId:body.commandId,committedAt:shared.updatedAt});receipts.set(body.commandId,result);
     }
@@ -37,6 +38,18 @@ async function protectedDraft(page,text){
   const rows=await new Promise((resolve,reject)=>{const r=db.transaction('drafts').objectStore('drafts').getAll();r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});db.close();return rows.some(r=>(r.record?.draft||r.draft)?.menus?.some(m=>m.items?.some(i=>i.description===text))||(r.format==='ssmt-edits-v2'&&rows.some(p=>p.id===r.parentId&&p.generation===r.generation)&&r.changes?.some(c=>c.path.at(-1)==='description'&&c.after?.value===text)));
  },text)).toBe(true);
 }
+test('a newer item lock blocks a stale MRN save and exports the exact unsent value',async({page})=>{
+ const backend=server();await backend.attach(page);await open(page);
+ await page.getByRole('textbox',{name:'MRN for DISH A',exact:true}).fill('000999.00');
+ backend.shared.menus[0].items[0].lockedForCentric=true;
+ await page.getByRole('button',{name:'Save SSMT workspace',exact:true}).click();
+ const dialog=page.getByRole('dialog',{name:'Review competing changes'});await expect(dialog).toContainText('item lock');
+ expect(backend.shared.menus[0].items[0].mrn).toBe('000123.10');expect(backend.shared.menus[0].items[0].lockedForCentric).toBe(true);
+ const downloadPromise=page.waitForEvent('download');await dialog.getByRole('button',{name:'Download private draft before choosing',exact:true}).click();const download=await downloadPromise;
+ const {readFile}=await import('node:fs/promises');const exported=JSON.parse(await readFile(await download.path(),'utf8'));
+ expect(JSON.stringify(exported)).toContain('000999.00');await expect(page.getByRole('textbox',{name:'MRN for DISH A',exact:true})).toHaveValue('000999.00');
+});
+
 test('linked conflict names its dependency and allows private export without discarding work',async({page})=>{
  const backend=server();await backend.attach(page);await open(page);
  await page.getByLabel('Description',{exact:true}).first().fill('private description to retain');
@@ -45,6 +58,9 @@ test('linked conflict names its dependency and allows private export without dis
  const dialog=page.getByRole('dialog',{name:'Review competing changes'});
  await expect(dialog).toContainText('Quiet A / item lock');
  await expect(dialog).toContainText('not sent to the team');
+ const reportDownload=page.waitForEvent('download');await dialog.getByRole('button',{name:'Download draft & prepare email'}).click();await reportDownload;
+ const reportLink=dialog.getByRole('link',{name:'Open prepared email to Tyler'});const href=await reportLink.getAttribute('href');
+ expect(href).toContain('mailto:tyler.leiss@compass-usa.com');expect(decodeURIComponent(href)).toContain('Attach the private JSON');expect(decodeURIComponent(href)).not.toContain('private description to retain');
  const download=page.waitForEvent('download');
  await dialog.getByRole('button',{name:'Download private draft before choosing'}).click();
  const exported=await download;expect(exported.suggestedFilename()).toMatch(/^SSMT_PRIVATE_DRAFT_/);
@@ -60,6 +76,28 @@ test('linked conflict names its dependency and allows private export without dis
  await expect(recovery.locator('pre')).toHaveCount(0);
  await recovery.locator('summary').filter({hasText:/^Quiet A/}).click();
  await expect(recovery.locator('pre')).toContainText('private description to retain');
+});
+test('two separate browser sessions add modifiers to different menus and save without a conflict',async({browser,baseURL})=>{
+ const a=await browser.newContext({baseURL}),b=await browser.newContext({baseURL});
+ try{
+  const first=await a.newPage(),second=await b.newPage(),backend=server();await backend.attach(first,'first');await backend.attach(second,'second');
+  await open(first,'Quiet A');await open(second,'Quiet B');
+  for(const [page,name,mrn] of [[first,'First private group','00001.10'],[second,'Second private group','00002.20']]){
+   await page.getByRole('button',{name:/View modifiers Mods/}).click();
+   const dialog=page.getByRole('dialog',{name:'Modifier detail',exact:true});
+   await dialog.getByRole('button',{name:'Add modifier group',exact:true}).click();
+   await dialog.getByLabel('Modifier group name',{exact:true}).fill(name);
+   await dialog.getByRole('button',{name:'Add modifier item line',exact:true}).click();
+   await dialog.getByLabel('Modifier MRN',{exact:true}).first().fill(mrn);
+  }
+  await first.getByRole('button',{name:'Save modifiers',exact:true}).click();await expect.poll(()=>backend.shared.modifierGroups.length).toBe(1);
+  await second.getByRole('button',{name:'Save modifiers',exact:true}).click();await expect.poll(()=>backend.shared.modifierGroups.length).toBe(2);
+  expect(backend.shared.modifierGroups.map(g=>g.choices[0].mrn)).toEqual(['00001.10','00002.20']);
+  expect(backend.shared.menus[0].items[0].modifierGroups).toEqual([backend.shared.modifierGroups[0].id]);
+  expect(backend.shared.menus[1].items[0].modifierGroups).toEqual([backend.shared.modifierGroups[1].id]);
+  await expect(first.getByRole('dialog',{name:'Review competing changes'})).toHaveCount(0);await expect(second.getByRole('dialog',{name:'Review competing changes'})).toHaveCount(0);
+  await open(first,'Quiet B');await first.getByRole('button',{name:/View modifiers Mods/}).click();await expect(first.getByLabel('Modifier MRN',{exact:true}).first()).toHaveValue('00002.20');
+ }finally{await a.close();await b.close();}
 });
 for(const width of [1440,390]){
  test(`two active accounts save independent menus without data loss at ${width}px`,async({page,context})=>{
@@ -96,6 +134,10 @@ test('a different account cannot recover another account private draft',async({p
 });
 test('device quota failure blocks save and never claims the edits are protected',async({page})=>{
  const backend=server();await backend.attach(page);await open(page);await page.evaluate(()=>{IDBObjectStore.prototype.put=function(){throw new DOMException('Synthetic quota failure','QuotaExceededError');};});await page.getByLabel('Description',{exact:true}).first().fill('must stay visible');await expect(page.getByRole('alert')).toContainText('Automatic draft protection failed');await page.getByRole('button',{name:'Save SSMT workspace',exact:true}).click();expect(backend.commands).toBe(0);await expect(page.getByLabel('Description',{exact:true}).first()).toHaveValue('must stay visible');await expect(page.getByTestId('ssmt-workspace-sync').locator('span').first()).not.toHaveText('Saved');
+ const download=page.waitForEvent('download');await page.getByRole('button',{name:'Download draft & prepare email'}).click();const file=await download;
+ const {readFile}=await import('node:fs/promises');const exported=JSON.parse(await readFile(await file.path(),'utf8'));
+ expect(exported.workspace.menus[0].items[0].description).toBe('must stay visible');
+ const href=await page.getByRole('link',{name:'Open prepared email to Tyler'}).getAttribute('href');expect(decodeURIComponent(href)).not.toContain('must stay visible');
 });
 
 test('activation pause retains an ambiguous save and later edits across reopening',async({page,context})=>{
@@ -167,7 +209,7 @@ for(const width of [1440,390])test(`large workspace typing and touch remain resp
 // Use the production modules with native browser IndexedDB, isolated from app data.
 test('native journal captures queued draft snapshots immediately and storage failure blocks saves',async({page})=>{
  const {readFile}=await import('node:fs/promises');
- const modules=['ssmtDraftJournal.js','ssmtQuietSession.js','ssmtQuietMerge.js','ssmtAudit.js'];
+ const modules=['ssmtDraftJournal.js','ssmtQuietSession.js','ssmtQuietMerge.js','ssmtSaveDependencies.js','ssmtAudit.js'];
  for(const name of modules)await page.route(`**/__ssmt-test/${name}`,async route=>route.fulfill({contentType:'text/javascript',body:await readFile(new URL(`../../src/features/ssmt/${name}`,import.meta.url),'utf8')}));
  const backend=server();await backend.attach(page);await page.goto('/');
  const result=await page.evaluate(async()=>{
@@ -200,7 +242,7 @@ test('native journal captures queued draft snapshots immediately and storage fai
 
 test('incremental journal durably recovers cumulative edits and blocks stale generations',async({page})=>{
  const {readFile}=await import('node:fs/promises');
- for(const name of ['ssmtDraftJournal.js','ssmtQuietMerge.js','ssmtAudit.js'])await page.route(`**/__ssmt-test/${name}`,async route=>route.fulfill({contentType:'text/javascript',body:await readFile(new URL(`../../src/features/ssmt/${name}`,import.meta.url),'utf8')}));
+ for(const name of ['ssmtDraftJournal.js','ssmtQuietMerge.js','ssmtSaveDependencies.js','ssmtAudit.js'])await page.route(`**/__ssmt-test/${name}`,async route=>route.fulfill({contentType:'text/javascript',body:await readFile(new URL(`../../src/features/ssmt/${name}`,import.meta.url),'utf8')}));
  const backend=server();await backend.attach(page);await page.goto('/');
  const result=await page.evaluate(async()=>{
   const {openDraftJournal}=await import('/__ssmt-test/ssmtDraftJournal.js');
@@ -230,7 +272,7 @@ test('incremental journal durably recovers cumulative edits and blocks stale gen
 
 test('oversized cumulative edits remain recoverable through a full checkpoint',async({page})=>{
  const {readFile}=await import('node:fs/promises');
- for(const name of ['ssmtDraftJournal.js','ssmtQuietMerge.js','ssmtAudit.js'])await page.route(`**/__ssmt-test/${name}`,async route=>route.fulfill({contentType:'text/javascript',body:await readFile(new URL(`../../src/features/ssmt/${name}`,import.meta.url),'utf8')}));
+ for(const name of ['ssmtDraftJournal.js','ssmtQuietMerge.js','ssmtSaveDependencies.js','ssmtAudit.js'])await page.route(`**/__ssmt-test/${name}`,async route=>route.fulfill({contentType:'text/javascript',body:await readFile(new URL(`../../src/features/ssmt/${name}`,import.meta.url),'utf8')}));
  const backend=server();await backend.attach(page);await page.goto('/');
  const result=await page.evaluate(async()=>{
   const {openDraftJournal}=await import('/__ssmt-test/ssmtDraftJournal.js');
@@ -248,7 +290,7 @@ test('oversized cumulative edits remain recoverable through a full checkpoint',a
 
 test('actual legacy reader refuses new drafts and an already-open legacy session stays isolated',async({page})=>{
  const {readFile}=await import('node:fs/promises');
- for(const name of ['ssmtDraftJournal.js','ssmtQuietSession.js','ssmtQuietMerge.js','ssmtAudit.js'])await page.route(`**/__ssmt-test/${name}`,async route=>route.fulfill({contentType:'text/javascript',body:await readFile(new URL(`../../src/features/ssmt/${name}`,import.meta.url),'utf8')}));
+ for(const name of ['ssmtDraftJournal.js','ssmtQuietSession.js','ssmtQuietMerge.js','ssmtSaveDependencies.js','ssmtAudit.js'])await page.route(`**/__ssmt-test/${name}`,async route=>route.fulfill({contentType:'text/javascript',body:await readFile(new URL(`../../src/features/ssmt/${name}`,import.meta.url),'utf8')}));
  await page.route('**/__ssmt-test/legacy.js',async route=>route.fulfill({contentType:'text/javascript',body:await readFile(new URL('../fixtures/ssmtDraftJournal-8016ce0.js',import.meta.url),'utf8')}));
  const backend=server();await backend.attach(page);await page.goto('/');
  const result=await page.evaluate(async()=>{
@@ -278,7 +320,7 @@ test('actual legacy reader refuses new drafts and an already-open legacy session
 
 test('large native pricing and modifier edits use small immediately captured recovery records',async({page,context})=>{
  const {readFile}=await import('node:fs/promises');
- for(const name of ['ssmtDraftJournal.js','ssmtQuietMerge.js','ssmtAudit.js'])await page.route(`**/__ssmt-test/${name}`,async route=>route.fulfill({contentType:'text/javascript',body:await readFile(new URL(`../../src/features/ssmt/${name}`,import.meta.url),'utf8')}));
+ for(const name of ['ssmtDraftJournal.js','ssmtQuietMerge.js','ssmtSaveDependencies.js','ssmtAudit.js'])await page.route(`**/__ssmt-test/${name}`,async route=>route.fulfill({contentType:'text/javascript',body:await readFile(new URL(`../../src/features/ssmt/${name}`,import.meta.url),'utf8')}));
  const backend=server();await backend.attach(page);await page.goto('/');
  const cdp=await context.newCDPSession(page);await cdp.send('Emulation.setCPUThrottlingRate',{rate:4});
  const result=await page.evaluate(async()=>{
@@ -304,7 +346,7 @@ test('large native pricing and modifier edits use small immediately captured rec
 
 test('native journal aborts partial checkpoints and refuses malformed recovery units without deleting data',async({page})=>{
  const {readFile}=await import('node:fs/promises');
- for(const name of ['ssmtDraftJournal.js','ssmtQuietMerge.js','ssmtAudit.js'])await page.route(`**/__ssmt-test/${name}`,async route=>route.fulfill({contentType:'text/javascript',body:await readFile(new URL(`../../src/features/ssmt/${name}`,import.meta.url),'utf8')}));
+ for(const name of ['ssmtDraftJournal.js','ssmtQuietMerge.js','ssmtSaveDependencies.js','ssmtAudit.js'])await page.route(`**/__ssmt-test/${name}`,async route=>route.fulfill({contentType:'text/javascript',body:await readFile(new URL(`../../src/features/ssmt/${name}`,import.meta.url),'utf8')}));
  const backend=server();await backend.attach(page);await page.goto('/');
  const results=await page.evaluate(async()=>{
   const {openDraftJournal}=await import('/__ssmt-test/ssmtDraftJournal.js');

@@ -1,5 +1,9 @@
 ## 2026-12-10
 
+- [Dec 10, 2:04 PM] Protect concurrent item locking and retain older pending drafts when save safety checks require an update.
+
+- [Dec 10, 1:43 PM] Prepare independent menu/modifier saving and private draft downloads with prefilled support email for local review.
+
 - [Dec 10, 1:11 PM] Prepare compact SSMT navigation, accessible draft recovery and safer new modifier defaults for local review.
 
 - [Dec 10, 4:59 AM] Show Deli Pack Out as finished sandwich counts and warn/highlight transfer rows with unresolved cost or G/L mappings.

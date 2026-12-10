@@ -1,3 +1,4 @@
+import {dependencyScope,scopedGuardPair,appendedModifierIds} from './ssmtSaveDependencies.js';
 // Shared pure logic. JSON values only; IDs and MRNs are never normalized.
 const roots=new Set(['menus','deletedMenuKeys','priceBook','priceBookEffectiveFrom','plannedPriceBook','priceBookArchives','modifierGroups','modifierClipboardSlots','seedMenuTypeCorrectionsApplied']);
 // Ignore editor-only selection/timestamps when checking whether a save rebased the draft.
@@ -44,7 +45,7 @@ export function equalJson(a,b){
  for(const key in b)if(Object.hasOwn(b,key)&&b[key]!==undefined)count--;
  return count===0;
 }
-const value=v=>v===undefined?{exists:false}:{exists:true,value:structuredClone(v)};
+const value=(v,copy=true)=>v===undefined?{exists:false}:{exists:true,value:copy?structuredClone(v):v};
 function keyed(rows){
  if(!Array.isArray(rows)||!rows.length)return false;
  if(!rows.every(r=>object(r)&&typeof r.id==='string'&&r.id))return false;
@@ -55,10 +56,10 @@ function validPath(path){
  if(!Array.isArray(path)||!path.length||path.length>24||!roots.has(path[0]))throw new Error('Invalid change path.');
  for(const part of path){if(typeof part==='string'){if(forbidden.has(part)||part.length>300)throw new Error('Unsafe change path.');}else if(!object(part)||Object.keys(part).join()!=='id'||typeof part.id!=='string'||!part.id||part.id.length>300)throw new Error('Invalid row selector.');}
 }
-function at(workspace,path){
+function at(workspace,path,copy=true){
  let node=workspace;
- for(const part of path){if(part==='$order')return value(Array.isArray(node)?node.map(r=>r.id):undefined);node=typeof part==='string'?(object(node)&&Object.hasOwn(node,part)?node[part]:node===workspace?defaults[part]:undefined):Array.isArray(node)?node.find(r=>r?.id===part.id):undefined;}
- return value(node);
+ for(const part of path){if(part==='$order')return value(Array.isArray(node)?node.map(r=>r.id):undefined,copy);node=typeof part==='string'?(object(node)&&Object.hasOwn(node,part)?node[part]:node===workspace?defaults[part]:undefined):Array.isArray(node)?node.find(r=>r?.id===part.id):undefined;}
+ return value(node,copy);
 }
 function set(workspace,path,next){
  let node=workspace;
@@ -80,6 +81,11 @@ function set(workspace,path,next){
  }
 }
 function independentItemText(path){return path.length===5&&path[0]==='menus'&&path[1]?.id&&path[2]==='items'&&path[3]?.id&&['description','photoLink'].includes(path[4]);}
+function lockGuards(path){
+ if(path.length<5||path[0]!=='menus'||!path[1]?.id||path[2]!=='items'||!path[3]?.id)return [];
+ return [[...path.slice(0,4),'lockedForCentric'],...(path[4]==='lockedForCentric'?[path.slice(0,4)]:[])];
+}
+export function requiresGuardUpgrade(changes){return changes.some(change=>lockGuards(change.path).some(path=>!change.guards?.some(guard=>equalJson(guard.path,path))));}
 export function diffWorkspace(base,next,{localJournal=false}={}){
  const changes=[];
  function walk(a,b,path){
@@ -113,7 +119,8 @@ export function diffWorkspace(base,next,{localJournal=false}={}){
   }else if(['priceBook','plannedPriceBook','priceBookEffectiveFrom','modifierGroups'].includes(change.path[0])){
    for(const root of ['menus','priceBook','plannedPriceBook','priceBookEffectiveFrom','modifierGroups'])guards.push(guard([root]));
   }
-  change.guards=guards;
+  for(const path of lockGuards(change.path))if(!guards.some(g=>equalJson(g.path,path)))guards.push(guard(path));
+  change.guardVersion=2;change.guards=guards;
  }
  return changes;
 }
@@ -129,9 +136,13 @@ export function expandChanges(payload){
 }
 // The API enforces the protocol independently of the client diff generator.
 export function validateCommandGuards(changes){
+ const paths=new Set();
  for(const change of changes){
   validPath(change.path);
+  const pathKey=JSON.stringify(change.path);if(paths.has(pathKey))throw new Error('Duplicate change paths are not allowed.');paths.add(pathKey);
   const required=[];
+  if(change.guardVersion!==undefined&&change.guardVersion!==2)throw new Error('Unsupported save guard version.');
+  if(change.guardVersion===2)required.push(...lockGuards(change.path));
   if(change.path[0]==='menus'){
    // Old clients retain broad dependencies. New text-only commands must
    // explicitly protect the row lock instead; other fields remain conservative.
@@ -157,20 +168,43 @@ export function validateCommandGuards(changes){
 }
 export function mergeWorkspaceChanges(current,changes){
  if(!Array.isArray(changes)||changes.length>20000)throw new Error('Invalid change set.');
- const conflicts=[];
+ const conflicts=[],appendOrders=new Map(),scopeCache=new WeakMap(),guardCache=new WeakMap();
+ // A completely satisfied replay is a no-op. A mixed command must still check
+ // dependencies of its already-equal fields (for example a workflow handoff).
+ const satisfied=changes.every(change=>{validPath(change.path);return equalJson(at(current,change.path,false),change.after);});
  for(const change of changes){
   validPath(change.path);
   for(const state of [change.before,change.after])if(!object(state)||typeof state.exists!=='boolean'||(state.exists&&!Object.hasOwn(state,'value')))throw new Error('Invalid change value.');
-  const actual=at(current,change.path);
-  if(equalJson(actual,change.after))continue;
+  const actual=at(current,change.path,false);
+  if(satisfied)continue;
   const guards=change.guards||[];if(!Array.isArray(guards)||guards.length>12)throw new Error('Invalid dependency guards.');
-  const dependency=guards.find(guard=>{validPath(guard.path);return !equalJson(at(current,guard.path),guard.before);});
-  const missingParent=change.path.length>1&&!at(current,change.path.slice(0,-1)).exists;
-  if(!equalJson(actual,change.before)||dependency||missingParent)conflicts.push({path:change.path,before:change.before,proposed:change.after,current:actual,dependency:dependency?.path||(missingParent?change.path.slice(0,-1):null)});
+  const snapshot=guards.find(g=>g.path.length===1&&g.path[0]==='modifierGroups')?.before?.value;
+  const scopeKey=JSON.stringify(change.path.slice(0,2));
+  let cache=object(snapshot)||Array.isArray(snapshot)?scopeCache.get(snapshot):null;
+  if(!cache&&(object(snapshot)||Array.isArray(snapshot))){cache=new Map();scopeCache.set(snapshot,cache);}
+  const scope=cache?.has(scopeKey)?cache.get(scopeKey):dependencyScope(current,change,changes);
+  cache?.set(scopeKey,scope);
+  const dependency=guards.find(guard=>{
+   validPath(guard.path);
+   // Wire compaction shares guard objects. Compare each snapshot/scope once,
+   // avoiding repeated full-workspace copies and reverse-reference scans.
+   let compared=guardCache.get(guard);if(!compared){compared=new Map();guardCache.set(guard,compared);}
+   if(!compared.has(scope)){
+    const actualGuard=at(current,guard.path,false),pair=scopedGuardPair(scope,guard,actualGuard);
+    compared.set(scope,pair?!equalJson(pair[0],pair[1]):!equalJson(actualGuard,guard.before));
+   }
+   return compared.get(scope);
+  });
+  const additions=appendedModifierIds(change);
+  if(additions&&scope&&actual.exists&&Array.isArray(actual.value)&&new Set(actual.value).size===actual.value.length&&change.before.value.every((id,index)=>actual.value[index]===id)){
+   appendOrders.set(change,{exists:true,value:[...actual.value,...additions.filter(id=>!actual.value.includes(id))]});
+  }
+  const missingParent=change.path.length>1&&!at(current,change.path.slice(0,-1),false).exists;
+  if((!equalJson(actual,change.before)&&!equalJson(actual,change.after)&&!appendOrders.has(change))||dependency||missingParent)conflicts.push({path:change.path,before:change.before,proposed:change.after,current:structuredClone(actual),dependency:dependency?.path||(missingParent?change.path.slice(0,-1):null)});
  }
  if(conflicts.length)return {workspace:structuredClone(current),conflicts};
  const workspace=structuredClone(current);
- try{for(const change of changes)if(!equalJson(at(workspace,change.path),change.after))set(workspace,change.path,change.after);}catch{
+ try{for(const change of changes){const after=appendOrders.get(change)||change.after;if(!equalJson(at(workspace,change.path,false),after))set(workspace,change.path,after);}}catch{
   return {workspace:structuredClone(current),conflicts:[{path:['menus'],dependency:['menus'],message:'A row was removed or its order changed.'}]};
  }
  return {workspace,conflicts:[]};

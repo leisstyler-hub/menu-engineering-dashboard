@@ -1,8 +1,8 @@
 import React, { useRef, useState } from "react";
 import { Bug, X } from "lucide-react";
-import { APP_VERSION_STAMP } from "../shared/appConfig.js";
+import { APP_VERSION_STAMP, SUPPORT_EMAIL } from "../shared/appConfig.js";
 
-const RECIPIENT = "tyler.leiss@compass-usa.com";
+const RECIPIENT = SUPPORT_EMAIL;
 const TOOL_NAMES = {
   home: "Home", menuEngineering: "Menu Engineering", neighborhoodRotations: "Neighborhood Rotations",
   recipeDatabase: "Menu Library", menuProjects: "Menu Projects", menuAuditTool: "Menu Audit",

@@ -2,6 +2,7 @@ import { categoryPriceOptions, categoryPriceLabel } from "./ssmtPriceCategories.
 import { GUIDE_COLUMNS, isWorkbookPrice, isStarredPrice, guideColumnLabel } from "./ssmtPriceGuide.js";
 import { FREE_MODIFIER_PRICE_ID, selectModifierType, resizeModifierGroup, modifierIsForced } from "./ssmtModifierDefaults.js";
 import SsmtDraftRecovery from "./SsmtDraftRecovery.jsx";
+import SsmtSaveErrorActions from './SsmtSaveErrorActions.jsx';
 import { menuIsAutoHibernated } from "./ssmtMenuVisibility.js";
 import './ssmtRevamp.css';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -1189,7 +1190,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
    menuName:id=>latestWorkspaceRef.current.menus?.find(menu=>menu.id===id)?.name||'',
    info:()=>({loaded:dataStatus==="ready",dirty:workspaceSharedSignature(latestWorkspaceRef.current)!==lastSharedSaveSignatureRef.current,inFlight:saveInFlightRef.current,name:latestWorkspaceRef.current.menus?.find(m=>m.id===latestWorkspaceRef.current.selectedMenuId)?.name||"Menu",lastSavedAt}),
    save:async(permit=null)=>{if(saveInFlightRef.current)await saveSettledRef.current;if((permit!==null&&!sessionGuard?.isProtectionValid(permit))||(sessionGuard?.blocked&&!sessionGuard?.isProtectionValid(permit)))return false;if(workspaceSharedSignature(latestWorkspaceRef.current)===lastSharedSaveSignatureRef.current)return true;return manualSaveWorkspace("session protection",permit);},
-   download:()=>{const quiet=quietSessionRef.current;const content={format:"ssmt-private-unsaved-draft-v1",ownerId:accountMember?.id,baseRevision:accountRevisionRef.current,exportedAt:new Date().toISOString(),workspace:latestWorkspaceRef.current,...(quiet?{base:quiet.base,pending:quiet.pending,recoveryConflicts:quiet.recoveryConflicts,resolvedDrafts:quiet.resolvedDrafts}:{})};const url=URL.createObjectURL(new Blob([JSON.stringify(content,null,2)],{type:"application/json"}));const link=document.createElement("a");link.href=url;link.download=`SSMT_PRIVATE_DRAFT_${Date.now()}.json`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);}
+   download:()=>{const quiet=quietSessionRef.current;const content={format:"ssmt-private-unsaved-draft-v1",ownerId:accountMember?.id,baseRevision:accountRevisionRef.current,exportedAt:new Date().toISOString(),workspace:latestWorkspaceRef.current,...(quiet?{base:quiet.base,pending:quiet.pending,recoveryConflicts:quiet.recoveryConflicts,resolvedDrafts:quiet.resolvedDrafts}:{})};const url=URL.createObjectURL(new Blob([JSON.stringify(content,null,2)],{type:"application/json"}));const link=document.createElement("a");link.href=url;link.download=`SSMT_PRIVATE_DRAFT_${Date.now()}.json`;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return link.download;}
   };
   useEffect(()=>{if(!sessionGuard)return;return sessionGuard.register({location:()=>recoveryBridgeRef.current.location(),menuName:id=>recoveryBridgeRef.current.menuName(id),info:()=>recoveryBridgeRef.current.info(),save:permit=>recoveryBridgeRef.current.save(permit),download:()=>recoveryBridgeRef.current.download()});},[sessionGuard]);
 
@@ -2509,6 +2510,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
     setMenus(result.workspace.menus);
   };
   const quietNotices = <>
+        {accountMode&&workspaceSync.state==='fallback'&&!showSaveConflict&&<SsmtSaveErrorActions onDownload={dataStatus==='ready'?()=>recoveryBridgeRef.current.download():undefined}/>}
         <nav aria-label={activeView==="home"?"Draft recovery":"SSMT sections"} className="ssmt-compact-nav">{activeView!=="home"&&<>
           <button aria-pressed={activeView==="menus"||activeView==="editor"} onClick={()=>requestLeaveCurrentMenu(()=>{setCleanReview(false);setActiveView("menus");})}>Menu Selector / New Menu</button>
           <button aria-pressed={activeView==="pricing"} onClick={()=>requestLeaveCurrentMenu(()=>{setCleanReview(false);setActiveView("pricing");})}>Pricing Structure</button>

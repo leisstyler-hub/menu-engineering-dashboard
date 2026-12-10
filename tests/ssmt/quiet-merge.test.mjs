@@ -35,7 +35,7 @@ test('adds in separate menus combine; reorder versus concurrent insertion confli
  local.menus.reverse();remote.menus.push({id:'c',items:[]});assert.ok(mergeWorkspaceChanges(remote,diffWorkspace(base,local)).conflicts.length);
 });
 test('shared pricing changes and workflow transitions guard dependent content',()=>{
- const base=fixture(),local=structuredClone(base),remote=structuredClone(base);local.menus[0].name='Local';remote.modifierGroups.push({id:'g',choices:[]});
+ const base=fixture();base.menus[0].items[0].modifierGroups=['g'];const local=structuredClone(base),remote=structuredClone(base);local.menus[0].name='Local';remote.modifierGroups.push({id:'g',choices:[]});
  assert.ok(mergeWorkspaceChanges(remote,diffWorkspace(base,local)).conflicts.length);
  remote.modifierGroups=[];local.menus[0].phase='IT programming';remote.menus[0].items[0].description='New';assert.ok(mergeWorkspaceChanges(remote,diffWorkspace(base,local)).conflicts.length);
 });
@@ -47,7 +47,7 @@ test('diff rejects duplicate IDs and merge rejects unsafe or unbounded paths',()
 test('API dependency contract requires complete validated guards for menu, workflow and shared-price changes',async()=>{
  const {validateCommandGuards}=await import('../../src/features/ssmt/ssmtQuietMerge.js');
  for(const root of ['phase','reviewApprovals','priceBook','modifierGroups']){
-  const base=fixture(),local=structuredClone(base),remote=structuredClone(base);local.menus[0].items[0].price='9.00';
+  const base=fixture();base.menus[0].items[0].modifierGroups=['changed'];base.menus[0].items[0].priceSelectorId='changed';const local=structuredClone(base),remote=structuredClone(base);local.menus[0].items[0].price='9.00';
   if(root==='phase')remote.menus[0].phase='IT complete';else if(root==='reviewApprovals')remote.menus[0].reviewApprovals=[{id:'approved'}];else remote[root]=[{id:'changed'}];
   const changes=diffWorkspace(base,local);validateCommandGuards(changes);assert.ok(mergeWorkspaceChanges(remote,changes).conflicts.length);
   assert.throws(()=>validateCommandGuards(changes.map(({guards,...change})=>change)),/dependencies/);
