@@ -1001,6 +1001,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
   const draftProtectedRef=useRef(false);
   const [showSaveConflict,setShowSaveConflict]=useState(false);
   const [loadError,setLoadError]=useState("");
+  const [loadRecovery,setLoadRecovery]=useState("");
   const retryStateRef=useRef({attempt:0,timer:null});
   useEffect(()=>()=>{clearTimeout(retryStateRef.current.timer);void quietSessionRef.current?.close();},[]);
   useEffect(() => { mountedRef.current = true; return () => { mountedRef.current = false; }; }, []);
@@ -1197,16 +1198,31 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
 
   useEffect(() => {
     let cancelled = false;
+    let loading = false, retryTimer = null, attempt = 0, retryable = false;
+    const readForLoad = async read => {
+      try { return await read(); }
+      catch(error) { error.workspaceReadFailure = true; throw error; }
+    };
+    const resumeLoad = () => {
+      if (!cancelled && retryable && !loading && !workspaceLoadedRef.current) {
+        clearTimeout(retryTimer);
+        void loadSeedData();
+      }
+    };
     async function loadSeedData() {
+      if (cancelled || loading || workspaceLoadedRef.current) return;
+      loading = true;
       try {
-        const response = await fetch("/data/ssmtSeedData.json");
-        const payload = await response.json();
-        if (!response.ok) throw new Error("SSMT seed data could not be loaded.");
+        const payload = await readForLoad(async()=>{
+          const response = await fetch("/data/ssmtSeedData.json", {signal: AbortSignal.timeout(25000)});
+          if (!response.ok) throw Object.assign(new Error("SSMT seed data could not be loaded."),{status:response.status});
+          return response.json();
+        });
         if (cancelled) return;
         const stored = readLocalStorageJson(WORKSPACE_STORAGE_KEY, null);
         let sharedWorkspace = null;
         try {
-          const shared = await loadSsmtWorkspaceFromSharedStorage({ accounts: accountMode });
+          const shared = await readForLoad(()=>loadSsmtWorkspaceFromSharedStorage({ accounts: accountMode }));
           if (cancelled) return;
           sharedWorkspace = shared.workspace;
           let pausedDraft=false;
@@ -1245,6 +1261,9 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
             const expectedIdentity={id:accountMember.id,role:accountMember.role,isAdmin:accountMember.isAdmin};
             const journal=await openDraftJournal(expectedIdentity);
             if(cancelled){await journal.close();return;}
+            // A first visit has no offline draft. Release its locks before
+            // retrying the original read, without creating a save session.
+            if(!journal.recovered.length){await journal.close();throw error;}
             const quiet=new QuietSaveSession({identity:expectedIdentity,journal,request:pending=>{const {submitted,...body}=pending;return ssmtRequest("command",body);},reload:()=>loadSsmtWorkspaceFromSharedStorage({accounts:true})});
             quietSessionRef.current=quiet;
             sharedWorkspace=await quiet.initializeOffline();
@@ -1299,14 +1318,31 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
         setNewMenuType(mergeMenuTypes(payload.menuTypes)[0] || "Core");
         workspaceLoadedRef.current = true;
         skipInitialSharedSaveRef.current = !pricingActivated;
+        retryable = false;
+        setLoadRecovery("");
+        setLoadError("");
         setDataStatus("ready");
       } catch(error) {
-        if (!cancelled){setLoadError(error.message || "Shared workspace could not be loaded.");setDataStatus("error");}
+        if (!cancelled){
+          // Do not restart recovered sessions or bypass access denial.
+          retryable = error.workspaceReadFailure === true && !quietSessionRef.current && (!error.status || error.status === 408 || error.status === 429 || error.status >= 500);
+          setLoadError(error.message || "Shared workspace could not be loaded.");
+          setLoadRecovery(retryable ? "retrying" : [401,403].includes(error.status) ? "access" : "blocked");
+          setDataStatus("error");
+          if(retryable)retryTimer=window.setTimeout(resumeLoad,Math.min(30000,2000*2**Math.min(attempt++,4)));
+        }
+      } finally {
+        loading = false;
       }
     }
     loadSeedData();
+    window.addEventListener("online",resumeLoad);
+    window.addEventListener("focus",resumeLoad);
     return () => {
       cancelled = true;
+      clearTimeout(retryTimer);
+      window.removeEventListener("online",resumeLoad);
+      window.removeEventListener("focus",resumeLoad);
     };
   }, []);
 
@@ -2513,6 +2549,12 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
     lastSharedSaveSignatureRef.current=workspaceSharedSignature(result.workspace);
     setMenus(result.workspace.menus);
   };
+  const loadNotice = <section role="status" className="rounded-lg border border-sky-200 bg-sky-50 p-4 text-sm leading-6 text-sky-950">
+    <p className="font-bold">{loadRecovery === "retrying" ? "Reconnecting to your shared workspace" : loadRecovery === "access" ? "Workspace access needs attention" : loadRecovery === "blocked" ? "Your workspace could not open safely" : "Loading shared SSMT workspace..."}</p>
+    {loadRecovery === "retrying" && <p>We are retrying automatically. Your menus will appear when the connection returns. You can leave this screen open.</p>}
+    {loadRecovery === "access" && <p>Your session or workspace permission needs attention. Follow the sign-in prompt if shown; otherwise contact your SSMT administrator.</p>}
+    {loadRecovery === "blocked" && <p>{loadError} Keep this tab open and contact your SSMT administrator.</p>}
+  </section>;
   const quietNotices = <>
         {accountMode&&workspaceSync.state==='fallback'&&!showSaveConflict&&<SsmtSaveErrorActions onDownload={dataStatus==='ready'?()=>recoveryBridgeRef.current.download():undefined}/>}
         <nav aria-label={activeView==="home"?"Draft recovery":"SSMT sections"} className="ssmt-compact-nav">{activeView!=="home"&&<>
@@ -2530,7 +2572,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
   if (cleanReview) return <>{quietNotices}<CleanMenuReview key={selectedMenu.id} menu={selectedMenu} menus={menus} groups={ssmtData.modifierGroups} onBack={()=>{setCleanReview(false);setActiveView(accountMember?.isAdmin?"assignments":"menus");}} backLabel={accountMember?.isAdmin?"Back to Menu Assignments":"Back to Menu Selector"}/></>;
   if (activeView === "assignments" && accountMember?.isAdmin) return <div className="mx-auto max-w-6xl p-4">{quietNotices}<SsmtAssignments isPast={m=>!!m.hidden||m.phase==="Hibernated"||menuIsAutoHibernated(m)} onReview={id=>{setSelectedMenuId(id);setActiveView("editor");setCleanReview(id);}} menus={menus} onBaseline={initializeReviewBaseline} baselineRecorded={!!loadedWorkspaceRef.current.reviewBaseline} onOpen={id=>{setSelectedMenuId(id);setActiveView("editor");}} onAssign={assignMenu} onCreate={createAssignedMenu} onBack={()=>setActiveView("home")}/><button className="rounded border bg-sky-700 p-3 text-white" onClick={()=>manualSaveWorkspace()}>Save SSMT workspace</button></div>;
   if (accountMember?.role === "Experience" && activeView === "menus") {
-    return <div className="mx-auto max-w-[1800px] space-y-4 p-4 text-slate-950"><h1 className="text-2xl font-black">SSMT - Experience</h1>{quietNotices}{dataStatus === "ready" ? renderMenuSelector() : <p role="status">{dataStatus === "error" ? "Shared workspace could not be loaded." : "Loading shared SSMT workspace..."}</p>}</div>;
+    return <div className="mx-auto max-w-[1800px] space-y-4 p-4 text-slate-950"><h1 className="text-2xl font-black">SSMT - Experience</h1>{quietNotices}{dataStatus === "ready" ? renderMenuSelector() : loadNotice}</div>;
   }
 
   if ((accountMember?.role === "Experience" && activeView === "editor") || (canPreviewExperience && experiencePreview)) {
@@ -2541,7 +2583,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
       onSelectMenu={setSelectedMenuId} onItemChange={updateExperienceName} onDesignationChange={updateExperienceDesignation} onMenuChange={updateSelectedMenu} onReview={()=>setCleanReview(true)} onDescriptionChange={(id, description) => updateItem(id, { description })}
       onSave={() => manualSaveWorkspace()} onAdvance={updateSelectedMenuPhase}
       allItemsLocked={allItemRowsLocked} syncMessage={workspaceSync.message}
-      phaseBlocker={phaseBlocker} dataStatus={dataStatus}
+      phaseBlocker={phaseBlocker} dataStatus={dataStatus} loadNotice={loadNotice}
       backLabel={experiencePreview ? "Menu Builder" : "Back to Menu Selector"}
       preview={experiencePreview}
       onBack={experiencePreview ? () => setExperiencePreview(false) : () => setActiveView("menus")} /></>;
@@ -2651,11 +2693,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
 
 
 
-        {dataStatus !== "ready" && (
-          <section className={`rounded-lg border p-4 text-sm font-bold leading-6 ${dataStatus === "error" ? "border-red-200 bg-red-50 text-red-800" : "border-sky-200 bg-sky-50 text-sky-900"}`}>
-            {dataStatus === "error" ? loadError || "SSMT seed data could not be loaded." : "Loading current SSMT seed data..."}
-          </section>
-        )}
+        {dataStatus !== "ready" && loadNotice}
 
         {reportedFlag && (
           <section className="rounded-lg border border-emerald-200 bg-emerald-50 p-4 text-sm font-bold leading-6 text-emerald-950">

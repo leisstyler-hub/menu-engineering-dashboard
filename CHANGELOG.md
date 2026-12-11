@@ -1,3 +1,7 @@
+## 2026-12-11
+
+- [Dec 11, 6:13 AM] Recover temporary SSMT workspace loading failures automatically and explain connection, access and draft recovery status.
+
 ## 2026-12-10
 
 - [Dec 10, 3:17 PM] Arrange compact SSMT menus side by side and simplify pricing and administrator layouts.

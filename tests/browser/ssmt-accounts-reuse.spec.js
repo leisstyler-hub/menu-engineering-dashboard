@@ -437,7 +437,7 @@ test("Experience only sees descriptions/handoff and a failed shared load cannot 
   const fixture = await isolated(page, { role: "Experience", failLoad: true });
   await expect(
     page.getByText(
-      "Shared workspace could not be loaded.",
+      "Reconnecting to your shared workspace",
     ),
   ).toBeVisible();
   await expect(

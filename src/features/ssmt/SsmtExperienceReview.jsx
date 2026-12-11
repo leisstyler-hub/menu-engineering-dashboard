@@ -11,7 +11,7 @@ export function TicketFormNotice({ ticket }) {
   return <aside role="status" className="rounded-lg border border-sky-300 bg-sky-50 p-3 text-sm text-sky-950"><p className="font-bold">Finish the {ticket.label} ticket in Smartsheet.</p><p>Review the menu details, enter requester information, and submit the form.</p><a href={ticket.href} target="_blank" rel="noopener noreferrer" className="mt-2 inline-flex min-h-11 items-center rounded-lg border border-sky-700 bg-sky-700 px-4 py-2 font-bold text-white">Open {ticket.label} ticket form</a></aside>;
 }
 
-export default function SsmtExperienceReview({ ticketForm, menus, menu, groupsForItem, onSelectMenu, onDescriptionChange, onItemChange, onDesignationChange, onMenuChange, onReview, onSave, onAdvance, allItemsLocked, syncMessage, phaseBlocker, dataStatus, onBack, backLabel = "Back to Platform", preview = false, flagModals, flagReportHref, existingFlagForItem, onFlagItem }) {
+export default function SsmtExperienceReview({ ticketForm, menus, menu, groupsForItem, onSelectMenu, onDescriptionChange, onItemChange, onDesignationChange, onMenuChange, onReview, onSave, onAdvance, allItemsLocked, syncMessage, phaseBlocker, dataStatus, loadNotice, onBack, backLabel = "Back to Platform", preview = false, flagModals, flagReportHref, existingFlagForItem, onFlagItem }) {
   const [stationId,setStation] = useState("");
   const [week,setWeek] = useState(0);
   const visibleRows=stationRows(menu,stationId,menu.type===OPENING_TYPE?week:0);
@@ -101,6 +101,6 @@ export default function SsmtExperienceReview({ ticketForm, menus, menu, groupsFo
       <div className="z-20 flex flex-wrap items-center justify-end gap-2 rounded-lg border border-slate-200 bg-white p-3 shadow-sm">{menu.phase === "Experience review"&&<button className="rounded border p-2" onClick={()=>onAdvance("Culinary draft")}>Return to Culinary draft</button>}<button type="button" className="rounded-md border border-slate-300 bg-white px-4 py-2 text-sm font-semibold" onClick={onSave}>Save SSMT workspace</button><button type="button" className="rounded-md bg-emerald-800 px-4 py-2 text-sm font-semibold text-white disabled:opacity-50" disabled={!canAdvance} onClick={() => onAdvance(nextPhase)}>{nextPhase === "IT programming" ? "Send to IT programming" : "Move to Experience review"}</button></div>
       {!allItemsLocked && <p>All item rows must be locked by Culinary before the menu can advance.</p>}
       {phaseBlocker && <p role="alert">{phaseBlocker}</p>}
-    </> : <p>{dataStatus === "error" ? "Shared workspace could not be loaded. No edits or saves are allowed." : "Loading shared SSMT workspace..."}</p>}
+    </> : loadNotice || <p>{dataStatus === "error" ? "Shared workspace could not be loaded. No edits or saves are allowed." : "Loading shared SSMT workspace..."}</p>}
   </div>;
 }
