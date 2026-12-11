@@ -3353,11 +3353,11 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
                 className={`overflow-hidden rounded-lg border ${typeStyle.borderClass} ${typeStyle.cardClass}`}
                 style={group.lockedForCentric ? { borderColor: "#059669", borderWidth: "2px" } : undefined}
               >
-                <div className={`grid gap-3 border-b p-3 lg:grid-cols-[auto_minmax(240px,1fr)_170px_130px_130px] lg:items-end ${typeStyle.headerClass}`}>
+                <div className={`grid gap-3 border-b p-3 lg:grid-cols-[auto_minmax(0,1fr)_230px_130px_130px] lg:items-end ${typeStyle.headerClass}`}>
                   <span className={`inline-flex h-10 w-10 items-center justify-center rounded-full text-white shadow-sm ${typeStyle.iconClass}`} title={`${modifierType} modifier group`}>
                     <ModifierTypeIcon size={19} />
                   </span>
-                  <label className="grid gap-1">
+                  <label className="grid min-w-0 gap-1">
                     <CentricIdBadge menu={selectedMenu} type="Modifier Groups" localId={group.id} />
                     <span className={`text-xs font-bold ${modifierIsForced(group) ? "text-indigo-800" : "text-slate-600"}`} data-testid="modifier-required-status">{modifierIsForced(group) ? `Forced · choose at least ${group.minQty}` : "Optional · no minimum required"}</span>
                     <span className="text-xs font-black uppercase tracking-[0.14em] text-slate-500">Modifier group name</span>
@@ -3370,17 +3370,17 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
                         if (event.key === "Escape") updateModifierGroup(group.id, { name: event.currentTarget.value });
                       }}
                       readOnly={Boolean(group.lockedForCentric)}
-                      className={`rounded-md border border-slate-300 px-2.5 py-1.5 text-xs font-black outline-none focus:border-emerald-500 ${group.lockedForCentric ? "cursor-copy bg-emerald-50" : "bg-white"}`}
+                      className={`w-full min-w-0 rounded-md border border-slate-300 px-2.5 py-1.5 text-xs font-black outline-none focus:border-emerald-500 ${group.lockedForCentric ? "cursor-copy bg-emerald-50" : "bg-white"}`}
                     />
                   </label>
-                  <label className="grid gap-1">
+                  <label className="grid min-w-0 gap-1">
                     <span className="text-xs font-black uppercase tracking-[0.14em] text-slate-500">Modifier group type</span>
                     <select
                       aria-label="Modifier group type"
                       value={modifierType}
                       onChange={(event) => updateModifierGroup(group.id, { modifierType: event.target.value })}
                       disabled={Boolean(group.lockedForCentric)}
-                      className="rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-black"
+                      className="w-full min-w-0 rounded-md border border-slate-300 bg-white px-2.5 py-1.5 text-xs font-black"
                     >
                       {MODIFIER_TYPES.map((type) => <option key={type} value={type}>{{Force: "Make It Mine", Remove: "Customize (Remove)", Addition: "Make It Better (Addition)", Custom: "Custom"}[type]}</option>)}
                     </select>

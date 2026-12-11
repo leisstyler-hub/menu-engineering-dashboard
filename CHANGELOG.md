@@ -1,5 +1,7 @@
 ## 2026-12-11
 
+- [Dec 11, 6:35 AM] Prevent modifier group type controls from overlapping minimum selections on desktop and phone.
+
 - [Dec 11, 6:13 AM] Recover temporary SSMT workspace loading failures automatically and explain connection, access and draft recovery status.
 
 ## 2026-12-10
