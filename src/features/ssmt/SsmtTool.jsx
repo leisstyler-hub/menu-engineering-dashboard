@@ -3293,9 +3293,13 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
       }}/>}
 
       {modifierDialog && !sidesPreview && (
-        <Modal title="Modifier detail" size="wide" onClose={() => setModifierDialog(null)}>
-          <div className="space-y-3">
+        <Modal title="Modifier detail" size="wide" onClose={() => setModifierDialog(null)} headerContent={
+          <>
             <h3 data-testid="modifier-item-heading" className="text-lg font-black text-slate-900">{modifierDialog.item.label || modifierDialog.item.name} <span className="break-all text-sm font-bold text-slate-600">MRN: {modifierDialog.item.mrn || "Not available"}</span></h3>
+            {copiedFieldNotice && <p role="status" className="mt-1 break-words text-xs font-bold text-emerald-800">{copiedFieldNotice}</p>}
+          </>
+        }>
+          <div className="space-y-3">
             <div className="flex flex-col gap-2 md:flex-row md:items-start md:justify-between">
               <p className="text-sm font-semibold leading-6 text-slate-700">For {modifierDialog.item.label || modifierDialog.item.name}, copy places a modifier group on the SSMT clipboard for paste onto another item. Choose prices from Pricing Structure or the free modifier option.</p>
               <div className="flex flex-wrap gap-2">
@@ -3460,7 +3464,8 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
                               value={choice.mrn || ""}
                               onChange={(event) => updateModifierChoice(group.id, choice.id, { mrn: event.target.value })}
                               readOnly={Boolean(group.lockedForCentric)}
-                              onClick={group.lockedForCentric ? (event) => { event.currentTarget.select(); copyForCentric(choice.mrn, "Modifier MRN"); } : undefined}
+                              title="Click to copy MRN"
+                              onClick={(event) => { event.currentTarget.select(); copyForCentric(event.currentTarget.value, "Modifier MRN"); }}
                               className={`w-full min-w-0 rounded-md border border-slate-300 px-2 py-1 font-mono text-xs font-normal outline-none focus:border-emerald-500 ${group.lockedForCentric ? "cursor-copy bg-emerald-50" : "bg-white"}`}
                             />
                           </td>
@@ -3610,7 +3615,7 @@ function Metric({ icon: Icon, label, value }) {
   );
 }
 
-function Modal({ title, children, onClose, size = "default" }) {
+function Modal({ title, children, onClose, size = "default", headerContent }) {
   const widthClass = size === "wide" ? "w-[98vw] max-w-[1700px]" : "w-full max-w-3xl";
 
   return (
@@ -3619,16 +3624,21 @@ function Modal({ title, children, onClose, size = "default" }) {
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`max-h-[88vh] ${widthClass} overflow-y-auto rounded-lg border border-slate-200 bg-white p-5 shadow-2xl`}
+        className={`max-h-[88vh] ${widthClass} ${headerContent ? "flex flex-col overflow-hidden" : "overflow-y-auto"} rounded-lg border border-slate-200 bg-white p-5 shadow-2xl`}
         onMouseDown={(event) => event.stopPropagation()}
       >
-        <div className="mb-4 flex items-start justify-between gap-4">
+        <div className="mb-4 flex shrink-0 items-start justify-between gap-4">
           <h2 className="text-2xl font-black text-slate-950">{title}</h2>
           <button type="button" onClick={onClose} className="rounded-lg border border-slate-200 bg-slate-50 p-2 text-slate-700 hover:bg-slate-100" aria-label={`Close ${title}`}>
             <X size={18} />
           </button>
         </div>
-        {children}
+        {headerContent ? (
+          <>
+            <div className="shrink-0 border-b border-slate-200 pb-3">{headerContent}</div>
+            <div data-testid="modal-scroll-body" className="min-h-0 overflow-y-auto overscroll-contain pt-3">{children}</div>
+          </>
+        ) : children}
       </section>
     </div>
   );

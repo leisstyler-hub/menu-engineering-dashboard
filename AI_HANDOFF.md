@@ -1,3 +1,7 @@
+## SSMT pinned modifier identity and MRN copy - December 11, 2026
+
+Candidate `2026.12.11.003-ssmt-modifier-header`, Chief on `chief/ssmt-save-compression`, base/rollback `b409476`. Tyler request fffe1680 authorizes pinning Modifier detail, item name and MRN while scrolling, and click-to-copy modifier MRNs. Modifier modal opts into a fixed header and independently scrolling body; other modals retain their existing scrolling. Both unlocked and locked MRN fields select and copy their exact current text; unlocked fields remain editable. Existing clipboard helper reports success or selectable fallback text in the visible pinned header. No save, permission, source-data or schema change. Solo delivery/self-review, intercepted browser tests. Evidence: workspace WORK_LOGS/SSMT_MODIFIER_HEADER_2026_12_11.md.
+
 ## SSMT modifier header overlap - December 11, 2026
 
 Candidate `2026.12.11.002-ssmt-modifier-layout`, Chief on existing `chief/ssmt-save-compression`, base/rollback `32d3ac4`. Tyler request cabdb607 authorizes this ordinary deploy-intended UI fix. The type select intrinsic width overflowed its 170px grid column. Give it 230px and constrain name/type fields to their columns with zero minimum width; retain stacked phone layout. Browser regression checks all four types at 390/1024/1198/1440px using intercepted APIs. No data, save, permission or schema changes. Delivery and fresh review solo. Evidence: workspace WORK_LOGS/SSMT_MODIFIER_LAYOUT_2026_12_11.md.
