@@ -302,7 +302,7 @@ test("SSMT opens behind passcode and separates pricing from menu building", asyn
   await expect(flagDialog).toBeVisible();
   await expect(flagDialog.getByLabel(/Reason/i)).toHaveValue("Description correction");
   await flagDialog.getByLabel(/Note/i).fill("description needs review");
-  await flagDialog.getByRole("button", { name: /report/i }).click();
+  await flagDialog.getByRole("button", { name: "Save flag", exact: true }).click();
   await expect(page.getByText(/alexander\.neuse@compass-usa\.com/i)).toBeVisible();
   await expect(page.getByText(/Report email draft is ready for alexander\.neuse@compass-usa\.com and tyler\.leiss@compass-usa\.com/)).toBeVisible();
 
@@ -1877,7 +1877,7 @@ test("SSMT second flag click on a flagged item prompts edit or clear", async ({ 
   await page.getByRole("button", { name: /Flag for change/i }).first().click();
   const flagDialog = page.getByRole("dialog", { name: /Flag for change/i });
   await expect(flagDialog).toBeVisible();
-  await flagDialog.getByRole("button", { name: /Save flag and report/i }).click();
+  await flagDialog.getByRole("button", { name: /Save flag/i }).click();
 
   // The item now shows a flagged state; clicking Flag again offers edit or clear.
   const flaggedButton = page.getByRole("button", { name: /Edit or clear flag/i }).first();

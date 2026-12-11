@@ -174,7 +174,7 @@ export function validateExperienceChange(before, after) {
         if (!flag || typeof flag.id !== "string" || !flag.id ||
           !menu.items.some(item => item.id === flag.itemId) ||
           !["itemName", "reason", "note", "createdAt"].every(key => typeof flag[key] === "string") ||
-          Object.keys(flag).some(key => !["id", "itemId", "itemName", "reason", "note", "createdAt"].includes(key)))
+          Object.keys(flag).some(key => !["id", "itemId", "itemName", "reason", "note", "createdAt", "authorId", "authorName", "authorEmail"].includes(key)))
           return "Experience flag is invalid.";
       }
     }

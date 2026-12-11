@@ -1,3 +1,4 @@
+import {buildFlagResponseMailto, flagAuthorLabel, flagAuthorEmails} from "./ssmtFlags.js";
 import { categoryPriceOptions, categoryPriceLabel } from "./ssmtPriceCategories.js";
 import { GUIDE_COLUMNS, isWorkbookPrice, isStarredPrice, guideColumnLabel } from "./ssmtPriceGuide.js";
 import { FREE_MODIFIER_PRICE_ID, selectModifierType, resizeModifierGroup, modifierIsForced } from "./ssmtModifierDefaults.js";
@@ -600,6 +601,7 @@ function buildFlagReportMailto({ menu = {}, flags = [], recipients = [] } = {}) 
   const subject = encodeURIComponent(`SSMT flag report: ${menu.name || "Selected menu"}`);
   const flagLines = flags.length ? flags.flatMap((flag, index) => [
     `${index + 1}. ${flag.itemName || "Selected row"}`,
+    `Raised by: ${flagAuthorLabel(flag)}${flag.authorEmail ? ` (${flag.authorEmail})` : ""}`,
     `Reason: ${flag.reason || "No reason selected"}`,
     `Note: ${flag.note || "No note entered."}`,
     `Flagged at: ${flag.createdAt || "Timestamp not captured"}`,
@@ -1052,7 +1054,9 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
   const [flagReason, setFlagReason] = useState("Description correction");
   const [flagNote, setFlagNote] = useState("");
   const [reportedFlag, setReportedFlag] = useState(null);
-  const [leaveMenuPrompt, setLeaveMenuPrompt] = useState(null);
+  const [showFlags, setShowFlags] = useState(false);
+  const [immediateSaveRequest, setImmediateSaveRequest] = useState(0);
+  const phaseSavePendingRef = useRef(false);
   const [clearFlagsPrompt, setClearFlagsPrompt] = useState(false);
   const [copiedModifierNotice, setCopiedModifierNotice] = useState("");
   const [ticketForm, setTicketForm] = useState(null);
@@ -1165,6 +1169,23 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
       saveRequestedRef.current = false;
     }
   };
+
+  const immediateSaveRef = useRef(null);
+  immediateSaveRef.current = manualSaveWorkspace;
+  useEffect(() => {
+    if (!immediateSaveRequest) return;
+    let cancelled = false;
+    const save = async () => {
+      // Wait for a prior response, then read the latest rendered workspace.
+      if (saveInFlightRef.current) await saveSettledRef.current;
+      if (cancelled || !mountedRef.current) return;
+      try { await immediateSaveRef.current("menu changes"); }
+      finally { phaseSavePendingRef.current = false; }
+    };
+    void save();
+    return () => { cancelled = true; };
+  }, [immediateSaveRequest]);
+  const requestImmediateSave = () => setImmediateSaveRequest(value => value + 1);
 
   // Use the current editor state without restarting the interval after every edit.
   const periodicSaveRef = useRef(null);
@@ -1621,6 +1642,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
     setNewSkippedPromotionDate("");
   };
   const updateSelectedMenuPhase = (phase) => {
+    if (phaseSavePendingRef.current) return;
     if (phaseIsBlocked(phase)) {
       setPhaseBlocker(`Lock all item rows before moving to ${phase}.`);
       return;
@@ -1636,6 +1658,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
     const timestamp = new Date().toISOString();
     setPhaseBlocker("");
     if (phase === selectedMenu.phase) return;
+    phaseSavePendingRef.current = true;
     updateSelectedMenu({
       ...transitionMenu(selectedMenu,phase,timestamp,accountMember?.id || "legacy"),
       ...(selectedMenu.phase === "Experience review" && phase === "IT programming" && (accountMember?.isAdmin || accountMember?.role === "Experience") ? {items:selectedMenu.items.map(item=>item.recordType === "divider" ? item : {...item,...(item.reviewInvalidated?{reviewInvalidated:false}:{}),reviewBasis:{source:"experience",mrn:item.mrn,description:item.description || "",at:timestamp,actorId:accountMember?.id || "legacy"}})} : {}),
@@ -1647,6 +1670,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
         [phase]: timestamp,
       },
     });
+    requestImmediateSave();
   };
 
   const copyForCentric = useCallback(async (value, label) => {
@@ -1830,33 +1854,18 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
     setActiveView("editor");
   };
 
-  // Flags are report-only and menu-session-scoped: warn before leaving a menu
-  // that still has unreported flags, and clear them if the user confirms leaving.
-  const currentMenuHasUnreportedFlags = () =>
-    activeView === "editor" && Array.isArray(selectedMenu?.flags) && selectedMenu.flags.length > 0;
-
+  // Navigation preserves flags and immediately saves any pending menu edits.
   const requestLeaveCurrentMenu = (action) => {
-    if (currentMenuHasUnreportedFlags()) {
-      setLeaveMenuPrompt({ action });
-      return;
-    }
+    if ((activeView === "editor" || experiencePreview) && dataStatus === "ready" && workspaceSharedSignature(latestWorkspaceRef.current) !== lastSharedSaveSignatureRef.current) requestImmediateSave();
+    setShowFlags(false);
     action();
   };
-
-  const confirmLeaveCurrentMenu = () => {
-    const action = leaveMenuPrompt?.action;
-    updateSelectedMenu({ flags: [] });
-    setReportedFlag(null);
-    setLeaveMenuPrompt(null);
-    if (typeof action === "function") action();
-  };
-
-  const cancelLeaveCurrentMenu = () => setLeaveMenuPrompt(null);
 
   // Manually clear all saved flags on the current menu (report-only data).
   // Guarded by a confirm modal so a click can't wipe unreported flags by accident.
   const clearSelectedMenuFlags = () => {
-    updateSelectedMenu({ flags: [] });
+    updateSelectedMenu({ flags: [], editSignal: false });
+    requestImmediateSave();
     setReportedFlag(null);
     setClearFlagsPrompt(false);
   };
@@ -2300,21 +2309,21 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
   // Return the saved flag for an item on the current menu, if any.
   const existingFlagForItem = useCallback((item) =>
     (Array.isArray(selectedMenu?.flags) ? selectedMenu.flags : []).find(
-      (flag) => flag.itemId && item?.id && flag.itemId === item.id,
-    ) || null, [selectedMenu.flags]);
+      flag => flag.itemId === item?.id && flag.authorId === accountMember?.id,
+    ) || (selectedMenu.flags || []).find(flag => flag.itemId && flag.itemId === item?.id) || null, [selectedMenu.flags, accountMember?.id]);
 
   // Clicking Flag on an already-flagged item asks whether to edit or clear it;
   // clicking Flag on an unflagged item opens a fresh flag dialog as before.
   const openFlagForItem = useCallback((item) => {
     const existing = existingFlagForItem(item);
-    if (existing) {
+    if (existing && (!accountMember || existing.authorId === accountMember.id)) {
       setFlagActionDialog({ item, flag: existing });
       return;
     }
     setFlagReason("Description correction");
     setFlagNote("");
-    setFlagDialog({ item });
-  }, [existingFlagForItem]);
+    setFlagDialog({ item, anotherAuthor: Boolean(existing) });
+  }, [existingFlagForItem, accountMember]);
 
   const editExistingFlag = () => {
     const { item, flag } = flagActionDialog || {};
@@ -2335,6 +2344,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
     updateSelectedMenu({ flags: nextFlags, editSignal: nextFlags.length > 0 });
     if (nextFlags.length === 0) setReportedFlag(null);
     setFlagActionDialog(null);
+    requestImmediateSave();
   };
 
   const saveFlag = () => {
@@ -2357,6 +2367,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
         reason: flagReason,
         note: flagNote,
         createdAt,
+        ...(accountMember ? {authorId: accountMember.id, authorName: accountMember.name || accountMember.email || "", authorEmail: accountMember.email || ""} : {}),
       };
       nextFlags = [...existingFlags, flag];
     }
@@ -2365,13 +2376,31 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
       editSignal: true,
       status: "Edit / resubmission needed",
     });
+    requestImmediateSave();
     setReportedFlag({ reason: flagReason, note: flagNote, itemName, count: nextFlags.length });
     setFlagDialog(null);
     setFlagNote("");
     setFlagReason("Description correction");
   };
 
+  const flagActions = <div className="flex flex-wrap items-center gap-2">
+    <button type="button" disabled={!selectedMenuFlags.length} onClick={()=>setShowFlags(true)} className="min-h-11 rounded-lg border border-amber-700 bg-white px-3 py-2 text-sm font-bold text-amber-950 disabled:opacity-50">Show Flags ({selectedMenuFlags.length})</button>
+    <a role="link" aria-disabled={!selectedMenuFlags.length} href={selectedMenuFlags.length ? selectedFlagReportHref : undefined} className="min-h-11 rounded-lg border border-amber-700 bg-amber-50 px-3 py-2 text-sm font-bold text-amber-950">Report flags ({selectedMenuFlags.length})</a>
+    {accountMember?.isAdmin && selectedMenuFlags.length > 0 && <a href={buildFlagResponseMailto({menu:selectedMenu,flags:selectedMenuFlags})} className="min-h-11 rounded-lg border border-sky-700 bg-sky-50 px-3 py-2 text-sm font-bold text-sky-950">Address Flags</a>}
+    {accountMember?.isAdmin && selectedMenuFlags.some(flag=>!flagAuthorEmails([flag]).length) && <p className="w-full text-xs text-amber-900">Some author emails are unknown. Add missing recipients to the response draft.</p>}
+  </div>;
   const flagModals = <>
+      {showFlags && <Modal title="Menu flags" onClose={()=>setShowFlags(false)}><div className="space-y-4">
+        <p className="text-sm">{selectedMenu.name}. Flags stay on this menu until deliberately cleared.</p>
+        {selectedMenuFlags.some(flag=>!flagAuthorEmails([flag]).length) && <p role="alert" className="rounded bg-amber-50 p-3 text-sm">Some flags have no author email recorded. Add their recipients manually before sending a response.</p>}
+        {selectedMenuFlags.map((flag,index)=><section key={flag.id} className="rounded border border-amber-200 p-3">
+          <h3 className="font-bold">{index+1}. {flag.itemName}</h3><p className="text-sm">MRN: {selectedMenu.items?.find(item=>item.id===flag.itemId)?.mrn || "Not recorded"}</p>
+          <p className="text-sm">Raised by: {flagAuthorLabel(flag)}{flag.authorEmail && ` (${flag.authorEmail})`}</p><p className="text-xs">{flag.createdAt || "Time not recorded"}</p>
+          <p className="mt-2 font-semibold">{flag.reason}</p><p className="whitespace-pre-wrap break-words">{flag.note || "No note entered."}</p>
+        </section>)}
+        {flagActions}
+      </div></Modal>}
+
       {flagActionDialog && (
         <Modal title="This item is already flagged" onClose={() => setFlagActionDialog(null)}>
           <div className="space-y-4">
@@ -2394,9 +2423,10 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
       )}
 
       {flagDialog && (
-        <Modal title={flagDialog.editingFlagId ? "Edit item flag" : "Flag for change"} onClose={() => setFlagDialog(null)}>
+        <Modal title={flagDialog.editingFlagId ? "Edit item flag" : flagDialog.anotherAuthor ? "Add your flag" : "Flag for change"} onClose={() => setFlagDialog(null)}>
           <div className="space-y-4">
-            <p className="text-sm font-bold text-slate-700">Save this item flag on the SSMT menu. Use Report flags after one or more flags are saved to open the Tyler/Alex email draft.</p>
+            {flagDialog.anotherAuthor && <p className="rounded bg-amber-50 p-3 text-sm">This item has another person's flag. Your flag will be added separately so both authors receive responses.</p>}
+            <p className="text-sm font-bold text-slate-700">Save this flag on the menu. It stays here when you leave. Report flags optionally opens an email to Tyler and Alex.</p>
             <label className="block">
               <span className="text-sm font-black text-slate-900">Reason</span>
               <select value={flagReason} onChange={(event) => setFlagReason(event.target.value)} className="mt-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-3 text-sm font-bold">
@@ -2408,7 +2438,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
               <textarea value={flagNote} onChange={(event) => setFlagNote(event.target.value)} className="mt-2 h-28 w-full resize-none rounded-lg border border-slate-300 bg-white px-3 py-3 text-sm font-semibold" />
             </label>
             <button type="button" onClick={saveFlag} className="inline-flex w-full items-center justify-center gap-2 rounded-lg bg-slate-950 px-4 py-3 text-sm font-black text-white hover:bg-slate-800">
-              <Flag size={18} /> {flagDialog.editingFlagId ? "Update flag" : "Save flag and report"}
+              <Flag size={18} /> {flagDialog.editingFlagId ? "Update flag" : "Save flag"}
             </button>
           </div>
         </Modal>
@@ -2436,6 +2466,11 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
               {plannedPricingNotice && (
                 <div data-testid="ssmt-menu-pricing-warning" className="mt-4 rounded-lg border-2 border-amber-400 bg-amber-50 px-4 py-3 text-base font-black text-amber-950">{plannedPricingNotice}</div>
               )}
+              {accountMember?.isAdmin && <section aria-label="Flagged menus for Tyler and Alex" className="my-3 rounded-lg border border-amber-300 bg-amber-50 p-3">
+                <h3 className="font-bold">Flagged menus - Tyler and Alex</h3><p className="text-xs">Shared review bucket for both administrators, regardless of workflow phase.</p>
+                <div className="mt-2 grid gap-2 sm:grid-cols-2">{menus.filter(menu=>!menu.hidden && menu.flags?.length).map(menu=><button key={menu.id} onClick={()=>openMenu(menu.id)} className="rounded border bg-white p-3 text-left text-sm"><strong>{menu.name}</strong> - {menu.flags.length} flags{accountMode && JSON.stringify(sharedMenuById.get(menu.id)?.flags || []) !== JSON.stringify(menu.flags) && <span className="block text-amber-900">Flag changes pending save</span>}</button>)}</div>
+                {!menus.some(menu=>!menu.hidden && menu.flags?.length) && <p className="mt-2 text-sm">No flagged menus.</p>}
+              </section>}
               {flaggedMenus.length > 0 && (
                 <div className="mt-4 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm font-bold leading-5 text-amber-950">
                   IT Department: {flaggedMenus.length} menu{flaggedMenus.length === 1 ? " has" : "s have"} been flagged for edit.
@@ -2577,16 +2612,16 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
 
   if ((accountMember?.role === "Experience" && activeView === "editor") || (canPreviewExperience && experiencePreview)) {
     return <>{quietNotices}<SsmtExperienceReview ticketForm={ticketForm?.menuId === selectedMenu.id ? ticketForm : null} menus={menus} menu={selectedMenu}
-      flagModals={flagModals} flagReportHref={selectedFlagReportHref}
+      flagModals={flagModals} flagActions={flagActions}
       existingFlagForItem={existingFlagForItem} onFlagItem={openFlagForItem}
       groupsForItem={item => matchedModifierGroupsForItem(item, pricedModifierGroups)}
-      onSelectMenu={setSelectedMenuId} onItemChange={updateExperienceName} onDesignationChange={updateExperienceDesignation} onMenuChange={updateSelectedMenu} onReview={()=>setCleanReview(true)} onDescriptionChange={(id, description) => updateItem(id, { description })}
+      onSelectMenu={id=>requestLeaveCurrentMenu(()=>setSelectedMenuId(id))} onItemChange={updateExperienceName} onDesignationChange={updateExperienceDesignation} onMenuChange={updateSelectedMenu} onReview={()=>setCleanReview(true)} onDescriptionChange={(id, description) => updateItem(id, { description })}
       onSave={() => manualSaveWorkspace()} onAdvance={updateSelectedMenuPhase}
       allItemsLocked={allItemRowsLocked} syncMessage={workspaceSync.message}
       phaseBlocker={phaseBlocker} dataStatus={dataStatus} loadNotice={loadNotice}
       backLabel={experiencePreview ? "Menu Builder" : "Back to Menu Selector"}
       preview={experiencePreview}
-      onBack={experiencePreview ? () => setExperiencePreview(false) : () => setActiveView("menus")} /></>;
+      onBack={()=>requestLeaveCurrentMenu(()=>experiencePreview ? setExperiencePreview(false) : setActiveView("menus"))} /></>;
   }
 
   if (!unlocked) {
@@ -3066,9 +3101,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
                 <div className="mt-3 flex flex-col gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm font-bold text-amber-950 sm:flex-row sm:items-center sm:justify-between">
                   <span>{selectedMenuFlags.length} saved flag{selectedMenuFlags.length === 1 ? "" : "s"} on this menu.</span>
                   <div className="flex flex-wrap items-center gap-2">
-                    <a href={selectedFlagReportHref} className="inline-flex items-center justify-center gap-2 rounded-lg border border-amber-700 bg-white px-3 py-2 text-xs font-black text-amber-900 hover:bg-amber-100">
-                      <Mail size={14} /> Report flags ({selectedMenuFlags.length})
-                    </a>
+                    {flagActions}
                     <button type="button" onClick={() => setClearFlagsPrompt(true)} className="inline-flex items-center justify-center gap-2 rounded-lg border border-slate-400 bg-white px-3 py-2 text-xs font-black text-slate-700 hover:bg-slate-100">
                       <Trash2 size={14} /> Clear flags
                     </button>
@@ -3564,23 +3597,6 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
           }}
           onDelete={confirmDelete}
         />
-      )}
-      {leaveMenuPrompt && (
-        <Modal title="Unreported flags on this menu" onClose={cancelLeaveCurrentMenu}>
-          <div className="space-y-4">
-            <p className="text-sm font-semibold leading-6 text-slate-700">
-              Exiting this menu with unreported flags. Do you wish to continue? Leaving clears the {Array.isArray(selectedMenu?.flags) ? selectedMenu.flags.length : 0} saved flag{(Array.isArray(selectedMenu?.flags) ? selectedMenu.flags.length : 0) === 1 ? "" : "s"} on this menu — use Report flags first if you still need to send them.
-            </p>
-            <div className="flex flex-wrap justify-end gap-2">
-              <button type="button" onClick={cancelLeaveCurrentMenu} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-slate-50 px-4 py-2 text-sm font-black text-slate-800 hover:bg-slate-100">
-                Stay on this menu
-              </button>
-              <button type="button" onClick={confirmLeaveCurrentMenu} className="inline-flex items-center gap-2 rounded-lg border border-amber-700 bg-amber-600 px-4 py-2 text-sm font-black text-white hover:bg-amber-700">
-                Leave and clear flags
-              </button>
-            </div>
-          </div>
-        </Modal>
       )}
       {clearFlagsPrompt && (
         <Modal title="Clear flags on this menu" onClose={() => setClearFlagsPrompt(false)}>

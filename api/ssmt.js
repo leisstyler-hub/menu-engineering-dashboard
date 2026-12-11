@@ -1,3 +1,4 @@
+import {validateFlagAuthors} from "../src/features/ssmt/ssmtFlags.js";
 import {
   enabled,
   failure,
@@ -311,6 +312,8 @@ export default async function handler(req, res) {
         "Record Type": "SSMT Workspace",
         updatedAt: new Date().toISOString(),
       };
+      const flagAuthorError = validateFlagAuthors(stored.workspace, next, actor);
+      if (flagAuthorError) throw failure(flagAuthorError, 403);
       if (actor.work_role === "Experience") {
         const message = validateExperienceChange(stored.workspace, next);
         if (message) throw failure(message, 403);

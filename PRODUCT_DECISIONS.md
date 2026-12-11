@@ -1,3 +1,7 @@
+## SSMT-2026-12-11: Persistent authored flags and immediate handoff saves
+
+Tyler request `5717fff9363dd9a8ca351d1eb0ba2c4a609ac0554ad019bd776f3e0123b6889e`, approved `ccec5310cf995f88ead5aa953a80d1663966c05daa95b9af313674ead70790d7`, requires immediate saves at SSMT phase changes/completion and retained flags on exit. This supersedes session-scoped clear-on-leave behavior. Flagged menus appear in a shared Tyler/Alex admin bucket without assignment or workflow mutation. Show Flags is separate from Report flags. Record new authors, preserve separate contributors and show unknown legacy attribution honestly. Address Flags prepares one draft to all known flag authors with Tyler CC and an answer space under each flag; email opening does not clear flags or confirm sending. Experience editing and server role boundaries remain protected and must be exercised directly, not only via admin preview. External Smartsheet submission remains manual.
+
 ## SSMT-2026-12-10: Compact workspace and authored modifier defaults
 
 Tyler requested the whole-SSMT compact UI implementation at Buzz event `69d525ef080e19ec7c6e9cadcaadfe3ea5554d012cd6c664ff7481274f0ed32b`, preserving existing fields, exact data and responsiveness. Role-first queues, confirmed four-stage dots, admin navigation, persistent SSMT presence/location and guarded Exit are required. Presence must distinguish activity from a confirmed save. Existing Experience Review presentation and pricing source authority remain protected.

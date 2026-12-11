@@ -1,5 +1,7 @@
 ## 2026-12-11
 
+- [Dec 11, 7:23 AM] Save menu handoffs immediately, retain flags on exit, and show authors with a shared admin bucket and response emails.
+
 - [Dec 11, 6:58 AM] Default Experience ticket completion dates to 14 calendar days from today.
 
 - [Dec 11, 6:44 AM] Keep modifier item details visible while scrolling and copy modifier MRNs with one click.
