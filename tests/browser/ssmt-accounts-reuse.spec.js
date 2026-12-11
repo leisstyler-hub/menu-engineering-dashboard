@@ -1178,6 +1178,7 @@ test("Experience dietary labels show only Vegan, Vegetarian or blank", async ({p
 
 
 test("Experience ticket opens only on an allowed move into Experience review with menu defaults and requester blank", async ({page}) => {
+  await page.clock.setFixedTime(new Date(await page.evaluate(()=>new Date(2026,11,11,23,45).getTime())));
   await page.addInitScript(()=>{window.ticketOpens=[];window.open=(url,target,features)=>{window.ticketOpens.push({url,target,features});return null;};});
   const fixture = await isolated(page,{tyler:true,lockedSource:true,culinaryDraftSource:true});
   await page.getByRole("button",{name:"Menu Selector / New Menu",exact:true}).click();
@@ -1193,7 +1194,7 @@ test("Experience ticket opens only on an allowed move into Experience review wit
   expect(url.searchParams.has("Requestor Name")).toBe(false);
   expect(url.searchParams.has("Requestor Email")).toBe(false);
   expect(url.searchParams.get("Summary & Objective")).toContain("Source Menu");
-  expect(url.searchParams.has("Requested Project Completion Date")).toBe(false);
+  expect(url.searchParams.get("Requested Project Completion Date")).toBe("2026-12-25");
   expect(url.searchParams.has("Project Group")).toBe(false);
   expect(opened[0].features).toContain("noopener");
   await expect(page.getByRole("link",{name:"Open Experience ticket form",exact:true})).toHaveAttribute("href",opened[0].url);
