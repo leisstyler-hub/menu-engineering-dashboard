@@ -1,0 +1,22 @@
+import {test,expect} from '@playwright/test';
+for (const width of [390,1440]) test(`landing preview at ${width}`,async({page})=>{
+ await page.setViewportSize({width,height:width===390?1000:1120});
+ const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.route('**/api/**',route=>route.fulfill({json:{ok:true,enabled:false,rows:[],records:[],menus:[]}}));
+ await page.goto('/');
+ const sections=page.getByTestId(width===390?'landing-mobile-tool-section':'landing-tool-section');
+ await expect(sections).toHaveCount(2);
+ if(width===1440)expect(await sections.first().locator('.landing-tool-grid').evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(' ').length)).toBe(4);
+ const library=sections.locator('[data-tool-title="Menu Library"]');
+ await expect(library).toBeVisible();await expect(library).not.toContainText('New');
+ await expect(sections.getByText('New',{exact:true})).toHaveCount(0);
+ await expect(sections.locator('[data-tool-title]')).toHaveCount(11);
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();
+ await expect(page.getByTestId('brand-entrance')).toHaveCount(0);
+ await page.screenshot({path:`test-results/landing-preview-${width}.png`});
+ if(width===390)await page.screenshot({path:'test-results/landing-preview-phone-full.png',fullPage:true});
+ expect(errors).toEqual([]);
+ const engineering=sections.locator('[data-tool-title="Menu Engineering"]');
+ await (width===390?engineering:engineering.getByRole('button')).click();
+ await expect(page.getByRole('heading',{name:'Menu Engineering',exact:true})).toBeVisible();
+});

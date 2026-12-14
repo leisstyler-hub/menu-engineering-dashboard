@@ -1,3 +1,4 @@
+import "./landingPage.css";
 import React, { useEffect, useMemo, useState } from "react";
 import { ArrowRight, ArrowRightLeft, BarChart3, BookOpen, CalendarRange, ChevronDown, Camera, ClipboardCheck, Database, FileSpreadsheet, FolderKanban, Home, ListChecks, LockKeyhole, PackageCheck, PieChart, Settings, Shuffle, Smartphone, Sparkles, Utensils, Wrench } from "lucide-react";
 
@@ -290,7 +291,7 @@ export default function LandingPage({ onOpenMenuEngineering, onOpenNeighborhoodR
     },
     menuLibrary: {
       title: "Menu Library",
-      eyebrow: "New",
+      eyebrow: "",
       description: "Find menu items, costs, portions, nutrition and allergens.",
       action: "Open Library",
       onOpen: onOpenRecipeDatabase,
@@ -300,7 +301,7 @@ export default function LandingPage({ onOpenMenuEngineering, onOpenNeighborhoodR
     },
     menuProjects: {
       title: "Menu Projects",
-      eyebrow: "New",
+      eyebrow: "",
       description: "Track menu launches, approvals, handoffs and deadlines.",
       action: "Open Projects",
       onOpen: onOpenMenuProjects,
@@ -310,7 +311,7 @@ export default function LandingPage({ onOpenMenuEngineering, onOpenNeighborhoodR
     },
     ssmt: {
       title: "SSMT",
-      eyebrow: "New",
+      eyebrow: "",
       description: "Build menus with pricing, modifiers and Culinary-to-IT review.",
       action: "Open SSMT",
       onOpen: onOpenSsmtTool,
@@ -330,7 +331,7 @@ export default function LandingPage({ onOpenMenuEngineering, onOpenNeighborhoodR
     },
     cafeTasting: {
       title: "Cafe Tasting Form",
-      eyebrow: "New",
+      eyebrow: "",
       description: "Record plate weights, presentation and tasting feedback.",
       action: "Open Tasting Form",
       onOpen: onOpenCafeTasting,
@@ -351,7 +352,7 @@ export default function LandingPage({ onOpenMenuEngineering, onOpenNeighborhoodR
     },
     leanTool: {
       title: "Lean Tool",
-      eyebrow: "New",
+      eyebrow: "",
       description: "Record DOWNTIME observations and share waste findings.",
       action: "Open Lean Tool",
       onOpen: onOpenLeanTool,
@@ -361,7 +362,7 @@ export default function LandingPage({ onOpenMenuEngineering, onOpenNeighborhoodR
     },
     menuCrossUtilization: {
       title: "Menu Intelligence",
-      eyebrow: "New",
+      eyebrow: "",
       description: "Compare menus with the Pairwise heat map, ingredient evidence and market trends.",
       action: "Open Menu Intelligence",
       onOpen: onOpenMenuCrossUtilization,
@@ -437,7 +438,7 @@ export default function LandingPage({ onOpenMenuEngineering, onOpenNeighborhoodR
   const tools = toolSections.flatMap((section) => section.tools);
 
   return (
-    <div className="min-h-screen bg-[#f6f7f9] text-slate-950">
+    <div className="culinary-landing min-h-screen bg-[#f6f7f9] text-slate-950">
       <MobileLanding
         tools={tools}
         toolSections={toolSections}
@@ -465,11 +466,12 @@ export default function LandingPage({ onOpenMenuEngineering, onOpenNeighborhoodR
       />
 
       <div className="mx-auto hidden w-full max-w-[110rem] flex-col gap-5 px-5 py-5 md:flex md:px-8">
-        <header className="flex flex-col gap-4 border-b border-slate-200 pb-5 md:flex-row md:items-center md:justify-between">
+        <header className="landing-header flex flex-col gap-4 border-b border-slate-200 pb-5 md:flex-row md:items-center md:justify-between">
           <div className="flex items-center gap-3">
             <div>
               <CompassOneLogo />
               <h1 className="text-2xl font-bold tracking-normal md:text-3xl">Culinary Tools Platform</h1>
+              <p className="landing-intro">Your workspace for planning, pricing, and kitchen operations.</p>
             </div>
           </div>
           <div className="flex flex-wrap items-center gap-2">
@@ -487,7 +489,7 @@ export default function LandingPage({ onOpenMenuEngineering, onOpenNeighborhoodR
                     <h2 className="text-2xl font-black tracking-normal text-slate-950">{section.title}</h2>
                     <span className="text-xs font-black uppercase tracking-[0.14em] text-slate-500">{section.tools.length} tools</span>
                   </div>
-                  <div className={`grid grid-cols-2 gap-3 md:grid-cols-3 ${section.tools.length === 4 ? "xl:grid-cols-4" : "xl:grid-cols-3 2xl:grid-cols-6"}`}>
+                  <div className="landing-tool-grid grid grid-cols-2 gap-3">
                     {section.tools.map((tool) => (
                       <ToolCard key={tool.title} {...tool} />
                     ))}
@@ -671,7 +673,7 @@ function MobileLanding({
           <div>
             <CompassOneLogo compact />
             <div className="mt-3">
-              <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#b99b55]">Culinary Tools</p>
+              <p className="text-[11px] font-black uppercase tracking-[0.16em] text-[#b99b55]">Your culinary workspace</p>
               <h1 className="mt-1 text-[30px] font-black leading-none text-slate-950">Culinary Tools</h1>
               <p className="mt-2 text-sm font-semibold text-slate-500">Plan, price, and audit menus</p>
             </div>
@@ -878,18 +880,7 @@ function MobileToolCard({ title, eyebrow, description, action, onOpen, icon: Ico
     lime: "bg-lime-50 text-lime-700 border-lime-100",
     teal: "bg-teal-50 text-teal-700 border-teal-100",
   };
-  const chipLabels = {
-    "Menu Engineering": "Live",
-    "Neighborhood Rotations": "Live",
-    "Menu Library": "New",
-    "Menu Projects": "New",
-    "SSMT": "New",
-    "Menu Audit Tool": "Phase 1",
-    "Webtrition": "External",
-    "Lean Tool": "New",
-    "Menu Cross Utilization Tool": "New",
-    "Transfer Tool": "Draft",
-  };
+
 
   return (
     <button type="button" onClick={onOpen} data-tool-title={title} className="mobile-tool-card">
@@ -897,7 +888,7 @@ function MobileToolCard({ title, eyebrow, description, action, onOpen, icon: Ico
         <div className={`mobile-tool-icon ${logo ? "mobile-tool-logo-icon" : ""} ${tones[tone]}`}>
           {logo ? <img src={logo} alt={`${title} logo`} className="tool-card-logo" /> : <Icon size={20} />}
         </div>
-        <span className="mobile-status-chip">{chipLabels[title] || eyebrow}</span>
+        {eyebrow && <span className="mobile-status-chip">{eyebrow}</span>}
       </div>
       <div className="min-w-0 flex-1 text-left">
         <p className="text-[9px] font-black uppercase tracking-[0.12em] text-slate-400">{meta}</p>
@@ -905,7 +896,7 @@ function MobileToolCard({ title, eyebrow, description, action, onOpen, icon: Ico
         <p data-testid="tool-description" className="mt-2 break-words text-xs font-semibold leading-4 text-slate-500">{description}</p>
       </div>
       <div className="flex items-center justify-end border-t border-slate-100 pt-2 text-slate-950">
-        <span className="sr-only">{action}</span>
+        <span className="landing-mobile-action">{action}</span>
         <ArrowRight size={16} />
       </div>
     </button>
@@ -1180,13 +1171,13 @@ function ToolCard({ title, eyebrow, description, action, onOpen, icon: Icon, ton
   };
 
   return (
-    <article data-tool-title={title} className="flex min-h-[220px] min-w-0 flex-col justify-between overflow-hidden rounded-lg border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md">
+    <article data-tool-title={title} className="landing-tool-card flex min-h-[220px] min-w-0 flex-col justify-between overflow-hidden rounded-lg border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-slate-300 hover:shadow-md">
       <div>
         <div className="flex items-start justify-between gap-3">
           <div className={`flex h-10 ${logo ? "w-24 px-2" : "w-10"} shrink-0 items-center justify-center rounded-lg border ${tones[tone]}`}>
             {logo ? <img src={logo} alt={`${title} logo`} className="tool-card-logo" /> : <Icon size={20} />}
           </div>
-          <span className={`max-w-[8rem] rounded-full border px-2.5 py-1 text-[10px] font-black leading-none ${tones[tone]}`}>{eyebrow}</span>
+          {eyebrow && <span className={`landing-status max-w-[8rem] rounded-full border px-2.5 py-1 text-[10px] font-black leading-none ${tones[tone]}`}>{eyebrow}</span>}
         </div>
         <p className="mt-4 text-[10px] font-bold uppercase tracking-[0.14em] text-slate-500">{meta}</p>
         <h2 className="mt-1.5 break-words text-xl font-bold leading-6 tracking-normal">{title}</h2>

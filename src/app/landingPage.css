@@ -1,0 +1,32 @@
+/* Landing-only preview: consistent cards, quiet hierarchy, readable actions. */
+.culinary-landing { background:#f4f6f3; }
+.culinary-landing > .md\:flex { max-width:1500px; gap:28px; }
+.culinary-landing .landing-header { padding:12px 0 24px; border-color:#d8e1d6; }
+.culinary-landing .landing-header h1 { margin-top:14px; color:#203e31; letter-spacing:-.035em; font-size:32px; }
+.landing-intro { margin-top:8px; color:#647265; font-size:15px; }
+.culinary-landing .landing-tool-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; }
+.culinary-landing [data-testid="landing-tool-section"] + section { margin-top:28px; }
+.culinary-landing [data-testid="landing-tool-section"] > div:first-child { padding-bottom:12px; border-color:#d8e1d6; }
+.culinary-landing [data-testid="landing-tool-section"] > div:first-child h2 { font-size:20px; font-weight:700; letter-spacing:-.02em; color:#294b3b; }
+#root .culinary-landing .landing-tool-card { min-height:238px; padding:20px; border-radius:16px; border-color:#dce4d9; box-shadow:0 2px 8px #203e3105; }
+#root .culinary-landing .landing-tool-card:hover { border-color:#91ac92; box-shadow:0 8px 20px #203e310c; }
+#root .culinary-landing .landing-tool-card h2 { color:#203e31; font-size:20px; letter-spacing:-.025em; }
+#root .culinary-landing .landing-tool-card > button { background:#edf3e9; color:#294b3b; border:1px solid #d5e2ce; min-height:44px; border-radius:9px; }
+#root .culinary-landing .landing-tool-card > button:hover { background:#dfead9; }
+.culinary-landing .landing-status { background:#f6f8f4; color:#586651; border-color:#dce4d9; font-weight:600; }
+.culinary-landing .mobile-app-header { background:#f4f6f3; box-shadow:none; border-bottom:1px solid #d8e1d6; padding-bottom:24px; }
+.culinary-landing .mobile-app-shell { background:#f4f6f3; }
+.culinary-landing .mobile-tool-card { min-height:240px; border-radius:14px; border-color:#dce4d9; box-shadow:0 2px 8px #203e3105; padding:14px; }
+.culinary-landing .mobile-tool-card h2 { color:#203e31; font-size:16px; line-height:1.35; letter-spacing:-.02em; }
+.culinary-landing .mobile-tool-card [data-testid="tool-description"] { font-weight:400; line-height:1.5; }
+.culinary-landing .mobile-tool-card > div:last-child { justify-content:space-between; gap:8px; color:#365743; }
+.landing-mobile-action { font-size:11px; font-weight:700; text-align:left; }
+.culinary-landing .mobile-status-chip { font-size:9px; background:#f1f5ed; color:#526447; border-color:#dce4d9; }
+.culinary-landing .mobile-tool-card:focus-visible { outline:3px solid #718b72; outline-offset:3px; }
+@media(min-width:1100px) { .culinary-landing .landing-tool-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+@media(prefers-reduced-motion:reduce) { #root .culinary-landing .landing-tool-card, .culinary-landing .mobile-tool-card { transition:none; transform:none; } }
+html.dark .culinary-landing, html.dark .culinary-landing .mobile-app-shell, html.dark .culinary-landing .mobile-app-header { background:#101c18; }
+html.dark #root .culinary-landing .landing-tool-card, html.dark .culinary-landing .mobile-tool-card { background:#182820; border-color:#354a3a; }
+html.dark .culinary-landing .landing-header h1, html.dark #root .culinary-landing .landing-tool-card h2, html.dark .culinary-landing .mobile-tool-card h2, html.dark .culinary-landing [data-testid="landing-tool-section"] > div:first-child h2 { color:#e2ecde; }
+html.dark .culinary-landing .landing-intro { color:#b1c1ab; }
+html.dark #root .culinary-landing .landing-tool-card > button { background:#294532; border-color:#476349; color:#e2ecde; }

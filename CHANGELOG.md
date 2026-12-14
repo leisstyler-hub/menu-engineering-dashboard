@@ -1,5 +1,7 @@
 ## 2026-12-14
 
+- [Dec 14, 7:22 AM] Refresh landing cards with clearer headings, softer actions and readable phone links; remove outdated New badges.
+
 - [Dec 14, 6:48 AM] Polish W&P with labeled filters, clearer selections, softer cards, and roomier phone controls.
 
 - [Dec 14, 6:28 AM] Give every W&P food a temperature planning placement, with clear badges and roomier phone search controls.
