@@ -31,7 +31,8 @@ export function buildS4Rows(transfer = {}) {
   if (Object.keys(errors).length) throw new Error(Object.values(errors)[0]);
   return (prepared.transfer.items || []).filter((item) => item.catalogId).flatMap((line) => (
     reconcileLineAmounts(line).map(({ allocation, transferAmount }) => {
-      const baseDescription = line.description ? trimToLength(line.description, 50) : defaultTransferDescription(`${line.item} ${allocation.ingredientName}`, transfer.title);
+      const explicitDescription = line.description || allocation.description;
+      const baseDescription = explicitDescription ? trimToLength(explicitDescription, 50) : defaultTransferDescription(`${line.item} ${allocation.ingredientName}`, transfer.title);
       return {
       fromGlAccount: String(allocation.glCode),
       receivingProfitCenter: String(transfer.receivingProfitCenter),

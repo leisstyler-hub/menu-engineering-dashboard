@@ -28,7 +28,7 @@ async function mockOrders(page, records = [], rotationRecords = [], options = {}
     item: item.name,
     mrn: item.mrn,
     portion: "1 sandwich",
-    trueCost: Number((2.5 + index / 10).toFixed(4)),
+    trueCost: options.deliCostsByMrn?.[item.mrn] ?? Number((2.5 + index / 10).toFixed(4)),
   }])).values()];
   const globalItems = [...new Map(GLOBAL_ORDERING_PROGRAM.cycleWeeks.flatMap(({ menus }) => menus.flatMap(({ items }) => items)).map((item, index) => [`${item.menu}|${item.mrn}|${item.portion}`, {
     menu: item.menu,
@@ -264,6 +264,43 @@ test("Commissary Ordering Tool autosaves separate delivery quantities without a 
   expect(writes[1].records[0].packet.pages.every(({ cafe }) => cafe === "Cricket")).toBe(true);
   await expectNoAppProtection(page);
   expectNoUnexpectedPageErrors(pageErrors);
+});
+
+test("Cricket Deli transfer reconciles the finished-item cost before export", async ({ page }) => {
+  const weekStart = "2026-12-14";
+  const mrn = "37311.43";
+  const itemWasteCost = 3.1234;
+  const quantity = 10;
+  const deli = emptyDeliOrder(weekStart);
+  deli.items[mrn] = { mrn, item: "Chicken Caesar Wrap", portion: "1 wrap", itemWasteCost: 2.89 };
+  deli.quantities[mrn] = { friday: 2, monday: 3, wednesday: 5 };
+  const record = buildOrderRecord({ cafe: "Cricket", weekStart, quantities: emptyQuantities(weekStart), deli });
+  const writes = await mockOrders(page, [buildCommissaryMetadataRecord(), record], [], { deliCostsByMrn: { [mrn]: itemWasteCost } });
+  await page.clock.install({ time: new Date("2026-12-14T16:00:00Z") });
+  await openTool(page, /open commissary ordering/i, /^Commissary Ordering Tool$/);
+  await page.getByLabel("Service week").selectOption(weekStart);
+  await page.getByLabel("Your cafe").selectOption("Cricket");
+  const button = page.getByRole("button", { name: /^generate transfers$/i });
+  await expect(button).toBeEnabled();
+  const warning = page.waitForEvent("dialog");
+  const download = page.waitForEvent("download");
+  const clicked = button.click();
+  const dialog = await warning;
+  const warningMessage = dialog.message();
+  await dialog.accept();
+  await clicked;
+  expect(warningMessage).toContain("1 transfer row");
+  const file = await download;
+  expect(file.suggestedFilename()).toMatch(/Commissary Order Cricket.*Expense Transfer\.xlsx/);
+  const wb = XLSX.readFile(await file.path(), { cellStyles: true });
+  const data = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "" }).slice(1);
+  expect(data).toHaveLength(5);
+  expect(data.every((row) => row[1] === "22472" && row[0] === row[2])).toBe(true);
+  expect(data.filter((row) => String(row[3]).startsWith("NEEDS REVIEW"))).toEqual([
+    expect.arrayContaining(["4111011", expect.any(String), 16.83]),
+  ]);
+  expect(data.reduce((sum, row) => sum + Math.round(row[4] * 100), 0)).toBe(Math.round(quantity * itemWasteCost * 100));
+  expect(writes).toHaveLength(0);
 });
 
 test("Dawson keeps a pending autosave draft when the operator changes cafes and returns", async ({ page }) => {

@@ -1,9 +1,10 @@
 import XLSX from "xlsx-js-style";
 
 import { buildS4Workbook, transferExportFileName } from "../transfer-tool/transferExport.js";
-import { conciseS4Description, prepareTransferForExport } from "../transfer-tool/transferModel.js";
+import { balanceIngredientAllocations, conciseS4Description, prepareTransferForExport } from "../transfer-tool/transferModel.js";
 import { COMMISSARY_DEPARTING_UNIT } from "./commissaryCatalog.js";
 import { DEFAULT_COMMISSARY_METADATA } from "./commissaryMetadata.js";
+import { PREPARED_FOODS_RECIPES } from "./preparedFoodsRecipeCatalog.js";
 import { PRODUCTION_SECTION_ORDER, breakfastOrderLinesForCafe, breakfastPrepLinesForCafe, composedSaladOrderLinesForCafe, composedSaladTransferLinesForCafe, dailyGlobalPrepLinesForCafe, dailyGlobalTransferLinesForCafe, deliOrderLinesForCafe, deliTransferLinesForCafe, deliveryDateForWeek, everestComposedSaladOrderLinesForCafe, formatShortDate, freshFiveOrderLinesForCafe, freshFiveTransferLinesForCafe, globalPrepLinesForCafe, globalTransferLinesForCafe, grillPrepLinesForCafe, grillTransferLinesForCafe, leoFreshFruitLinesForCafe, orderLinesForCafe, prepDisplayQuantity, rolledUpPrepItems, roundedProductionEquivalentQuantity, roxanneFlatbreadPrepLinesForCafe, roxanneSoupPrepLinesForCafe, transferPeriod, weekLabel } from "./commissaryModel.js";
 import { COMMISSARY_STATIONS, cafeRoutesToHub } from "./commissaryRouting.js";
 import { roxanneDawsonOrderLines } from "./roxanneDawsonProjection.js";
@@ -287,6 +288,40 @@ function componentAllocation(line = {}, ingredientName = line.name) {
   };
 }
 
+// Keep the finished Deli item intact until the S4 export scales and
+// reconciles its allocations to cents. Other cafes still transfer by component.
+function cricketDeliTransferItems(record) {
+  return deliOrderLinesForCafe(record).map((line) => {
+    const ingredients = (PREPARED_FOODS_RECIPES[line.mrn]?.components || [])
+      .filter((component) => Number(component.quantity) > 0)
+      .map((component) => ({
+        ...componentAllocation({ ...component, itemWasteCost: component.costPerPortion }),
+        allocationPerPortion: Number(component.costPerPortion) > 0 ? Number(component.costPerPortion) : 0,
+        quantity: component.quantity,
+        recipeYield: 1,
+        residualAttributionEligible: true,
+      }));
+    const balanced = balanceIngredientAllocations({
+      components: ingredients.filter(({ allocationPerPortion }) => allocationPerPortion > 0),
+      unpricedComponents: ingredients.filter(({ allocationPerPortion }) => !(allocationPerPortion > 0)),
+      itemWasteCost: line.orderUnitCost,
+    });
+    return {
+      sourceGroup: "sonic",
+      catalogId: line.id,
+      menu: line.menu,
+      item: line.name,
+      mrn: line.mrn,
+      quantity: line.total,
+      itemWasteCost: line.orderUnitCost,
+      ingredientAllocations: [...balanced.ingredientAllocations, ...balanced.unpricedComponents].map((allocation) => ({
+        ...allocation,
+        description: conciseS4Description(allocation.ingredientName, line.name, line.mrn),
+      })),
+    };
+  });
+}
+
 export function buildCommissaryTransfer(record, metadata = DEFAULT_COMMISSARY_METADATA) {
   const receiver = metadata.receivingCafes.find(({ name }) => name === record.cafe);
   const period = transferPeriod(record.weekStart);
@@ -330,7 +365,7 @@ export function buildCommissaryTransfer(record, metadata = DEFAULT_COMMISSARY_ME
         description: conciseS4Description(line.name, line.finishedDish, line.finishedMrn),
         ingredientAllocations: [componentAllocation(line)],
       })),
-      ...deliTransferLinesForCafe(record).map((line) => ({
+      ...(record.cafe === "Cricket" ? cricketDeliTransferItems(record) : deliTransferLinesForCafe(record).map((line) => ({
         sourceGroup: "sonic",
         catalogId: line.id,
         menu: line.menu,
@@ -341,7 +376,7 @@ export function buildCommissaryTransfer(record, metadata = DEFAULT_COMMISSARY_ME
         ...componentPricingReview(line),
         description: conciseS4Description(line.name, line.finishedDish, line.finishedMrn),
         ingredientAllocations: [componentAllocation(line)],
-      })),
+      }))),
       ...leoFreshFruitLinesForCafe(record).map((line) => ({
         sourceGroup: "sonic",
         catalogId: line.id,

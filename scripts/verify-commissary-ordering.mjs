@@ -1161,4 +1161,42 @@ assert.match(s4Description, /Red Onion/);
 assert.match(s4Description, /Lamb/);
 assert.match(s4Description, /MRN 213388\.2/);
 
+// The finished Cricket Deli MRN stays intact through allocation and S4 rounding.
+// Make the parent cost synthetic: known ingredient amounts do not track it.
+const exactCricketDeliMrn = "37311.43";
+const cricketDeliServiceWeek = "2026-12-14";
+function cricketDeliTransferFixture(cafe, itemWasteCost, mrn = exactCricketDeliMrn) {
+  const deli = emptyDeliOrder(cricketDeliServiceWeek);
+  const option = deliCycleForWeek(cricketDeliServiceWeek).items.find((item) => item.mrn === mrn);
+  deli.items[mrn] = { mrn, item: option.name, portion: "1 serving", itemWasteCost };
+  deli.quantities[mrn] = { friday: 2, monday: 3, wednesday: 5 };
+  return buildOrderRecord({ cafe, weekStart: cricketDeliServiceWeek, quantities: emptyQuantities(cricketDeliServiceWeek), deli });
+}
+const sumS4Cents = (rows) => rows.reduce((sum, row) => sum + Math.round(row.transferAmount * 100), 0);
+const cricketDeliOrder = cricketDeliTransferFixture("Cricket", 3.1234);
+const unchangedCricketDeliOrder = structuredClone(cricketDeliOrder);
+const cricketDeliTransfer = buildCommissaryTransfer(cricketDeliOrder);
+assert.equal(cricketDeliTransfer.items.length, 1);
+assert.equal(cricketDeliTransfer.items[0].mrn, exactCricketDeliMrn, "Preserve the exact finished recipe MRN.");
+assert.equal(cricketDeliTransfer.items[0].quantity, 10, "Use the combined saved delivery quantities.");
+const cricketDeliRows = buildS4Rows(cricketDeliTransfer);
+assert.equal(cricketDeliRows.length, 5);
+assert.equal(sumS4Cents(cricketDeliRows), 3123, "Reconcile all ingredient cents to 10 × Item + Waste Cost.");
+assert.equal(sumS4Cents(cricketDeliRows.filter((row) => !row.requiresVerification)), 1440, "Keep source-priced allocations below the target, not inflate them.");
+const cricketDeliResidualRows = cricketDeliRows.filter((row) => row.requiresVerification);
+assert.equal(cricketDeliResidualRows.length, 1);
+assert.equal(cricketDeliResidualRows[0].fromGlAccount, "4111011");
+assert.equal(cricketDeliResidualRows[0].transferAmount, 16.83, "Unassigned dollars retain the review flag and Prepared Foods G/L.");
+assert.equal(sumS4Cents(buildS4Rows(buildCommissaryTransfer(cricketDeliTransferFixture("Cricket", 4)))), 4000);
+const cappedCricketDeli = buildCommissaryTransfer(cricketDeliTransferFixture("Cricket", 1.1134));
+assert.ok(cappedCricketDeli.items[0].ingredientAllocations.every((allocation) => allocation.isProportionallyAdjusted));
+assert.equal(sumS4Cents(buildS4Rows(cappedCricketDeli)), 1113, "Cap the source allocations proportionally before multiplying.");
+const unresolvedCricketDeli = buildS4Rows(buildCommissaryTransfer(cricketDeliTransferFixture("Cricket", 3.1234, "190990")));
+assert.equal(sumS4Cents(unresolvedCricketDeli), 3123);
+assert.ok(unresolvedCricketDeli.some((row) => row.requiresVerification && row.transferAmount === 0), "Do not fabricate a unit price or hide unresolved ingredients.");
+assert.deepEqual(cricketDeliOrder, unchangedCricketDeliOrder, "Exports must not modify a locked order or change delivery counts.");
+const untouchedNessieDeli = buildCommissaryTransfer(cricketDeliTransferFixture("Nessie", 3.1234));
+assert.equal(untouchedNessieDeli.items.length, 4);
+assert.equal(sumS4Cents(buildS4Rows(untouchedNessieDeli)), 1440, "Other cafes must retain the existing component-based Deli valuation.");
+
 console.log("Commissary Ordering Tool verified: immutable saved orders, day-specific prep lists, exact-MRN rollups, whole-sandwich Deli delivery maps, station-grouped cost-free delivery maps, unified Grill ordering, and Friday-Thursday S4 consolidation.");
