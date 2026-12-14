@@ -96,7 +96,7 @@ export const DEFAULT_OPERATIONAL_METADATA = Object.freeze({
       generation: "in-place-text-substitution-for-submitted-selections",
       unselectedContent: "preserve-authoritative-template-exactly",
       visualContract: "text-only; preserve-object-geometry-font-color-spacing-images-tables-and-peripheral-copy",
-      enrichment: "exact SSMT MRN match for item name, description, calories, and linked regional price",
+      enrichment: "exact MRN match for SSMT item name, description and linked regional price; Menu Library calories",
       pricingAreaMapping: Object.freeze({ North: "SEA", South: "SEA", East: "SEA", LAX: "LAX", SNA3: "SNA" }),
       unmatchedMrnBehavior: Object.freeze({ itemName: "operator-authored Neighborhood Rotation name", description: "ENTER DESCRIPTION HERE", calories: "KCALS", price: "PRICE" }),
       ambiguityPolicy: "conflicting exact-MRN SSMT identities use unmatched placeholders; never name-match or guess",

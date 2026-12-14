@@ -34,7 +34,7 @@ assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.sharedMenuSource.menus.map(({ rows
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.neighborhoodRotations.roxannePopUp.serviceDays, ["Tuesday", "Wednesday", "Thursday"]);
 assert.equal(DEFAULT_OPERATIONAL_METADATA.neighborhoodRotations.dawsonWarehouseMenu.sourceFileId, "file_0000000078e881fd9d8e35108457828f");
 assert.equal(DEFAULT_OPERATIONAL_METADATA.neighborhoodRotations.dawsonWarehouseMenu.generation, "in-place-text-substitution-for-submitted-selections");
-assert.match(DEFAULT_OPERATIONAL_METADATA.neighborhoodRotations.dawsonWarehouseMenu.enrichment, /exact SSMT MRN match/);
+assert.match(DEFAULT_OPERATIONAL_METADATA.neighborhoodRotations.dawsonWarehouseMenu.enrichment, /exact MRN match for SSMT item name, description and linked regional price; Menu Library calories/);
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.neighborhoodRotations.dawsonWarehouseMenu.pricingAreaMapping, { North: "SEA", South: "SEA", East: "SEA", LAX: "LAX", SNA3: "SNA" });
 assert.deepEqual(DEFAULT_OPERATIONAL_METADATA.neighborhoodRotations.dawsonWarehouseMenu.unmatchedMrnBehavior, { itemName: "operator-authored Neighborhood Rotation name", description: "ENTER DESCRIPTION HERE", calories: "KCALS", price: "PRICE" });
 assert.equal(DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.saladBarCosting.items.length, 41);

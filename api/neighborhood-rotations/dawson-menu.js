@@ -2,7 +2,7 @@ import fs from "node:fs/promises";
 import crypto from "node:crypto";
 import JSZip from "jszip/dist/jszip.min.js";
 import { storedWorkspace } from "../../lib/ssmtServer.js";
-import { applyDawsonTemplateSelections, assertDawsonAuthoritativeTemplate, DAWSON_MENU_TEMPLATE, DAWSON_POC_SUBMITTED_ROTATION, dawsonOutputFileName, enrichDawsonMenuItems, supportsDawsonMenuConnection } from "./dawson-menu-template.js";
+import { applyDawsonTemplateSelections, assertDawsonAuthoritativeTemplate, DAWSON_MENU_TEMPLATE, DAWSON_POC_SUBMITTED_ROTATION, dawsonOutputFileName, enrichDawsonMenuItems, normalizeExactMrn, supportsDawsonMenuConnection } from "./dawson-menu-template.js";
 
 async function readSupabaseRows(path, { signal } = {}) {
   const url = String(process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || "").replace(/\/+$/, "");
@@ -48,6 +48,20 @@ async function loadSubmittedRotationRecords(weekStart) {
   }
 }
 
+async function loadMenuLibraryCalories(records) {
+  const mrns = [...new Set(records.map((row) => normalizeExactMrn(row?.MRN || row?.["Recipe Number / MRN"])).filter(Boolean))];
+  if (!mrns.length) return [];
+  const params = new URLSearchParams({
+    select: "mrn,calories",
+    mrn: `in.(${mrns.map((mrn) => `"${mrn.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}"`).join(",")})`,
+    visible_in_library: "eq.true",
+    limit: "1000",
+  });
+  const rows = await readSupabaseRows(`recipe_items?${params.toString()}`);
+  if (!Array.isArray(rows) || rows.length === 1000) throw Object.assign(new Error("Menu Library KCAL coverage could not be resolved safely."), { statusCode: 503 });
+  return rows;
+}
+
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "private, no-store");
   res.setHeader("X-Content-Type-Options", "nosniff");
@@ -71,7 +85,8 @@ export default async function handler(req, res) {
     const { records, source: selectionSource } = rotation;
     const header = records.find((record) => record?.["Record Type"] === "Rotation Header" && record?.Status === "Submitted");
     if (!header) return res.status(409).json({ ok: false, message: `Submit Dawson’s ${weekStart} rotation before generating the executive menu.` });
-    const { items, diagnostics } = enrichDawsonMenuItems(records, ssmt.workspace, { district: req.body.district, cafe: req.body.cafe });
+    const menuLibraryRows = await loadMenuLibraryCalories(records);
+    const { items, diagnostics } = enrichDawsonMenuItems(records, ssmt.workspace, { district: req.body.district, cafe: req.body.cafe }, menuLibraryRows);
     if (!items.length) return res.status(409).json({ ok: false, message: "The submitted Dawson rotation has no menu selections to generate." });
 
     const zip = await JSZip.loadAsync(source);
@@ -94,6 +109,8 @@ export default async function handler(req, res) {
     res.setHeader("X-Menu-MRN-Unmatched", String(diagnostics.unmatched));
     res.setHeader("X-Menu-MRN-Ambiguous", String(diagnostics.ambiguous));
     res.setHeader("X-Menu-Price-Missing", String(diagnostics.missingPrice));
+    res.setHeader("X-Menu-KCAL-Source", "menu-library-exact-mrn");
+    res.setHeader("X-Menu-KCAL-Missing", String(diagnostics.missingCalories));
     res.setHeader("X-Menu-Selection-Source", selectionSource);
     return res.status(200).send(output);
   } catch (error) {

@@ -12,6 +12,7 @@ import {
   DAWSON_POC_SUBMITTED_ROTATION,
   dawsonOutputFileName,
   enrichDawsonMenuItems,
+  exactMenuLibraryCalories,
   exactSsmtItems,
   menuPricingArea,
   supportsDawsonMenuConnection,
@@ -91,6 +92,13 @@ test("connected endpoint loads SSMT server-side and reports exact-MRN regional d
       if (href.includes("record_id=eq.ssmt%7Cworkspace%7Ccurrent")) {
         return { ok: true, status: 200, json: async () => [{ record_payload: ssmtWorkspace([ssmtItem()], [{ id: "price", areas: { SEA: "14.25", LAX: "16.50" } }]) }] };
       }
+      if (href.includes("recipe_items?")) {
+        const query = new URL(href).searchParams;
+        assert.equal(query.get("mrn"), 'in.("123.4")');
+        assert.equal(query.get("visible_in_library"), "eq.true");
+        assert.equal(query.get("select"), "mrn,calories");
+        return { ok: true, status: 200, json: async () => [{ mrn: "123.4", calories: 321 }] };
+      }
       return { ok: true, status: 200, json: async () => [{ record_payload: { "Record Type": "Rotation Header", Status: "Submitted" } }, { record_payload: submitted() }] };
     };
     const response = responseRecorder();
@@ -106,7 +114,8 @@ test("connected endpoint loads SSMT server-side and reports exact-MRN regional d
     const generated = await Promise.all(Array.from({ length: 7 }, (_, index) => output.file(`ppt/slides/slide${index + 1}.xml`).async("string")));
     assert.match(generated[1], /SSMT Burger/);
     assert.match(generated[1], /SSMT verified description/);
-    assert.match(generated[1], /888/);
+    assert.match(generated[1], /321/);
+    assert.equal(response.headers["X-Menu-KCAL-Source"], "menu-library-exact-mrn");
     assert.match(generated[1], /\$14\.25/);
   } finally {
     globalThis.fetch = originalFetch;
@@ -122,10 +131,10 @@ test("submitted rotation preserves exact MRN and operator name before server enr
 
 test("exact MRN enrichment uses SSMT identity and the requested area price without a name fallback", () => {
   const workspace = ssmtWorkspace([ssmtItem()], [{ id: "price", areas: { SEA: "14.25", LAX: "16.50" } }]);
-  const sea = enrichDawsonMenuItems([submitted({ "Menu Item / Selection": "Operator Alias" })], workspace, { district: "North", cafe: "Dawson" });
+  const sea = enrichDawsonMenuItems([submitted({ "Menu Item / Selection": "Operator Alias" })], workspace, { district: "North", cafe: "Dawson" }, [{ mrn: "123.4", calories: 321 }]);
   assert.deepEqual(sea.items[0], {
     station: "grill", selectionType: "LTO", name: "SSMT Burger", mrn: "123.4", description: "SSMT verified description",
-    sortOrder: 1, slotNumber: 1, price: 14.25, calories: 888, diet: "V", caloriesDisplay: "888", priceDisplay: "$14.25", ssmtMatch: "exact-mrn",
+    sortOrder: 1, slotNumber: 1, price: 14.25, calories: 321, diet: "V", caloriesDisplay: "321", priceDisplay: "$14.25", ssmtMatch: "exact-mrn",
   });
   assert.deepEqual(sea.diagnostics, { pricingArea: "SEA", matched: 1, unmatched: 0, ambiguous: 0, missingPrice: 0, missingDescription: 0, missingCalories: 0 });
   const lax = enrichDawsonMenuItems([submitted()], workspace, { district: "LAX", cafe: "LAX22" });
@@ -133,6 +142,17 @@ test("exact MRN enrichment uses SSMT identity and the requested area price witho
   assert.equal(lax.diagnostics.pricingArea, "LAX");
   const wrongMrn = enrichDawsonMenuItems([submitted({ MRN: "123.40" })], workspace, { district: "North", cafe: "Dawson" });
   assert.equal(wrongMrn.items[0].ssmtMatch, "unmatched", "MRNs are exact strings, not numeric aliases.");
+});
+
+test("Menu Library KCAL requires one complete exact MRN value and ignores SSMT calories", () => {
+  const workspace = ssmtWorkspace([ssmtItem({ calories: "999" })], [{ id: "price", areas: { SEA: "14.25" } }]);
+  const rotation = [submitted()];
+  const missing = enrichDawsonMenuItems(rotation, workspace, undefined, [{ mrn: "123.40", calories: 321 }]);
+  assert.equal(missing.items[0].caloriesDisplay, "KCALS");
+  assert.equal(missing.items[0].name, "SSMT Burger");
+  assert.equal(missing.items[0].priceDisplay, "$14.25");
+  assert.equal(exactMenuLibraryCalories([{ mrn: "123.4", calories: 321 }, { mrn: "123.4", calories: 322 }], ["123.4"]).get("123.4"), null);
+  assert.equal(exactMenuLibraryCalories([{ mrn: "123.4", calories: 0 }], ["123.4"]).get("123.4"), 0);
 });
 
 test("missing or ambiguous MRNs keep the operator name and use visible placeholders", () => {

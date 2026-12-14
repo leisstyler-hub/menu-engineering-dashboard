@@ -1,3 +1,7 @@
+## 2026-12-14
+
+- [Dec 14, 5:04 AM] Source Dawson generated-menu KCAL from exact-MRN Menu Library records across connected weeks; retain SSMT name, description and regional price, with KCALS for missing or conflicting nutrition.
+
 ## 2026-12-13
 
 - [Dec 13, 2:41 PM] Bind commissary ingredient prices to matching canonical identities, preserve responsibility-first sauce/marinade costing across every Global program, retain full price provenance, and label amber unresolved transfer rows `NEEDS REVIEW`.

@@ -121,7 +121,6 @@ export function exactSsmtItems(workspace = {}, requestedMrns = [], pricingArea =
       values.push({
         name: cleanText(item.label || item.name),
         description: cleanText(item.description),
-        calories: cleanText(item.calories),
         price: positiveNumber(priceRow?.areas?.[pricingArea]),
       });
       candidates.set(mrn, values);
@@ -132,14 +131,12 @@ export function exactSsmtItems(workspace = {}, requestedMrns = [], pricingArea =
   for (const [mrn, values] of candidates) {
     const name = uniqueValue(values.map(({ name }) => name));
     const description = uniqueValue(values.map(({ description }) => description));
-    const calories = uniqueValue(values.map(({ calories }) => calories));
     const prices = [...new Set(values.map(({ price }) => price).filter((value) => value != null))];
-    const identities = [...new Set(values.map((value) => JSON.stringify([value.name, value.description, value.calories])))];
+    const identities = [...new Set(values.map((value) => JSON.stringify([value.name, value.description])))];
     resolved.set(mrn, {
       mrn,
       name,
       description,
-      calories: positiveNumber(calories),
       price: prices.length === 1 ? prices[0] : null,
       ambiguous: identities.length > 1 || !name,
     });
@@ -147,11 +144,29 @@ export function exactSsmtItems(workspace = {}, requestedMrns = [], pricingArea =
   return resolved;
 }
 
-export function enrichDawsonMenuItems(records = [], workspace = {}, connection = DAWSON_MENU_TEMPLATE.connection) {
+export function exactMenuLibraryCalories(rows = [], requestedMrns = []) {
+  const wanted = new Set(requestedMrns.map(normalizeExactMrn).filter(Boolean));
+  const values = new Map();
+  for (const row of rows) {
+    const mrn = normalizeExactMrn(row?.mrn);
+    if (!wanted.has(mrn)) continue;
+    const calories = row?.calories === null || cleanText(row?.calories) === "" ? null : Number(row.calories);
+    const current = values.get(mrn) || [];
+    current.push(Number.isFinite(calories) && calories >= 0 ? calories : null);
+    values.set(mrn, current);
+  }
+  return new Map([...values].map(([mrn, candidates]) => {
+    const distinct = [...new Set(candidates.filter((value) => value !== null))];
+    return [mrn, candidates.every((value) => value !== null) && distinct.length === 1 ? distinct[0] : null];
+  }));
+}
+
+export function enrichDawsonMenuItems(records = [], workspace = {}, connection = DAWSON_MENU_TEMPLATE.connection, menuLibraryRows = []) {
   const pricingArea = menuPricingArea(connection);
   if (!pricingArea) throw new Error(`No SSMT pricing area is mapped to ${cleanText(connection?.cafe) || "this cafe"}.`);
   const selected = buildDawsonMenuItems(records);
   const exact = exactSsmtItems(workspace, selected.map(({ mrn }) => mrn), pricingArea);
+  const libraryCalories = exactMenuLibraryCalories(menuLibraryRows, selected.map(({ mrn }) => mrn));
   const diagnostics = { pricingArea, matched: 0, unmatched: 0, ambiguous: 0, missingPrice: 0, missingDescription: 0, missingCalories: 0 };
   const items = selected.map((item) => {
     const match = item.mrn ? exact.get(item.mrn) : null;
@@ -161,16 +176,17 @@ export function enrichDawsonMenuItems(records = [], workspace = {}, connection =
       return { ...item, description: "ENTER DESCRIPTION HERE", calories: null, price: null, caloriesDisplay: "KCALS", priceDisplay: "PRICE", ssmtMatch: "unmatched" };
     }
     diagnostics.matched += 1;
+    const calories = libraryCalories.get(item.mrn) ?? null;
     if (!match.description) diagnostics.missingDescription += 1;
-    if (match.calories == null) diagnostics.missingCalories += 1;
+    if (calories == null) diagnostics.missingCalories += 1;
     if (match.price == null) diagnostics.missingPrice += 1;
     return {
       ...item,
       name: match.name,
       description: match.description || "ENTER DESCRIPTION HERE",
-      calories: match.calories,
+      calories,
       price: match.price,
-      caloriesDisplay: match.calories == null ? "KCALS" : String(Math.round(match.calories)),
+      caloriesDisplay: calories == null ? "KCALS" : String(Math.round(calories)),
       priceDisplay: match.price == null ? "PRICE" : `$${match.price.toFixed(2)}`,
       ssmtMatch: "exact-mrn",
     };
