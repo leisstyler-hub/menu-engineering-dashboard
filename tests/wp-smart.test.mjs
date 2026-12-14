@@ -31,8 +31,8 @@ test('spread retains locks and offers category variety instead of cheap-only sor
  assert.equal(new Set(plan.entries.map(e=>foods.find(f=>f.key===e.key).category)).size,3);
  assert.ok(plan.entries.slice(1).every(e=>e.pounds===''));
 });
-test('unknown placement does not silently fill equipment slots',()=>{
- assert.equal(suggestSpread([food('m','Vegetables',1,'Mystery')],[],{hot:3,cold:0,ambient:0}).entries.length,0);
+test('category-based planning placement can fill equipment slots',()=>{
+ assert.equal(suggestSpread([food('m','Vegetables',1,'Mystery')],[],{hot:3,cold:0,ambient:0}).entries.length,1);
 });
 test('swaps respect locks, exclude selected foods and reset food-specific fill weights',()=>{
  const a=food('a','Vegetables',8,'Roasted carrots'), b=food('b','Vegetables',2,'Roasted squash');

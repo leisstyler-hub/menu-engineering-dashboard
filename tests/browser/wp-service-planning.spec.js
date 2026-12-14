@@ -1,0 +1,22 @@
+import {test,expect} from '@playwright/test';
+import {openTool,collectUnexpectedPageErrors} from './smoke-helpers.js';
+const rows=['Farro','Quinoa salad','Pita bread','House special'].map((item,i)=>({menu:'AMZ: Balti',item,mrn:`000${i}.20`,portion:'1/2 cup',portionOz:4,trueCost:.5}));
+for(const width of [390,1440])test(`temperature planning and bay fill at ${width}`,async({page})=>{
+ const errors=collectUnexpectedPageErrors(page);await page.setViewportSize({width,height:950});
+ await page.route('**/api/**',r=>r.fulfill({json:r.request().url().includes('recipe-library')?{ok:true,source:'supabase-recipe-items',rows}:{ok:true,rows:[],records:[]}}));
+ await openTool(page,/open menu analysis/i,/Menu Engineering/);await page.getByRole('button',{name:'W&P Guidance',exact:true}).click();
+ const view=page.getByRole('region',{name:'W&P qualifying portfolio'});
+ const farro=view.getByRole('button',{name:'Select Farro',exact:true});
+ await expect(farro.locator('.wp-service-badge')).toHaveText('Hot');
+ await expect(farro).toContainText('Planning estimate');await farro.click();
+ await expect(view.getByLabel('Hot bay 1', {exact:true})).toContainText('Farro');
+ await view.getByLabel('Service placement',{exact:true}).selectOption('Cold');
+ await expect(farro).toHaveCount(0);
+ await expect(view.getByRole('button',{name:'Select Quinoa salad',exact:true}).locator('.wp-service-badge')).toHaveText('Cold');
+ await view.getByLabel('Service placement',{exact:true}).selectOption('Ambient');
+ await expect(view.getByRole('button',{name:'Select Pita bread',exact:true}).locator('.wp-service-badge')).toHaveText('Ambient');
+ await view.getByLabel('Service placement',{exact:true}).selectOption('All');
+ await expect(farro).toHaveAttribute('aria-pressed','true');
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBeTruthy();expect(errors).toEqual([]);
+ await view.scrollIntoViewIfNeeded();await page.screenshot({path:`test-results/wp-service-${width}.png`});
+});

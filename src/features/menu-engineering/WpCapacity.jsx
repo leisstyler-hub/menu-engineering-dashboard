@@ -1,5 +1,5 @@
 import React,{useEffect,useRef,useState} from 'react';
-import {spreadProgress,profileFor} from './wpSmartModel.js';
+import {spreadProgress,planningProfileFor as profileFor} from './wpSmartModel.js';
 import {planogramLayout} from './wpPlanningModel.js';
 const fields=[['hot','Hot','Hot full-pan spaces'],['cold','Cold','Cold full-pan spaces'],['ambient','Ambient','Ambient display positions']];
 export default function WpCapacity({entries,catalog,capacity,onChange,children}){

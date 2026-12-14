@@ -1,6 +1,6 @@
 import React, {useEffect, useMemo, useRef, useState} from 'react';
 import {projectStation} from './wpStationModel.js';
-import {profileFor} from './wpSmartModel.js';
+import {planningProfileFor as profileFor} from './wpSmartModel.js';
 import {downloadStationWorkbook} from './wpStationExport.js';
 import WpPlanogram from './WpPlanogram.jsx';
 import WpDailyPlan from './WpDailyPlan.jsx';

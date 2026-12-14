@@ -1,5 +1,5 @@
 import React,{useMemo,useState} from 'react';
-import {suggestSpread,suggestSwaps,applySwap,capacityIssues,profileFor} from './wpSmartModel.js';
+import {suggestSpread,suggestSwaps,applySwap,capacityIssues,planningProfileFor as profileFor} from './wpSmartModel.js';
 const field='mt-1 w-full min-w-0 rounded-lg border bg-white p-2 text-sm';
 const fc=p=>p?.foodCost==null?'-':`${(p.foodCost*100).toFixed(1)}%`;
 export default function WpSmartBuild({foods,catalog,entries,onChange,rate,trusted,sellThrough,capacity}) {

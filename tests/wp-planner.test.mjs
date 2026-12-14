@@ -59,11 +59,11 @@ test('reviewed ambient temperature conflict is surfaced rather than used in sugg
  assert.equal(p.reviewStatus,'Needs review');assert.deepEqual(p.placements,[]);assert.ok(p.conflicts.length);
 });
 import {spreadProgress} from '../src/features/menu-engineering/wpSmartModel.js';
-test('unknown individual service placement cannot mark spread complete or be suggested',()=>{
+test('individual planning placement still needs quantities before spread completion',()=>{
  const f=food('a','Mystery sandwich');
  const capacity={hot:0,cold:0,ambient:0,individual:1};
  assert.equal(spreadProgress([{key:'a',quantityMode:'portions'}],[f],capacity).complete,false);
- assert.equal(suggestSpread([f],[],capacity).entries.length,0);
+ assert.equal(suggestSpread([f],[],capacity).entries.length,1);
 });
 test('warm salad needs explicit recipe service evidence',()=>{
  assert.deepEqual(serviceProfile(food('a','Warm roasted vegetable salad')).placements,[]);

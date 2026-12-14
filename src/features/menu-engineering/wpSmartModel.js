@@ -17,6 +17,20 @@ for(const row of serviceEvidence.records){if(!serviceByMrn.has(row.mrn))serviceB
 export function profileFor(food) {
  return {...legacyProfileFor(food),tact:tactProfile(food)};
 }
+// W&P-only equipment planning. Source profiles remain available through profileFor.
+export function planningProfileFor(food) {
+ const source=profileFor(food),sourcePlacements=[...source.placements];
+ if(sourcePlacements.length===1)return {...source,sourcePlacements,planningEstimate:false,planningBasis:source.reviewStatus==='Reviewed'?'Reviewed service placement':'Proposed service placement'};
+ const name=String(food.name||'').toLowerCase();
+ let placement='Cold',basis='Unclassified food: Cold planning placeholder; confirm recipe service before use.';
+ if(/\b(warm|hot)\b/.test(name)){placement='Hot';basis='Warm/hot food name; confirm recipe service.';}
+ else if(/\b(salad|slaw|tabbouleh|chilled|cold|pickles?|pickled|salsa|guacamole|dressing|vinaigrette|dip)\b/.test(name)){basis='Cold salad, condiment or chilled-food planning estimate; confirm recipe service.';}
+ else if(/\b(gravy|fettuccine|linguine|rigatoni|penne|spaghetti|gnocchi|plantains?)\b|garlic (?:bread|knots)/.test(name)){placement='Hot';basis='Cooked starch, pasta or gravy planning estimate; confirm recipe service.';}
+ else if(source.temperatureControl!=='Required'&&/\b(bread|pita|naan|rolls?|crackers?|croutons?|granola|tortillas?|chips)\b/.test(name)){placement='Ambient';basis='Bread or dry accompaniment planning estimate; confirm recipe and holding requirements.';}
+ else if(source.role==='Starches / grains'||/\b(grains?|quinoa|farro|bulgur|barley|millet|couscous|polenta|rice|oats?)\b/.test(name)){placement='Hot';basis='Grains default Hot under Tyler’s planning rule; cold-salad recipe evidence takes precedence.';}
+ else if(source.role==='Proteins'||source.role==='Vegetables'||/\b(cooked|bbq|barbecue|potatoes?|beans?|lentils?|tofu|tempeh)\b/.test(name)){placement='Hot';basis='Prepared protein, vegetable or cooked accompaniment planning estimate; confirm recipe service.';}
+ return {...source,sourcePlacements,placements:[placement],planningEstimate:true,planningBasis:basis};
+}
 function legacyProfileFor(food) {
  const linked=(serviceByMrn.get(String(food.mrn||''))||[]).filter(r=>(food.menus||[]).some(m=>menuName(m)===menuName(r.menu))&&String(r.portion).trim().toLowerCase()===String(food.portion||'').trim().toLowerCase());
  const service=serviceProfile(food,linked);
@@ -68,7 +82,7 @@ export function spreadProgress(entries,foods,capacity) {
  const used={Hot:0,Cold:0,Ambient:0,individual:0},issues=[],quantityIssues=[];
  for(const e of entries){
   if(replacements.has(e.key))continue;
-  const f=foods.find(f=>f.key===e.key),p=profileFor(f||{});
+  const f=foods.find(f=>f.key===e.key),p=planningProfileFor(f||{});
   if(!f)issues.push(`${e.name||e.key}: source record is unavailable.`);
   if(p.conflicts?.length)issues.push(...p.conflicts);
   if(['portions','cups'].includes(e.quantityMode)){const q=Number(e.quantityMode==='cups'?e.expectedCups:e.expectedPortions);if(!Number.isFinite(q)||q<=0||(e.quantityMode==='portions'&&!Number.isInteger(q)))quantityIssues.push(`${e.name||e.key}: enter the expected quantity.`);}
@@ -93,13 +107,13 @@ export function suggestSpread(foods,entries,capacity) {
  for(const placement of ['Hot','Cold','Ambient','individual']){
   while(remaining[placement]>1e-8){
    const candidates=foods.filter(eligible).filter(f=>fitsDiet(f,capacity.dietary||'All')).filter(f=>{
-    const p=profileFor(f);
-    return p.foodType!=='Dessert'&&!(p.role==='Sauces / dressings'&&chosen.some(e=>profileFor((capacity.catalog||foods).find(c=>c.key===e.key)||{}).role==='Sauces / dressings'))&&!(p.premium&&chosen.some(e=>profileFor((capacity.catalog||foods).find(c=>c.key===e.key)||{}).premium))&&!chosen.some(e=>e.key===f.key)&&!p.conflicts?.length&&(placement==='individual'?p.serviceFormat==='Individual'&&p.placements.length===1:p.placements.length===1&&p.placements[0]===placement&&(p.serviceFormat!=='Individual'||p.foodType==='Salad'));
+    const p=planningProfileFor(f);
+    return p.foodType!=='Dessert'&&!(p.role==='Sauces / dressings'&&chosen.some(e=>planningProfileFor((capacity.catalog||foods).find(c=>c.key===e.key)||{}).role==='Sauces / dressings'))&&!(p.premium&&chosen.some(e=>planningProfileFor((capacity.catalog||foods).find(c=>c.key===e.key)||{}).premium))&&!chosen.some(e=>e.key===f.key)&&!p.conflicts?.length&&(placement==='individual'?p.serviceFormat==='Individual'&&p.placements.length===1:p.placements.length===1&&p.placements[0]===placement&&(p.serviceFormat!=='Individual'||p.foodType==='Salad'));
    });
-   const profiles=chosen.map(e=>profileFor((capacity.catalog||foods).find(f=>f.key===e.key)||{}));
+   const profiles=chosen.map(e=>planningProfileFor((capacity.catalog||foods).find(f=>f.key===e.key)||{}));
    const premiumCount=profiles.filter(p=>p.premium).length;
    const score=f=>{
-    const p=profileFor(f),roleCount=profiles.filter(c=>c.role===p.role).length;
+    const p=planningProfileFor(f),roleCount=profiles.filter(c=>c.role===p.role).length;
     let goal=p.role==='Proteins'?(roleCount===0?90:roleCount===1?80:0):p.role==='Vegetables'&&!roleCount?75:p.role==='Starches / grains'&&!roleCount?65:p.role==='Sauces / dressings'&&!roleCount?10:0;
     if(p.foodType==='Noodle'&&!profiles.some(c=>c.foodType==='Noodle'))goal+=85;
     if(p.foodType==='Salad'&&!profiles.some(c=>c.foodType==='Salad'))goal+=90;
@@ -107,7 +121,7 @@ export function suggestSpread(foods,entries,capacity) {
    };
    candidates.sort((a,b)=>score(b)-score(a)||a.name.localeCompare(b.name));
    const f=candidates[0];if(!f)break;
-   const p=profileFor(f),size=remaining[placement]>=1?'full':remaining[placement]>=.5?'half':null;
+   const p=planningProfileFor(f),size=remaining[placement]>=1?'full':remaining[placement]>=.5?'half':null;
    if(placement!=='individual'&&!size)break;
    chosen.push({key:f.key,name:f.name,mrn:f.mrn,menus:f.menus,pounds:'',quantityMode:placement==='individual'?'portions':'pan',panSize:size||'half',...(placement==='individual'?{expectedPortions:''}:{totalPans:'1'}),placement:placement==='individual'?p.placements[0]:placement,guidance:`Adds ${p.foodType.toLowerCase()}${p.premium?' / Premium highlight':''}${p.ingredientKeys.some(k=>profiles.some(c=>c.ingredientKeys?.includes(k)))?' / Shares source ingredients':''}`});
    remaining[placement]-=placement==='individual'||placement==='Ambient'?1:size==='half'?.5:1;
@@ -118,23 +132,23 @@ export function suggestSpread(foods,entries,capacity) {
  return {entries:chosen,messages};
 }
 export function applySwap(entries,fromKey,to) {
- return entries.map(e=>e.key===fromKey&&!e.locked?{...e,key:to.key,sourceFood:to,name:to.name,mrn:to.mrn,menus:to.menus,fillLb:'',useReference:false,demoLbPerPan:undefined,demoCostPerLb:undefined,placement:profileFor(to).placements.length===1?profileFor(to).placements[0]:'',placementConfirmed:false}:e);
+ return entries.map(e=>e.key===fromKey&&!e.locked?{...e,key:to.key,sourceFood:to,name:to.name,mrn:to.mrn,menus:to.menus,fillLb:'',useReference:false,demoLbPerPan:undefined,demoCostPerLb:undefined,placement:planningProfileFor(to).placements.length===1?planningProfileFor(to).placements[0]:'',placementConfirmed:false}:e);
 }
 export function suggestSwaps(entries,foods,options) {
  const catalog=options.catalog||foods;
  const selected=new Set(entries.map(e=>e.key)),results=[];
  for(const entry of entries.filter(e=>!e.locked)){
   const from=catalog.find(f=>f.key===entry.key);if(!from)continue;
-  const fp=profileFor(from),placement=entry.placement||fp.placements[0];
-  const candidates=foods.filter(f=>fitsDiet(f,options.dietary||'All')&&!selected.has(f.key)&&eligible(f)&&f.category===from.category&&placement&&profileFor(f).placements.includes(placement));
+  const fp=planningProfileFor(from),placement=entry.placement||fp.placements[0];
+  const candidates=foods.filter(f=>fitsDiet(f,options.dietary||'All')&&!selected.has(f.key)&&eligible(f)&&!planningProfileFor(f).conflicts.length&&f.category===from.category&&placement&&planningProfileFor(f).placements.includes(placement));
   for(const to of candidates){
-   const tp=profileFor(to),reasons=[];
-   const other=entries.filter(e=>e.key!==entry.key).map(e=>profileFor(catalog.find(f=>f.key===e.key)||{}));
+   const tp=planningProfileFor(to),reasons=[];
+   const other=entries.filter(e=>e.key!==entry.key).map(e=>planningProfileFor(catalog.find(f=>f.key===e.key)||{}));
    if(tp.textures.some(t=>!other.some(p=>p.textures.includes(t))&&!fp.textures.includes(t)))reasons.push('Adds a contrasting texture');
    if(tp.flavors.some(t=>!other.some(p=>p.flavors.includes(t))&&!fp.flavors.includes(t)))reasons.push('Adds a different flavor');
    if(tp.seasons.includes(options.season)&&!fp.seasons.includes(options.season))reasons.push('Fits the selected season');
    if(options.trusted&&Number.isFinite(to.costPerLb)&&Number.isFinite(from.costPerLb)&&to.costPerLb<from.costPerLb)reasons.push('Lower source cost per pound');
-   if(fp.premium&&!tp.premium&&entries.filter(e=>profileFor(catalog.find(f=>f.key===e.key)||{}).premium).length===1)continue;
+   if(fp.premium&&!tp.premium&&entries.filter(e=>planningProfileFor(catalog.find(f=>f.key===e.key)||{}).premium).length===1)continue;
    if(!reasons.length)continue;
    const before=projectStation(entries,catalog,options.rate,options.sellThrough,options.trusted);
    const after=projectStation(applySwap(entries,entry.key,to),catalog,options.rate,options.sellThrough,options.trusted);

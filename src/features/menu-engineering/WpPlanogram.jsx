@@ -1,6 +1,6 @@
 import React,{useEffect,useRef,useState} from 'react';
 import {planogramLayout,planogramWarnings,planRevision} from './wpPlanningModel.js';
-import {profileFor} from './wpSmartModel.js';
+import {planningProfileFor as profileFor} from './wpSmartModel.js';
 import {foodColor} from './wpTactWheelModel.js';
 const dragData=event=>{try{return JSON.parse(event.dataTransfer.getData('text/plain')||'{}');}catch{return {};}};
 export default function WpPlanogram({entries,rows,onChange,onClose,bayOrder,setBayOrder}){

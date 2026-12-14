@@ -1,3 +1,9 @@
+## W&P temperature planning - December 14, 2026
+
+Candidate 2026.12.14.003-wp-service-planning; Chief owns chief/weigh-pay for Tyler event 856635118ec787774d9f39f9aa5b36837349544210b9699404d8a750ef726683. Base/rollback: f5151825fc365f1c1a8b77bec67e34f77703e8c3. W&P-only planning profiles fill missing temperature placement; original source profiles and reviewed values remain intact. Grains default Hot, salad evidence takes precedence, and conflicts remain visible and excluded from suggestions/swaps. Browse, capacity, planogram, detail badges and staff export share the planning view. No shared-profile persistence or operational writes.
+
+Current read-only Supabase catalog audit: 1,628 rows, 1,040 planning foods, 721 Hot / 303 Cold / 16 Ambient; 498 estimates and 11 preserved conflicts. Audit: workspace RESEARCH/WP_SERVICE_COVERAGE_FINAL_2026_12_14.json. Local verification and browser acceptance tracked in WORK_LOGS/WP_SERVICE_PLANNING_2026_12_14.md. Delivery and review are solo. Deployment evidence pending.
+
 ## Ingredient Costing 12.14 refresh - December 14, 2026
 
 Candidate `2026.12.14.002-ingredient-costing-refresh` replaces the active downloadable ingredient-cost source with `public/resources/Ingredient_Costing_12.14.xlsx`, retaining `Ingredient_Costing_9.19.26.xlsx` as historical evidence. The supplied 347,281-row workbook has all nine approved S4 G/L codes populated, 5,288 exact ingredient MRNs, 24,375 recipe MRNs, and 43 zero/nonpositive source-cost rows; it has no blank ingredient MRNs or G/L codes. The generator accepts its `G/L Code` header while retaining compatibility with the prior `S4 G/L Code` header.

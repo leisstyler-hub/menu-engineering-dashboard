@@ -1,6 +1,6 @@
 import React from 'react';
 import {PAN_REFERENCE} from './wpPanEstimate.js';
-import {profileFor} from './wpSmartModel.js';
+import {planningProfileFor as profileFor} from './wpSmartModel.js';
 const field='mt-1 w-full min-w-0 rounded-lg border border-slate-300 bg-white p-2 text-sm';
 export default function WpPanFields({entry,onChange,food}) {
  const p=profileFor(food||{}),individual=['portions','cups'].includes(entry.quantityMode);

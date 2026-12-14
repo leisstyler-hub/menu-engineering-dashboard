@@ -1,12 +1,12 @@
 import {sellMethod} from './wpPlanningModel.js';
 import * as XLSX from 'xlsx';
-import {profileFor} from './wpSmartModel.js';
+import {planningProfileFor as profileFor} from './wpSmartModel.js';
 import {tactColumns} from './wpTactProfile.js';
 
 export function buildStationWorkbook(projection, {rate, sellThrough, trusted}) {
   const workbook = XLSX.utils.book_new();
-  const staff = projection.rows.map(r=>({Item:r.food?.name||r.name,Pan:({full:'Full pan',half:'Half pan',longhalf:'Lengthwise half',bullet:'Bullet (lengthwise half bay)'})[r.panSize]||r.panSize||'', 'Number of pans':r.totalPans??'',MRN:String(r.food?.mrn||r.mrn||''),'MRN serving size':r.food?.portion||'', 'Hot / cold':r.placement||profileFor(r.food||{}).placements?.[0]||'Needs review', 'Replacement for':projection.rows.filter(e=>e.replacementKey===r.key).map(e=>e.name).join('; ')}));
-  const sheet=XLSX.utils.json_to_sheet(staff);sheet['!cols']=[{wch:45},{wch:18},{wch:18},{wch:24},{wch:24},{wch:18},{wch:40}];sheet['!autofilter']={ref:sheet['!ref']||'A1:G1'};XLSX.utils.book_append_sheet(workbook,sheet,'Staff plan');
+  const staff = projection.rows.map(r=>({Item:r.food?.name||r.name,Pan:({full:'Full pan',half:'Half pan',longhalf:'Lengthwise half',bullet:'Bullet (lengthwise half bay)'})[r.panSize]||r.panSize||'', 'Number of pans':r.totalPans??'',MRN:String(r.food?.mrn||r.mrn||''),'MRN serving size':r.food?.portion||'', 'Hot / Cold / Ambient':r.placement||profileFor(r.food||{}).placements?.[0]||'Needs review', 'Placement basis':profileFor(r.food||{}).planningBasis,'Placement conflicts':profileFor(r.food||{}).conflicts.join('; '), 'Replacement for':projection.rows.filter(e=>e.replacementKey===r.key).map(e=>e.name).join('; ')}));
+  const sheet=XLSX.utils.json_to_sheet(staff);sheet['!cols']=[{wch:45},{wch:18},{wch:18},{wch:24},{wch:24},{wch:22},{wch:65},{wch:50},{wch:40}];sheet['!autofilter']={ref:sheet['!ref']||'A1:I1'};XLSX.utils.book_append_sheet(workbook,sheet,'Staff plan');
   const rows = projection.rows.map(row => ({
     Food: row.food?.name || row.name, MRN: String(row.food?.mrn || row.mrn || ''),
     'Source menus': row.food?.menus?.join('; ') || row.menus?.join('; ') || 'Source no longer available',
@@ -29,6 +29,7 @@ export function buildStationWorkbook(projection, {rate, sellThrough, trusted}) {
     'LOCK ITEM FROM SUGGESTIONS':row.locked?'Yes':'No',
     'Tags':row.food?Object.values((({placements,role,cuisines,flavors,textures,seasons})=>({placements,role,cuisines,flavors,textures,seasons}))(profileFor(row.food))).flat().join('; '):'',
     'Profile status':row.food?profileFor(row.food).reviewStatus:'Needs review',
+    'Placement basis':row.food?profileFor(row.food).planningBasis:'Source unavailable',
     ...(row.food?tactColumns(profileFor(row.food).tact):{}),
     'Source serving size':row.food?.portion||'',
     'Pan assumptions':'4-inch: full 14.2 qt; half 6.7 qt; bullet occupies a lengthwise half bay with 3.35 qt estimated volume; 80% usable fill',
