@@ -46,7 +46,8 @@ export function selectPortionUnitPrice(sources,unit,gl){
  .filter(({rate})=>Number.isFinite(rate)&&rate>0)
  .sort((a,b)=>String(a.source.recipe).localeCompare(String(b.source.recipe))||a.source.row-b.source.row);
  if(!matches.length)return null;
+ const exact=matches.filter(({source})=>priceUnit(unit)===priceUnit(source.unit));
  const direct=matches.filter(({source})=>portionRatio(unit,source.unit,source.sliceAlias)>0);
- const pool=direct.length?direct:matches;
+ const pool=exact.length?exact:direct.length?direct:matches;
  return pool.every(({rate})=>Math.abs(rate-pool[0].rate)<=0.0001)?pool[0]:null;
 }

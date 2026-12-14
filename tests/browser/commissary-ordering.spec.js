@@ -115,7 +115,7 @@ test("TEST WEEK opens Recipe Trace v2 for all cafés; normal orders keep their o
   const file = await download;
   expect(file.suggestedFilename()).toMatch(/^TEST ONLY - Recipe Trace v2/);
   const workbook = XLSX.readFile(await file.path());
-  expect(workbook.SheetNames).toEqual(["TEST ONLY", "Verified simulation", "Held for review", "Ingredient trace"]);
+  expect(workbook.SheetNames).toEqual(["TEST ONLY", "Test transfer", "Verified simulation", "Held for review", "Ingredient trace"]);
   expect(XLSX.utils.sheet_to_json(workbook.Sheets["Ingredient trace"], { header: 1 }).flat()).toContain("37311.43 → 78326");
   await page.getByLabel("Sandbox café").selectOption("Roxanne Coffee");
   await page.getByLabel("Station", { exact: true }).selectOption("Soup");
@@ -131,7 +131,7 @@ test("TEST WEEK opens Recipe Trace v2 for all cafés; normal orders keep their o
   expect(writes).toHaveLength(0);
 });
 
-test("TEST WEEK Cricket Italian Grinder traces lettuce and tomatoes to the verified sources", async ({ page }) => {
+test("TEST WEEK Cricket Italian Grinder keeps exact source costs and $0 review lines", async ({ page }) => {
   await page.clock.install({ time: new Date("2026-12-14T18:00:00Z") });
   const writes = await mockOrders(page);
   await openTool(page, /open commissary ordering/i, /^Commissary Ordering Tool$/);
@@ -145,14 +145,20 @@ test("TEST WEEK Cricket Italian Grinder traces lettuce and tomatoes to the verif
   await page.locator("summary").filter({hasText:/Italian Grinder.*Review required/}).click();
   const results=page.getByRole("region",{name:"Recipe Trace v2 results"});
   await expect(results.getByText(/13404.*181781.*72 g/)).toBeVisible();
-  await expect(results.getByText(/47955\.4.*67320.*16479/)).toBeVisible();
-  await expect(results.getByText(/source-backed.*\$0\.2400 per supplied unit/)).toBeVisible();
+  await expect(results.getByText(/Onions, Red, Fresh, Sliced.*Needs review.*\$0\.00/).last()).toBeVisible();
   const download=page.waitForEvent("download");
   await page.getByRole("button",{name:"Download test workbook"}).click();
   const workbook=XLSX.readFile(await (await download).path());
   const trace=XLSX.utils.sheet_to_json(workbook.Sheets["Ingredient trace"],{header:1});
   expect(trace.find(row=>row[3]==="3767")).toEqual(expect.arrayContaining([.055124,"source-backed"]));
-  expect(trace.find(row=>row[3]==="7552")).toEqual(expect.arrayContaining([.24,"source-backed"]));
+  expect(trace.find(row=>row[3]==="7552")[13]).toBe(0);
+  const transfer=XLSX.utils.sheet_to_json(workbook.Sheets["Test transfer"],{header:1});
+  const onion=transfer.find(row=>row[6]==="52271");
+  expect(onion[13]).toBe(0);
+  expect(onion[16]).toBe("Needs review");
+  expect(transfer.find(row=>row[6]==="3767")[17]).toBe("3767");
+  expect(transfer.at(-1)[13]).toBeGreaterThan(0);
+  expect(transfer.at(-1)[13]).toBeCloseTo(transfer.slice(1,-1).reduce((n,row)=>n+row[13],0));
   expect(XLSX.utils.sheet_to_json(workbook.Sheets["Verified simulation"])).toHaveLength(0);
   expect(writes).toHaveLength(0);
 });

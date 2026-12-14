@@ -1,5 +1,7 @@
 ## 2026-12-14
 
+- [Dec 14, 11:41 AM] Match Recipe Trace v2 TEST WEEK ingredients by exact workbook MRN; include explicit zero-dollar review lines, measured pack sizes, and a test transfer total without changing regular exports.
+
 - [Dec 14, 11:32 AM] Resolve Recipe Trace v2 TEST WEEK quantities using exact measured MenuWorks portions across stations and subrecipes; retain review holds and regular transfers unchanged.
 
 - [Dec 14, 11:27 AM] Use verified MenuWorks lettuce weight and quarter-inch tomato source pricing in Recipe Trace v2 TEST WEEK; show the evidence on held items without changing regular transfers.
