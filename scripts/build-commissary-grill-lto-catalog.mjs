@@ -148,6 +148,13 @@ const itemTransferComponents = Object.fromEntries([...targets].map((recipeMrn) =
       costPerPortion: component.type === "subrecipe"
         ? pricedSubrecipe(component)
         : Number.isFinite(Number(priced?.allocationPerPortion)) ? Number(priced.allocationPerPortion) : null,
+      costStatus: priced?.costStatus || (Number(priced?.allocationPerPortion) > 0 ? "Source backed" : "Unknown / Needs review"),
+      costReview: priced?.costReview || "",
+      priceSourceRecipeMrn: priced?.priceSourceRecipeMrn || "",
+      priceSourceRecipeName: priced?.priceSourceRecipeName || "",
+      priceSourceSheet: priced?.priceSourceSheet || "",
+      priceSourceRow: priced?.priceSourceRow || null,
+      priceSourceConversion: priced?.priceSourceConversion || "",
       glCode: component.type === "subrecipe" ? "4111011" : text(priced?.glCode) || "4111011",
     };
   })];

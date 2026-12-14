@@ -237,19 +237,50 @@ function isDirectIngredient(row) {
     && ["AP", "EP"].includes(text(row["AP/EP/Rec"]).toLocaleUpperCase("en-US"));
 }
 
-function isCanonicalIngredientPrice(row, recipeYield) {
-  return text(row["Recipe Name"]).startsWith("Ingredient:")
-    && Number.isFinite(Number(recipeYield))
-    && Number(recipeYield) > 0;
+function canonicalIngredientIdentity(row) {
+  const recipeName = text(row["Recipe Name"]);
+  if (!recipeName.startsWith("Ingredient:")) return null;
+  const canonicalSignature = ingredientSignature(recipeName.replace(/^Ingredient:\s*/i, ""));
+  const rowSignature = ingredientSignature(row["Ingredient Name"]);
+  const matches = canonicalSignature === rowSignature
+    || matchingIngredientForm(canonicalSignature, rowSignature)
+    || matchingIngredientForm(rowSignature, canonicalSignature);
+  return matches ? { canonicalSignature, rowSignature } : null;
 }
 
-function selectedUnitPrice(candidates = [], requestedUnit, { allowSliceEach = false, allowLeafyGreensCupOunce = false, allowFluidOunceOunce = false, allowTablespoonOunce = false, ingredientForm = "" } = {}) {
+function selectedUnitPriceResult(candidates = [], requestedUnit, { allowSliceEach = false, allowLeafyGreensCupOunce = false, allowFluidOunceOunce = false, allowTablespoonOunce = false, ingredientForm = "" } = {}) {
   // Only canonical Ingredient: recipes represent standardized ingredient prices.
   // A menu recipe's Recipe Portion Cost is its whole-portion cost, not the
   // price of the ingredient on that row.
-  const exact = candidates.find((candidate) => unitKey(candidate.unit) === unitKey(requestedUnit));
-  if (exact) return exact;
-  return candidates.find((candidate) => convertAmount(1, requestedUnit, candidate.unit, { allowSliceEach, allowLeafyGreensCupOunce, allowFluidOunceOunce, allowTablespoonOunce, ingredientForm }) != null) || null;
+  const options = { allowSliceEach, allowLeafyGreensCupOunce, allowFluidOunceOunce, allowTablespoonOunce, ingredientForm };
+  const compatible = (candidates || []).map((candidate) => {
+    const converted = convertAmount(1, requestedUnit, candidate.unit, options);
+    const unitCost = Number(candidate.unitPrice) * Number(candidate.recipeYield) / Number(candidate.quantity);
+    const requestedUnitPrice = converted == null ? null : converted * unitCost;
+    const targetSignature = ingredientForm || candidate.ingredientSignature || "";
+    const candidateSignature = candidate.canonicalSignature || ingredientSignature(candidate.recipeName?.replace(/^Ingredient:\s*/i, ""));
+    const identityRank = targetSignature === candidateSignature ? 3
+      : matchingIngredientForm(targetSignature, candidateSignature) || matchingIngredientForm(candidateSignature, targetSignature) ? 2
+      : 1;
+    return { candidate, requestedUnitPrice, identityRank, exactUnit: unitKey(candidate.unit) === unitKey(requestedUnit) };
+  }).filter(({ requestedUnitPrice }) => Number.isFinite(requestedUnitPrice) && requestedUnitPrice > 0);
+  if (!compatible.length) return { candidate: null, conflict: "No identity-valid price source can convert to the requested unit." };
+  compatible.sort((a, b) => b.identityRank - a.identityRank || Number(b.exactUnit) - Number(a.exactUnit)
+    || String(a.candidate.recipeMrn).localeCompare(String(b.candidate.recipeMrn))
+    || Number(a.candidate.sourceRow || 0) - Number(b.candidate.sourceRow || 0));
+  const topRank = compatible[0].identityRank;
+  const top = compatible.filter(({ identityRank }) => identityRank === topRank);
+  const reference = top[0].requestedUnitPrice;
+  const conflicting = top.filter(({ requestedUnitPrice }) => Math.abs(requestedUnitPrice - reference) > 0.0001);
+  if (conflicting.length) {
+    const sources = top.map(({ candidate, requestedUnitPrice }) => `${candidate.recipeName} (MRN ${candidate.recipeMrn}, ${candidate.sourceSheet} row ${candidate.sourceRow}: $${requestedUnitPrice.toFixed(4)}/${unitKey(requestedUnit)})`);
+    return { candidate: null, conflict: `Conflicting canonical prices: ${sources.join("; ")}.` };
+  }
+  return { candidate: top[0].candidate, conflict: "" };
+}
+
+function selectedUnitPrice(candidates = [], requestedUnit, options = {}) {
+  return selectedUnitPriceResult(candidates, requestedUnit, options).candidate;
 }
 
 function main() {
@@ -263,7 +294,7 @@ function main() {
   for (const sheetName of workbook.SheetNames) {
     if (sheetName === "_Source Map") continue;
     const rows = XLSX.utils.sheet_to_json(workbook.Sheets[sheetName], { defval: "", raw: false });
-    for (const row of rows) {
+    for (const [rowIndex, row] of rows.entries()) {
       const ingredientMrn = mrn(row["Ingredient MRN"]);
       const recipeMrn = mrn(row["Recipe MRN"]);
       const ingredientAmount = parseIngredientAmount(row["Ingredient Amount"]);
@@ -288,19 +319,22 @@ function main() {
         unitPrice: Number.isFinite(cost) && cost > 0 ? cost : null,
         glCode,
         excluded: excludedIngredients.has(normalizedName),
+        sourceSheet: sheetName,
+        sourceRow: rowIndex + 2,
       };
       recipeRows.push(base);
       const sourceRows = sourceRecipeRows.get(recipeMrn) || [];
       sourceRows.push({ ...base, isDirect: isDirectIngredient(row), totalCost: Number.isFinite(cost) && cost > 0 ? cost : null });
       sourceRecipeRows.set(recipeMrn, sourceRows);
-      if (isCanonicalIngredientPrice(row, base.recipeYield) && base.unitPrice != null && !base.excluded) {
+      const canonicalIdentity = canonicalIngredientIdentity(row);
+      if (canonicalIdentity && Number.isFinite(Number(base.recipeYield)) && Number(base.recipeYield) > 0 && base.unitPrice != null && !base.excluded) {
         const candidates = unitPriceCandidates.get(ingredientMrn) || [];
-        candidates.push(base);
+        candidates.push({ ...base, ...canonicalIdentity, ingredientSignature: canonicalIdentity.rowSignature });
         unitPriceCandidates.set(ingredientMrn, candidates);
         canonicalPriceCandidates.push({
           ...base,
-          canonicalSignature: ingredientSignature(base.recipeName.replace(/^Ingredient:\s*/i, "")),
-          ingredientSignature: ingredientSignature(base.ingredientName),
+          ...canonicalIdentity,
+          ingredientSignature: canonicalIdentity.rowSignature,
         });
       }
     }
@@ -397,16 +431,18 @@ function main() {
     const targetSignature = ingredientSignature(row.ingredientName);
     const directCandidates = unitPriceCandidates.get(row.ingredientMrn) || [];
     const approvedUnitConversion = approvedIngredientUnitConversions.get(row.ingredientMrn);
-    const direct = selectedUnitPrice(directCandidates.filter((candidate) => candidate.sourceType !== "snapshot residual inference"), row.unit, { ingredientForm: targetSignature, allowFluidOunceOunce: approvedUnitConversion?.allowFluidOunceOunce, allowTablespoonOunce: approvedUnitConversion?.allowTablespoonOunce });
-    if (direct) return { priceBasis: direct, source: "exact MRN", approvedUnitConversion };
+    const directResult = selectedUnitPriceResult(directCandidates.filter((candidate) => candidate.sourceType !== "snapshot residual inference"), row.unit, { ingredientForm: targetSignature, allowFluidOunceOunce: approvedUnitConversion?.allowFluidOunceOunce, allowTablespoonOunce: approvedUnitConversion?.allowTablespoonOunce });
+    if (directResult.candidate) return { priceBasis: directResult.candidate, source: "exact MRN", approvedUnitConversion };
+    if (directCandidates.some((candidate) => candidate.sourceType !== "snapshot residual inference") && directResult.conflict.startsWith("Conflicting")) return { priceBasis: null, conflict: directResult.conflict };
 
     const formMatches = canonicalPriceCandidates.filter((candidate) => (
       matchingIngredientForm(targetSignature, candidate.canonicalSignature)
       || matchingIngredientForm(targetSignature, candidate.ingredientSignature)
     ));
     const allowsSliceEach = targetSignature.includes("slice") && formMatches.some((candidate) => candidate.canonicalSignature.includes("slice") || candidate.ingredientSignature.includes("slice"));
-    const matched = selectedUnitPrice(formMatches, row.unit, { allowSliceEach: allowsSliceEach, ingredientForm: targetSignature, allowFluidOunceOunce: approvedUnitConversion?.allowFluidOunceOunce });
-    if (matched) return { priceBasis: matched, source: "normalized ingredient form", allowsSliceEach };
+    const matchedResult = selectedUnitPriceResult(formMatches, row.unit, { allowSliceEach: allowsSliceEach, ingredientForm: targetSignature, allowFluidOunceOunce: approvedUnitConversion?.allowFluidOunceOunce });
+    if (matchedResult.candidate) return { priceBasis: matchedResult.candidate, source: "normalized ingredient form", allowsSliceEach };
+    if (formMatches.length && matchedResult.conflict.startsWith("Conflicting")) return { priceBasis: null, conflict: matchedResult.conflict };
     const inferred = selectedUnitPrice(directCandidates.filter((candidate) => candidate.sourceType === "snapshot residual inference"), row.unit, { ingredientForm: targetSignature, allowFluidOunceOunce: approvedUnitConversion?.allowFluidOunceOunce, allowTablespoonOunce: approvedUnitConversion?.allowTablespoonOunce });
     if (inferred) return { priceBasis: inferred, source: "exact MRN", approvedUnitConversion };
 
@@ -463,6 +499,8 @@ function main() {
         glCode: row.glCode,
         residualAttributionEligible: true,
         allocationPerPortion: null,
+        costStatus: "Unknown / Needs review",
+        costReview: source?.conflict || "Canonical ingredient price unavailable.",
       });
       continue;
     }
@@ -482,6 +520,11 @@ function main() {
       unitPrice,
       priceSourceMrn: priceBasis.ingredientMrn,
       priceSourceUnit: priceBasis.unit,
+      priceSourceRecipeMrn: priceBasis.recipeMrn,
+      priceSourceRecipeName: priceBasis.recipeName,
+      priceSourceSheet: priceBasis.sourceSheet,
+      priceSourceRow: priceBasis.sourceRow,
+      priceSourceConversion: `${Number(requestedQuantity.toFixed(8))} ${unitKey(row.unit)} = ${Number(sourceQuantity.toFixed(8))} ${unitKey(priceBasis.unit)}; ${Number(sourceQuantity.toFixed(8))} × $${sourceUnitCost.toFixed(6)}/${unitKey(priceBasis.unit)} = $${allocation.toFixed(4)} per finished portion`,
       priceSourceNote: `${priceBasis.sourceType === "snapshot residual inference"
         ? `Ingredient Snapshot residual price (${priceBasis.observationCount} source recipes).`
         : source.source === "exact MRN"
@@ -497,6 +540,8 @@ function main() {
         : ""}`,
       glCode: row.glCode,
       isSubstitutePrice: Boolean(source.isSubstitutePrice),
+      costStatus: source.isSubstitutePrice ? "Needs review" : "Source backed",
+      costReview: source.isSubstitutePrice ? "Substitute price source requires operator review." : "",
       allocationPerPortion: allocation,
     });
   }

@@ -263,6 +263,30 @@ export function exportCommissaryBom(records, weekStart, metadata = DEFAULT_COMMI
   downloadBytes(bytes, `${options.hub ? `${options.hub} ` : ""}Commissary Prep List ${weekStart}.xlsx`, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
 }
 
+const REVIEW_COST_STATUS = /(?:unknown|needs review|unpriced|unreliable|missing)/i;
+
+function componentPricingReview(line = {}) {
+  const needsReview = !(Number(line.itemWasteCost) > 0) || REVIEW_COST_STATUS.test(String(line.costStatus || ""));
+  const provenance = [line.priceSourceRecipeName, line.priceSourceRecipeMrn ? `MRN ${line.priceSourceRecipeMrn}` : "", line.priceSourceSheet && line.priceSourceRow ? `${line.priceSourceSheet} row ${line.priceSourceRow}` : ""].filter(Boolean).join(", ");
+  const componentBasis = (line.costComponents || []).map(({ mrn, name, costPerPortion }) => `${name || mrn}${mrn ? ` (MRN ${mrn})` : ""}: $${Number(costPerPortion || 0).toFixed(4)}`).join("; ");
+  const reasons = needsReview ? [line.costReview, !line.costReview ? "Component price is unavailable or requires review." : "", line.costBasis, componentBasis ? `Retained cost basis: ${componentBasis}.` : "", provenance ? `Price source: ${provenance}.` : ""].filter(Boolean) : [];
+  return {
+    costStatus: line.costStatus || (needsReview ? "Unknown / Needs review" : "Source backed"),
+    requiresVerification: needsReview,
+    verificationReasons: reasons,
+  };
+}
+
+function componentAllocation(line = {}, ingredientName = line.name) {
+  return {
+    ingredientName,
+    ingredientMrn: line.mrn,
+    glCode: line.glCode || PREPARED_FOODS_GL,
+    allocationPerPortion: Number(line.itemWasteCost) > 0 ? Number(line.itemWasteCost) : 0,
+    ...componentPricingReview(line),
+  };
+}
+
 export function buildCommissaryTransfer(record, metadata = DEFAULT_COMMISSARY_METADATA) {
   const receiver = metadata.receivingCafes.find(({ name }) => name === record.cafe);
   const period = transferPeriod(record.weekStart);
@@ -302,13 +326,9 @@ export function buildCommissaryTransfer(record, metadata = DEFAULT_COMMISSARY_ME
         mrn: line.mrn,
         quantity: line.quantity,
         itemWasteCost: line.itemWasteCost,
+        ...componentPricingReview(line),
         description: conciseS4Description(line.name, line.finishedDish, line.finishedMrn),
-        ingredientAllocations: [{
-          ingredientName: line.name,
-          ingredientMrn: line.mrn,
-          glCode: line.glCode,
-          allocationPerPortion: line.itemWasteCost,
-        }],
+        ingredientAllocations: [componentAllocation(line)],
       })),
       ...deliTransferLinesForCafe(record).map((line) => ({
         sourceGroup: "sonic",
@@ -318,13 +338,9 @@ export function buildCommissaryTransfer(record, metadata = DEFAULT_COMMISSARY_ME
         mrn: line.mrn,
         quantity: line.quantity,
         itemWasteCost: line.itemWasteCost,
+        ...componentPricingReview(line),
         description: conciseS4Description(line.name, line.finishedDish, line.finishedMrn),
-        ingredientAllocations: [{
-          ingredientName: line.name,
-          ingredientMrn: line.mrn,
-          glCode: line.glCode,
-          allocationPerPortion: line.itemWasteCost,
-        }],
+        ingredientAllocations: [componentAllocation(line)],
       })),
       ...leoFreshFruitLinesForCafe(record).map((line) => ({
         sourceGroup: "sonic",
@@ -349,13 +365,9 @@ export function buildCommissaryTransfer(record, metadata = DEFAULT_COMMISSARY_ME
         mrn: line.mrn,
         quantity: line.quantity,
         itemWasteCost: line.itemWasteCost,
+        ...componentPricingReview(line),
         description: conciseS4Description(line.name, line.finishedDish, line.finishedMrn),
-        ingredientAllocations: [{
-          ingredientName: line.name,
-          ingredientMrn: line.mrn,
-          glCode: line.glCode,
-          allocationPerPortion: line.itemWasteCost,
-        }],
+        ingredientAllocations: [componentAllocation(line)],
       })),
       ...dailyGlobalTransferLinesForCafe(record).map((line) => ({
         sourceGroup: "blueshift",
@@ -365,12 +377,8 @@ export function buildCommissaryTransfer(record, metadata = DEFAULT_COMMISSARY_ME
         mrn: line.mrn,
         quantity: line.quantity,
         itemWasteCost: line.itemWasteCost,
-        ingredientAllocations: [{
-          ingredientName: "Prepared Foods",
-          ingredientMrn: line.mrn,
-          glCode: PREPARED_FOODS_GL,
-          allocationPerPortion: line.itemWasteCost,
-        }],
+        ...componentPricingReview(line),
+        ingredientAllocations: [componentAllocation(line)],
       })),
       ...breakfastOrderLinesForCafe(record).map((line) => ({
         sourceGroup: "sonic",
@@ -417,8 +425,9 @@ export function buildCommissaryTransfer(record, metadata = DEFAULT_COMMISSARY_ME
         mrn: line.mrn,
         quantity: line.quantity,
         itemWasteCost: line.itemWasteCost,
+        ...componentPricingReview(line),
         description: conciseS4Description(line.name, line.finishedDish, line.finishedMrn),
-        ingredientAllocations: [{ ingredientName: line.name, ingredientMrn: line.mrn, glCode: line.glCode, allocationPerPortion: line.itemWasteCost }],
+        ingredientAllocations: [componentAllocation(line)],
       })),
       ...composedSaladTransferLinesForCafe(record).map((line) => ({
         sourceGroup: "sonic",
@@ -428,8 +437,9 @@ export function buildCommissaryTransfer(record, metadata = DEFAULT_COMMISSARY_ME
         mrn: line.mrn,
         quantity: line.quantity,
         itemWasteCost: line.itemWasteCost,
+        ...componentPricingReview(line),
         description: conciseS4Description(line.name, line.finishedDish, line.finishedMrn),
-        ingredientAllocations: [{ ingredientName: line.name, ingredientMrn: line.mrn, glCode: line.glCode, allocationPerPortion: line.itemWasteCost }],
+        ingredientAllocations: [componentAllocation(line)],
       })),
       ...everestComposedSaladOrderLinesForCafe(record).map((line) => ({
         sourceGroup: "sonic",

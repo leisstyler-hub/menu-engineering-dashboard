@@ -281,20 +281,20 @@ export const BREAKFAST_ORDERING_PROGRAM = Object.freeze({
         "unit": "ounce"
       },
       {
-        "id": "breakfast-prep|ingredient|7794|ounce",
-        "type": "ingredient",
-        "mrn": "7794",
-        "name": "Potatoes, Hash Brown, Skin On, Diced, McCain, Frozen",
-        "quantity": 3,
-        "unit": "ounce"
-      },
-      {
         "id": "breakfast-prep|ingredient|7580|each",
         "type": "ingredient",
         "mrn": "7580",
         "name": "Tortilla Wrap, Flour, 12'', Ole Mexican",
         "quantity": 1,
         "unit": "each"
+      },
+      {
+        "id": "breakfast-prep|ingredient|7794|ounce",
+        "type": "ingredient",
+        "mrn": "7794",
+        "name": "Potatoes, Hash Brown, Skin On, Diced, McCain, Frozen",
+        "quantity": 3,
+        "unit": "ounce"
       }
     ],
     "breakfast|17350.24|1-each": [
@@ -305,14 +305,6 @@ export const BREAKFAST_ORDERING_PROGRAM = Object.freeze({
         "name": "Bacon, Applewood, Sliced, 14/18 Ct, Hatfield, Raw",
         "quantity": 2,
         "unit": "each"
-      },
-      {
-        "id": "breakfast-prep|ingredient|9165|slice",
-        "type": "ingredient",
-        "mrn": "9165",
-        "name": "Cheese, Cheddar, Mild, Loaf, Great Lakes, Sliced, .5 oz",
-        "quantity": 1,
-        "unit": "slice"
       },
       {
         "id": "breakfast-prep|ingredient|155704|each",
@@ -337,6 +329,14 @@ export const BREAKFAST_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 1,
         "unit": "tsp"
+      },
+      {
+        "id": "breakfast-prep|ingredient|9165|slice",
+        "type": "ingredient",
+        "mrn": "9165",
+        "name": "Cheese, Cheddar, Mild, Loaf, Great Lakes, Sliced, .5 oz",
+        "quantity": 1,
+        "unit": "slice"
       }
     ],
     "breakfast|39909.35|1-sandwich": [
@@ -419,26 +419,10 @@ export const BREAKFAST_ORDERING_PROGRAM = Object.freeze({
         "unit": "ounce"
       },
       {
-        "id": "breakfast-prep|ingredient|7200|ounce",
-        "type": "ingredient",
-        "mrn": "7200",
-        "name": "Sauce, Salsa, Picante, Mild, La Victoria, Bulk",
-        "quantity": 1,
-        "unit": "ounce"
-      },
-      {
         "id": "breakfast-prep|ingredient|8826|ounce",
         "type": "ingredient",
         "mrn": "8826",
         "name": "Sausage Patty, Pork, Jimmy Dean, FC, 1.5 oz, Frozen",
-        "quantity": 1,
-        "unit": "ounce"
-      },
-      {
-        "id": "breakfast-prep|ingredient|7346|ounce",
-        "type": "ingredient",
-        "mrn": "7346",
-        "name": "Sour Cream, Real, Daisy",
         "quantity": 1,
         "unit": "ounce"
       },
@@ -457,6 +441,22 @@ export const BREAKFAST_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Cooking Spray, Grilling, Pam",
         "quantity": 2,
         "unit": "spray (1 sec/spray)"
+      },
+      {
+        "id": "breakfast-prep|ingredient|7200|ounce",
+        "type": "ingredient",
+        "mrn": "7200",
+        "name": "Sauce, Salsa, Picante, Mild, La Victoria, Bulk",
+        "quantity": 1,
+        "unit": "ounce"
+      },
+      {
+        "id": "breakfast-prep|ingredient|7346|ounce",
+        "type": "ingredient",
+        "mrn": "7346",
+        "name": "Sour Cream, Real, Daisy",
+        "quantity": 1,
+        "unit": "ounce"
       }
     ],
     "breakfast|9308.16|1-each": [
@@ -485,14 +485,6 @@ export const BREAKFAST_ORDERING_PROGRAM = Object.freeze({
         "unit": "tbsp"
       },
       {
-        "id": "breakfast-prep|ingredient|7794|ounce",
-        "type": "ingredient",
-        "mrn": "7794",
-        "name": "Potatoes, Hash Brown, Skin On, Diced, McCain, Frozen",
-        "quantity": 3,
-        "unit": "ounce"
-      },
-      {
         "id": "breakfast-prep|ingredient|7220|pound",
         "type": "ingredient",
         "mrn": "7220",
@@ -507,9 +499,25 @@ export const BREAKFAST_ORDERING_PROGRAM = Object.freeze({
         "name": "Tortilla Wrap, Flour, 12'', Ole Mexican",
         "quantity": 1,
         "unit": "each"
+      },
+      {
+        "id": "breakfast-prep|ingredient|7794|ounce",
+        "type": "ingredient",
+        "mrn": "7794",
+        "name": "Potatoes, Hash Brown, Skin On, Diced, McCain, Frozen",
+        "quantity": 3,
+        "unit": "ounce"
       }
     ],
     "breakfast|25250.3|1-sandwich": [
+      {
+        "id": "breakfast-prep|ingredient|76907|each",
+        "type": "ingredient",
+        "mrn": "76907",
+        "name": "Tortilla Wrap, 100% Whole Grain, 11'', Maria & Ricardo",
+        "quantity": 1,
+        "unit": "each"
+      },
       {
         "id": "breakfast-prep|ingredient|276|each",
         "type": "ingredient",
@@ -533,14 +541,6 @@ export const BREAKFAST_ORDERING_PROGRAM = Object.freeze({
         "name": "Spinach, Fresh",
         "quantity": 0.25,
         "unit": "cup"
-      },
-      {
-        "id": "breakfast-prep|ingredient|76907|each",
-        "type": "ingredient",
-        "mrn": "76907",
-        "name": "Tortilla Wrap, 100% Whole Grain, 11'', Maria & Ricardo",
-        "quantity": 1,
-        "unit": "each"
       }
     ],
     "breakfast|63651.1|1-each": [
@@ -703,20 +703,20 @@ export const BREAKFAST_ORDERING_PROGRAM = Object.freeze({
         "unit": "ounce"
       },
       {
-        "id": "breakfast-prep|ingredient|3776|each",
-        "type": "ingredient",
-        "mrn": "3776",
-        "name": "Lemon, Fresh, Wedge",
-        "quantity": 1,
-        "unit": "each"
-      },
-      {
         "id": "breakfast-prep|ingredient|16270|cup",
         "type": "ingredient",
         "mrn": "16270",
         "name": "Onions, Red, Fresh, Slivered, Thin",
         "quantity": 0.125,
         "unit": "cup"
+      },
+      {
+        "id": "breakfast-prep|ingredient|3776|each",
+        "type": "ingredient",
+        "mrn": "3776",
+        "name": "Lemon, Fresh, Wedge",
+        "quantity": 1,
+        "unit": "each"
       }
     ],
     "breakfast|63651.5|1-each": [
@@ -765,20 +765,20 @@ export const BREAKFAST_ORDERING_PROGRAM = Object.freeze({
         "unit": "tbsp"
       },
       {
-        "id": "breakfast-prep|ingredient|7076|cup",
-        "type": "ingredient",
-        "mrn": "7076",
-        "name": "Potatoes, Tater Tots, McCain, Frozen",
-        "quantity": 0.5,
-        "unit": "cup"
-      },
-      {
         "id": "breakfast-prep|ingredient|7580|each",
         "type": "ingredient",
         "mrn": "7580",
         "name": "Tortilla Wrap, Flour, 12'', Ole Mexican",
         "quantity": 1,
         "unit": "each"
+      },
+      {
+        "id": "breakfast-prep|ingredient|7076|cup",
+        "type": "ingredient",
+        "mrn": "7076",
+        "name": "Potatoes, Tater Tots, McCain, Frozen",
+        "quantity": 0.5,
+        "unit": "cup"
       }
     ],
     "breakfast|39909.8|1-sandwich": [
@@ -903,6 +903,14 @@ export const BREAKFAST_ORDERING_PROGRAM = Object.freeze({
         "unit": "tbsp"
       },
       {
+        "id": "breakfast-prep|ingredient|7580|each",
+        "type": "ingredient",
+        "mrn": "7580",
+        "name": "Tortilla Wrap, Flour, 12'', Ole Mexican",
+        "quantity": 1,
+        "unit": "each"
+      },
+      {
         "id": "breakfast-prep|ingredient|7794|ounce",
         "type": "ingredient",
         "mrn": "7794",
@@ -917,14 +925,6 @@ export const BREAKFAST_ORDERING_PROGRAM = Object.freeze({
         "name": "Sausage, Vegetable, Soyrizo, El Burrito",
         "quantity": 0.125,
         "unit": "pound"
-      },
-      {
-        "id": "breakfast-prep|ingredient|7580|each",
-        "type": "ingredient",
-        "mrn": "7580",
-        "name": "Tortilla Wrap, Flour, 12'', Ole Mexican",
-        "quantity": 1,
-        "unit": "each"
       }
     ],
     "breakfast|159932|1-each": [

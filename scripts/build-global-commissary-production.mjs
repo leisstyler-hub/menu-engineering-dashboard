@@ -143,6 +143,9 @@ function componentOutput(component, recipe, currentPortions = 1, { prep = false,
   if (!(quantity > 0)) return null;
   const allocation = resolvedAllocation(component);
   const costPerPortion = allocation > 0 ? round(allocation * currentPortions) : null;
+  const costAuthority = component.priceSourceRecipeMrn
+    ? `${component.priceSourceRecipeName || "Canonical ingredient source"} MRN ${component.priceSourceRecipeMrn}.`
+    : component.priceSourceNote || "Source-backed retained recipe allocation.";
   return {
     id: `global-production|ingredient|${component.ingredientMrn}`,
     type: "ingredient",
@@ -151,8 +154,15 @@ function componentOutput(component, recipe, currentPortions = 1, { prep = false,
     quantity: round(quantity),
     unit: clean(component.unit).toLowerCase(),
     costPerPortion,
-    costStatus: costPerPortion > 0 ? "Source backed" : "Unknown / Needs review",
-    costReview: costPerPortion > 0 ? "" : "Canonical ingredient allocation unavailable; no whole-entrée or protein cost substituted.",
+    costStatus: component.costStatus || (costPerPortion > 0 ? "Source backed" : "Unknown / Needs review"),
+    costReview: component.costReview || (costPerPortion > 0 ? "" : "Canonical ingredient allocation unavailable; no whole-entrée or protein cost substituted."),
+    costBasis: costPerPortion > 0 ? "Retained commissary-owned ingredient cost; receiving-unit protein and rice excluded before costing." : "",
+    costComponents: costPerPortion > 0 ? [{ mrn: String(component.ingredientMrn || ""), name, costPerPortion, authority: costAuthority }] : [],
+    priceSourceRecipeMrn: component.priceSourceRecipeMrn || "",
+    priceSourceRecipeName: component.priceSourceRecipeName || "",
+    priceSourceSheet: component.priceSourceSheet || "",
+    priceSourceRow: component.priceSourceRow || null,
+    priceSourceConversion: component.priceSourceConversion || "",
     glCode: component.glCode || "4111011",
     sourceRecipeId: String(recipe?.mrn || ""),
     carryThroughPhases: true,
@@ -164,6 +174,60 @@ function directIngredientOutputs(recipe, currentPortions = 1, options = {}) {
   return directCostingComponents(recipe)
     .map((component) => componentOutput(component, recipe, currentPortions, options))
     .filter(Boolean);
+}
+
+function recipeCostProjection(recipe, currentPortions = 1, seen = new Set()) {
+  if (!recipe || seen.has(recipe.id)) return { costPerPortion: 0, components: [], unresolved: [], excluded: [] };
+  const nextSeen = new Set(seen).add(recipe.id);
+  const components = [];
+  const unresolved = [];
+  const excluded = [];
+  for (const component of directCostingComponents(recipe)) {
+    const identity = `${component.ingredientMrn}:${component.ingredientName}`;
+    if (isUnitProteinIngredient(component.ingredientName) || isUnitRiceOrWaterIngredient(component.ingredientName)) {
+      excluded.push(identity);
+      continue;
+    }
+    const allocation = resolvedAllocation(component);
+    if (!(allocation > 0)) {
+      unresolved.push(identity);
+      continue;
+    }
+    components.push({
+      mrn: String(component.ingredientMrn || ""),
+      name: component.ingredientName,
+      costPerPortion: round(allocation * currentPortions),
+      authority: component.priceSourceRecipeMrn
+        ? `${component.priceSourceRecipeName || "Canonical ingredient source"} MRN ${component.priceSourceRecipeMrn}.`
+        : component.priceSourceNote || "Source-backed retained recipe allocation.",
+    });
+  }
+  for (const edge of recipe.components || []) {
+    const child = recipesById.get(edge.childId);
+    if (!child || excludedRecipeMrns.has(String(child.mrn))) continue;
+    const portions = childPortions(measurement(edge.quantity), child, recipe, currentPortions);
+    const childProjection = recipeCostProjection(child, portions, nextSeen);
+    if (childProjection.components.length || childProjection.unresolved.length || childProjection.excluded.length) {
+      components.push(...childProjection.components);
+      unresolved.push(...childProjection.unresolved);
+      excluded.push(...childProjection.excluded);
+      continue;
+    }
+    if (Number(child.cost) > 0) {
+      components.push({
+        mrn: String(child.mrn || child.id || ""),
+        name: stripPrefix(child.name),
+        costPerPortion: round(Number(child.cost) * portions),
+        authority: `Reviewed source subrecipe ${child.id}.`,
+      });
+    } else unresolved.push(`${child.mrn || child.id}:${stripPrefix(child.name)}`);
+  }
+  return {
+    costPerPortion: round(components.reduce((sum, component) => sum + Number(component.costPerPortion || 0), 0)),
+    components,
+    unresolved: [...new Set(unresolved)],
+    excluded: [...new Set(excluded)],
+  };
 }
 
 function collectOutputs(recipe, currentPortions = 1, seen = new Set(), options = {}) {
@@ -183,6 +247,15 @@ function collectOutputs(recipe, currentPortions = 1, seen = new Set(), options =
       return collectOutputs(child, portions, nextSeen, options);
     }
     if (!(quantity > 0)) return [];
+    const costProjection = recipeCostProjection(child, portions);
+    const sourceSubrecipeCost = Number(child.cost) > 0 ? round(Number(child.cost) * portions) : null;
+    const costPerPortion = sourceSubrecipeCost || (costProjection.costPerPortion > 0 ? costProjection.costPerPortion : null);
+    const costComponents = sourceSubrecipeCost ? [{
+      mrn: String(child.mrn || child.id || ""),
+      name: stripPrefix(child.name),
+      costPerPortion: sourceSubrecipeCost,
+      authority: `Reviewed source subrecipe ${child.id}.`,
+    }] : costProjection.components;
     return [{
       id: `global-production|${child.mrn || child.id}`,
       type: "subrecipe",
@@ -190,7 +263,11 @@ function collectOutputs(recipe, currentPortions = 1, seen = new Set(), options =
       name: stripPrefix(child.name),
       quantity: round(quantity),
       unit: edgeMeasure.unit,
-      costPerPortion: Number.isFinite(Number(child.cost)) ? round(Number(child.cost) * portions) : null,
+      costPerPortion,
+      costStatus: sourceSubrecipeCost || (costProjection.costPerPortion > 0 && !costProjection.unresolved.length) ? "Source backed" : costProjection.unresolved.length ? "Needs review" : "Unknown / Needs review",
+      costReview: !sourceSubrecipeCost && costProjection.unresolved.length ? `Unpriced retained source components require review: ${costProjection.unresolved.join("; ")}.` : "",
+      costBasis: sourceSubrecipeCost ? `Reviewed source subrecipe identity ${child.id}; receiving-unit protein and rice are outside this identity.` : "Retained commissary-owned ingredients are costed independently after receiving-unit protein and rice are excluded.",
+      costComponents,
       glCode: "4111011",
       sourceRecipeId: child.id,
       carryThroughPhases: true,
@@ -211,7 +288,27 @@ function productionPhase(name = "") {
 }
 
 function carryReviewedOutput(output) {
-  return { ...output, carryThroughPhases: true, productionPhase: productionPhase(output.name) };
+  const costPerPortion = Number(output.costPerPortion);
+  const authority = output.priceSourceRecipeMrn
+    ? `${output.priceSourceRecipeName || "Canonical ingredient source"} MRN ${output.priceSourceRecipeMrn}.`
+    : output.costBasis || "Reviewed source component allocation.";
+  return {
+    ...output,
+    costStatus: output.costStatus || (costPerPortion > 0 ? "Source backed" : "Unknown / Needs review"),
+    costComponents: output.costComponents || (costPerPortion > 0 ? [{ mrn: String(output.mrn || ""), name: output.name, costPerPortion, authority }] : []),
+    carryThroughPhases: true,
+    productionPhase: productionPhase(output.name),
+  };
+}
+
+function mergeCostComponents(left = [], right = []) {
+  const merged = new Map();
+  for (const component of [...left, ...right]) {
+    const key = `${component.mrn || ""}|${component.name || ""}|${component.authority || ""}`;
+    const prior = merged.get(key);
+    merged.set(key, prior ? { ...prior, costPerPortion: round(Number(prior.costPerPortion || 0) + Number(component.costPerPortion || 0)) } : component);
+  }
+  return [...merged.values()];
 }
 
 function aggregateOutputs(outputs = []) {
@@ -225,6 +322,9 @@ function aggregateOutputs(outputs = []) {
       costPerPortion: Number.isFinite(Number(prior.costPerPortion)) && Number.isFinite(Number(output.costPerPortion))
         ? round(Number(prior.costPerPortion) + Number(output.costPerPortion))
         : prior.costPerPortion ?? output.costPerPortion,
+      costStatus: /review|unknown/i.test(`${prior.costStatus || ""} ${output.costStatus || ""}`) ? "Needs review" : prior.costStatus || output.costStatus,
+      costReview: [...new Set([prior.costReview, output.costReview].filter(Boolean))].join(" "),
+      costComponents: mergeCostComponents(prior.costComponents, output.costComponents),
     } : output);
   }
   return [...aggregated.values()];
@@ -260,7 +360,13 @@ function bibimbowlOutputs(item, { prep = false } = {}) {
   const recipeOutputs = collectOutputs(rootRecipe(item)).filter(({ mrn }) => !["5354.11", "86422", "86423", "86424", "86425", "86426"].includes(String(mrn))).map(carryReviewedOutput);
   const direct = ingredientOutputs(item, { prep, excludeRiceWater: true }).filter(({ mrn }) => !prep || String(mrn) !== "7414");
   const kimchi = direct.find(({ mrn }) => String(mrn) === "177813");
-  if (kimchi && !(kimchi.costPerPortion > 0)) kimchi.costPerPortion = 1.1533;
+  if (kimchi && !(kimchi.costPerPortion > 0)) {
+    kimchi.costPerPortion = 1.1533;
+    kimchi.costStatus = "Source backed";
+    kimchi.costReview = "";
+    kimchi.costBasis = "Reviewed Bibimbowl kimchi allocation.";
+    kimchi.costComponents = [{ mrn: "177813", name: kimchi.name, costPerPortion: 1.1533, authority: "Reviewed Bibimbowl kimchi allocation." }];
+  }
   const sauces = bibimbowlSauces.map((output) => carryReviewedOutput({ id: `global-production|${output.mrn}`, type: "subrecipe", glCode: "4111011", sourceRecipeId: String(item.mrn), ...output }));
   return aggregateOutputs([...recipeOutputs, ...direct, ...sauces]);
 }
@@ -432,42 +538,12 @@ function reconcileTransferCosts(item, recipe, outputs = []) {
 function baltiTransferOutputs(policy, supportOutputs = []) {
   const root = (recipesByMrn.get(policy.mainRecipeMrn) || [])[0];
   if (!root) throw new Error(`Balti recipe graph is missing recipe ${policy.mainRecipeMrn}.`);
-  const proteinCosts = [];
-  const nonProteinCosts = [];
-  const unresolvedNonProtein = [];
-  const collectComponentCosts = (recipe, currentPortions = 1) => {
-    const costing = COSTING.recipes[String(recipe.mrn || "")];
-    for (const component of [...(costing?.components || []), ...(costing?.unpricedComponents || [])]) {
-      const allocation = resolvedAllocation(component);
-      if (isUnitProteinIngredient(component.ingredientName)) {
-        if (!(allocation > 0)) throw new Error(`Balti recipe ${recipe.mrn} has an unpriced unit-protein component: ${component.ingredientName}.`);
-        proteinCosts.push(round(allocation * currentPortions));
-      } else if (allocation > 0) nonProteinCosts.push(round(allocation * currentPortions));
-      else unresolvedNonProtein.push(`${component.ingredientMrn}:${component.ingredientName}`);
-    }
-  };
-  collectComponentCosts(root);
-  for (const edge of root.components || []) {
-    const child = recipesById.get(edge.childId);
-    if (!child || !recipeNeedsProteinDecomposition(child)) continue;
-    collectComponentCosts(child, childPortions(measurement(edge.quantity), child, root, 1));
-  }
-  const proteinCost = round(proteinCosts.reduce((sum, value) => sum + value, 0));
-  const directNonProteinCost = round(nonProteinCosts.reduce((sum, value) => sum + value, 0));
-  const recipeCost = Number(root.cost);
-  if (!(recipeCost > 0)) throw new Error(`Balti recipe ${policy.mainRecipeMrn} is missing its authoritative portion cost.`);
-  if ((rawAnimalProteinName.test(policy.itemName) || unitPlantProteinName.test(policy.itemName)) && !(proteinCost > 0)) {
-    throw new Error(`Balti recipe ${policy.mainRecipeMrn} did not expose a costed unit-protein component.`);
-  }
-  const recipeRemainder = round(Math.max(0, recipeCost - proteinCost));
-  // Both values are source-backed but answer different data vintages: the
-  // original recipe remainder uses its embedded protein price, while the
-  // component allocation uses current canonical ingredient snapshots. Use
-  // the lower positive value so a protein-price mismatch can never leak raw
-  // protein cost into the Commissary transfer.
-  const positiveCosts = [recipeRemainder, directNonProteinCost].filter((value) => value > 0);
-  if (!positiveCosts.length) throw new Error(`Balti recipe ${policy.mainRecipeMrn} has no defensible non-protein transfer cost.`);
-  const commissaryCost = round(Math.min(...positiveCosts));
+  const projection = recipeCostProjection(root);
+  const directNonProteinCost = projection.costPerPortion;
+  const mainPhase = policy.sauce ? "sauce" : "marinade";
+  const phaseQuantity = mainPhase === "sauce" ? 8 : 0.5;
+  if (!(directNonProteinCost > 0) && !policy.reviewedTransfer) throw new Error(`Balti recipe ${policy.mainRecipeMrn} has no defensible retained-component transfer cost.`);
+  const commissaryCost = policy.reviewedTransfer?.phaseCostPerPortion || directNonProteinCost;
   const support = supportOutputs.filter(({ name }) => /\b(?:raita|chutney)\b/i.test(String(name || ""))).map((output) => ({
     id: `global-transfer|production|${output.mrn || output.id}`,
     mrn: output.mrn,
@@ -475,12 +551,17 @@ function baltiTransferOutputs(policy, supportOutputs = []) {
     quantity: output.quantity,
     unit: output.unit,
     costPerPortion: output.costPerPortion,
+    costStatus: output.costStatus,
+    costReview: output.costReview,
+    costBasis: output.costBasis,
+    costComponents: output.costComponents,
     glCode: output.glCode || "4111011",
   }));
-  const mainPhase = policy.sauce ? "sauce" : "marinade";
-  const phaseQuantity = mainPhase === "sauce" ? 8 : 0.5;
-  const matarPeaCost = policy.mainRecipeMrn === "165741.23" ? 0.4533 : 0;
-  const mainCost = round(Math.max(0, commissaryCost - matarPeaCost));
+  const mainCost = round(commissaryCost);
+  const costComponents = policy.reviewedTransfer?.components || projection.components;
+  const phaseReview = policy.reviewedTransfer ? "" : projection.unresolved.length
+    ? `Unpriced retained source components require review: ${projection.unresolved.join("; ")}`
+    : "";
   return [...support, {
     id: `global-transfer|balti|${policy.mainRecipeMrn}|${mainPhase}`,
     mrn: `${policy.mainRecipeMrn}-${mainPhase}`,
@@ -488,22 +569,22 @@ function baltiTransferOutputs(policy, supportOutputs = []) {
     quantity: phaseQuantity,
     unit: "fluid ounce",
     costPerPortion: mainCost,
+    costStatus: phaseReview ? "Needs review" : "Source backed",
     glCode: "4111011",
     sourceRecipeId: policy.mainRecipeMrn,
     forItemName: policy.itemName,
-    costBasis: `Lower source-backed non-protein value: recipe remainder ${recipeRemainder}; current component allocation ${directNonProteinCost}.`,
-    costReview: unresolvedNonProtein.length ? `Unpriced source components retained for review: ${[...new Set(unresolvedNonProtein)].join("; ")}` : "",
-  }, ...(matarPeaCost ? [{
-    id: "global-transfer|balti|165741.23|peas",
-    mrn: "4877",
-    name: "Peas, Green, Frozen",
-    quantity: 1.333333,
-    unit: "ounce",
-    costPerPortion: matarPeaCost,
-    glCode: "4111009",
+    costBasis: policy.reviewedTransfer?.phaseCostEvidence || `Retained source-backed component allocation ${directNonProteinCost}; receiving-unit ingredients excluded before costing.${projection.excluded.length ? ` Excluded: ${projection.excluded.join("; ")}.` : ""}`,
+    costComponents,
+    costReview: phaseReview,
+  }, ...(policy.reviewedTransfer?.extraOutputs || []).map((output) => ({
+    id: `global-transfer|balti|${policy.mainRecipeMrn}|${output.mrn}`,
+    ...output,
+    costStatus: "Source backed",
     sourceRecipeId: policy.mainRecipeMrn,
     forItemName: policy.itemName,
-  }] : [])];
+    costBasis: output.authority,
+    costComponents: [{ mrn: output.mrn, name: output.name, costPerPortion: output.costPerPortion, authority: output.authority }],
+  }))];
 }
 
 function catalogFallbackOutputs(item, { prep = false } = {}) {

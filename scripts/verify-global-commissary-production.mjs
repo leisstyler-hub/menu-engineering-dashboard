@@ -27,6 +27,12 @@ for (const [id, rule] of Object.entries(GLOBAL_COMMISSARY_PRODUCTION.rules)) {
   for (const output of [...(rule.outputs || []), ...(rule.transferOutputs || [])]) {
     assert.ok(!protein.test(output.name) || flavor.test(output.name), `${id} leaks a unit-supplied protein: ${output.name}`);
   }
+  for (const output of rule.transferOutputs || []) {
+    if (!(Number(output.costPerPortion) > 0)) continue;
+    assert.ok(output.costComponents?.length, `${id} positive transfer output lacks component-level cost provenance: ${output.name}`);
+    const componentTotal = output.costComponents.reduce((sum, component) => sum + Number(component.costPerPortion || 0), 0);
+    assert.ok(Math.abs(componentTotal - Number(output.costPerPortion)) <= 0.0002, `${id} component-level cost basis does not reconcile: ${output.name}`);
+  }
 }
 
 const orangeChicken = GLOBAL_COMMISSARY_PRODUCTION.rules["global|amz-lotus|165520.2|1-cup"];
@@ -50,6 +56,13 @@ assert.ok(chickenPalak.outputs.some(({ name, quantity, unit }) => name === "Chic
 const matarPaneer = GLOBAL_COMMISSARY_PRODUCTION.rules["global|amz-balti|212486.12|1-serving-s"].effectiveOverrides[0];
 assert.ok(matarPaneer.outputs.some(({ mrn, quantity }) => mrn === "4877" && quantity === 1.333333));
 assert.ok(matarPaneer.outputs.some(({ name, quantity, unit }) => name === "Matar Paneer Sauce" && quantity === 8 && unit === "fluid ounce"));
+const matarSauceTransfer = matarPaneer.transferOutputs.find(({ name }) => name === "Matar Paneer Sauce");
+const matarPeasTransfer = matarPaneer.transferOutputs.find(({ mrn }) => mrn === "4877");
+assert.equal(matarSauceTransfer.costPerPortion, 1.0909);
+assert.equal(matarPeasTransfer.costPerPortion, 0.4533);
+assert.equal(Number((matarSauceTransfer.costPerPortion + matarPeasTransfer.costPerPortion).toFixed(4)), 1.5442);
+assert.equal(matarSauceTransfer.costComponents.some(({ mrn }) => mrn === "129718"), false, "Matar sauce costing must not depend on the receiving-unit paneer.");
+assert.ok(matarSauceTransfer.costComponents.some(({ mrn }) => mrn === "56692"), "Matar sauce cost basis must retain the canonical Makhni sauce identity.");
 
 const reviewCount = Object.values(GLOBAL_COMMISSARY_PRODUCTION.rules).filter(({ costStatus }) => costStatus === "Needs review").length;
 assert.ok(reviewCount > 0, "Known costing gaps must remain explicit rather than silently receiving invented values.");

@@ -1129,6 +1129,12 @@ function preparedFoodTransferLines(orderLines = [], stationForLine = () => "Deli
       orderUnit: component.unit,
       itemWasteCost: Number(component.costPerUnit || 0),
       costStatus: component.costStatus || (Number(component.costPerUnit) > 0 ? "Source backed" : "Unknown / Needs review"),
+      costReview: component.costReview || "",
+      priceSourceRecipeMrn: component.priceSourceRecipeMrn || "",
+      priceSourceRecipeName: component.priceSourceRecipeName || "",
+      priceSourceSheet: component.priceSourceSheet || "",
+      priceSourceRow: component.priceSourceRow || null,
+      priceSourceConversion: component.priceSourceConversion || "",
       glCode: component.glCode || "4111011",
       station: stationForLine(line),
     })));
@@ -1188,7 +1194,6 @@ export function globalPrepLinesForCafe(record = {}) {
 function componentTransferLines(orderLines, componentMap, weekStart, station) {
   const componentFilter = station === "Grill" ? filterGrillCommissaryComponents : filterCommissaryComponents;
   return orderLines.flatMap((line) => componentFilter(componentMap[line.id] || componentMap[line.mrn] || [], weekStart)
-    .filter(({ costPerPortion }) => Number(costPerPortion) > 0)
     .map((component) => ({
       id: `${line.id}|${component.id}`,
       menu: line.menu,
@@ -1201,7 +1206,14 @@ function componentTransferLines(orderLines, componentMap, weekStart, station) {
       quantity: String(weekStart || "") >= PREP_BOARD_PRODUCTION_VOLUME_EFFECTIVE_WEEK
         ? roundedProductionEquivalentQuantity(line, component, station, weekStart)
         : Number(line.total || 0),
-      itemWasteCost: Number(component.costPerPortion),
+      itemWasteCost: Number(component.costPerPortion) > 0 ? Number(component.costPerPortion) : 0,
+      costStatus: component.costStatus || (Number(component.costPerPortion) > 0 ? "Source backed" : "Unknown / Needs review"),
+      costReview: component.costReview || "",
+      priceSourceRecipeMrn: component.priceSourceRecipeMrn || "",
+      priceSourceRecipeName: component.priceSourceRecipeName || "",
+      priceSourceSheet: component.priceSourceSheet || "",
+      priceSourceRow: component.priceSourceRow || null,
+      priceSourceConversion: component.priceSourceConversion || "",
       glCode: component.glCode || "4111011",
       station,
     })));
@@ -1213,7 +1225,6 @@ export function grillTransferLinesForCafe(record = {}) {
 
 export function globalTransferLinesForCafe(record = {}) {
   return globalOrderLinesForCafe(record).filter((line) => !isUnitLevelGlobalAlaCarteItem(line)).flatMap((line) => prepareGlobalTransferComponents(GLOBAL_ORDERING_PROGRAM.itemTransferComponents?.[line.id] || [], record.weekStart, line.id)
-    .filter(({ costPerPortion }) => Number(costPerPortion) > 0)
     .map((component) => {
       const quantityPerPortion = Number(component.quantity || 0);
       if (!(quantityPerPortion > 0)) return null;
@@ -1226,7 +1237,16 @@ export function globalTransferLinesForCafe(record = {}) {
         mrn: component.mrn,
         quantity: Number((Number(line.total || 0) * quantityPerPortion).toFixed(4)),
         orderUnit: component.unit,
-        itemWasteCost: Number((Number(component.costPerPortion) / quantityPerPortion).toFixed(8)),
+        itemWasteCost: Number(component.costPerPortion) > 0 ? Number((Number(component.costPerPortion) / quantityPerPortion).toFixed(8)) : 0,
+        costStatus: component.costStatus || (Number(component.costPerPortion) > 0 ? "Source backed" : "Unknown / Needs review"),
+        costReview: component.costReview || "",
+        costBasis: component.costBasis || "",
+        costComponents: component.costComponents || [],
+        priceSourceRecipeMrn: component.priceSourceRecipeMrn || "",
+        priceSourceRecipeName: component.priceSourceRecipeName || "",
+        priceSourceSheet: component.priceSourceSheet || "",
+        priceSourceRow: component.priceSourceRow || null,
+        priceSourceConversion: component.priceSourceConversion || "",
         glCode: component.glCode || "4111011",
         station: "Global",
       };
@@ -1408,12 +1428,11 @@ export function dailyGlobalTransferLinesForCafe(record = {}) {
   dailyGlobalOrderLinesForCafe(record).forEach((line) => {
     if (isTwoDayGlobalBuilderCafe(record.cafe, record.weekStart)) {
       prepareGlobalTransferComponents(GLOBAL_ORDERING_PROGRAM.itemTransferComponents?.[line.optionId] || [], record.weekStart, line.optionId)
-        .filter(({ costPerPortion }) => Number(costPerPortion) > 0)
         .forEach((component) => {
           const quantityPerPortion = Number(component.quantity || 0);
           if (!(quantityPerPortion > 0)) return;
           const componentKey = `${line.blockKey}|${line.serviceDay}|${line.optionId}|${component.id}|${component.costPerPortion}`;
-          const componentRow = rows.get(componentKey) || { id: `daily-global-build|${componentKey}`, menu: line.menu, name: component.name, finishedDish: line.finishedDish, finishedMrn: line.mrn, mrn: component.mrn, quantity: 0, orderUnit: component.unit, itemWasteCost: Number((Number(component.costPerPortion) / quantityPerPortion).toFixed(8)), glCode: component.glCode || "4111011", station: "Daily Global" };
+          const componentRow = rows.get(componentKey) || { id: `daily-global-build|${componentKey}`, menu: line.menu, name: component.name, finishedDish: line.finishedDish, finishedMrn: line.mrn, mrn: component.mrn, quantity: 0, orderUnit: component.unit, itemWasteCost: Number(component.costPerPortion) > 0 ? Number((Number(component.costPerPortion) / quantityPerPortion).toFixed(8)) : 0, costStatus: component.costStatus || (Number(component.costPerPortion) > 0 ? "Source backed" : "Unknown / Needs review"), costReview: component.costReview || "", costBasis: component.costBasis || "", costComponents: component.costComponents || [], glCode: component.glCode || "4111011", station: "Daily Global" };
           componentRow.quantity = Number((componentRow.quantity + (quantityPerPortion * Number(line.total || 0))).toFixed(4));
           rows.set(componentKey, componentRow);
         });
@@ -1428,13 +1447,13 @@ export function dailyGlobalTransferLinesForCafe(record = {}) {
       const entreeTransfers = leoSite
         ? leoDailyGlobalComponents(dayDefinition, protein, record.weekStart, { transfer: true })
         : sourceId ? prepareGlobalTransferComponents(GLOBAL_ORDERING_PROGRAM.itemTransferComponents?.[sourceId] || [], record.weekStart, sourceId) : [];
-      const reviewedTransfers = uniqueGlobalComponents(entreeTransfers).filter((component) => leoSite || Number(component.costPerPortion) > 0);
+      const reviewedTransfers = uniqueGlobalComponents(entreeTransfers);
       if (reviewedTransfers.length) {
         reviewedTransfers.forEach((component) => {
           const quantityPerPortion = Number(component.quantity || 0);
           if (!(quantityPerPortion > 0)) return;
           const componentKey = `${dayKey}|${sourceId}|${component.id}|${component.costPerPortion || 0}`;
-          const componentRow = rows.get(componentKey) || { id: `daily-global|${componentKey}`, menu: line.menu, name: component.name, finishedDish: line.finishedDish, finishedMrn: line.mrn, mrn: component.mrn, quantity: 0, orderUnit: component.unit, itemWasteCost: Number(component.costPerPortion) > 0 ? Number((Number(component.costPerPortion) / quantityPerPortion).toFixed(8)) : 0, costStatus: component.costStatus || (Number(component.costPerPortion) > 0 ? "Source backed" : "Unknown / Needs review"), glCode: component.glCode || "4111011", station: "Daily Global" };
+          const componentRow = rows.get(componentKey) || { id: `daily-global|${componentKey}`, menu: line.menu, name: component.name, finishedDish: line.finishedDish, finishedMrn: line.mrn, mrn: component.mrn, quantity: 0, orderUnit: component.unit, itemWasteCost: Number(component.costPerPortion) > 0 ? Number((Number(component.costPerPortion) / quantityPerPortion).toFixed(8)) : 0, costStatus: component.costStatus || (Number(component.costPerPortion) > 0 ? "Source backed" : "Unknown / Needs review"), costReview: component.costReview || "", costBasis: component.costBasis || "", costComponents: component.costComponents || [], glCode: component.glCode || "4111011", station: "Daily Global" };
           componentRow.quantity = Number((componentRow.quantity + (quantityPerPortion * Number(line.total || 0))).toFixed(4));
           rows.set(componentKey, componentRow);
         });
@@ -1457,14 +1476,13 @@ export function dailyGlobalTransferLinesForCafe(record = {}) {
       ...(dayDefinition?.componentOptions || []).filter(({ id }) => selected.has(id)),
     ];
     selectedOptions.forEach((option) => {
-      const transferComponents = prepareGlobalTransferComponents(GLOBAL_ORDERING_PROGRAM.itemTransferComponents?.[option.id] || [], record.weekStart, option.id)
-        .filter(({ costPerPortion }) => Number(costPerPortion) > 0);
+      const transferComponents = prepareGlobalTransferComponents(GLOBAL_ORDERING_PROGRAM.itemTransferComponents?.[option.id] || [], record.weekStart, option.id);
       if (transferComponents.length) {
         transferComponents.forEach((component) => {
           const quantityPerPortion = Number(component.quantity || 0);
           if (!(quantityPerPortion > 0)) return;
           const componentKey = `${dayKey}|${option.id}|${component.id}|${component.costPerPortion}`;
-          const componentRow = rows.get(componentKey) || { id: `daily-global|${dayKey}|${option.id}|${component.id}`, menu: line.menu, name: component.name, finishedDish: line.finishedDish, finishedMrn: line.mrn, mrn: component.mrn, quantity: 0, orderUnit: component.unit, itemWasteCost: Number((Number(component.costPerPortion) / quantityPerPortion).toFixed(8)), glCode: component.glCode || "4111011", station: "Daily Global" };
+          const componentRow = rows.get(componentKey) || { id: `daily-global|${dayKey}|${option.id}|${component.id}`, menu: line.menu, name: component.name, finishedDish: line.finishedDish, finishedMrn: line.mrn, mrn: component.mrn, quantity: 0, orderUnit: component.unit, itemWasteCost: Number(component.costPerPortion) > 0 ? Number((Number(component.costPerPortion) / quantityPerPortion).toFixed(8)) : 0, costStatus: component.costStatus || (Number(component.costPerPortion) > 0 ? "Source backed" : "Unknown / Needs review"), costReview: component.costReview || "", costBasis: component.costBasis || "", costComponents: component.costComponents || [], glCode: component.glCode || "4111011", station: "Daily Global" };
           componentRow.quantity = Number((componentRow.quantity + (quantityPerPortion * Number(line.total || 0))).toFixed(4));
           rows.set(componentKey, componentRow);
         });

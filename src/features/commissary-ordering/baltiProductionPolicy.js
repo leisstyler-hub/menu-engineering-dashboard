@@ -1,12 +1,13 @@
 export const BALTI_PRODUCTION_EFFECTIVE_WEEK = "2026-12-07";
 
-const balti = (sourceId, mainRecipeMrn, itemName, { marinade = false, sauce = true, evidence = "" } = {}) => Object.freeze({
+const balti = (sourceId, mainRecipeMrn, itemName, { marinade = false, sauce = true, evidence = "", reviewedTransfer = null } = {}) => Object.freeze({
   sourceId,
   mainRecipeMrn,
   itemName,
   marinade,
   sauce,
   evidence,
+  reviewedTransfer,
 });
 
 // Reviewed against the original AMZ: Balti recipe pack. A marinade task is
@@ -26,7 +27,22 @@ export const BALTI_PRODUCTION_POLICIES = Object.freeze([
   balti("global|amz-balti|212486.9|1-serving-s", "84059", "Chicken Tikka Masala Plate", { marinade: true, evidence: "Balti pack p. 88: masala-yogurt marinated chicken." }),
   balti("global|amz-balti|212486.10|1-serving-s", "147061.1", "Chicken Jalfrezi Plate", { marinade: true, evidence: "Balti pack p. 86: masala-marinated chicken." }),
   balti("global|amz-balti|212486.11|1-serving-s", "165741.3", "Vegetable Shahi Korma Plate"),
-  balti("global|amz-balti|212486.12|1-serving-s", "165741.23", "Matar Paneer Plate"),
+  balti("global|amz-balti|212486.12|1-serving-s", "165741.23", "Matar Paneer Plate", {
+    reviewedTransfer: Object.freeze({
+      phaseCostPerPortion: 1.0909,
+      phaseCostEvidence: "Reviewed 2026-12-08 Matar Paneer non-protein split: $1.5442 total less $0.4533 frozen peas.",
+      components: Object.freeze([
+        Object.freeze({ mrn: "56692", name: "Sauce, Makhni, Passport, Frozen", costPerPortion: 1.0267, authority: "Canonical Ingredient: Sauce, Makhni, Passport MRN 39571.7." }),
+        Object.freeze({ mrn: "169286", name: "Oil, Canola, 100%", costPerPortion: 0.0183, authority: "Canonical Ingredient: Oil, Canola MRN 47805.3." }),
+        Object.freeze({ mrn: "7411", name: "Salt, Kosher", costPerPortion: 0.0067, authority: "Reviewed retained recipe allocation." }),
+        Object.freeze({ mrn: "165741.4", name: "Dhaba Ginger Garlic Paste", costPerPortion: 0.0187, authority: "Canonical garlic, ginger and canola allocations scaled to the source paste call." }),
+        Object.freeze({ mrn: "reviewed-phase-residual", name: "Matar Paneer retained spice/frying allocation", costPerPortion: 0.0205, authority: "Difference required to preserve the reviewed sauce-phase total; does not include paneer." }),
+      ]),
+      extraOutputs: Object.freeze([
+        Object.freeze({ mrn: "4877", name: "Peas, Green, Frozen", quantity: 1.333333, unit: "ounce", costPerPortion: 0.4533, glCode: "4111009", authority: "Reviewed 2026-12-08 frozen-peas allocation." }),
+      ]),
+    }),
+  }),
   balti("global|amz-balti|212486.13|1-serving-s", "165741.5", "Palak Paneer Plate"),
   balti("global|amz-balti|212486.14|1-serving-s", "165741.33", "Spicy Andhra Vegetable Curry Plate"),
   balti("global|amz-balti|212486.15|1-serving-s", "165741.18", "Shrimp Coconut Curry Plate", { marinade: true, evidence: "Balti pack p. 68: Dhaba South Marinated Shrimp." }),

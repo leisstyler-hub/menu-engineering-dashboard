@@ -37,7 +37,13 @@ const recipes = Object.fromEntries(mrns.map((mrn) => {
       glCode: String(component.glCode || "4111011"),
       costPerUnit: Number.isFinite(costPerUnit) && costPerUnit > 0 ? costPerUnit : null,
       costPerPortion: Number.isFinite(costPerPortion) && costPerPortion > 0 ? costPerPortion : null,
-      costStatus: Number.isFinite(costPerUnit) && costPerUnit > 0 ? "definitive-or-reviewed-substitute" : "needs-review",
+      costStatus: component.costStatus || (Number.isFinite(costPerUnit) && costPerUnit > 0 ? "Source backed" : "Unknown / Needs review"),
+      costReview: component.costReview || "",
+      priceSourceRecipeMrn: component.priceSourceRecipeMrn || "",
+      priceSourceRecipeName: component.priceSourceRecipeName || "",
+      priceSourceSheet: component.priceSourceSheet || "",
+      priceSourceRow: component.priceSourceRow || null,
+      priceSourceConversion: component.priceSourceConversion || "",
     });
   });
   return [mrn, Object.freeze({

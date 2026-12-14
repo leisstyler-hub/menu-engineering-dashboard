@@ -30,16 +30,19 @@ export function buildS4Rows(transfer = {}) {
   const errors = validateS4TransferWithOptions(prepared.transfer, { allowReviewRows: true });
   if (Object.keys(errors).length) throw new Error(Object.values(errors)[0]);
   return (prepared.transfer.items || []).filter((item) => item.catalogId).flatMap((line) => (
-    reconcileLineAmounts(line).map(({ allocation, transferAmount }) => ({
+    reconcileLineAmounts(line).map(({ allocation, transferAmount }) => {
+      const baseDescription = line.description ? trimToLength(line.description, 50) : defaultTransferDescription(`${line.item} ${allocation.ingredientName}`, transfer.title);
+      return {
       fromGlAccount: String(allocation.glCode),
       receivingProfitCenter: String(transfer.receivingProfitCenter),
       toGlAccount: String(allocation.glCode),
-      description: line.description ? trimToLength(line.description, 50) : defaultTransferDescription(`${line.item} ${allocation.ingredientName}`, transfer.title),
+      description: allocation.requiresVerification ? trimToLength(`NEEDS REVIEW - ${baseDescription}`, 50) : baseDescription,
       transferAmount,
       eventId: trimToLength(transfer.eventId, 18),
       requiresVerification: Boolean(allocation.requiresVerification),
       verificationReasons: allocation.verificationReasons || [],
-    }))
+      };
+    })
   )).slice(0, S4_MAX_ROWS);
 }
 

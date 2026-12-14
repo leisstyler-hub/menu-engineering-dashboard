@@ -1,5 +1,7 @@
 ## 2026-12-13
 
+- [Dec 13, 2:41 PM] Bind commissary ingredient prices to matching canonical identities, preserve responsibility-first sauce/marinade costing across every Global program, retain full price provenance, and label amber unresolved transfer rows `NEEDS REVIEW`.
+
 - [Dec 13, 1:30 PM] Dot Alex mobile test
 
 ## 2026-12-12
@@ -17,7 +19,6 @@
 - [Dec 11, 6:35 AM] Prevent modifier group type controls from overlapping minimum selections on desktop and phone.
 
 - [Dec 11, 6:13 AM] Recover temporary SSMT workspace loading failures automatically and explain connection, access and draft recovery status.
-
 ## 2026-12-10
 
 - [Dec 10, 3:17 PM] Arrange compact SSMT menus side by side and simplify pricing and administrator layouts.

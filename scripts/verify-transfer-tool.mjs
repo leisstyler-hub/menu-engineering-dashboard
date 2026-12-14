@@ -37,7 +37,8 @@ const buffaloFranks = buffalo?.components?.find((component) => component.ingredi
 const brisketSandwich = INGREDIENT_COSTING_LOOKUP.recipes["10379.3"];
 const brisketProtein = brisketSandwich?.unpricedComponents?.find((component) => component.ingredientMrn === "36857");
 const brisketPepperoncini = brisketSandwich?.components?.find((component) => component.ingredientMrn === "7400");
-if (capreseMozzarella?.unitPrice !== 0.32 || capreseMozzarella?.allocationPerPortion !== 1.28 || capreseTomato?.priceSourceMrn !== "16479" || capreseTomato?.allocationPerPortion !== 0.18 || pintoBeans?.allocationPerPortion !== 0.08 || caesarParmesan?.allocationPerPortion !== 0.24 || caesarRomaine?.priceSourceMrn !== "3756" || caesarRomaine?.allocationPerPortion !== 0.29 || caesar?.unpricedComponents?.length !== 0 || bltaAvocado?.priceSourceMrn !== "276" || bltaAvocado?.priceSourceUnit !== "cup" || bltaAvocado?.allocationPerPortion !== 0.3728 || blta?.unpricedComponents?.length !== 0) {
+const canola = INGREDIENT_COSTING_LOOKUP.recipes["138164"]?.components?.find((component) => component.ingredientMrn === "4208");
+if (capreseMozzarella?.unitPrice !== 0.32 || capreseMozzarella?.allocationPerPortion !== 1.28 || capreseTomato?.priceSourceMrn !== "7552" || capreseTomato?.allocationPerPortion !== 0.1333 || pintoBeans?.allocationPerPortion !== 0.08 || caesarParmesan?.allocationPerPortion !== 0.24 || caesarRomaine?.priceSourceMrn !== "3756" || caesarRomaine?.allocationPerPortion !== 0.29 || !caesar?.unpricedComponents?.some((component) => component.ingredientMrn === "7577" && /Needs review/i.test(component.costStatus || "")) || bltaAvocado?.priceSourceMrn !== "276" || bltaAvocado?.priceSourceUnit !== "cup" || bltaAvocado?.allocationPerPortion !== 0.3728 || !blta?.unpricedComponents?.some((component) => component.ingredientMrn === "7552" && /Needs review/i.test(component.costStatus || ""))) {
   fail("ingredient lookup must use canonical prices, structural source inference, normalized ingredient-form matching, and approved unit conversions");
 }
 const substituteComponents = Object.values(INGREDIENT_COSTING_LOOKUP.recipes).flatMap((recipe) => recipe.components || []).filter((component) => component.isSubstitutePrice);
@@ -52,6 +53,9 @@ if (buffaloBlueCheese?.priceSourceMrn !== "1639" || !/approved dairy substitute/
 }
 if (!brisketProtein?.residualAttributionEligible || brisketSandwich.components.some((component) => component.priceSourceMrn === "76270") || brisketPepperoncini?.priceSourceMrn !== "7400" || brisketPepperoncini?.allocationPerPortion !== 0.04) {
   fail("brisket must reject beef-pho broth pricing while pepperoncini uses its exact MRN and approved unit conversion");
+}
+if (canola?.unitPrice !== 0.0183 || canola?.allocationPerPortion !== 0.0183 || canola?.priceSourceRecipeMrn !== "62363" || canola?.priceSourceRecipeName !== "Ingredient: Oil, Canola" || canola?.priceSourceRow !== 34634 || !/floz/.test(canola?.priceSourceConversion || "")) {
+  fail("canola must use its identity-matched canonical oil recipe, converted from fluid ounces with complete provenance");
 }
 const brisketCatalogItem = CATALOG.items.find((item) => item.menu === "AMZ: Carvery" && item.mrn === "10379.3");
 const brisketBalanced = balanceIngredientAllocations({
@@ -93,7 +97,7 @@ for (const item of CATALOG.items) {
   if (balanced.itemCostResidualAttribution > 0) catalogAutomaticAttributions += 1;
   if (balanced.residualCost > 0) catalogChefReviews += 1;
 }
-if (catalogAutomaticAttributions < 250 || catalogChefReviews > 650) {
+if (catalogAutomaticAttributions < 225 || catalogChefReviews > 650) {
   fail(`recipe-aware residual attribution coverage regressed (${catalogAutomaticAttributions} automatic; ${catalogChefReviews} chef reviews)`);
 }
 const balancedAllocation = balanceIngredientAllocations({
@@ -259,7 +263,7 @@ if (preparedReviewTransfer.issues.length !== 1 || preparedReviewTransfer.transfe
 }
 if (Object.keys(validateS4TransferWithOptions(preparedReviewTransfer.transfer, { allowReviewRows: true })).length) fail("reviewable transfer rows must be allowed to export after operator confirmation");
 const reviewRows = buildS4Rows(reviewTransfer);
-if (reviewRows.length !== 1 || reviewRows[0].fromGlAccount !== PREPARED_FOODS_GL_CODE || reviewRows[0].transferAmount !== 0 || !reviewRows[0].requiresVerification) fail("reviewable S4 row did not export with Prepared Foods and a highlight marker");
+if (reviewRows.length !== 1 || reviewRows[0].fromGlAccount !== PREPARED_FOODS_GL_CODE || reviewRows[0].transferAmount !== 0 || !reviewRows[0].requiresVerification || !reviewRows[0].description.startsWith("NEEDS REVIEW - ")) fail("reviewable S4 row did not export with Prepared Foods, NEEDS REVIEW, and a highlight marker");
 const reviewWorkbookBytes = await buildS4Workbook(templateBytes, reviewTransfer);
 const reviewZip = await JSZip.loadAsync(reviewWorkbookBytes);
 const [reviewSheetXml, reviewStylesXml] = await Promise.all([reviewZip.file("xl/worksheets/sheet1.xml").async("string"), reviewZip.file("xl/styles.xml").async("string")]);

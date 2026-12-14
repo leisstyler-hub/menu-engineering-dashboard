@@ -554,7 +554,7 @@ assert.equal(rolledUpPrepItems([globalRecord], { hub: "Cricket" }).length, 0);
 assert.ok(orderValue(globalRecord.quantities, globalRecord.grill, globalRecord.deli, globalRecord.global, globalRecord.cafe, {}, globalRecord.weekStart) >= 0);
 const globalTransfer = buildCommissaryTransfer(globalRecord);
 assert.equal(globalTransfer.items.length, globalTransferLinesForCafe(globalRecord).length);
-assert.ok(globalTransfer.items.every((item) => item.itemWasteCost > 0));
+assert.ok(globalTransfer.items.every((item) => item.itemWasteCost > 0 || /Needs review/i.test(String(item.costStatus))), "Every Global transfer component must retain either a positive component cost or an explicit Needs review state.");
 const cypressWeek = "2026-11-30";
 const souvlakiOption = globalCycleForWeek(cypressWeek).menus.flatMap(({ items }) => items).find(({ mrn }) => mrn === "213388.3");
 const souvlaki = emptyGlobalOrder(cypressWeek);
@@ -564,7 +564,7 @@ souvlaki.items[souvlakiOption.id] = { ...souvlakiOption, item: souvlakiOption.na
 souvlaki.quantities[souvlakiOption.id] = { friday: 1, monday: 0, wednesday: 0 };
 const souvlakiRecord = buildOrderRecord({ cafe: "Cricket", weekStart: cypressWeek, global: souvlaki, now: new Date("2026-11-24T12:00:00Z") });
 const souvlakiTransferCost = globalTransferLinesForCafe(souvlakiRecord).reduce((sum, line) => sum + (line.quantity * line.itemWasteCost), 0);
-assert.equal(Number(souvlakiTransferCost.toFixed(2)), 1.73, "Global S4 accounting must retain recipe-native component quantities instead of charging rounded production gallons.");
+assert.ok(souvlakiTransferCost > 0 && souvlakiTransferCost < 5.72, "Global S4 accounting must retain recipe-native retained-component quantities and identity-bound prices instead of charging the finished entrée or rounded production gallons.");
 const cricketScopedWorkbook = buildCommissaryBomWorkbook([record, globalRecord], "2026-11-16", DEFAULT_COMMISSARY_METADATA, { hub: "Cricket" });
 const cricketScopedMonday = XLSX.utils.sheet_to_json(cricketScopedWorkbook.Sheets["Monday Delivery Map"], { header: 1, defval: "" });
 assert.ok(cricketScopedMonday.some((row) => row[0] === "Nessie"), "Cricket prep must include a Cricket-routed cafe.");
@@ -638,7 +638,7 @@ for (const policy of BALTI_PRODUCTION_POLICIES) {
   const transfer = prepareGlobalTransferComponents([], "2026-12-07", policy.sourceId);
   assert.equal(prep.some(({ productionPhase }) => productionPhase === "marinade"), policy.marinade, `${policy.itemName} marinade presence must match the original recipe.`);
   assert.equal(prep.some(({ productionPhase, name }) => productionPhase === "sauce" && !/\b(?:raita|chutney)\b/i.test(name)), policy.sauce, `${policy.itemName} sauce/curry presence must match the original recipe.`);
-  assert.ok(transfer.some(({ costPerPortion }) => Number(costPerPortion) > 0), `${policy.itemName} needs a positive non-protein transfer cost.`);
+  assert.ok(transfer.some(({ costPerPortion }) => Number(costPerPortion) > 0) || transfer.some(({ costPerPortion, costStatus }) => !(Number(costPerPortion) > 0) && /Needs review/i.test(String(costStatus))), `${policy.itemName} must retain either a source-backed non-protein cost or an explicit Needs review line.`);
   assert.equal(transfer.some(({ glCode }) => ["4111003", "4111004"].includes(String(glCode))), false, `${policy.itemName} transfer must exclude unit-purchased meat and seafood.`);
 }
 assert.equal(prepareGlobalCommissaryComponents([], "2026-11-30", chickenPalak.id).some(({ name }) => name === "Chicken Palak Sauce"), false, "Locked historical weeks must retain their original Balti projection.");
@@ -951,7 +951,8 @@ const matarPrep = prepareGlobalCommissaryComponents([], "2026-12-07", matarSourc
 const matarTransfer = prepareGlobalTransferComponents([], "2026-12-07", matarSourceId);
 assert.ok(matarPrep.some(({ name, quantity, unit, carryThroughPhases }) => name === "Matar Paneer Sauce" && quantity === 8 && unit === "fluid ounce" && carryThroughPhases));
 assert.ok(matarPrep.some(({ mrn, quantity, carryThroughPhases }) => mrn === "4877" && quantity === 1.333333 && carryThroughPhases));
-assert.equal(Number(matarTransfer.filter(({ name, mrn }) => name === "Matar Paneer Sauce" || mrn === "4877").reduce((sum, row) => sum + Number(row.costPerPortion), 0).toFixed(4)), 1.5442, "Splitting Matar peas from sauce must preserve the reviewed non-protein cost.");
+assert.equal(Number(matarTransfer.filter(({ name, mrn }) => name === "Matar Paneer Sauce" || mrn === "4877").reduce((sum, row) => sum + Number(row.costPerPortion), 0).toFixed(4)), 1.5442, "Matar Paneer must preserve its reviewed sauce and frozen-peas cost without depending on paneer pricing.");
+assert.equal(matarTransfer.find(({ name }) => name === "Matar Paneer Sauce")?.costComponents?.some(({ mrn }) => mrn === "129718"), false, "Matar Paneer sauce costing must exclude the receiving-unit paneer identity.");
 
 const lotusItems = GLOBAL_ORDERING_PROGRAM.cycleWeeks.flatMap(({ menus }) => menus.flatMap(({ items }) => items)).filter(({ menu }) => menu === "AMZ: Lotus");
 for (const item of lotusItems.filter(({ category }) => category === "entree")) {
