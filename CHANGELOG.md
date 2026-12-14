@@ -1,5 +1,7 @@
 ## 2026-12-14
 
+- [Dec 14, 11:32 AM] Resolve Recipe Trace v2 TEST WEEK quantities using exact measured MenuWorks portions across stations and subrecipes; retain review holds and regular transfers unchanged.
+
 - [Dec 14, 11:27 AM] Use verified MenuWorks lettuce weight and quarter-inch tomato source pricing in Recipe Trace v2 TEST WEEK; show the evidence on held items without changing regular transfers.
 
 - [Dec 14, 10:44 AM] Open the labeled Recipe Trace v2 sandbox for all cafés in Commissary TEST WEEK only; normal service-week exports are unchanged.

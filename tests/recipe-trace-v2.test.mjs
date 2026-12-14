@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import E from "../src/features/commissary-ordering/recipeTraceV2Evidence.json" with {type:"json"};
 import { buildRecipeTraceV2, traceUnitConversion } from "../src/features/commissary-ordering/recipeTraceV2.js";
-import { TRACE_CAFES,listTraceChoices,buildTraceTestRecord } from "../src/features/commissary-ordering/recipeTraceV2Fixtures.js";
+import { portionUnitPrice, selectPortionUnitPrice } from "../src/features/commissary-ordering/recipeTracePortionPrices.js";
+import { TRACE_CAFES,TRACE_POLICY_WEEKS,listTraceChoices,buildTraceTestRecord } from "../src/features/commissary-ordering/recipeTraceV2Fixtures.js";
 
 const preview="2099-12-07";
 const w="2026-12-14";
@@ -96,4 +97,47 @@ test("local Grill buns, Global prep, and LEO plate exceptions remain independent
  const soup=actual("Roxanne Coffee",w,x=>x.kind==="soup",0.5);
  assert.equal(soup.groups[0].quantity,.5);
  assert.equal(soup.groups[0].sourcePC,"22472");
+});
+
+test("all four reference weeks open for each café without inventing earlier soup service",()=>{
+ for(const {name} of TRACE_CAFES)for(const week of TRACE_POLICY_WEEKS)assert.ok(listTraceChoices(name,week).length,name+" "+week);
+ assert.ok(!listTraceChoices("Brazil Coffee","2026-11-30").some(x=>x.kind==="soup"));
+ assert.ok(listTraceChoices("Roxanne Coffee",w).some(x=>x.kind==="soup"));
+});
+
+test("measured portion conversion is exact-unit, MRN scoped, and rejects conflicts",()=>{
+ const lettuce={recipe:"13404",row:181781,gl:"4111012",quantity:1,unit:"cup",grams:72,cost:.28};
+ assert.equal(portionUnitPrice(lettuce,"ounce"),.28/72*28.349523125);
+ assert.equal(portionUnitPrice(lettuce,"tbsp"),.28/16);
+ assert.equal(portionUnitPrice({...lettuce,grams:null},"ounce"),null);
+ assert.equal(selectPortionUnitPrice([lettuce],"ounce","4111003"),null);
+ assert.equal(selectPortionUnitPrice([lettuce,{...lettuce,recipe:"other",grams:48}],"ounce","4111012"),null);
+ const sliced={...lettuce,quantity:1,unit:"slice",cost:.12};
+ assert.equal(portionUnitPrice(sliced,"each"),null);
+ assert.equal(portionUnitPrice({...sliced,sliceAlias:true},"each"),.12);
+ assert.ok(Object.keys(E.measuredPrices).length>=190);
+ const jalapeno=E.nodes["11315"].l.find(x=>x[0]==="7700");
+ assert.equal(jalapeno[6],"canonical");
+ assert.match(jalapeno[11],/14891\.1.*7\.5 g/);
+ const provolone=E.nodes["46859.23"].l.find(x=>x[0]==="148538");
+ assert.equal(provolone[6],"canonical");
+ assert.match(provolone[11],/228019.*14\.175 g/);
+});
+
+test("subrecipe weight converts to the exact measured child portion, not a summary cost",()=>{
+ const {option,l}=choice("Cricket",w,x=>x.kind==="deli"&&x.mrn==="37311.43");
+ const {record}=buildTraceTestRecord("Cricket",w,l,{[option.id]:10});
+ record.deli.items["37311.43"].itemWasteCost=.24;
+ const evidence={source:"Fixture",sha:"test",portionSource:"Measured child fixture",nodes:{
+   "37311.43":{l:[],b:[["78326",30,"g","Fixture"]]},
+   "78326":{u:"1 cup",m:[60,2],l:[["leaf","Dressing oil",1,"oz","4111005",.48,"canonical","L",2]],b:[]},
+ }};
+ let group=buildRecipeTraceV2({testWeek:preview,record,evidence}).groups[0];
+ assert.equal(group.ready,true);
+ assert.equal(group.rows[0].cents,240);
+ assert.match(group.rows[0].reference,/Measured child fixture row 2: 1 cup weighs 60 g/);
+ delete evidence.nodes["78326"].m;
+ group=buildRecipeTraceV2({testWeek:preview,record,evidence}).groups[0];
+ assert.equal(group.ready,false);
+ assert.match(group.issues[0],/could not convert g/);
 });

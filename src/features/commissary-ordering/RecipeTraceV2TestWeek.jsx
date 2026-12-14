@@ -15,7 +15,7 @@ async function downloadTest(out) {
  const wb=XLSX.utils.book_new();
  const metadata=[["RECIPE TRACE v2 · TEST WEEK ONLY · DO NOT POST"],
   ["Café",out.cafe],["Reserved test week",out.testWeek],["Policy/menu reference week",out.policyWeek],
-  ["Source",out.source],["Source SHA-256",out.sha],["Legacy comparator (USD)",out.legacyCents/100],
+  ["Source",out.source],["Source SHA-256",out.sha],["Measured portions",out.portionSource||""],["Measured portions SHA-256",out.portionSourceSha||""],["Legacy comparator (USD)",out.legacyCents/100],
   ["Verified simulated amount (USD)",out.verifiedCents/100],["Use","Review/design only. This file is deliberately not in the S4 upload format."]];
  const rows=[["Station","Source","Source PC","Receiver PC","Finished MRN","Supplied item","Ingredient MRN","Ingredient","G/L reference","Supplied units","Ingredient units per supplied unit","Unit","Ingredient cost per supplied unit","Verified test amount","MRN path","Source evidence"]];
  const review=[["Station","Finished MRN","Supplied item MRN","Supplied item","Quantity","Known per order (not approved)","Benchmark total (when comparable)","Held reasons"]];

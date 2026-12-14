@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import XLSX from "xlsx";
+import {pricePortion,portionRatio,sameMeasuredPortion,portionUnitPrice,selectPortionUnitPrice} from "../src/features/commissary-ordering/recipeTracePortionPrices.js";
 import { compileIngredientCosting } from "./build-ingredient-costing-lookup.mjs";
 import CATALOG from "../src/data/transferToolCatalog.json" with {type:"json"};
 import { GLOBAL_ORDERING_PROGRAM } from "../src/features/commissary-ordering/globalCycleCatalog.js";
@@ -13,6 +14,10 @@ const txt=x=>String(x??"").trim();
 const id=x=>txt(x).replace(/^'/,"");
 const out=fileURLToPath(new URL("../src/features/commissary-ordering/recipeTraceV2Evidence.json",import.meta.url));
 const nodes=new Map(), wanted=new Set(CATALOG.items.map(x=>id(x.mrn)));
+const portionFile=fileURLToPath(new URL("../src/features/commissary-ordering/recipeTraceV2MeasuredPortions.json",import.meta.url));
+const portionInputArg=process.argv.indexOf("--recipe-index");
+const portionInput=portionInputArg>=0?process.argv[portionInputArg+1]:null;
+if(portionInputArg>=0&&(!portionInput||process.argv.includes("--check")))throw new Error("Use --recipe-index <MenuWorks CSV> to refresh the measured-portion projection.");
 const amounts=(x)=>{
  const m=txt(x).match(/^(.+?)\s*x\s+(.+)$/i);
  const frac=m?.[1].match(/^(?:(\d+)[- ]+)?(\d+)\/(\d+)$/);
@@ -30,21 +35,35 @@ for(const rule of Object.values(GLOBAL_COMMISSARY_PRODUCTION.rules))for(const fi
 const approvedUse={
  "37311.43|78326":[2,"floz","Deli Core Recipe Pack p. 6: 1/4 cup per wrap."],
 };
-// Scoped to TEST WEEK. These source recipes are single-ingredient, with an
-// exact portion/form confirmed in the source records. Do not use menu totals,
-// cross a G/L boundary, or generalize the cup weight or slice alias.
-const reviewedSources=[
- {ingredient:"3767", recipe:"13404", sourceIngredient:"3767", name:"Ingredient: Lettuce, Iceberg, Shredded, Fresh",
-  portion:"1 cup", unit:"cup", gl:"4111012", units:{ounce:28.349523125/72,pound:453.59237/72,g:1/72,gram:1/72,kg:1000/72},
-  detail:"MenuWorks Recipe Index MRN 13404 (Dec. 14, row 328): 1 cup = 72 g."},
- {ingredient:"7552", recipe:"47955.4", sourceIngredient:"16479", name:'Ingredient: Tomatoes, Each Slice, 1/4", Fresh',
-  portion:"1 slice", unit:"each", gl:"4111012", units:{each:1,slice:1},
-  detail:"Named 1/4-inch, one-slice MenuWorks recipe MRN 47955.4 (Dec. 14, row 1943); its underlying thin-slice ingredient is MRN 16479."},
- {ingredient:"33154", recipe:"13404.16", sourceIngredient:"33154", name:"Ingredient: Pork, Mortadella, Sliced",
-  portion:"1 ounce", unit:"ounce", gl:"4111003", units:{ounce:1,pound:16,g:1/28.349523125,gram:1/28.349523125,kg:1000/28.349523125},
-  detail:"Standalone one-ingredient price with exact underlying mortadella MRN 33154."},
-];
-const reviewedRows=new Map(reviewedSources.map(s=>[s.recipe,[]]));
+// Scoped to TEST WEEK. Prepared form aliases are explicit, not name-similarity
+// substitutes. All other candidates must prove identical ingredient identity.
+const reviewedAliases=new Map([
+ ["47955.4",{target:"7552",source:"16479",name:'Ingredient: Tomatoes, Each Slice, 1/4", Fresh',sliceAlias:true}],
+ ["13404.16",{target:"33154",source:"33154",name:"Ingredient: Pork, Mortadella, Sliced"}],
+]);
+const form=x=>txt(x).replace(/^Ingredient:\s*/i,"").toLowerCase().match(/[a-z0-9/]+/g)?.sort().join("|");
+const candidateRows=new Map();
+const portionRows=new Map();
+let portionSnapshot;
+if(portionInput){
+ const bytes=readFileSync(portionInput), book=XLSX.read(bytes,{raw:true,type:"buffer"});
+ const rows=XLSX.utils.sheet_to_json(book.Sheets[book.SheetNames[0]],{raw:false,defval:""});
+ for(const r of rows){
+   const key=id(r["Recipe Number"]);
+   if(!key||!r["Recipe Name"])continue;
+   const grams=Number(r["Portion Weight (g)"]);
+   const portion=txt(r["Portion Size"]);
+   if(!(grams>0)||!pricePortion(portion))continue;
+   const entry=[portion,grams,r.__rowNum__+1,form(r["Recipe Name"])];
+   const old=portionRows.get(key);
+   if(!portionRows.has(key))portionRows.set(key,entry);
+   else if(old&&(!sameMeasuredPortion(old[0],portion)||old[1]!==grams||old[3]!==entry[3]))portionRows.set(key,null);
+ }
+ portionSnapshot={source:"MenuWorks Recipe Index (Dec. 14)",sha:createHash("sha256").update(bytes).digest("hex"),rows:{}};
+}else {
+ portionSnapshot=JSON.parse(readFileSync(portionFile,"utf8"));
+ for(const [k,v] of Object.entries(portionSnapshot.rows))portionRows.set(k,v);
+}
 const payload=compileIngredientCosting({observeWorkbook(workbook){
  const tables=workbook.SheetNames.filter(s=>s!=="_Source Map").map(s=>{
    const rows=XLSX.utils.sheet_to_json(workbook.Sheets[s],{header:1,raw:false,blankrows:false});
@@ -61,7 +80,18 @@ const payload=compileIngredientCosting({observeWorkbook(workbook){
  while(work.length)for(const mrn of children.get(work.pop())||[])if(!wanted.has(mrn)){wanted.add(mrn);work.push(mrn);}
  for(const {sheet,rows,ix} of tables)for(let i=1;i<rows.length;i++){
    const r=rows[i], g=k=>txt(r[ix[k]]), p=id(g("Recipe MRN"));
-   reviewedRows.get(p)?.push({g,sheet,row:i+1});
+   const leaf={
+     sheet,row:i+1,recipe:p,name:g("Recipe Name"),portion:g("Recipe Portion Size"),
+     yield:Number(g("Recipe Yield")),mrn:id(g("Ingredient MRN")),identity:g("Ingredient Name"),
+     amount:amounts(g("Ingredient Amount")),gl:g("S4 G/L Code")||g("G/L Code"),
+     cost:Number(g("Recipe Portion Cost").replace(/[$,]/g,"")),
+     level:Number(g("Level")),usage:g("Usage Type"),kind:g("AP/EP/Rec"),
+   };
+   if(leaf.name.startsWith("Ingredient:")){
+     const list=candidateRows.get(p)||[];
+     list.push(leaf);
+     candidateRows.set(p,list);
+   }
    if(!wanted.has(p))continue;
    const level=Number(g("Level")), child=id(g("Item MRN")), ing=id(g("Ingredient MRN")), a=amounts(g("Ingredient Amount")), y=Number(g("Recipe Yield")),
      gl=g("S4 G/L Code")||g("G/L Code"),name=g("Ingredient Name");
@@ -81,22 +111,39 @@ const payload=compileIngredientCosting({observeWorkbook(workbook){
  }
  return wanted;
 }});
-const reviewedPrices=new Map();
-for(const s of reviewedSources){
- const matches=reviewedRows.get(s.recipe);
- if(matches.length!==1)continue;
- const [{g,sheet,row}]=matches;
- const amount=amounts(g("Ingredient Amount"));
- const cost=Number(g("Recipe Portion Cost").replace(/[$,]/g,""));
- if(g("Recipe Name")!==s.name||g("Recipe Portion Size")!==s.portion||Number(g("Recipe Yield"))!==1||
-    !amount||amount[0]!==1||amount[1]!==s.unit||Number(g("Level"))!==1||
-    !/^ingredient$/i.test(g("Usage Type"))||!/^(AP|EP)$/i.test(g("AP/EP/Rec"))||
-    id(g("Ingredient MRN"))!==s.sourceIngredient||(g("S4 G/L Code")||g("G/L Code"))!==s.gl||
-    !(Number.isFinite(cost)&&cost>0))continue;
- reviewedPrices.set(s.ingredient,{...s,cost,sheet,row});
+// Only keep portion records for verified single-ingredient source recipes.
+const measuredPrices=new Map();
+const supported=new Set([...nodes.values()].flatMap(node=>[...node.direct.values()].map(a=>a[0])));
+for(const [recipe,rows] of candidateRows){
+ const s=rows[0], alias=reviewedAliases.get(recipe), target=alias?.target||s.mrn;
+ if(!supported.has(target)||!s.mrn||rows.some(r=>JSON.stringify([
+   r.name,r.portion,r.yield,r.mrn,r.identity,r.amount,r.gl,r.cost,r.level,r.usage,r.kind
+ ])!==JSON.stringify([s.name,s.portion,s.yield,s.mrn,s.identity,s.amount,s.gl,s.cost,s.level,s.usage,s.kind])))continue;
+ if(alias?alias.name!==s.name||alias.source!==s.mrn:form(s.name)!==form(s.identity))continue;
+ if(s.level!==1||!/^ingredient$/i.test(s.usage)||!/^(AP|EP)$/i.test(s.kind)||!/^\d{7}$/.test(s.gl)
+    ||!s.amount||!(s.cost>0&&s.yield>0))continue;
+ const portion=pricePortion(s.portion);
+ const scale=portion&&portionRatio(s.amount[1],portion[1],alias?.sliceAlias);
+ if(!(scale>0)||Math.abs(s.amount[0]/s.yield*scale-portion[0])>1e-7)continue;
+ const weight=portionRows.get(recipe);
+ const measured=weight&&sameMeasuredPortion(s.portion,weight[0])&&weight[3]===form(s.name)?weight:null;
+ if(portionInput&&measured)portionSnapshot.rows[recipe]=measured;
+ const detail=[];
+ if(alias?.sliceAlias)detail.push('Named 1/4-inch, one-slice recipe; underlying thin-slice ingredient MRN '+s.mrn+'.');
+ if(measured)detail.push(portionSnapshot.source+" MRN "+recipe+" row "+measured[2]+": "+measured[0]+" = "+measured[1]+" g.");
+ const data={recipe,row:s.row,gl:s.gl,quantity:portion[0],unit:portion[1],grams:measured?.[1]||null,
+   sliceAlias:Boolean(alias?.sliceAlias),cost:s.cost,note:s.sheet+" row "+s.row+": $"+s.cost.toFixed(2)+" per "+s.portion+". "+detail.join(" ")};
+ const prices=measuredPrices.get(target)||[];
+ prices.push(data);
+ measuredPrices.set(target,prices);
 }
+const childIds=new Set([...nodes.values()].flatMap(n=>[...n.children.keys()]));
 const compressed={};
 for(const [mrn,node] of nodes) {
+ const weight=portionRows.get(mrn);
+ // Do not carry the full Recipe Index; include only exact used child measures.
+ const nodeWeight=childIds.has(mrn)&&weight&&sameMeasuredPortion(node.portion,weight[0])&&weight[3]===form(node.name)?weight:null;
+ if(portionInput&&nodeWeight)portionSnapshot.rows[mrn]=nodeWeight;
  const v=payload.recipes[mrn];
  const prices=new Map([...(v?.components||[]),...(v?.unpricedComponents||[])].map(a=>[
    JSON.stringify([a.ingredientMrn,a.quantity,a.unit,a.recipeYield,a.glCode]),a
@@ -105,18 +152,26 @@ for(const [mrn,node] of nodes) {
    const p=prices.get(key);
    const type=!p?.allocationPerPortion?"missing":p.isSubstitutePrice?"substitute":/snapshot residual price/i.test(p.priceSourceNote||"")?"inferred":"canonical";
    const result=[...v,p?.allocationPerPortion||null,type,p?.priceSourceRecipeMrn||"",p?.priceSourceRow??null,p?.costReview||""];
-   if(type==="canonical")return result;
-   const basis=reviewedPrices.get(v[0]);
-   if(!basis||basis.gl!==v[4]||!(basis.units[v[3]]>0))return result;
-   const price=basis.cost*basis.units[v[3]], cost=Number((v[2]*price).toFixed(6));
+   if(type==="canonical"||/^Conflicting canonical prices/.test(p?.costReview||""))return result;
+   const sources=(measuredPrices.get(v[0])||[]).filter(s=>s.gl===v[4]);
+   const match=selectPortionUnitPrice(sources,v[3],v[4]);
+   if(!match){
+     if(sources.length&&type==="missing"){
+       const units=sources.map(s=>s.quantity+" "+s.unit).join(" or ");
+       result[9]=sources.some(s=>portionUnitPrice(s,v[3])!=null)?"Conflicting portion prices for "+v[1]+"."
+       :v[1]+": source price exists per "+units+"; no verified conversion to "+v[3]+".";
+     }
+     return result;
+   }
+   const cost=Number((v[2]*match.rate).toFixed(6));
    if(!(cost>0))return result;
-   const sourceNote=basis.sheet+" row "+basis.row+": $"+basis.cost.toFixed(2)+" per "+basis.portion+". "+basis.detail;
-   return [...v,cost,"canonical",basis.recipe,basis.row,"",price,sourceNote];
+   return [...v,cost,"canonical",match.source.recipe,match.source.row,"",match.rate,match.source.note];
  });
- compressed[mrn]={n:node.name,u:node.portion,l,b:[...node.children].map(([mrn,edge])=>[mrn,...edge]),i:[...node.issues]};
+ compressed[mrn]={n:node.name,u:node.portion,l,b:[...node.children].map(([mrn,edge])=>[mrn,...edge]),i:[...node.issues],...(nodeWeight?{m:[nodeWeight[1],nodeWeight[2]]}:{})};
 }
+if(portionInput)writeFileSync(portionFile,JSON.stringify(portionSnapshot)+"\n");
 const wb=fileURLToPath(new URL(".."+payload.resource.file.replace(/^\//,"/public/"),import.meta.url));
-const body=JSON.stringify({source:payload.resource.title,sha:createHash("sha256").update(readFileSync(wb)).digest("hex"),nodes:compressed})+"\n";
+const body=JSON.stringify({source:payload.resource.title,sha:createHash("sha256").update(readFileSync(wb)).digest("hex"),portionSource:portionSnapshot.source,portionSourceSha:portionSnapshot.sha,measuredPrices:Object.fromEntries(measuredPrices),nodes:compressed})+"\n";
 if(process.argv.includes("--check")){
  if(readFileSync(out,"utf8").replace(/\r\n/g,"\n")!==body)throw new Error("Recipe Trace v2 source evidence is stale.");
 }else writeFileSync(out,body);

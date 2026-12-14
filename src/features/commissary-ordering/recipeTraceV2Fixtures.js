@@ -72,7 +72,7 @@ export function listTraceChoices(cafe,w){
    const sourceRows=[{"Record ID":parent,"Record Type":"Rotation Header","Status":"Submitted","Submitted At":w+"T12:00:00Z"},
    ...soupSource.map((a,i)=>({"Record ID":parent+"|soup|"+i,"Parent Record ID":parent,"Record Type":"Station Selection","Status":"Submitted","Station Key":"soup","Slot Number":i+1,
     "Menu Item / Selection":a.item,MRN:a.mrn,Portion:a.portion,"True Cost":a.itemWasteCost,"Roxanne Soup":true,"Brazil Soup":true}))];
-   for(const a of buildCricketSoupProjection(sourceRows,w,cafe).items||[])add("soup",a.id,"Soup",a,{allowFraction:true});
+   for(const a of buildCricketSoupProjection(sourceRows,w,cafe)?.items||[])add("soup",a.id,"Soup",a,{allowFraction:true});
  }
  if(cafe==="Roxanne Coffee")for(const a of dawsonSource)add("dawson",String(a.mrn),"Dawson Pop-Up",{...a,id:"trace-fixture|"+a.mrn,name:a.item,source:/composed salads/i.test(a.menu)?"composedSalad":"carvery"});
  return [...new Map(result.map(o=>[o.id,o])).values()];

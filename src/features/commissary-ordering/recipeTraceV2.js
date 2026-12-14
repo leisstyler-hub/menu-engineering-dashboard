@@ -9,6 +9,7 @@ import { isCommissaryTestWeek } from "./commissaryTestWeek.js";
 import { roxanneDawsonOrderLines } from "./roxanneDawsonProjection.js";
 import { roxanneFlatbreadOrderLines, roxanneSoupOrderLines, SOUP_BAIN_FL_OZ } from "./roxanneCricketPrograms.js";
 import { S4_GL_ACCOUNT_CODES } from "../transfer-tool/s4GlAccounts.js";
+import {portionRatio,selectPortionUnitPrice} from "./recipeTracePortionPrices.js";
 
 export const RECIPE_TRACE_V2 = "Recipe Trace v2";
 const positive = n => Number(n)>0 && Number.isFinite(Number(n));
@@ -33,6 +34,15 @@ function parsePortion(text){
  const u=m[2].toLowerCase().replace(/\s+(?:meat|portion only)$/,"").trim();
  if(u==="ladle-1oz")return [qty,"floz"];
  return positive(qty)?[qty,normalize(u)]:null;
+}
+function portionsFor(node,quantity,unit,portionSource){
+ const portion=parsePortion(node?.u);
+ if(!portion)return null;
+ const ratio=traceUnitConversion(unit,portion[1]);
+ if(positive(ratio))return {count:quantity*ratio/portion[0],note:""};
+ const grams=portionRatio(unit,"g");
+ if(!positive(grams)||!positive(node.m?.[0]))return null;
+ return {count:quantity*grams/node.m[0],note:(portionSource||"Measured recipe portion")+" row "+node.m[1]+": "+node.u+" weighs "+node.m[0]+" g"};
 }
 const fixed=n=>Math.round(n*100);
 const dedup=rows=>[...new Set(rows)];
@@ -72,11 +82,10 @@ function recipeLeaves(evidence,mrn,factor=1,path=[],seen=new Set()){
      issue:ready?"":(reason||`${name}: ${state==="inferred"?"price inferred from a remainder":state==="substitute"?"substitute price":"missing usable price or G/L"}`)};
  });
  for(const [child,amount,unit,linkSource] of n.b||[]){
-   const portion=parsePortion(evidence.nodes[child]?.u);
-   const ratio=portion&&traceUnitConversion(unit,portion[1]);
-   if(!positive(ratio)){issues.push(`${id} → ${child}: could not convert ${unit} to ${evidence.nodes[child]?.u||"missing child portion"}.`);continue;}
-   const sub=recipeLeaves(evidence,child,factor*amount*ratio/portion[0],next,new Set([...seen,id]));
-   for(const leaf of sub.leaves)leaves.push({...leaf,reference:[leaf.reference,linkSource].filter(Boolean).join(" · ")});
+   const portion=portionsFor(evidence.nodes[child],amount,unit,evidence.portionSource);
+   if(!positive(portion?.count)){issues.push(`${id} → ${child}: could not convert ${unit} to ${evidence.nodes[child]?.u||"missing child portion"}.`);continue;}
+   const sub=recipeLeaves(evidence,child,factor*portion.count,next,new Set([...seen,id]));
+   for(const leaf of sub.leaves)leaves.push({...leaf,reference:[leaf.reference,linkSource,portion.note].filter(Boolean).join(" · ")});
    issues.push(...sub.issues);
  }
  if(!leaves.length&&!issues.length)issues.push(`${id} has no ingredient rows.`);
@@ -86,6 +95,10 @@ function itemLeaf(evidence,spec){
  const matches=(getPrices(evidence).get(String(spec.mrn))||[]).filter(p=>p.gl===spec.gl&&traceUnitConversion(spec.unit,p.unit)!=null);
  const exact=matches.filter(p=>normalize(p.unit)===normalize(spec.unit));
  const candidates=(exact.length?exact:matches).map(p=>({...p,total:p.unitCost*traceUnitConversion(spec.unit,p.unit)}));
+ const fallback=!candidates.length&&S4_GL_ACCOUNT_CODES.has(spec.gl)?
+   selectPortionUnitPrice(evidence.measuredPrices?.[String(spec.mrn)],spec.unit,spec.gl):null;
+ if(fallback)return {leaves:[{mrn:spec.mrn,name:spec.name,unit:spec.unit,quantity:1,gl:spec.gl,
+   amount:fallback.rate,status:"source-backed",reference:"MRN "+fallback.source.recipe+" · "+fallback.source.note,path:String(spec.mrn)}],issues:[]};
  const amount=candidates[0]?.total;
  const stable=positive(amount)&&candidates.every(p=>Math.abs(p.total-amount)<=0.000100001);
  return stable?{leaves:[{mrn:spec.mrn,name:spec.name,unit:spec.unit,quantity:1,gl:spec.gl,amount,status:"source-backed",reference:`${candidates[0].from} · row ${candidates[0].row}`,path:String(spec.mrn)}],issues:[]}
@@ -126,14 +139,14 @@ function pricedGroup(spec,evidence){
      :{leaves:[],issues:["No approved cost or G/L for the ordered stock unit."]};
  }else if(spec.type==="scope"&&!node)priced=itemLeaf(evidence,spec);
  else {
-   let k=spec.scale||1;
+   let k=spec.scale||1, orderPortion;
    if(spec.bain||spec.type==="scope"||spec.stockRecipeVolume){
-     const p=parsePortion(node?.u);
      const orderedUnit=spec.bain?"floz":spec.unit;
-     const convert=p&&traceUnitConversion(orderedUnit,p[1]);
-     k=positive(convert)?(spec.bain?SOUP_BAIN_FL_OZ:1)*convert/p[0]:0;
+     orderPortion=portionsFor(node,spec.bain?SOUP_BAIN_FL_OZ:1,orderedUnit,evidence.portionSource);
+     k=orderPortion?.count||0;
    }
    priced=recipeLeaves(evidence,spec.mrn,k);
+   if(orderPortion?.note)priced.leaves=priced.leaves.map(row=>({...row,reference:[row.reference,orderPortion.note].filter(Boolean).join(" · ")}));
  }
  const subtotal=priced.leaves.reduce((s,l)=>s+(l.amount||0),0);
  const issues=[...priced.issues,...priced.leaves.flatMap(l=>l.issue?[l.issue]:[])];
@@ -164,7 +177,7 @@ export function buildRecipeTraceV2({testWeek,record,evidence,metadata=DEFAULT_CO
    const route=spec.sourceGroup==="dawson"?{name:dawson.departingUnit,pc:dawson.departingProfitCenter}:routes[spec.sourceGroup]||{name:classic.departingUnit,pc:classic.departingProfitCenter};
    return {...pricedGroup(spec,evidence),source:route.name,sourcePC:route.pc,receivingPC:classic.receivingProfitCenter};
  });
- return { label:RECIPE_TRACE_V2,testWeek,cafe:record.cafe,policyWeek:record.weekStart,source:evidence.source,sha:evidence.sha,groups,prep,
+ return { label:RECIPE_TRACE_V2,testWeek,cafe:record.cafe,policyWeek:record.weekStart,source:evidence.source,sha:evidence.sha,portionSource:evidence.portionSource,portionSourceSha:evidence.portionSourceSha,groups,prep,
   legacyCents:fixed(commissaryTransferValue(classic)+commissaryTransferValue(dawson)),
   verifiedCents:groups.flatMap(g=>g.rows).reduce((n,row)=>n+(row.cents||0),0),
  };
