@@ -30,10 +30,25 @@ for(const rule of Object.values(GLOBAL_COMMISSARY_PRODUCTION.rules))for(const fi
 const approvedUse={
  "37311.43|78326":[2,"floz","Deli Core Recipe Pack p. 6: 1/4 cup per wrap."],
 };
+// Scoped to TEST WEEK. These source recipes are single-ingredient, with an
+// exact portion/form confirmed in the source records. Do not use menu totals,
+// cross a G/L boundary, or generalize the cup weight or slice alias.
+const reviewedSources=[
+ {ingredient:"3767", recipe:"13404", sourceIngredient:"3767", name:"Ingredient: Lettuce, Iceberg, Shredded, Fresh",
+  portion:"1 cup", unit:"cup", gl:"4111012", units:{ounce:28.349523125/72,pound:453.59237/72,g:1/72,gram:1/72,kg:1000/72},
+  detail:"MenuWorks Recipe Index MRN 13404 (Dec. 14, row 328): 1 cup = 72 g."},
+ {ingredient:"7552", recipe:"47955.4", sourceIngredient:"16479", name:'Ingredient: Tomatoes, Each Slice, 1/4", Fresh',
+  portion:"1 slice", unit:"each", gl:"4111012", units:{each:1,slice:1},
+  detail:"Named 1/4-inch, one-slice MenuWorks recipe MRN 47955.4 (Dec. 14, row 1943); its underlying thin-slice ingredient is MRN 16479."},
+ {ingredient:"33154", recipe:"13404.16", sourceIngredient:"33154", name:"Ingredient: Pork, Mortadella, Sliced",
+  portion:"1 ounce", unit:"ounce", gl:"4111003", units:{ounce:1,pound:16,g:1/28.349523125,gram:1/28.349523125,kg:1000/28.349523125},
+  detail:"Standalone one-ingredient price with exact underlying mortadella MRN 33154."},
+];
+const reviewedRows=new Map(reviewedSources.map(s=>[s.recipe,[]]));
 const payload=compileIngredientCosting({observeWorkbook(workbook){
  const tables=workbook.SheetNames.filter(s=>s!=="_Source Map").map(s=>{
    const rows=XLSX.utils.sheet_to_json(workbook.Sheets[s],{header:1,raw:false,blankrows:false});
-   return {rows,ix:Object.fromEntries((rows[0]||[]).map((x,i)=>[txt(x),i]))};
+   return {sheet:s,rows,ix:Object.fromEntries((rows[0]||[]).map((x,i)=>[txt(x),i]))};
  }).filter(({ix})=>ix["Recipe MRN"]!=null);
  const children=new Map();
  for(const {rows,ix} of tables)for(let i=1;i<rows.length;i++){
@@ -44,8 +59,9 @@ const payload=compileIngredientCosting({observeWorkbook(workbook){
  }
  const work=[...wanted];
  while(work.length)for(const mrn of children.get(work.pop())||[])if(!wanted.has(mrn)){wanted.add(mrn);work.push(mrn);}
- for(const {rows,ix} of tables)for(let i=1;i<rows.length;i++){
+ for(const {sheet,rows,ix} of tables)for(let i=1;i<rows.length;i++){
    const r=rows[i], g=k=>txt(r[ix[k]]), p=id(g("Recipe MRN"));
+   reviewedRows.get(p)?.push({g,sheet,row:i+1});
    if(!wanted.has(p))continue;
    const level=Number(g("Level")), child=id(g("Item MRN")), ing=id(g("Ingredient MRN")), a=amounts(g("Ingredient Amount")), y=Number(g("Recipe Yield")),
      gl=g("S4 G/L Code")||g("G/L Code"),name=g("Ingredient Name");
@@ -65,6 +81,20 @@ const payload=compileIngredientCosting({observeWorkbook(workbook){
  }
  return wanted;
 }});
+const reviewedPrices=new Map();
+for(const s of reviewedSources){
+ const matches=reviewedRows.get(s.recipe);
+ if(matches.length!==1)continue;
+ const [{g,sheet,row}]=matches;
+ const amount=amounts(g("Ingredient Amount"));
+ const cost=Number(g("Recipe Portion Cost").replace(/[$,]/g,""));
+ if(g("Recipe Name")!==s.name||g("Recipe Portion Size")!==s.portion||Number(g("Recipe Yield"))!==1||
+    !amount||amount[0]!==1||amount[1]!==s.unit||Number(g("Level"))!==1||
+    !/^ingredient$/i.test(g("Usage Type"))||!/^(AP|EP)$/i.test(g("AP/EP/Rec"))||
+    id(g("Ingredient MRN"))!==s.sourceIngredient||(g("S4 G/L Code")||g("G/L Code"))!==s.gl||
+    !(Number.isFinite(cost)&&cost>0))continue;
+ reviewedPrices.set(s.ingredient,{...s,cost,sheet,row});
+}
 const compressed={};
 for(const [mrn,node] of nodes) {
  const v=payload.recipes[mrn];
@@ -74,7 +104,14 @@ for(const [mrn,node] of nodes) {
  const l=[...node.direct].map(([key,v])=>{
    const p=prices.get(key);
    const type=!p?.allocationPerPortion?"missing":p.isSubstitutePrice?"substitute":/snapshot residual price/i.test(p.priceSourceNote||"")?"inferred":"canonical";
-   return [...v,p?.allocationPerPortion||null,type,p?.priceSourceRecipeMrn||"",p?.priceSourceRow??null,p?.costReview||""];
+   const result=[...v,p?.allocationPerPortion||null,type,p?.priceSourceRecipeMrn||"",p?.priceSourceRow??null,p?.costReview||""];
+   if(type==="canonical")return result;
+   const basis=reviewedPrices.get(v[0]);
+   if(!basis||basis.gl!==v[4]||!(basis.units[v[3]]>0))return result;
+   const price=basis.cost*basis.units[v[3]], cost=Number((v[2]*price).toFixed(6));
+   if(!(cost>0))return result;
+   const sourceNote=basis.sheet+" row "+basis.row+": $"+basis.cost.toFixed(2)+" per "+basis.portion+". "+basis.detail;
+   return [...v,cost,"canonical",basis.recipe,basis.row,"",price,sourceNote];
  });
  compressed[mrn]={n:node.name,u:node.portion,l,b:[...node.children].map(([mrn,edge])=>[mrn,...edge]),i:[...node.issues]};
 }

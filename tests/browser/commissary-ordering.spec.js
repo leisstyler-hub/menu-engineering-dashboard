@@ -131,6 +131,32 @@ test("TEST WEEK opens Recipe Trace v2 for all cafés; normal orders keep their o
   expect(writes).toHaveLength(0);
 });
 
+test("TEST WEEK Cricket Italian Grinder traces lettuce and tomatoes to the verified sources", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-12-14T18:00:00Z") });
+  const writes = await mockOrders(page);
+  await openTool(page, /open commissary ordering/i, /^Commissary Ordering Tool$/);
+  await page.getByLabel("Service week").selectOption("2099-12-07");
+  await page.getByLabel(/Sandbox caf/).selectOption("Cricket");
+  await page.getByLabel("Station", { exact: true }).selectOption("Deli Core");
+  await page.getByLabel("Add a test item").selectOption({ label: "Deli Core · Italian Grinder (76623.4)" });
+  await page.getByRole("button",{name:"Add item",exact:true}).click();
+  await page.getByRole("spinbutton",{name:"Quantity for Italian Grinder"}).fill("10");
+  await page.getByRole("button",{name:"Generate Recipe Trace v2"}).click();
+  await page.locator("summary").filter({hasText:/Italian Grinder.*Review required/}).click();
+  const results=page.getByRole("region",{name:"Recipe Trace v2 results"});
+  await expect(results.getByText(/13404.*181781.*72 g/)).toBeVisible();
+  await expect(results.getByText(/47955\.4.*67320.*16479/)).toBeVisible();
+  await expect(results.getByText(/source-backed.*\$0\.2400 per supplied unit/)).toBeVisible();
+  const download=page.waitForEvent("download");
+  await page.getByRole("button",{name:"Download test workbook"}).click();
+  const workbook=XLSX.readFile(await (await download).path());
+  const trace=XLSX.utils.sheet_to_json(workbook.Sheets["Ingredient trace"],{header:1});
+  expect(trace.find(row=>row[3]==="3767")).toEqual(expect.arrayContaining([.055124,"source-backed"]));
+  expect(trace.find(row=>row[3]==="7552")).toEqual(expect.arrayContaining([.24,"source-backed"]));
+  expect(XLSX.utils.sheet_to_json(workbook.Sheets["Verified simulation"])).toHaveLength(0);
+  expect(writes).toHaveLength(0);
+});
+
 test("ordering grid is the only horizontal slider and stops at the final item", async ({ page }) => {
   const pageErrors = collectUnexpectedPageErrors(page);
   await mockOrders(page);

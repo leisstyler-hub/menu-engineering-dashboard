@@ -1,5 +1,7 @@
 ## 2026-12-14
 
+- [Dec 14, 11:27 AM] Use verified MenuWorks lettuce weight and quarter-inch tomato source pricing in Recipe Trace v2 TEST WEEK; show the evidence on held items without changing regular transfers.
+
 - [Dec 14, 10:44 AM] Open the labeled Recipe Trace v2 sandbox for all cafés in Commissary TEST WEEK only; normal service-week exports are unchanged.
 
 - [Dec 14, 8:28 AM] Reconcile Cricket Deli ingredient costs to each finished item's Item + Waste Cost before multiplying by ordered quantities.

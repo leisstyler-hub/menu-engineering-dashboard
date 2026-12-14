@@ -43,6 +43,26 @@ test("real Caesar dressing traces through 78326 but not into verified dollars wh
  assert.equal(a.verifiedCents,0);
 });
 
+test("Cricket Italian Grinder uses the exact MenuWorks lettuce weight and quarter-inch tomato price",()=>{
+ const a=actual("Cricket",w,x=>x.kind==="deli"&&x.mrn==="76623.4");
+ const group=a.groups[0];
+ const lettuce=group.rows.find(x=>x.mrn==="3767");
+ const tomato=group.rows.find(x=>x.mrn==="7552");
+ const mortadella=group.rows.find(x=>x.mrn==="33154");
+ assert.equal(lettuce.status,"source-backed");
+ assert.equal(lettuce.quantity,.5);
+ assert.equal(lettuce.amount,.055124);
+ assert.match(lettuce.reference,/13404.*181781.*72 g/);
+ assert.equal(tomato.status,"source-backed");
+ assert.equal(tomato.quantity,2);
+ assert.equal(tomato.amount,.24);
+ assert.match(tomato.reference,/47955\.4.*67320.*16479/);
+ assert.equal(mortadella.amount,.675);
+ assert.match(mortadella.reference,/13404\.16.*251005/);
+ assert.ok(group.rows.some(r=>r.mrn==="52271"&&r.amount==null));
+ assert.ok(!group.ready&&group.rows.every(r=>r.cents==null));
+});
+
 test("verified nested leaf amounts scale once, not a duplicate subrecipe subtotal",()=>{
  const {option,l}=choice("Cricket",w,x=>x.kind==="deli"&&x.mrn==="37311.43");
  const {record}=buildTraceTestRecord("Cricket",w,l,{[option.id]:10});

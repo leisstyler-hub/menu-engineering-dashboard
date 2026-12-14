@@ -65,10 +65,10 @@ function recipeLeaves(evidence,mrn,factor=1,path=[],seen=new Set()){
  if(seen.has(id))return {leaves:[],issues:[`Circular recipe link: ${next.join(" → ")}`]};
  if(!n||!positive(factor))return {leaves:[],issues:[`Recipe ${id||"(missing MRN)"} has no verified component mapping.`]};
  const issues=(n.i||[]).map(x=>`${id}: ${x}`);
- const leaves=(n.l||[]).map(([ingredientMrn,name,q,unit,gl,amount,state,from,row,reason])=>{
+ const leaves=(n.l||[]).map(([ingredientMrn,name,q,unit,gl,amount,state,from,row,reason,,detail])=>{
    const ready=state==="canonical"&&positive(q)&&positive(amount)&&S4_GL_ACCOUNT_CODES.has(gl)&&Boolean(from)&&positive(row);
    return {mrn:ingredientMrn,name,unit,gl,quantity:q*factor,amount:ready?amount*factor:null,
-     status:ready?"source-backed":state,reference:from?`${from} · row ${row}`:"",path:next.join(" → "),
+     status:ready?"source-backed":state,reference:from?[ `MRN ${from} · row ${row}`,detail].filter(Boolean).join(" · "):"",path:next.join(" → "),
      issue:ready?"":(reason||`${name}: ${state==="inferred"?"price inferred from a remainder":state==="substitute"?"substitute price":"missing usable price or G/L"}`)};
  });
  for(const [child,amount,unit,linkSource] of n.b||[]){

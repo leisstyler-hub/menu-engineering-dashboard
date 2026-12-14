@@ -19,12 +19,12 @@ async function downloadTest(out) {
   ["Verified simulated amount (USD)",out.verifiedCents/100],["Use","Review/design only. This file is deliberately not in the S4 upload format."]];
  const rows=[["Station","Source","Source PC","Receiver PC","Finished MRN","Supplied item","Ingredient MRN","Ingredient","G/L reference","Supplied units","Ingredient units per supplied unit","Unit","Ingredient cost per supplied unit","Verified test amount","MRN path","Source evidence"]];
  const review=[["Station","Finished MRN","Supplied item MRN","Supplied item","Quantity","Known per order (not approved)","Benchmark total (when comparable)","Held reasons"]];
- const trace=[["Station","Source","Finished MRN","Ingredient MRN","Ingredient","G/L reference","Units per supplied unit","Unit","Source status","MRN path","Evidence","Review issue"]];
+ const trace=[["Station","Source","Finished MRN","Ingredient MRN","Ingredient","G/L reference","Units per supplied unit","Unit","Source cost per supplied unit (USD)","Source status","MRN path","Evidence","Review issue"]];
  for(const g of out.groups) {
   if(!g.ready)review.push([g.station,g.finishedMrn||g.mrn,g.mrn,groupTitle(g),g.quantity,g.knownForOrder/100,g.targetForOrder==null?null:g.targetForOrder/100,g.issues.join(" | ")]);
   for(const row of g.rows){
     if(g.ready)rows.push([g.station,g.source,g.sourcePC,g.receivingPC,g.finishedMrn||g.mrn,groupTitle(g),row.mrn,row.name,row.gl,g.quantity,row.quantity,row.unit,row.amount,row.cents/100,row.path,row.reference]);
-    trace.push([g.station,g.source,g.finishedMrn||g.mrn,row.mrn,row.name,row.gl,row.quantity,row.unit,row.status,row.path,row.reference,row.issue||""]);
+    trace.push([g.station,g.source,g.finishedMrn||g.mrn,row.mrn,row.name,row.gl,row.quantity,row.unit,row.amount,row.status,row.path,row.reference,row.issue||""]);
   }
  }
  for(const [name,data] of [["TEST ONLY",metadata],["Verified simulation",rows],["Held for review",review],["Ingredient trace",trace]]){
@@ -121,7 +121,7 @@ export default function RecipeTraceV2TestWeek({initialCafe="Cricket",onBack,onSh
        <p className="mt-2 text-xs text-slate-600">{g.source} ({g.sourcePC}) → {result.cafe} ({g.receivingPC}) · {g.quantity} {g.unit||"portion(s)"} · MRN {g.mrn}</p>
        <p className="text-xs text-slate-600">Known source amounts: {dollars(g.knownForOrder)}{g.targetForOrder!=null?" · finished/ordered-unit benchmark: "+dollars(g.targetForOrder):""}</p>
        {!!g.issues.length&&<ul className="my-2 list-disc pl-5 text-xs text-amber-950">{g.issues.map(x=><li key={x}>{x}</li>)}</ul>}
-       {g.rows.map((r,n)=><div key={n} className="my-1 border-t border-slate-100 pt-1 text-xs"><b>{r.name}</b> · G/L {r.gl||"—"} · {r.status}{r.cents!=null?" · "+dollars(r.cents):""}<div className="break-words text-slate-600">{r.path}{r.reference?" · "+r.reference:""}</div></div>)}
+       {g.rows.map((r,n)=><div key={n} className="my-1 border-t border-slate-100 pt-1 text-xs"><b>{r.name}</b> · G/L {r.gl||"—"} · {r.status}{r.cents!=null?" · "+dollars(r.cents):r.amount!=null?" · $"+r.amount.toFixed(4)+" per supplied unit":""}<div className="break-words text-slate-600">{r.path}{r.reference?" · "+r.reference:""}</div></div>)}
      </details>)}
    </section>}
  </main>;
