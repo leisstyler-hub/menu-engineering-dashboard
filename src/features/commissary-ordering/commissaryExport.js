@@ -1,5 +1,4 @@
 import XLSX from "xlsx-js-style";
-import { isCommissaryTestWeek } from "./commissaryTestWeek.js";
 
 import { buildS4Workbook, transferExportFileName } from "../transfer-tool/transferExport.js";
 import { balanceIngredientAllocations, conciseS4Description, prepareTransferForExport } from "../transfer-tool/transferModel.js";
@@ -567,7 +566,6 @@ export async function buildEastsideSourceWorkbook(templateBytes, record, metadat
 }
 
 export async function exportCommissaryTransfer(record, metadata = DEFAULT_COMMISSARY_METADATA) {
-  if (isCommissaryTestWeek(record.weekStart)) throw new Error("TEST WEEK uses Recipe Trace v2. Test workbooks cannot be posted to S4.");
   const response = await fetch(S4_TEMPLATE_URL);
   if (!response.ok) throw new Error("The required S4 transfer template is unavailable.");
   const transfer = buildCommissaryTransfer(record, metadata);

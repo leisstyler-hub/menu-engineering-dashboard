@@ -1,13 +1,12 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
 import XLSX from "xlsx";
 
 import CATALOG from "../src/data/transferToolCatalog.json" with { type: "json" };
 import RECIPE_GRAPH from "../src/data/allMenusWpAnalysis.json" with { type: "json" };
 
 const root = process.cwd();
-const sourcePath = resolve(root, "public/resources/Ingredient_Costing_12.14.xlsx");
+const sourcePath = resolve(root, "public/resources/Ingredient_Costing_9.19.26.xlsx");
 const outputPath = resolve(root, "api/data/ingredientCosting91926.json");
 // These recipe MRNs are operational production authorities even though the
 // customer-facing Global menu orders the corresponding composite plate MRNs.
@@ -284,9 +283,8 @@ function selectedUnitPrice(candidates = [], requestedUnit, options = {}) {
   return selectedUnitPriceResult(candidates, requestedUnit, options).candidate;
 }
 
-export function compileIngredientCosting({ observeWorkbook } = {}) {
+function main() {
   const workbook = XLSX.readFile(sourcePath, { raw: false });
-  const additionalRecipeMrns = observeWorkbook?.(workbook) || [];
   const recipeRows = [];
   const unitPriceCandidates = new Map();
   const canonicalPriceCandidates = [];
@@ -309,7 +307,7 @@ export function compileIngredientCosting({ observeWorkbook } = {}) {
       const ingredientName = text(row["Ingredient Name"]);
       const normalizedName = ingredientName.toLocaleLowerCase("en-US");
       const cost = money(row["Recipe Portion Cost"]);
-      const glCode = text(row["S4 G/L Code"] || row["G/L Code"]);
+      const glCode = text(row["S4 G/L Code"]);
       const base = {
         ingredientMrn,
         ingredientName,
@@ -406,7 +404,6 @@ export function compileIngredientCosting({ observeWorkbook } = {}) {
   const catalogMrns = new Set([
     ...CATALOG.items.map((item) => mrn(item.mrn)).filter(Boolean),
     ...supplementalOperationalRecipeMrns,
-    ...additionalRecipeMrns,
   ]);
   const canonicalCandidatesByAnchor = new Map();
   for (const candidate of canonicalPriceCandidates) {
@@ -556,18 +553,12 @@ export function compileIngredientCosting({ observeWorkbook } = {}) {
   }]));
   const payload = {
     resource: {
-      title: "Ingredient Costing 12.14",
-      file: "/resources/Ingredient_Costing_12.14.xlsx",
+      title: "Ingredient Costing 9.19.26",
+      file: "/resources/Ingredient_Costing_9.19.26.xlsx",
       lookupMethod: "Canonical Ingredient: price references, using exact MRN first and then high-confidence normalized ingredient-form matching. Includes standard volume/weight/metric conversions, explicitly matched slice/each forms, shredded/grated cheese at 4 tablespoons per ounce, form-limited avocado/butter density conversions, and approved named substitutions. Fallback substitutes require strong food-identity overlap, exclude supplier/brand words, and reject conflicting product or preparation types. When exact pricing is unavailable, a single unresolved recipe component may receive the authoritative Item + Waste Cost remainder at runtime on its existing mapped G/L; multiple unresolved components still require chef review. Ordinary menu rows are never used directly as ingredient prices.",
     },
     recipes: compactRecipes,
   };
-  return payload;
-}
-
-function main() {
-  const payload = compileIngredientCosting();
-  const compactRecipes = payload.recipes;
   const rendered = `${JSON.stringify(payload, null, 2)}\n`;
   if (process.argv.includes("--check")) {
     if (readFileSync(outputPath, "utf8").replace(/\r\n/g, "\n") !== rendered) throw new Error("Ingredient Costing lookup is stale. Run node scripts/build-ingredient-costing-lookup.mjs.");
@@ -579,4 +570,4 @@ function main() {
   console.log(`Built Ingredient Costing lookup: ${Object.keys(compactRecipes).length} recipes.`);
 }
 
-if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();
+main();

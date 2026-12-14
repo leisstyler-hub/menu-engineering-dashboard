@@ -1,5 +1,7 @@
 ## 2026-12-14
 
+- [Dec 14, 11:52 AM] Withdraw the 12.14 costing workbook and Recipe Trace v2. Restore the 9.19.26 costing source and preserve the original TEST WEEK and saved orders.
+
 - [Dec 14, 11:41 AM] Match Recipe Trace v2 TEST WEEK ingredients by exact workbook MRN; include explicit zero-dollar review lines, measured pack sizes, and a test transfer total without changing regular exports.
 
 - [Dec 14, 11:32 AM] Resolve Recipe Trace v2 TEST WEEK quantities using exact measured MenuWorks portions across stations and subrecipes; retain review holds and regular transfers unchanged.

@@ -91,75 +91,22 @@ test("cafe and service-week controls stay separated at mobile, tablet, and deskt
   expectNoUnexpectedPageErrors(pageErrors);
 });
 
-test("TEST WEEK opens Recipe Trace v2 for all cafés; normal orders keep their original controls", async ({ page }) => {
-  await page.clock.install({ time: new Date("2026-12-14T18:00:00Z") });
+test("TEST WEEK stays first and exposes seven prior-day production tabs", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-12-04T20:00:00Z") });
   const writes = await mockOrders(page);
   await openTool(page, /open commissary ordering/i, /^Commissary Ordering Tool$/);
   const week = page.getByLabel("Service week");
   await expect(week.locator("option").first()).toHaveText("TEST WEEK");
-  await page.getByLabel("Your cafe").selectOption("Cricket");
-  await expect(page.getByRole("button", { name: /^generate transfers$/i })).toBeVisible();
   await week.selectOption("2099-12-07");
-  await expect(page.getByRole("heading", { name: "Recipe Trace v2", exact: true })).toBeVisible();
-  await expect(page.getByLabel("Sandbox café").locator("option")).toHaveCount(23);
-  await page.getByLabel("Sandbox café").selectOption("Cricket");
-  await page.getByLabel("Station", { exact: true }).selectOption("Deli Core");
-  await page.getByLabel("Add a test item").selectOption({ label: "Deli Core · Chicken Caesar Wrap (37311.43)" });
-  await page.getByRole("button", { name: "Add item", exact: true }).click();
-  await page.getByRole("spinbutton", { name: "Quantity for Chicken Caesar Wrap" }).fill("10");
-  await page.getByRole("button", { name: "Generate Recipe Trace v2" }).click();
-  await expect(page.getByRole("region", { name: "Recipe Trace v2 results" })).toBeVisible();
-  await expect(page.getByText("Review required", { exact: false }).first()).toBeVisible();
-  const download = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Download test workbook" }).click();
-  const file = await download;
-  expect(file.suggestedFilename()).toMatch(/^TEST ONLY - Recipe Trace v2/);
-  const workbook = XLSX.readFile(await file.path());
-  expect(workbook.SheetNames).toEqual(["TEST ONLY", "Test transfer", "Verified simulation", "Held for review", "Ingredient trace"]);
-  expect(XLSX.utils.sheet_to_json(workbook.Sheets["Ingredient trace"], { header: 1 }).flat()).toContain("37311.43 → 78326");
-  await page.getByLabel("Sandbox café").selectOption("Roxanne Coffee");
-  await page.getByLabel("Station", { exact: true }).selectOption("Soup");
-  await expect(page.getByLabel("Add a test item").locator("option").nth(1)).toBeAttached();
-  await page.getByRole("button", { name: "Open TEST WEEK Prep Board" }).click();
+  await page.getByLabel("Your cafe").selectOption("Blueshift");
+  await expect(page.getByTestId("commissary-two-day-global-builder")).toBeVisible();
+  await expect(page.getByText("Delivery Sunday 12/6", { exact: true }).first()).toBeVisible();
+  await expect(page.getByText("Monday 12/7 service", { exact: true }).first()).toBeVisible();
+  await page.getByRole("button", { name: "Prep Board" }).click();
   const board = page.getByTestId("tabbed-prep-board");
   await expect(board).toBeVisible();
   await expect(board.locator("button").filter({ hasText: /^Delivery / })).toHaveCount(7);
-  await page.getByRole("button", { name: "Cafe Orders" }).click();
-  await page.getByRole("button", { name: "Back to regular weeks" }).click();
-  await expect(page.getByLabel("Service week")).not.toHaveValue("2099-12-07");
-  await expect(page.getByRole("button", { name: /^generate transfers$/i })).toBeVisible();
-  expect(writes).toHaveLength(0);
-});
-
-test("TEST WEEK Cricket Italian Grinder keeps exact source costs and $0 review lines", async ({ page }) => {
-  await page.clock.install({ time: new Date("2026-12-14T18:00:00Z") });
-  const writes = await mockOrders(page);
-  await openTool(page, /open commissary ordering/i, /^Commissary Ordering Tool$/);
-  await page.getByLabel("Service week").selectOption("2099-12-07");
-  await page.getByLabel(/Sandbox caf/).selectOption("Cricket");
-  await page.getByLabel("Station", { exact: true }).selectOption("Deli Core");
-  await page.getByLabel("Add a test item").selectOption({ label: "Deli Core · Italian Grinder (76623.4)" });
-  await page.getByRole("button",{name:"Add item",exact:true}).click();
-  await page.getByRole("spinbutton",{name:"Quantity for Italian Grinder"}).fill("10");
-  await page.getByRole("button",{name:"Generate Recipe Trace v2"}).click();
-  await page.locator("summary").filter({hasText:/Italian Grinder.*Review required/}).click();
-  const results=page.getByRole("region",{name:"Recipe Trace v2 results"});
-  await expect(results.getByText(/13404.*181781.*72 g/)).toBeVisible();
-  await expect(results.getByText(/Onions, Red, Fresh, Sliced.*Needs review.*\$0\.00/).last()).toBeVisible();
-  const download=page.waitForEvent("download");
-  await page.getByRole("button",{name:"Download test workbook"}).click();
-  const workbook=XLSX.readFile(await (await download).path());
-  const trace=XLSX.utils.sheet_to_json(workbook.Sheets["Ingredient trace"],{header:1});
-  expect(trace.find(row=>row[3]==="3767")).toEqual(expect.arrayContaining([.055124,"source-backed"]));
-  expect(trace.find(row=>row[3]==="7552")[13]).toBe(0);
-  const transfer=XLSX.utils.sheet_to_json(workbook.Sheets["Test transfer"],{header:1});
-  const onion=transfer.find(row=>row[6]==="52271");
-  expect(onion[13]).toBe(0);
-  expect(onion[16]).toBe("Needs review");
-  expect(transfer.find(row=>row[6]==="3767")[17]).toBe("3767");
-  expect(transfer.at(-1)[13]).toBeGreaterThan(0);
-  expect(transfer.at(-1)[13]).toBeCloseTo(transfer.slice(1,-1).reduce((n,row)=>n+row[13],0));
-  expect(XLSX.utils.sheet_to_json(workbook.Sheets["Verified simulation"])).toHaveLength(0);
+  await expect(page.getByRole("heading", { name: "Recipe Trace v2", exact: true })).toHaveCount(0);
   expect(writes).toHaveLength(0);
 });
 
@@ -349,10 +296,10 @@ test("Cricket Deli transfer reconciles the finished-item cost before export", as
   expect(file.suggestedFilename()).toMatch(/Commissary Order Cricket.*Expense Transfer\.xlsx/);
   const wb = XLSX.readFile(await file.path(), { cellStyles: true });
   const data = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "" }).slice(1);
-  expect(data).toHaveLength(5);
+  expect(data).toHaveLength(4);
   expect(data.every((row) => row[1] === "22472" && row[0] === row[2])).toBe(true);
   expect(data.filter((row) => String(row[3]).startsWith("NEEDS REVIEW"))).toEqual([
-    expect.arrayContaining(["4111011", expect.any(String), 16.83]),
+    expect.arrayContaining(["4111010", expect.stringMatching(/Tortilla Wrap/i), 23.13]),
   ]);
   expect(data.reduce((sum, row) => sum + Math.round(row[4] * 100), 0)).toBe(Math.round(quantity * itemWasteCost * 100));
   expect(writes).toHaveLength(0);

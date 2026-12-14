@@ -1191,7 +1191,7 @@ export function globalPrepLinesForCafe(record = {}) {
   })).filter(({ quantity }) => quantity > 0)));
 }
 
-function componentTransferLines(orderLines, componentMap, weekStart, station, includeTraceQuantity = false) {
+function componentTransferLines(orderLines, componentMap, weekStart, station) {
   const componentFilter = station === "Grill" ? filterGrillCommissaryComponents : filterCommissaryComponents;
   return orderLines.flatMap((line) => componentFilter(componentMap[line.id] || componentMap[line.mrn] || [], weekStart)
     .map((component) => ({
@@ -1201,7 +1201,6 @@ function componentTransferLines(orderLines, componentMap, weekStart, station, in
       finishedDish: line.name,
       finishedMrn: line.mrn,
       mrn: component.mrn,
-      ...(includeTraceQuantity ? { recipeTraceUnit: component.unit, recipeTraceQuantityPerPortion: component.quantity } : {}),
       // S4 keeps recipe-native component costing while charging the equivalent
       // finished portions required by the rounded production yield.
       quantity: String(weekStart || "") >= PREP_BOARD_PRODUCTION_VOLUME_EFFECTIVE_WEEK
@@ -1220,8 +1219,8 @@ function componentTransferLines(orderLines, componentMap, weekStart, station, in
     })));
 }
 
-export function grillTransferLinesForCafe(record = {}, { includeTraceQuantity = false } = {}) {
-  return componentTransferLines(grillOrderLinesForCafe(record), GRILL_LTO_PROGRAM.itemTransferComponents || {}, record.weekStart, "Grill", includeTraceQuantity).filter(({ name }) => !/\bbun\b/i.test(name));
+export function grillTransferLinesForCafe(record = {}) {
+  return componentTransferLines(grillOrderLinesForCafe(record), GRILL_LTO_PROGRAM.itemTransferComponents || {}, record.weekStart, "Grill").filter(({ name }) => !/\bbun\b/i.test(name));
 }
 
 export function globalTransferLinesForCafe(record = {}) {

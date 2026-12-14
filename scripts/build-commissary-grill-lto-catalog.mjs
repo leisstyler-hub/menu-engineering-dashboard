@@ -5,7 +5,7 @@ import COSTING from "../api/data/ingredientCosting91926.json" with { type: "json
 import RECIPE_ANALYSIS from "../src/data/allMenusWpAnalysis.json" with { type: "json" };
 
 const root = resolve(import.meta.dirname, "..");
-const sourcePath = resolve(root, "public/resources/Ingredient_Costing_12.14.xlsx");
+const sourcePath = resolve(root, "public/resources/Ingredient_Costing_9.19.26.xlsx");
 const outputPath = resolve(root, "src/features/commissary-ordering/grillLtoCatalog.js");
 
 const cycleGroups = [
@@ -160,7 +160,7 @@ const itemTransferComponents = Object.fromEntries([...targets].map((recipeMrn) =
   })];
 }));
 
-const rendered = `// Generated from public/resources/Ingredient_Costing_12.14.xlsx.\n// Run node scripts/build-commissary-grill-lto-catalog.mjs after the source workbook changes.\n\nexport const GRILL_LTO_PROGRAM = Object.freeze(${JSON.stringify({
+const rendered = `// Generated from public/resources/Ingredient_Costing_9.19.26.xlsx.\n// Run node scripts/build-commissary-grill-lto-catalog.mjs after the source workbook changes.\n\nexport const GRILL_LTO_PROGRAM = Object.freeze(${JSON.stringify({
   version: 2,
   menu: "AMZ: Grill Core",
   station: "Spotlights",
@@ -172,7 +172,7 @@ const rendered = `// Generated from public/resources/Ingredient_Costing_12.14.xl
   eligibleCafes: ["Cricket", "Nessie", "Dawson", "Atlas", "Bingo", "Grace", "Blueshift", "Sonic", "Astra", "Day 1", "Nitro", "Re:Invent"],
   quantityIncrement: 1,
   orderUnit: "sandwich",
-  source: "Supabase recipe_items + Ingredient Costing 12.14",
+  source: "Supabase recipe_items + Ingredient Costing 9.19.26",
   cycleWeeks,
   coreItems,
   itemPrepComponents,

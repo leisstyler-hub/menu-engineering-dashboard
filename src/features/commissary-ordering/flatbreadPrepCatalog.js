@@ -1,4 +1,4 @@
-// Curated from the active Ingredient Costing 12.14 recipe-component lookup.
+// Curated from the reviewed Ingredient Costing 9.19.26 recipe-component lookup.
 // This compact projection keeps the Prep Board recipe-aware without shipping the
 // full server-only ingredient-costing resource in the browser bundle.
 export const FLATBREAD_PREP_COMPONENTS = Object.freeze({

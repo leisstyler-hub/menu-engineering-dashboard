@@ -7,7 +7,7 @@ import { DELI_ORDERING_PROGRAM } from "../src/features/commissary-ordering/deliC
 import { FRESH_FIVE_ITEMS } from "../src/features/commissary-ordering/freshFiveCatalog.js";
 
 const outputPath = fileURLToPath(new URL("../src/features/commissary-ordering/preparedFoodsRecipeCatalog.js", import.meta.url));
-const source = "Ingredient_Costing_12.14.xlsx";
+const source = "Ingredient_Costing_9.19.26.xlsx";
 const deliMrns = [...new Set(DELI_ORDERING_PROGRAM.cycleWeeks.flatMap(({ items }) => items.map(({ mrn }) => String(mrn))))];
 const freshFiveMrns = FRESH_FIVE_ITEMS.map(({ mrn }) => String(mrn));
 const composedSaladMrns = COMPOSED_SALAD_ITEMS.map(({ mrn }) => String(mrn));
