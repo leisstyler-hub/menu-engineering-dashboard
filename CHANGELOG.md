@@ -1,5 +1,7 @@
 ## 2026-12-14
 
+- [Dec 14, 6:20 AM] Refresh active Ingredient Costing from 12.14 data, expanding canonical price and approved G/L coverage for commissary transfers.
+
 - [Dec 14, 5:04 AM] Source Dawson generated-menu KCAL from exact-MRN Menu Library records across connected weeks; retain SSMT name, description and regional price, with KCALS for missing or conflicting nutrition.
 
 ## 2026-12-13

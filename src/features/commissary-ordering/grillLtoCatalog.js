@@ -1,4 +1,4 @@
-// Generated from public/resources/Ingredient_Costing_9.19.26.xlsx.
+// Generated from public/resources/Ingredient_Costing_12.14.xlsx.
 // Run node scripts/build-commissary-grill-lto-catalog.mjs after the source workbook changes.
 
 export const GRILL_LTO_PROGRAM = Object.freeze({
@@ -28,7 +28,7 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
   ],
   "quantityIncrement": 1,
   "orderUnit": "sandwich",
-  "source": "Supabase recipe_items + Ingredient Costing 9.19.26",
+  "source": "Supabase recipe_items + Ingredient Costing 12.14",
   "cycleWeeks": [
     {
       "week": 1,
@@ -1507,10 +1507,10 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "5887",
         "priceSourceRecipeName": "Ingredient: Carrots, Baby, Whole, Fresh",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 7461,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 114793,
         "priceSourceConversion": "1 ounce = 0.0625 pound; 0.0625 × $1.900000/pound = $0.1188 per finished portion",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "grill-transfer|ingredient|53124",
@@ -1526,7 +1526,7 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "grill-transfer|ingredient|7557",
@@ -1573,10 +1573,10 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "1646.8",
         "priceSourceRecipeName": "Ingredient: Bun, Brioche, 2.57 oz",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 14520,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 106523,
         "priceSourceConversion": "1 each = 1 each; 1 × $0.680000/each = $0.6800 per finished portion",
-        "glCode": "4111010"
+        "glCode": "4111009"
       },
       {
         "id": "grill-transfer|ingredient|1675",
@@ -1589,8 +1589,8 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "240589",
         "priceSourceRecipeName": "Ingredient: Cheese, Pepper Jack, Pre-Sliced, .75 oz, Great Lakes",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 15919,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 123731,
         "priceSourceConversion": "1 slice = 1 slice; 1 × $0.150000/slice = $0.1500 per finished portion",
         "glCode": "4111006"
       },
@@ -1605,8 +1605,8 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "184228",
         "priceSourceRecipeName": "Ingredient: Lettuce, Iceberg, Individual Leaf, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 12094,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 181982,
         "priceSourceConversion": "1 each = 1 each; 1 × $0.030000/each = $0.0300 per finished portion",
         "glCode": "4111012"
       },
@@ -1616,14 +1616,14 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.25,
         "unit": "tbsp",
-        "costPerPortion": 0.0138,
+        "costPerPortion": 0.0125,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.25 tbsp = 0.125 floz; 0.125 × $0.110000/floz = $0.0138 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.25 tbsp = 0.125 floz; 0.125 × $0.100000/floz = $0.0125 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -1632,15 +1632,15 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "name": "Tomatoes, 5x6, Fresh, Sliced",
         "quantity": 2,
         "unit": "slice",
-        "costPerPortion": 0.12,
+        "costPerPortion": 0.24,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "57721.2",
         "priceSourceRecipeName": "Ingredient: Tomatoes, 5x6, Fresh, Sliced",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 4214,
-        "priceSourceConversion": "2 slice = 2 slice; 2 × $0.060000/slice = $0.1200 per finished portion",
-        "glCode": "4111005"
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 65220,
+        "priceSourceConversion": "2 slice = 2 slice; 2 × $0.120000/slice = $0.2400 per finished portion",
+        "glCode": "4111012"
       },
       {
         "id": "grill-transfer|subrecipe|78123.7",
@@ -1735,10 +1735,10 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "1646.8",
         "priceSourceRecipeName": "Ingredient: Bun, Brioche, 2.57 oz",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 14520,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 106523,
         "priceSourceConversion": "1 each = 1 each; 1 × $0.680000/each = $0.6800 per finished portion",
-        "glCode": "4111010"
+        "glCode": "4111009"
       },
       {
         "id": "grill-transfer|ingredient|1688",
@@ -1767,8 +1767,8 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "184228",
         "priceSourceRecipeName": "Ingredient: Lettuce, Iceberg, Individual Leaf, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 12094,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 181982,
         "priceSourceConversion": "1 each = 1 each; 1 × $0.030000/each = $0.0300 per finished portion",
         "glCode": "4111012"
       },
@@ -1778,14 +1778,14 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 1,
         "unit": "tbsp",
-        "costPerPortion": 0.055,
+        "costPerPortion": 0.05,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "1 tbsp = 0.5 floz; 0.5 × $0.110000/floz = $0.0550 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "1 tbsp = 0.5 floz; 0.5 × $0.100000/floz = $0.0500 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -1794,15 +1794,15 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "name": "Tomatoes, 5x6, Fresh, Sliced",
         "quantity": 2,
         "unit": "slice",
-        "costPerPortion": 0.12,
+        "costPerPortion": 0.24,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "57721.2",
         "priceSourceRecipeName": "Ingredient: Tomatoes, 5x6, Fresh, Sliced",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 4214,
-        "priceSourceConversion": "2 slice = 2 slice; 2 × $0.060000/slice = $0.1200 per finished portion",
-        "glCode": "4111005"
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 65220,
+        "priceSourceConversion": "2 slice = 2 slice; 2 × $0.120000/slice = $0.2400 per finished portion",
+        "glCode": "4111012"
       },
       {
         "id": "grill-transfer|subrecipe|147955.16",
@@ -1865,10 +1865,10 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "1646.8",
         "priceSourceRecipeName": "Ingredient: Bun, Brioche, 2.57 oz",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 14520,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 106523,
         "priceSourceConversion": "1 each = 1 each; 1 × $0.680000/each = $0.6800 per finished portion",
-        "glCode": "4111010"
+        "glCode": "4111009"
       },
       {
         "id": "grill-transfer|ingredient|1675",
@@ -1881,8 +1881,8 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "240589",
         "priceSourceRecipeName": "Ingredient: Cheese, Pepper Jack, Pre-Sliced, .75 oz, Great Lakes",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 15919,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 123731,
         "priceSourceConversion": "1 slice = 1 slice; 1 × $0.150000/slice = $0.1500 per finished portion",
         "glCode": "4111006"
       },
@@ -1897,8 +1897,8 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "184228",
         "priceSourceRecipeName": "Ingredient: Lettuce, Iceberg, Individual Leaf, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 12094,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 181982,
         "priceSourceConversion": "1 each = 1 each; 1 × $0.030000/each = $0.0300 per finished portion",
         "glCode": "4111012"
       },
@@ -1908,14 +1908,14 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 1,
         "unit": "tbsp",
-        "costPerPortion": 0.055,
+        "costPerPortion": 0.05,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "1 tbsp = 0.5 floz; 0.5 × $0.110000/floz = $0.0550 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "1 tbsp = 0.5 floz; 0.5 × $0.100000/floz = $0.0500 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -1995,10 +1995,10 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "1646.8",
         "priceSourceRecipeName": "Ingredient: Bun, Brioche, 2.57 oz",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 14520,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 106523,
         "priceSourceConversion": "1 each = 1 each; 1 × $0.680000/each = $0.6800 per finished portion",
-        "glCode": "4111010"
+        "glCode": "4111009"
       },
       {
         "id": "grill-transfer|ingredient|1675",
@@ -2011,8 +2011,8 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "240589",
         "priceSourceRecipeName": "Ingredient: Cheese, Pepper Jack, Pre-Sliced, .75 oz, Great Lakes",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 15919,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 123731,
         "priceSourceConversion": "1 slice = 1 slice; 1 × $0.150000/slice = $0.1500 per finished portion",
         "glCode": "4111006"
       },
@@ -2027,8 +2027,8 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63600",
         "priceSourceRecipeName": "Ingredient: Cilantro, Chopped, Fresh",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 20782,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 128920,
         "priceSourceConversion": "1 tbsp = 1 tbsp; 1 × $0.030000/tbsp = $0.0300 per finished portion",
         "glCode": "4111012"
       },
@@ -2038,14 +2038,14 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 1,
         "unit": "tbsp",
-        "costPerPortion": 0.055,
+        "costPerPortion": 0.05,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "1 tbsp = 0.5 floz; 0.5 × $0.110000/floz = $0.0550 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "1 tbsp = 0.5 floz; 0.5 × $0.100000/floz = $0.0500 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -2120,14 +2120,14 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "name": "Bacon, Applewood, Sliced, 14/18 Ct, Hatfield, Raw",
         "quantity": 2,
         "unit": "each",
-        "costPerPortion": 0.8,
+        "costPerPortion": 0.69,
         "costStatus": "Source backed",
         "costReview": "",
-        "priceSourceRecipeMrn": "14901.1",
-        "priceSourceRecipeName": "EUR: Diced Bacon - Breakfast Grill",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 2397,
-        "priceSourceConversion": "2 each = 2 each; 2 × $0.400000/each = $0.8000 per finished portion",
+        "priceSourceRecipeMrn": "144624.10",
+        "priceSourceRecipeName": "EUR: Maple Bacon Ketchup (plus 1)",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 95242,
+        "priceSourceConversion": "2 each = 2 each; 2 × $0.345000/each = $0.6900 per finished portion",
         "glCode": "4111003"
       },
       {
@@ -2141,10 +2141,10 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "1646.8",
         "priceSourceRecipeName": "Ingredient: Bun, Brioche, 2.57 oz",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 14520,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 106523,
         "priceSourceConversion": "1 each = 1 each; 1 × $0.680000/each = $0.6800 per finished portion",
-        "glCode": "4111010"
+        "glCode": "4111009"
       },
       {
         "id": "grill-transfer|ingredient|1605",
@@ -2176,7 +2176,7 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111006"
       },
       {
         "id": "grill-transfer|ingredient|3764",
@@ -2189,8 +2189,8 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "184228",
         "priceSourceRecipeName": "Ingredient: Lettuce, Iceberg, Individual Leaf, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 12094,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 181982,
         "priceSourceConversion": "1 each = 1 each; 1 × $0.030000/each = $0.0300 per finished portion",
         "glCode": "4111012"
       },
@@ -2271,10 +2271,10 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "1646.8",
         "priceSourceRecipeName": "Ingredient: Bun, Brioche, 2.57 oz",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 14520,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 106523,
         "priceSourceConversion": "1 each = 1 each; 1 × $0.680000/each = $0.6800 per finished portion",
-        "glCode": "4111010"
+        "glCode": "4111009"
       },
       {
         "id": "grill-transfer|ingredient|1667",
@@ -2287,8 +2287,8 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "247322",
         "priceSourceRecipeName": "Ingredient: Cheese, Cheddar, Great Lakes, Pre-Sliced, .75 oz",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 10861,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 118375,
         "priceSourceConversion": "1 slice = 1 slice; 1 × $0.150000/slice = $0.1500 per finished portion",
         "glCode": "4111006"
       },
@@ -2298,14 +2298,14 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 1,
         "unit": "tbsp",
-        "costPerPortion": 0.055,
+        "costPerPortion": 0.05,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "1 tbsp = 0.5 floz; 0.5 × $0.110000/floz = $0.0550 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "1 tbsp = 0.5 floz; 0.5 × $0.100000/floz = $0.0500 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -2380,14 +2380,14 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "name": "Bacon, Applewood, Sliced, 14/18 Ct, Hatfield, Raw",
         "quantity": 2,
         "unit": "each",
-        "costPerPortion": 0.8,
+        "costPerPortion": 0.69,
         "costStatus": "Source backed",
         "costReview": "",
-        "priceSourceRecipeMrn": "14901.1",
-        "priceSourceRecipeName": "EUR: Diced Bacon - Breakfast Grill",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 2397,
-        "priceSourceConversion": "2 each = 2 each; 2 × $0.400000/each = $0.8000 per finished portion",
+        "priceSourceRecipeMrn": "144624.10",
+        "priceSourceRecipeName": "EUR: Maple Bacon Ketchup (plus 1)",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 95242,
+        "priceSourceConversion": "2 each = 2 each; 2 × $0.345000/each = $0.6900 per finished portion",
         "glCode": "4111003"
       },
       {
@@ -2401,10 +2401,10 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "1646.8",
         "priceSourceRecipeName": "Ingredient: Bun, Brioche, 2.57 oz",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 14520,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 106523,
         "priceSourceConversion": "1 each = 1 each; 1 × $0.680000/each = $0.6800 per finished portion",
-        "glCode": "4111010"
+        "glCode": "4111009"
       },
       {
         "id": "grill-transfer|ingredient|148538",
@@ -2417,8 +2417,8 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "228019",
         "priceSourceRecipeName": "Ingredient: Cheese, Provolone, Pre-Sliced, .5 oz, Great Lakes",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 16211,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 124034,
         "priceSourceConversion": "1 slice = 1 slice; 1 × $0.110000/slice = $0.1100 per finished portion",
         "glCode": "4111006"
       },
@@ -2433,8 +2433,8 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "184228",
         "priceSourceRecipeName": "Ingredient: Lettuce, Iceberg, Individual Leaf, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 12094,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 181982,
         "priceSourceConversion": "1 each = 1 each; 1 × $0.030000/each = $0.0300 per finished portion",
         "glCode": "4111012"
       },
@@ -2444,14 +2444,14 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 1,
         "unit": "tbsp",
-        "costPerPortion": 0.055,
+        "costPerPortion": 0.05,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "1 tbsp = 0.5 floz; 0.5 × $0.110000/floz = $0.0550 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "1 tbsp = 0.5 floz; 0.5 × $0.100000/floz = $0.0500 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -2465,8 +2465,8 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63438.8",
         "priceSourceRecipeName": "Ingredient: Pickles, Dill Chips, Kosher, Block & Barrel",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 74778,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 248976,
         "priceSourceConversion": "3 each = 3 each; 3 × $0.010000/each = $0.0300 per finished portion",
         "glCode": "4111012"
       },
@@ -2492,15 +2492,15 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "name": "Tomatoes, 5x6, Fresh, Sliced",
         "quantity": 2,
         "unit": "slice",
-        "costPerPortion": 0.12,
+        "costPerPortion": 0.24,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "57721.2",
         "priceSourceRecipeName": "Ingredient: Tomatoes, 5x6, Fresh, Sliced",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 4214,
-        "priceSourceConversion": "2 slice = 2 slice; 2 × $0.060000/slice = $0.1200 per finished portion",
-        "glCode": "4111005"
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 65220,
+        "priceSourceConversion": "2 slice = 2 slice; 2 × $0.120000/slice = $0.2400 per finished portion",
+        "glCode": "4111012"
       },
       {
         "id": "grill-transfer|subrecipe|147955.16",
@@ -2563,10 +2563,10 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "1646.8",
         "priceSourceRecipeName": "Ingredient: Bun, Brioche, 2.57 oz",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 14520,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 106523,
         "priceSourceConversion": "1 each = 1 each; 1 × $0.680000/each = $0.6800 per finished portion",
-        "glCode": "4111010"
+        "glCode": "4111009"
       },
       {
         "id": "grill-transfer|ingredient|9165",
@@ -2595,8 +2595,8 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "184228",
         "priceSourceRecipeName": "Ingredient: Lettuce, Iceberg, Individual Leaf, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 12094,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 181982,
         "priceSourceConversion": "1 each = 1 each; 1 × $0.030000/each = $0.0300 per finished portion",
         "glCode": "4111012"
       },
@@ -2611,8 +2611,8 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "65280.1",
         "priceSourceRecipeName": "Ingredient: Onions, French Fried, Canned",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 46461,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 218896,
         "priceSourceConversion": "0.5 cup = 8 tbsp; 8 × $0.040000/tbsp = $0.3200 per finished portion",
         "glCode": "4111005"
       },
@@ -2627,8 +2627,8 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63438.8",
         "priceSourceRecipeName": "Ingredient: Pickles, Dill Chips, Kosher, Block & Barrel",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 74778,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 248976,
         "priceSourceConversion": "3 each = 3 each; 3 × $0.010000/each = $0.0300 per finished portion",
         "glCode": "4111012"
       },
@@ -2677,10 +2677,10 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "1646.8",
         "priceSourceRecipeName": "Ingredient: Bun, Brioche, 2.57 oz",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 14520,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 106523,
         "priceSourceConversion": "1 each = 1 each; 1 × $0.680000/each = $0.6800 per finished portion",
-        "glCode": "4111010"
+        "glCode": "4111009"
       },
       {
         "id": "grill-transfer|ingredient|3764",
@@ -2693,8 +2693,8 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "184228",
         "priceSourceRecipeName": "Ingredient: Lettuce, Iceberg, Individual Leaf, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 12094,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 181982,
         "priceSourceConversion": "1 each = 1 each; 1 × $0.030000/each = $0.0300 per finished portion",
         "glCode": "4111012"
       },
@@ -2709,8 +2709,8 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "14918",
         "priceSourceRecipeName": "Ingredient: Onions, Red, Each Slice, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 49965,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 222627,
         "priceSourceConversion": "1 slice = 1 each; 1 × $0.040000/each = $0.0400 per finished portion",
         "glCode": "4111012"
       },
@@ -2725,8 +2725,8 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63438.8",
         "priceSourceRecipeName": "Ingredient: Pickles, Dill Chips, Kosher, Block & Barrel",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 74778,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 248976,
         "priceSourceConversion": "3 each = 3 each; 3 × $0.010000/each = $0.0300 per finished portion",
         "glCode": "4111012"
       },
@@ -2736,15 +2736,15 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "name": "Tomatoes, 5x6, Fresh, Sliced",
         "quantity": 2,
         "unit": "slice",
-        "costPerPortion": 0.12,
+        "costPerPortion": 0.24,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "57721.2",
         "priceSourceRecipeName": "Ingredient: Tomatoes, 5x6, Fresh, Sliced",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 4214,
-        "priceSourceConversion": "2 slice = 2 slice; 2 × $0.060000/slice = $0.1200 per finished portion",
-        "glCode": "4111005"
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 65220,
+        "priceSourceConversion": "2 slice = 2 slice; 2 × $0.120000/slice = $0.2400 per finished portion",
+        "glCode": "4111012"
       },
       {
         "id": "grill-transfer|subrecipe|191368",
@@ -2791,10 +2791,10 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "1646.8",
         "priceSourceRecipeName": "Ingredient: Bun, Brioche, 2.57 oz",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 14520,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 106523,
         "priceSourceConversion": "1 each = 1 each; 1 × $0.680000/each = $0.6800 per finished portion",
-        "glCode": "4111010"
+        "glCode": "4111009"
       },
       {
         "id": "grill-transfer|ingredient|3764",
@@ -2807,8 +2807,8 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "184228",
         "priceSourceRecipeName": "Ingredient: Lettuce, Iceberg, Individual Leaf, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 12094,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 181982,
         "priceSourceConversion": "1 each = 1 each; 1 × $0.030000/each = $0.0300 per finished portion",
         "glCode": "4111012"
       },
@@ -2818,14 +2818,14 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.5,
         "unit": "tsp",
-        "costPerPortion": 0.0092,
+        "costPerPortion": 0.0083,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.5 tsp = 0.08333333 floz; 0.08333333 × $0.110000/floz = $0.0092 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.5 tsp = 0.08333333 floz; 0.08333333 × $0.100000/floz = $0.0083 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -2839,8 +2839,8 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63438.8",
         "priceSourceRecipeName": "Ingredient: Pickles, Dill Chips, Kosher, Block & Barrel",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 74778,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 248976,
         "priceSourceConversion": "3 each = 3 each; 3 × $0.010000/each = $0.0300 per finished portion",
         "glCode": "4111012"
       },
@@ -2850,15 +2850,15 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "name": "Tomatoes, 5x6, Fresh, Sliced",
         "quantity": 2,
         "unit": "slice",
-        "costPerPortion": 0.12,
+        "costPerPortion": 0.24,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "57721.2",
         "priceSourceRecipeName": "Ingredient: Tomatoes, 5x6, Fresh, Sliced",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 4214,
-        "priceSourceConversion": "2 slice = 2 slice; 2 × $0.060000/slice = $0.1200 per finished portion",
-        "glCode": "4111005"
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 65220,
+        "priceSourceConversion": "2 slice = 2 slice; 2 × $0.120000/slice = $0.2400 per finished portion",
+        "glCode": "4111012"
       },
       {
         "id": "grill-transfer|subrecipe|136560.2",
@@ -2921,10 +2921,10 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "1646.8",
         "priceSourceRecipeName": "Ingredient: Bun, Brioche, 2.57 oz",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 14520,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 106523,
         "priceSourceConversion": "1 each = 1 each; 1 × $0.680000/each = $0.6800 per finished portion",
-        "glCode": "4111010"
+        "glCode": "4111009"
       },
       {
         "id": "grill-transfer|ingredient|1712",
@@ -2953,8 +2953,8 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "184228",
         "priceSourceRecipeName": "Ingredient: Lettuce, Iceberg, Individual Leaf, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 12094,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 181982,
         "priceSourceConversion": "1 each = 1 each; 1 × $0.030000/each = $0.0300 per finished portion",
         "glCode": "4111012"
       },
@@ -2964,14 +2964,14 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 1,
         "unit": "tbsp",
-        "costPerPortion": 0.055,
+        "costPerPortion": 0.05,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "1 tbsp = 0.5 floz; 0.5 × $0.110000/floz = $0.0550 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "1 tbsp = 0.5 floz; 0.5 × $0.100000/floz = $0.0500 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -2985,8 +2985,8 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "14918",
         "priceSourceRecipeName": "Ingredient: Onions, Red, Each Slice, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 49965,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 222627,
         "priceSourceConversion": "2 slice = 2 each; 2 × $0.040000/each = $0.0800 per finished portion",
         "glCode": "4111012"
       },
@@ -2996,15 +2996,15 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "name": "Tomatoes, 5x6, Fresh, Sliced",
         "quantity": 2,
         "unit": "slice",
-        "costPerPortion": 0.12,
+        "costPerPortion": 0.24,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "57721.2",
         "priceSourceRecipeName": "Ingredient: Tomatoes, 5x6, Fresh, Sliced",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 4214,
-        "priceSourceConversion": "2 slice = 2 slice; 2 × $0.060000/slice = $0.1200 per finished portion",
-        "glCode": "4111005"
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 65220,
+        "priceSourceConversion": "2 slice = 2 slice; 2 × $0.120000/slice = $0.2400 per finished portion",
+        "glCode": "4111012"
       },
       {
         "id": "grill-transfer|subrecipe|145477.1",
@@ -3067,10 +3067,10 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "1646.8",
         "priceSourceRecipeName": "Ingredient: Bun, Brioche, 2.57 oz",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 14520,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 106523,
         "priceSourceConversion": "1 each = 1 each; 1 × $0.680000/each = $0.6800 per finished portion",
-        "glCode": "4111010"
+        "glCode": "4111009"
       },
       {
         "id": "grill-transfer|ingredient|7775",
@@ -3083,8 +3083,8 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "45467.5",
         "priceSourceRecipeName": "Ingredient: Cheese, Havarti, Sliced",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 13133,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 120761,
         "priceSourceConversion": "0.75 ounce = 0.75 ounce; 0.75 × $0.290000/ounce = $0.2175 per finished portion",
         "glCode": "4111006"
       },
@@ -3099,8 +3099,8 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "184228",
         "priceSourceRecipeName": "Ingredient: Lettuce, Iceberg, Individual Leaf, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 12094,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 181982,
         "priceSourceConversion": "1 each = 1 each; 1 × $0.030000/each = $0.0300 per finished portion",
         "glCode": "4111012"
       },
@@ -3110,14 +3110,14 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 1,
         "unit": "tbsp",
-        "costPerPortion": 0.055,
+        "costPerPortion": 0.05,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "1 tbsp = 0.5 floz; 0.5 × $0.110000/floz = $0.0550 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "1 tbsp = 0.5 floz; 0.5 × $0.100000/floz = $0.0500 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -3147,8 +3147,8 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "14918",
         "priceSourceRecipeName": "Ingredient: Onions, Red, Each Slice, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 49965,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 222627,
         "priceSourceConversion": "2 slice = 2 each; 2 × $0.040000/each = $0.0800 per finished portion",
         "glCode": "4111012"
       },
@@ -3166,7 +3166,7 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111009"
       },
       {
         "id": "grill-transfer|ingredient|82193",
@@ -3190,15 +3190,15 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "name": "Tomatoes, 5x6, Fresh, Sliced",
         "quantity": 2,
         "unit": "slice",
-        "costPerPortion": 0.12,
+        "costPerPortion": 0.24,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "57721.2",
         "priceSourceRecipeName": "Ingredient: Tomatoes, 5x6, Fresh, Sliced",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 4214,
-        "priceSourceConversion": "2 slice = 2 slice; 2 × $0.060000/slice = $0.1200 per finished portion",
-        "glCode": "4111005"
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 65220,
+        "priceSourceConversion": "2 slice = 2 slice; 2 × $0.120000/slice = $0.2400 per finished portion",
+        "glCode": "4111012"
       },
       {
         "id": "grill-transfer|subrecipe|147955.16",
@@ -3245,10 +3245,10 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "1646.8",
         "priceSourceRecipeName": "Ingredient: Bun, Brioche, 2.57 oz",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 14520,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 106523,
         "priceSourceConversion": "1 each = 1 each; 1 × $0.680000/each = $0.6800 per finished portion",
-        "glCode": "4111010"
+        "glCode": "4111009"
       },
       {
         "id": "grill-transfer|ingredient|3764",
@@ -3261,8 +3261,8 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "184228",
         "priceSourceRecipeName": "Ingredient: Lettuce, Iceberg, Individual Leaf, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 12094,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 181982,
         "priceSourceConversion": "1 each = 1 each; 1 × $0.030000/each = $0.0300 per finished portion",
         "glCode": "4111012"
       },
@@ -3272,14 +3272,14 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 1,
         "unit": "tbsp",
-        "costPerPortion": 0.055,
+        "costPerPortion": 0.05,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "1 tbsp = 0.5 floz; 0.5 × $0.110000/floz = $0.0550 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "1 tbsp = 0.5 floz; 0.5 × $0.100000/floz = $0.0500 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -3293,8 +3293,8 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "14918",
         "priceSourceRecipeName": "Ingredient: Onions, Red, Each Slice, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 49965,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 222627,
         "priceSourceConversion": "2 slice = 2 each; 2 × $0.040000/each = $0.0800 per finished portion",
         "glCode": "4111012"
       },
@@ -3309,8 +3309,8 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63438.8",
         "priceSourceRecipeName": "Ingredient: Pickles, Dill Chips, Kosher, Block & Barrel",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 74778,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 248976,
         "priceSourceConversion": "3 each = 3 each; 3 × $0.010000/each = $0.0300 per finished portion",
         "glCode": "4111012"
       },
@@ -3320,15 +3320,15 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "name": "Tomatoes, 5x6, Fresh, Sliced",
         "quantity": 2,
         "unit": "slice",
-        "costPerPortion": 0.12,
+        "costPerPortion": 0.24,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "57721.2",
         "priceSourceRecipeName": "Ingredient: Tomatoes, 5x6, Fresh, Sliced",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 4214,
-        "priceSourceConversion": "2 slice = 2 slice; 2 × $0.060000/slice = $0.1200 per finished portion",
-        "glCode": "4111005"
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 65220,
+        "priceSourceConversion": "2 slice = 2 slice; 2 × $0.120000/slice = $0.2400 per finished portion",
+        "glCode": "4111012"
       },
       {
         "id": "grill-transfer|subrecipe|147955.16",
@@ -3375,10 +3375,10 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "1646.8",
         "priceSourceRecipeName": "Ingredient: Bun, Brioche, 2.57 oz",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 14520,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 106523,
         "priceSourceConversion": "1 each = 1 each; 1 × $0.680000/each = $0.6800 per finished portion",
-        "glCode": "4111010"
+        "glCode": "4111009"
       },
       {
         "id": "grill-transfer|ingredient|1605",
@@ -3407,8 +3407,8 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "184228",
         "priceSourceRecipeName": "Ingredient: Lettuce, Iceberg, Individual Leaf, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 12094,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 181982,
         "priceSourceConversion": "1 each = 1 each; 1 × $0.030000/each = $0.0300 per finished portion",
         "glCode": "4111012"
       },
@@ -3418,14 +3418,14 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 1,
         "unit": "tbsp",
-        "costPerPortion": 0.055,
+        "costPerPortion": 0.05,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "1 tbsp = 0.5 floz; 0.5 × $0.110000/floz = $0.0550 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "1 tbsp = 0.5 floz; 0.5 × $0.100000/floz = $0.0500 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -3439,8 +3439,8 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "14918",
         "priceSourceRecipeName": "Ingredient: Onions, Red, Each Slice, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 49965,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 222627,
         "priceSourceConversion": "2 slice = 2 each; 2 × $0.040000/each = $0.0800 per finished portion",
         "glCode": "4111012"
       },
@@ -3455,8 +3455,8 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63438.8",
         "priceSourceRecipeName": "Ingredient: Pickles, Dill Chips, Kosher, Block & Barrel",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 74778,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 248976,
         "priceSourceConversion": "3 each = 3 each; 3 × $0.010000/each = $0.0300 per finished portion",
         "glCode": "4111012"
       },
@@ -3466,15 +3466,15 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "name": "Tomatoes, 5x6, Fresh, Sliced",
         "quantity": 2,
         "unit": "slice",
-        "costPerPortion": 0.12,
+        "costPerPortion": 0.24,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "57721.2",
         "priceSourceRecipeName": "Ingredient: Tomatoes, 5x6, Fresh, Sliced",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 4214,
-        "priceSourceConversion": "2 slice = 2 slice; 2 × $0.060000/slice = $0.1200 per finished portion",
-        "glCode": "4111005"
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 65220,
+        "priceSourceConversion": "2 slice = 2 slice; 2 × $0.120000/slice = $0.2400 per finished portion",
+        "glCode": "4111012"
       },
       {
         "id": "grill-transfer|subrecipe|147955.16",
@@ -3537,10 +3537,10 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "1646.8",
         "priceSourceRecipeName": "Ingredient: Bun, Brioche, 2.57 oz",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 14520,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 106523,
         "priceSourceConversion": "1 each = 1 each; 1 × $0.680000/each = $0.6800 per finished portion",
-        "glCode": "4111010"
+        "glCode": "4111009"
       },
       {
         "id": "grill-transfer|ingredient|170538",
@@ -3548,14 +3548,14 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "name": "Burger, Meatless, Black Bean, Actual Veggies, 4 oz, Frozen",
         "quantity": 1,
         "unit": "each",
-        "costPerPortion": 1.3433,
+        "costPerPortion": 1.3417,
         "costStatus": "Source backed",
         "costReview": "",
-        "priceSourceRecipeMrn": "8431.2",
-        "priceSourceRecipeName": "EUR: Black Bean Burger on Wheat Bun",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 89,
-        "priceSourceConversion": "1 each = 1 each; 1 × $1.343333/each = $1.3433 per finished portion",
+        "priceSourceRecipeMrn": "8431.14",
+        "priceSourceRecipeName": "EUR: G&G Black Bean Burger on Brioche",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 107028,
+        "priceSourceConversion": "1 each = 1 each; 1 × $1.341667/each = $1.3417 per finished portion",
         "glCode": "4111003"
       },
       {
@@ -3564,14 +3564,14 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "name": "Lettuce, Leaf, Individual Leaf, Fresh",
         "quantity": 1,
         "unit": "each",
-        "costPerPortion": 0.08,
+        "costPerPortion": 0.07,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "14957",
         "priceSourceRecipeName": "Ingredient: Lettuce, Leaf, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 12344,
-        "priceSourceConversion": "1 each = 1 each; 1 × $0.080000/each = $0.0800 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 182244,
+        "priceSourceConversion": "1 each = 1 each; 1 × $0.070000/each = $0.0700 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -3580,14 +3580,14 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 1,
         "unit": "tbsp",
-        "costPerPortion": 0.055,
+        "costPerPortion": 0.05,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "1 tbsp = 0.5 floz; 0.5 × $0.110000/floz = $0.0550 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "1 tbsp = 0.5 floz; 0.5 × $0.100000/floz = $0.0500 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -3596,15 +3596,15 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "name": "Tomatoes, 5x6, Fresh, Sliced",
         "quantity": 2,
         "unit": "slice",
-        "costPerPortion": 0.12,
+        "costPerPortion": 0.24,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "57721.2",
         "priceSourceRecipeName": "Ingredient: Tomatoes, 5x6, Fresh, Sliced",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 4214,
-        "priceSourceConversion": "2 slice = 2 slice; 2 × $0.060000/slice = $0.1200 per finished portion",
-        "glCode": "4111005"
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 65220,
+        "priceSourceConversion": "2 slice = 2 slice; 2 × $0.120000/slice = $0.2400 per finished portion",
+        "glCode": "4111012"
       },
       {
         "id": "grill-transfer|subrecipe|77960.2",
@@ -3651,10 +3651,10 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "1646.8",
         "priceSourceRecipeName": "Ingredient: Bun, Brioche, 2.57 oz",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 14520,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 106523,
         "priceSourceConversion": "1 each = 1 each; 1 × $0.680000/each = $0.6800 per finished portion",
-        "glCode": "4111010"
+        "glCode": "4111009"
       },
       {
         "id": "grill-transfer|ingredient|191189",
@@ -3667,8 +3667,8 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "226415",
         "priceSourceRecipeName": "Ingredient: Chicken, Breast, Fillet, Breaded, Spicy, 4 oz, Koch, Fried",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 18663,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 126651,
         "priceSourceConversion": "1 each = 1 each; 1 × $1.540000/each = $1.5400 per finished portion",
         "glCode": "4111003"
       },
@@ -3683,8 +3683,8 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "108718",
         "priceSourceRecipeName": "Ingredient: Mayo, Vegan",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 15445,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 185506,
         "priceSourceConversion": "2 tbsp = 2 tbsp; 2 × $0.100000/tbsp = $0.2000 per finished portion",
         "glCode": "4111005"
       },
@@ -3694,14 +3694,14 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 1,
         "unit": "tbsp",
-        "costPerPortion": 0.055,
+        "costPerPortion": 0.05,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "1 tbsp = 0.5 floz; 0.5 × $0.110000/floz = $0.0550 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "1 tbsp = 0.5 floz; 0.5 × $0.100000/floz = $0.0500 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -3731,8 +3731,8 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63438.8",
         "priceSourceRecipeName": "Ingredient: Pickles, Dill Chips, Kosher, Block & Barrel",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 74778,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 248976,
         "priceSourceConversion": "3 each = 3 each; 3 × $0.010000/each = $0.0300 per finished portion",
         "glCode": "4111012"
       },
@@ -3781,10 +3781,10 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "1646.8",
         "priceSourceRecipeName": "Ingredient: Bun, Brioche, 2.57 oz",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 14520,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 106523,
         "priceSourceConversion": "1 each = 1 each; 1 × $0.680000/each = $0.6800 per finished portion",
-        "glCode": "4111010"
+        "glCode": "4111009"
       },
       {
         "id": "grill-transfer|ingredient|3764",
@@ -3797,8 +3797,8 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "184228",
         "priceSourceRecipeName": "Ingredient: Lettuce, Iceberg, Individual Leaf, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 12094,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 181982,
         "priceSourceConversion": "1 each = 1 each; 1 × $0.030000/each = $0.0300 per finished portion",
         "glCode": "4111012"
       },
@@ -3808,14 +3808,14 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 1,
         "unit": "tbsp",
-        "costPerPortion": 0.055,
+        "costPerPortion": 0.05,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "1 tbsp = 0.5 floz; 0.5 × $0.110000/floz = $0.0550 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "1 tbsp = 0.5 floz; 0.5 × $0.100000/floz = $0.0500 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -3829,8 +3829,8 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "14918",
         "priceSourceRecipeName": "Ingredient: Onions, Red, Each Slice, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 49965,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 222627,
         "priceSourceConversion": "2 slice = 2 each; 2 × $0.040000/each = $0.0800 per finished portion",
         "glCode": "4111012"
       },
@@ -3845,8 +3845,8 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63438.8",
         "priceSourceRecipeName": "Ingredient: Pickles, Dill Chips, Kosher, Block & Barrel",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 74778,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 248976,
         "priceSourceConversion": "3 each = 3 each; 3 × $0.010000/each = $0.0300 per finished portion",
         "glCode": "4111012"
       },
@@ -3856,15 +3856,15 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "name": "Tomatoes, 5x6, Fresh, Sliced",
         "quantity": 2,
         "unit": "slice",
-        "costPerPortion": 0.12,
+        "costPerPortion": 0.24,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "57721.2",
         "priceSourceRecipeName": "Ingredient: Tomatoes, 5x6, Fresh, Sliced",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 4214,
-        "priceSourceConversion": "2 slice = 2 slice; 2 × $0.060000/slice = $0.1200 per finished portion",
-        "glCode": "4111005"
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 65220,
+        "priceSourceConversion": "2 slice = 2 slice; 2 × $0.120000/slice = $0.2400 per finished portion",
+        "glCode": "4111012"
       },
       {
         "id": "grill-transfer|subrecipe|144591.1",
@@ -3914,7 +3914,7 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "grill-transfer|ingredient|169286",
@@ -3922,14 +3922,14 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.166667,
         "unit": "tbsp",
-        "costPerPortion": 0.0092,
+        "costPerPortion": 0.0083,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.16666667 tbsp = 0.08333333 floz; 0.08333333 × $0.110000/floz = $0.0092 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.16666667 tbsp = 0.08333333 floz; 0.08333333 × $0.100000/floz = $0.0083 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -3975,8 +3975,8 @@ export const GRILL_LTO_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.02777778 tsp = 0.02777778 tsp; 0.02777778 × $0.080000/tsp = $0.0022 per finished portion",
         "glCode": "4111005"
       },

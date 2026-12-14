@@ -25,7 +25,7 @@ async function mockTransferStorage(page, { huliComponents = allocations, huliUnp
   ] } }));
   await page.route("**/api/transfer-breakdown?mrn=*", (route) => {
     const mrn = new URL(route.request().url()).searchParams.get("mrn");
-    return mrn === "33065.1" ? route.fulfill({ json: { ok: true, components: huliComponents, unpricedComponents: huliUnpricedComponents, pricingComplete: huliUnpricedComponents.length === 0, allocationPerPortion: huliComponents.reduce((sum, component) => sum + Number(component.allocationPerPortion || 0), 0), resource: { title: "Ingredient Costing 9.19.26" } } }) : route.fulfill({ status: missingMappingStatus, json: { ok: false, message: missingMappingStatus === 404 ? "No ingredient mapping is available for this menu item." : "Ingredient mapping service is temporarily unavailable." } });
+    return mrn === "33065.1" ? route.fulfill({ json: { ok: true, components: huliComponents, unpricedComponents: huliUnpricedComponents, pricingComplete: huliUnpricedComponents.length === 0, allocationPerPortion: huliComponents.reduce((sum, component) => sum + Number(component.allocationPerPortion || 0), 0), resource: { title: "Ingredient Costing 12.14" } } }) : route.fulfill({ status: missingMappingStatus, json: { ok: false, message: missingMappingStatus === 404 ? "No ingredient mapping is available for this menu item." : "Ingredient mapping service is temporarily unavailable." } });
   });
   await page.route("**/api/storage/records**", async (route) => {
     if (route.request().method() === "GET") return route.fulfill({ json: { ok: true, records: [existingTransfer, secondTransfer] } });

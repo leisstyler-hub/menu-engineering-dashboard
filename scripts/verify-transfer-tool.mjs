@@ -28,6 +28,7 @@ const pintoBeans = INGREDIENT_COSTING_LOOKUP.recipes["157816"]?.components?.find
 const caesar = INGREDIENT_COSTING_LOOKUP.recipes["37311.43"];
 const caesarParmesan = caesar?.components?.find((component) => component.ingredientMrn === "1648");
 const caesarRomaine = caesar?.components?.find((component) => component.ingredientMrn === "3760");
+const caesarSpinachWrap = caesar?.components?.find((component) => component.ingredientMrn === "7577");
 const blta = INGREDIENT_COSTING_LOOKUP.recipes["9182.8"];
 const bltaAvocado = blta?.components?.find((component) => component.ingredientMrn === "276");
 const arcadianComponents = Object.values(INGREDIENT_COSTING_LOOKUP.recipes).flatMap((recipe) => recipe.components || []).filter((component) => component.ingredientMrn === "118307");
@@ -38,7 +39,7 @@ const brisketSandwich = INGREDIENT_COSTING_LOOKUP.recipes["10379.3"];
 const brisketProtein = brisketSandwich?.unpricedComponents?.find((component) => component.ingredientMrn === "36857");
 const brisketPepperoncini = brisketSandwich?.components?.find((component) => component.ingredientMrn === "7400");
 const canola = INGREDIENT_COSTING_LOOKUP.recipes["138164"]?.components?.find((component) => component.ingredientMrn === "4208");
-if (capreseMozzarella?.unitPrice !== 0.32 || capreseMozzarella?.allocationPerPortion !== 1.28 || capreseTomato?.priceSourceMrn !== "7552" || capreseTomato?.allocationPerPortion !== 0.1333 || pintoBeans?.allocationPerPortion !== 0.08 || caesarParmesan?.allocationPerPortion !== 0.24 || caesarRomaine?.priceSourceMrn !== "3756" || caesarRomaine?.allocationPerPortion !== 0.29 || !caesar?.unpricedComponents?.some((component) => component.ingredientMrn === "7577" && /Needs review/i.test(component.costStatus || "")) || bltaAvocado?.priceSourceMrn !== "276" || bltaAvocado?.priceSourceUnit !== "cup" || bltaAvocado?.allocationPerPortion !== 0.3728 || !blta?.unpricedComponents?.some((component) => component.ingredientMrn === "7552" && /Needs review/i.test(component.costStatus || ""))) {
+if (INGREDIENT_COSTING_LOOKUP.resource?.title !== "Ingredient Costing 12.14" || INGREDIENT_COSTING_LOOKUP.resource?.file !== "/resources/Ingredient_Costing_12.14.xlsx" || capreseMozzarella?.unitPrice !== 0.32 || capreseMozzarella?.allocationPerPortion !== 1.28 || capreseTomato?.priceSourceMrn !== "7552" || capreseTomato?.allocationPerPortion !== 0.5442 || pintoBeans?.allocationPerPortion !== 0.08 || caesarParmesan?.allocationPerPortion !== 0.24 || caesarRomaine?.priceSourceMrn !== "3756" || caesarRomaine?.allocationPerPortion !== 0.28 || caesarSpinachWrap?.priceSourceMrn !== "7577" || caesarSpinachWrap?.allocationPerPortion !== 0.43 || bltaAvocado?.priceSourceMrn !== "276" || bltaAvocado?.priceSourceUnit !== "cup" || bltaAvocado?.allocationPerPortion !== 0.4505 || !blta?.unpricedComponents?.some((component) => component.ingredientMrn === "7552" && /Needs review/i.test(component.costStatus || ""))) {
   fail("ingredient lookup must use canonical prices, structural source inference, normalized ingredient-form matching, and approved unit conversions");
 }
 const substituteComponents = Object.values(INGREDIENT_COSTING_LOOKUP.recipes).flatMap((recipe) => recipe.components || []).filter((component) => component.isSubstitutePrice);
@@ -54,7 +55,7 @@ if (buffaloBlueCheese?.priceSourceMrn !== "1639" || !/approved dairy substitute/
 if (!brisketProtein?.residualAttributionEligible || brisketSandwich.components.some((component) => component.priceSourceMrn === "76270") || brisketPepperoncini?.priceSourceMrn !== "7400" || brisketPepperoncini?.allocationPerPortion !== 0.04) {
   fail("brisket must reject beef-pho broth pricing while pepperoncini uses its exact MRN and approved unit conversion");
 }
-if (canola?.unitPrice !== 0.0183 || canola?.allocationPerPortion !== 0.0183 || canola?.priceSourceRecipeMrn !== "62363" || canola?.priceSourceRecipeName !== "Ingredient: Oil, Canola" || canola?.priceSourceRow !== 34634 || !/floz/.test(canola?.priceSourceConversion || "")) {
+if (canola?.unitPrice !== 0.0183 || canola?.allocationPerPortion !== 0.0183 || canola?.priceSourceRecipeMrn !== "62363" || canola?.priceSourceRecipeName !== "Ingredient: Oil, Canola" || canola?.priceSourceRow !== 205757 || !/floz/.test(canola?.priceSourceConversion || "")) {
   fail("canola must use its identity-matched canonical oil recipe, converted from fluid ounces with complete provenance");
 }
 const brisketCatalogItem = CATALOG.items.find((item) => item.menu === "AMZ: Carvery" && item.mrn === "10379.3");
@@ -222,7 +223,7 @@ const storage = read("src/features/transfer-tool/transferStorage.js");
 const component = read("src/features/transfer-tool/TransferTool.jsx");
 for (const marker of ["createTransfer", "deleteTransfer", "Titles must be globally unique", "like.transfer|*"]) if (!api.includes(marker)) fail(`API is missing ${marker}`);
 for (const marker of ["createTransfer", "deleteTransfer", "tool: \"transfers\"", "/api/recipe-library?scope=all", "row.trueCost", "TRANSFER_MAPPING_NOT_FOUND", "TRANSFER_MAPPING_UNAVAILABLE"]) if (!storage.includes(marker)) fail(`storage client is missing ${marker}`);
-for (const marker of ["Ingredient Costing 9.19.26", "Automatic ingredient G/L allocation", "Prepared Foods soup allocation", "Shared Salad Bar gallon costing", "Scaled to Item + Waste Cost", "Item-cost cap applied", "Substitute price used", "Item + Waste / portion", "G/L for", "Export S4 Excel", "Batch export staging", "Include in batch export", "Delete saved transfer", "DRAFT"]) if (!component.includes(marker)) fail(`UI is missing ${marker}`);
+for (const marker of ["Ingredient Costing 12.14", "Automatic ingredient G/L allocation", "Prepared Foods soup allocation", "Shared Salad Bar gallon costing", "Scaled to Item + Waste Cost", "Item-cost cap applied", "Substitute price used", "Item + Waste / portion", "G/L for", "Export S4 Excel", "Batch export staging", "Include in batch export", "Delete saved transfer", "DRAFT"]) if (!component.includes(marker)) fail(`UI is missing ${marker}`);
 for (const marker of ["Prepared Foods G/L fallback", "Approved Prepared Foods fallback", "4111011 Prepared Foods"]) if (!component.includes(marker)) fail(`UI is missing ${marker}`);
 for (const removedMarker of ["G/L Breakdown", "Prepared Foods cost balance"]) if (component.includes(removedMarker)) fail(`UI still contains retired automatic balance UI ${removedMarker}`);
 

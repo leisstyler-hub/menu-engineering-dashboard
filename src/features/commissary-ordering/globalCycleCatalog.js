@@ -15488,8 +15488,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.125 tbsp = 0.375 tsp; 0.375 × $0.080000/tsp = $0.0300 per finished portion",
         "glCode": "4111005"
       },
@@ -15522,8 +15522,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.16666667 tbsp = 0.5 tsp; 0.5 × $0.080000/tsp = $0.0400 per finished portion",
         "glCode": "4111005"
       },
@@ -15551,14 +15551,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Shrimp, 21/25, Jumbo, P&D, Tail on, Raw, Slade Gorton, Frozen",
         "quantity": 0.25,
         "unit": "pound",
-        "costPerPortion": 1.64,
+        "costPerPortion": 1.6,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "62286.7",
         "priceSourceRecipeName": "Ingredient: Shrimp, 21/25, Jumbo, P&D, Tail On",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 36623,
-        "priceSourceConversion": "0.25 pound = 4 ounce; 4 × $0.410000/ounce = $1.6400 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 4273,
+        "priceSourceConversion": "0.25 pound = 4 ounce; 4 × $0.400000/ounce = $1.6000 per finished portion",
         "glCode": "4111004"
       }
     ],
@@ -15569,14 +15569,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Onions, Green, Scallion, Each, Fresh, Bias Cut",
         "quantity": 0.147059,
         "unit": "tbsp",
-        "costPerPortion": 0.0107,
+        "costPerPortion": 0.0096,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63075",
         "priceSourceRecipeName": "Ingredient: Onions, Green, Scallion, Each, Bias Cut, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 48494,
-        "priceSourceConversion": "0.14705882 tbsp = 0.00919118 cup; 0.00919118 × $1.160000/cup = $0.0107 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 221073,
+        "priceSourceConversion": "0.14705882 tbsp = 0.00919118 cup; 0.00919118 × $1.040000/cup = $0.0096 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -15590,8 +15590,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63601",
         "priceSourceRecipeName": "Ingredient: Parsley, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 59832,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 233119,
         "priceSourceConversion": "0.14705882 tbsp = 0.14705882 tbsp; 0.14705882 × $0.060000/tbsp = $0.0088 per finished portion",
         "glCode": "4111012"
       },
@@ -15609,7 +15609,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|7529",
@@ -15635,14 +15635,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Olive, Extra Virgin",
         "quantity": 0.023438,
         "unit": "cup",
-        "costPerPortion": 0.0638,
+        "costPerPortion": 0.0656,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63338.2",
         "priceSourceRecipeName": "Ingredient: Oil, Olive, Extra Virgin",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 40021,
-        "priceSourceConversion": "0.0234375 cup = 0.1875 floz; 0.1875 × $0.340000/floz = $0.0638 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 211996,
+        "priceSourceConversion": "0.0234375 cup = 0.1875 floz; 0.1875 × $0.350000/floz = $0.0656 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -15656,8 +15656,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63601",
         "priceSourceRecipeName": "Ingredient: Parsley, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 59832,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 233119,
         "priceSourceConversion": "0.0625 cup = 1 tbsp; 1 × $0.060000/tbsp = $0.0600 per finished portion",
         "glCode": "4111012"
       },
@@ -15672,8 +15672,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.03125 tsp = 0.03125 tsp; 0.03125 × $0.080000/tsp = $0.0025 per finished portion",
         "glCode": "4111005"
       },
@@ -15683,14 +15683,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Tomatoes, Roma, Fresh, Small Diced, 1/4\"",
         "quantity": 0.0625,
         "unit": "cup",
-        "costPerPortion": 0.045,
+        "costPerPortion": 0.1,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "14890",
         "priceSourceRecipeName": "Ingredient: Tomatoes, Diced, Fresh",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 5136,
-        "priceSourceConversion": "0.0625 cup = 0.0625 cup; 0.0625 × $0.720000/cup = $0.0450 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 66235,
+        "priceSourceConversion": "0.0625 cup = 0.0625 cup; 0.0625 × $1.600000/cup = $0.1000 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -15707,7 +15707,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|3542",
@@ -15787,7 +15787,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|7390",
@@ -15813,14 +15813,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Garlic Cloves, Peeled, Fresh",
         "quantity": 0.2,
         "unit": "each",
-        "costPerPortion": 0.07,
+        "costPerPortion": 0.071,
         "costStatus": "Needs review",
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "242171",
         "priceSourceRecipeName": "Ingredient: Crackers, CheeseSticks, Garlic Romano, 0.3 oz, John Wm. Macy's",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 2161,
-        "priceSourceConversion": "0.2 each = 0.2 each; 0.2 × $0.350000/each = $0.0700 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 136554,
+        "priceSourceConversion": "0.2 each = 0.2 each; 0.2 × $0.355000/each = $0.0710 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -15834,8 +15834,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63596",
         "priceSourceRecipeName": "Ingredient: Juice, Lemon, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 1714,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 170876,
         "priceSourceConversion": "0.025 cup = 0.4 tbsp; 0.4 × $0.050000/tbsp = $0.0200 per finished portion",
         "glCode": "4111012"
       },
@@ -15845,14 +15845,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Olive, Extra Virgin",
         "quantity": 0.033333,
         "unit": "cup",
-        "costPerPortion": 0.0907,
+        "costPerPortion": 0.0933,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63338.2",
         "priceSourceRecipeName": "Ingredient: Oil, Olive, Extra Virgin",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 40021,
-        "priceSourceConversion": "0.03333333 cup = 0.26666667 floz; 0.26666667 × $0.340000/floz = $0.0907 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 211996,
+        "priceSourceConversion": "0.03333333 cup = 0.26666667 floz; 0.26666667 × $0.350000/floz = $0.0933 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -15866,8 +15866,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63601",
         "priceSourceRecipeName": "Ingredient: Parsley, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 59832,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 233119,
         "priceSourceConversion": "0.00833333 cup = 0.13333333 tbsp; 0.13333333 × $0.060000/tbsp = $0.0080 per finished portion",
         "glCode": "4111012"
       },
@@ -15877,14 +15877,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Peppers, Red, Roasted, Strips, American Roland, Canned, Drained",
         "quantity": 0.083333,
         "unit": "cup",
-        "costPerPortion": 0.0867,
+        "costPerPortion": 0.09,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "62295",
         "priceSourceRecipeName": "Ingredient: Peppers, Red, Roasted, Strips, Canned",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 74194,
-        "priceSourceConversion": "0.08333333 cup = 0.08333333 cup; 0.08333333 × $1.040000/cup = $0.0867 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 248373,
+        "priceSourceConversion": "0.08333333 cup = 0.08333333 cup; 0.08333333 × $1.080000/cup = $0.0900 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -15898,8 +15898,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.06666667 tsp = 0.06666667 tsp; 0.06666667 × $0.080000/tsp = $0.0053 per finished portion",
         "glCode": "4111005"
       },
@@ -15909,14 +15909,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Tomatoes, Roma, Fresh",
         "quantity": 0.133333,
         "unit": "each",
-        "costPerPortion": 0.0587,
+        "costPerPortion": 0.1213,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "13404.13",
         "priceSourceRecipeName": "Ingredient: Tomatoes, Roma, Fresh",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 7408,
-        "priceSourceConversion": "0.13333333 each = 0.13333333 each; 0.13333333 × $0.440000/each = $0.0587 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 68642,
+        "priceSourceConversion": "0.13333333 each = 0.13333333 each; 0.13333333 × $0.910000/each = $0.1213 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -15970,22 +15970,6 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
     ],
     "global|amz-porto|9002.15|1-2-cup": [
       {
-        "id": "global-transfer|10669",
-        "mrn": "10669",
-        "name": "Beans, Green, French, Fresh",
-        "quantity": 0.2,
-        "unit": "pound",
-        "costPerPortion": 1.24,
-        "costStatus": "Source backed",
-        "costReview": "",
-        "priceSourceRecipeMrn": "9002.20",
-        "priceSourceRecipeName": "EUR: Blanched Green Beans",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 8478,
-        "priceSourceConversion": "0.2 pound = 0.2 pound; 0.2 × $6.200000/pound = $1.2400 per finished portion",
-        "glCode": "4111012"
-      },
-      {
         "id": "global-transfer|7411",
         "mrn": "7411",
         "name": "Salt, Kosher",
@@ -15996,8 +15980,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.01 tbsp = 0.03 tsp; 0.03 × $0.080000/tsp = $0.0024 per finished portion",
         "glCode": "4111005"
       },
@@ -16025,14 +16009,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.020833,
         "unit": "cup",
-        "costPerPortion": 0.0183,
+        "costPerPortion": 0.0167,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.02083333 cup = 0.16666667 floz; 0.16666667 × $0.110000/floz = $0.0183 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.02083333 cup = 0.16666667 floz; 0.16666667 × $0.100000/floz = $0.0167 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -16046,8 +16030,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.10416667 tsp = 0.10416667 tsp; 0.10416667 × $0.080000/tsp = $0.0083 per finished portion",
         "glCode": "4111005"
       },
@@ -16062,8 +16046,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "138522",
         "priceSourceRecipeName": "Ingredient: Spice, Pepper, Cayenne, Ground",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 73559,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 43218,
         "priceSourceConversion": "0.0625 tsp = 0.0625 tsp; 0.0625 × $0.050000/tsp = $0.0031 per finished portion",
         "glCode": "4111005"
       },
@@ -16081,7 +16065,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|7357",
@@ -16145,7 +16129,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111012"
+        "glCode": "4111005"
       },
       {
         "id": "global-transfer|7387",
@@ -16192,8 +16176,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63600",
         "priceSourceRecipeName": "Ingredient: Cilantro, Chopped, Fresh",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 20782,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 128920,
         "priceSourceConversion": "0.25 cup = 4 tbsp; 4 × $0.030000/tbsp = $0.1200 per finished portion",
         "glCode": "4111012"
       },
@@ -16208,8 +16192,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "1303",
         "priceSourceRecipeName": "Ingredient: Lemon, Sliced, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 8907,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 178611,
         "priceSourceConversion": "0.25 each = 0.25 each; 0.25 × $0.180000/each = $0.0450 per finished portion",
         "glCode": "4111012"
       },
@@ -16219,14 +16203,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Lettuce, Arugula, Baby, Fresh",
         "quantity": 0.3125,
         "unit": "cup",
-        "costPerPortion": 0.1219,
+        "costPerPortion": 0.1156,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "62323",
         "priceSourceRecipeName": "Ingredient: Lettuce, Arugula, Baby, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 11025,
-        "priceSourceConversion": "0.3125 cup = 0.3125 cup; 0.3125 × $0.390000/cup = $0.1219 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 180864,
+        "priceSourceConversion": "0.3125 cup = 0.3125 cup; 0.3125 × $0.370000/cup = $0.1156 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -16240,8 +16224,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "118891",
         "priceSourceRecipeName": "Ingredient: Nuts, Pistachios",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 25792,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 196446,
         "priceSourceConversion": "0.046875 cup = 0.75 tbsp; 0.75 × $0.390000/tbsp = $0.2925 per finished portion",
         "glCode": "4111005"
       },
@@ -16251,14 +16235,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Olive, Extra Virgin",
         "quantity": 0.007813,
         "unit": "cup",
-        "costPerPortion": 0.0213,
+        "costPerPortion": 0.0219,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63338.2",
         "priceSourceRecipeName": "Ingredient: Oil, Olive, Extra Virgin",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 40021,
-        "priceSourceConversion": "0.0078125 cup = 0.0625 floz; 0.0625 × $0.340000/floz = $0.0213 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 211996,
+        "priceSourceConversion": "0.0078125 cup = 0.0625 floz; 0.0625 × $0.350000/floz = $0.0219 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -16267,14 +16251,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Olive, Extra Virgin",
         "quantity": 0.039063,
         "unit": "cup",
-        "costPerPortion": 0.1063,
+        "costPerPortion": 0.1094,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63338.2",
         "priceSourceRecipeName": "Ingredient: Oil, Olive, Extra Virgin",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 40021,
-        "priceSourceConversion": "0.0390625 cup = 0.3125 floz; 0.3125 × $0.340000/floz = $0.1063 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 211996,
+        "priceSourceConversion": "0.0390625 cup = 0.3125 floz; 0.3125 × $0.350000/floz = $0.1094 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -16288,8 +16272,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63601",
         "priceSourceRecipeName": "Ingredient: Parsley, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 59832,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 233119,
         "priceSourceConversion": "0.25 cup = 4 tbsp; 4 × $0.060000/tbsp = $0.2400 per finished portion",
         "glCode": "4111012"
       },
@@ -16304,10 +16288,10 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "13404.4",
         "priceSourceRecipeName": "Ingredient: Peppers, Chili, Jalapeno, Sliced, Canned",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 72690,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 246782,
         "priceSourceConversion": "0.015625 cup = 0.25 tbsp; 0.25 × $0.050000/tbsp = $0.0125 per finished portion",
-        "glCode": "4111012"
+        "glCode": "4111005"
       },
       {
         "id": "global-transfer|7109",
@@ -16315,14 +16299,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Raisins, Golden, Bulk",
         "quantity": 0.375,
         "unit": "tbsp",
-        "costPerPortion": 0.0338,
+        "costPerPortion": 0.03,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "64579",
         "priceSourceRecipeName": "Ingredient: Raisins, Golden",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 890,
-        "priceSourceConversion": "0.375 tbsp = 0.375 tbsp; 0.375 × $0.090000/tbsp = $0.0338 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 253670,
+        "priceSourceConversion": "0.375 tbsp = 0.375 tbsp; 0.375 × $0.080000/tbsp = $0.0300 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -16336,8 +16320,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.03125 tsp = 0.03125 tsp; 0.03125 × $0.080000/tsp = $0.0025 per finished portion",
         "glCode": "4111005"
       },
@@ -16352,8 +16336,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.09375 tsp = 0.09375 tsp; 0.09375 × $0.080000/tsp = $0.0075 per finished portion",
         "glCode": "4111005"
       },
@@ -16445,14 +16429,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Garlic Cloves, Peeled, Fresh, Chopped",
         "quantity": 0.083333,
         "unit": "each",
-        "costPerPortion": 0.0292,
+        "costPerPortion": 0.0296,
         "costStatus": "Needs review",
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "242171",
         "priceSourceRecipeName": "Ingredient: Crackers, CheeseSticks, Garlic Romano, 0.3 oz, John Wm. Macy's",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 2161,
-        "priceSourceConversion": "0.08333333 each = 0.08333333 each; 0.08333333 × $0.350000/each = $0.0292 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 136554,
+        "priceSourceConversion": "0.08333333 each = 0.08333333 each; 0.08333333 × $0.355000/each = $0.0296 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -16466,8 +16450,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "1303",
         "priceSourceRecipeName": "Ingredient: Lemon, Sliced, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 8907,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 178611,
         "priceSourceConversion": "0.02777778 each = 0.02777778 each; 0.02777778 × $0.180000/each = $0.0050 per finished portion",
         "glCode": "4111012"
       },
@@ -16477,14 +16461,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.083333,
         "unit": "tbsp",
-        "costPerPortion": 0.0046,
+        "costPerPortion": 0.0042,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.08333333 tbsp = 0.04166667 floz; 0.04166667 × $0.110000/floz = $0.0046 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.08333333 tbsp = 0.04166667 floz; 0.04166667 × $0.100000/floz = $0.0042 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -16498,8 +16482,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.05555556 tsp = 0.05555556 tsp; 0.05555556 × $0.080000/tsp = $0.0044 per finished portion",
         "glCode": "4111005"
       },
@@ -16514,8 +16498,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "62302.1",
         "priceSourceRecipeName": "Ingredient: Sauce, Hot, Cholula",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 28163,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 282800,
         "priceSourceConversion": "0.00694444 cup = 0.33333333 tsp; 0.33333333 × $0.090000/tsp = $0.0300 per finished portion",
         "glCode": "4111005"
       },
@@ -16530,8 +16514,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "138522",
         "priceSourceRecipeName": "Ingredient: Spice, Pepper, Cayenne, Ground",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 73559,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 43218,
         "priceSourceConversion": "0.02777778 tsp = 0.02777778 tsp; 0.02777778 × $0.050000/tsp = $0.0014 per finished portion",
         "glCode": "4111005"
       },
@@ -16565,7 +16549,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       }
     ],
     "global|amz-porto|121071|2-floz": [
@@ -16580,8 +16564,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "47957.20",
         "priceSourceRecipeName": "Ingredient: Mayonnaise, Deluxe, Signature, Kraft",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 16021,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 186109,
         "priceSourceConversion": "0.0625 cup = 1 tbsp; 1 × $0.090000/tbsp = $0.0900 per finished portion",
         "glCode": "4111005"
       },
@@ -16596,8 +16580,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "1105",
         "priceSourceRecipeName": "Ingredient: Sour Cream, Real",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 37559,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 5261,
         "priceSourceConversion": "0.0625 cup = 1 tbsp; 1 × $0.050000/tbsp = $0.0500 per finished portion",
         "glCode": "4111006"
       }
@@ -16677,14 +16661,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Cheese, Cheddar, Mild, Pre-Shredded, Feathered, Great Lakes",
         "quantity": 1,
         "unit": "ounce",
-        "costPerPortion": 0.2,
+        "costPerPortion": 0.16,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "62344",
         "priceSourceRecipeName": "Ingredient: Cheese, Cheddar, Mild, Pre-Shredded, Feathered, Great Lakes",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 11599,
-        "priceSourceConversion": "1 ounce = 4 tbsp; 4 × $0.050000/tbsp = $0.2000 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 119138,
+        "priceSourceConversion": "1 ounce = 4 tbsp; 4 × $0.040000/tbsp = $0.1600 per finished portion",
         "glCode": "4111006"
       },
       {
@@ -16698,8 +16682,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "3664.3",
         "priceSourceRecipeName": "Ingredient: Cheese, Mozzarella, Part Skim, Shredded",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 13762,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 121431,
         "priceSourceConversion": "1 ounce = 4 tbsp; 4 × $0.040000/tbsp = $0.1600 per finished portion",
         "glCode": "4111006"
       },
@@ -16714,8 +16698,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "1105",
         "priceSourceRecipeName": "Ingredient: Sour Cream, Real",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 37559,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 5261,
         "priceSourceConversion": "1 tbsp = 1 tbsp; 1 × $0.050000/tbsp = $0.0500 per finished portion",
         "glCode": "4111006"
       },
@@ -16748,8 +16732,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "1105",
         "priceSourceRecipeName": "Ingredient: Sour Cream, Real",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 37559,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 5261,
         "priceSourceConversion": "3 tbsp = 3 tbsp; 3 × $0.050000/tbsp = $0.1500 per finished portion",
         "glCode": "4111006"
       },
@@ -16777,14 +16761,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.03125,
         "unit": "floz",
-        "costPerPortion": 0.0034,
+        "costPerPortion": 0.0031,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.03125 floz = 0.03125 floz; 0.03125 × $0.110000/floz = $0.0034 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.03125 floz = 0.03125 floz; 0.03125 × $0.100000/floz = $0.0031 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -16798,9 +16782,25 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.03125 tbsp = 0.09375 tsp; 0.09375 × $0.080000/tsp = $0.0075 per finished portion",
+        "glCode": "4111005"
+      },
+      {
+        "id": "global-transfer|7644",
+        "mrn": "7644",
+        "name": "Water, Tap",
+        "quantity": 2,
+        "unit": "floz",
+        "costPerPortion": 0.084,
+        "costStatus": "Source backed",
+        "costReview": "",
+        "priceSourceRecipeMrn": "55990",
+        "priceSourceRecipeName": "EUR: Anasazi Beans (cooked)",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 86622,
+        "priceSourceConversion": "2 floz = 0.0625 quart; 0.0625 × $1.344000/quart = $0.0840 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -16850,22 +16850,6 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceRow": null,
         "priceSourceConversion": "",
         "glCode": "4111005"
-      },
-      {
-        "id": "global-transfer|7644",
-        "mrn": "7644",
-        "name": "Water, Tap",
-        "quantity": 2,
-        "unit": "floz",
-        "costPerPortion": 0,
-        "costStatus": "Unknown / Needs review",
-        "costReview": "Canonical ingredient price unavailable.",
-        "priceSourceRecipeMrn": "",
-        "priceSourceRecipeName": "",
-        "priceSourceSheet": "",
-        "priceSourceRow": null,
-        "priceSourceConversion": "",
-        "glCode": "4111005"
       }
     ],
     "global|amz-taco-total|226776|1-ounce": [
@@ -16875,14 +16859,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Cheese, Cotija, Grated, Supremo",
         "quantity": 1,
         "unit": "tbsp",
-        "costPerPortion": 0.11,
+        "costPerPortion": 0.12,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "226776",
         "priceSourceRecipeName": "Ingredient: Cheese, Cotija, Grated, Supremo",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 12048,
-        "priceSourceConversion": "1 tbsp = 1 tbsp; 1 × $0.110000/tbsp = $0.1100 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 119619,
+        "priceSourceConversion": "1 tbsp = 1 tbsp; 1 × $0.120000/tbsp = $0.1200 per finished portion",
         "glCode": "4111006"
       }
     ],
@@ -16898,8 +16882,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "9252.2",
         "priceSourceRecipeName": "Ingredient: Garlic Cloves, Peeled, Roasted",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 16999,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 152290,
         "priceSourceConversion": "0.125 ounce = 0.0078125 pound; 0.0078125 × $6.600000/pound = $0.0516 per finished portion",
         "glCode": "4111012"
       },
@@ -16909,14 +16893,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.03125,
         "unit": "floz",
-        "costPerPortion": 0.0034,
+        "costPerPortion": 0.0031,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.03125 floz = 0.03125 floz; 0.03125 × $0.110000/floz = $0.0034 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.03125 floz = 0.03125 floz; 0.03125 × $0.100000/floz = $0.0031 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -16996,25 +16980,9 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.04166667 tbsp = 0.125 tsp; 0.125 × $0.080000/tsp = $0.0100 per finished portion",
-        "glCode": "4111005"
-      },
-      {
-        "id": "global-transfer|169558",
-        "mrn": "169558",
-        "name": "Beans, Black, Pouch",
-        "quantity": 0.166667,
-        "unit": "pound",
-        "costPerPortion": 0,
-        "costStatus": "Unknown / Needs review",
-        "costReview": "Canonical ingredient price unavailable.",
-        "priceSourceRecipeMrn": "",
-        "priceSourceRecipeName": "",
-        "priceSourceSheet": "",
-        "priceSourceRow": null,
-        "priceSourceConversion": "",
         "glCode": "4111005"
       },
       {
@@ -17063,7 +17031,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111012"
+        "glCode": "4111005"
       },
       {
         "id": "global-transfer|47082",
@@ -17079,7 +17047,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111012"
+        "glCode": "4111005"
       }
     ],
     "global|amz-taco-total|20064.4|3-ounce": [
@@ -17094,8 +17062,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "67067.35",
         "priceSourceRecipeName": "RA Pinto Beans",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 8864,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 100531,
         "priceSourceConversion": "0.09375 pound = 0.09375 pound; 0.09375 × $1.050000/pound = $0.0984 per finished portion",
         "glCode": "4111005"
       },
@@ -17110,10 +17078,26 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "9252.2",
         "priceSourceRecipeName": "Ingredient: Garlic Cloves, Peeled, Roasted",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 16999,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 152290,
         "priceSourceConversion": "0.125 ounce = 0.0078125 pound; 0.0078125 × $6.600000/pound = $0.0516 per finished portion",
         "glCode": "4111012"
+      },
+      {
+        "id": "global-transfer|7644",
+        "mrn": "7644",
+        "name": "Water, Tap",
+        "quantity": 6,
+        "unit": "floz",
+        "costPerPortion": 0.252,
+        "costStatus": "Source backed",
+        "costReview": "",
+        "priceSourceRecipeMrn": "55990",
+        "priceSourceRecipeName": "EUR: Anasazi Beans (cooked)",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 86622,
+        "priceSourceConversion": "6 floz = 0.1875 quart; 0.1875 × $1.344000/quart = $0.2520 per finished portion",
+        "glCode": "4111005"
       },
       {
         "id": "global-transfer|169286",
@@ -17161,7 +17145,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|7411",
@@ -17194,22 +17178,6 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceRow": null,
         "priceSourceConversion": "",
         "glCode": "4111005"
-      },
-      {
-        "id": "global-transfer|7644",
-        "mrn": "7644",
-        "name": "Water, Tap",
-        "quantity": 6,
-        "unit": "floz",
-        "costPerPortion": 0,
-        "costStatus": "Unknown / Needs review",
-        "costReview": "Canonical ingredient price unavailable.",
-        "priceSourceRecipeMrn": "",
-        "priceSourceRecipeName": "",
-        "priceSourceSheet": "",
-        "priceSourceRow": null,
-        "priceSourceConversion": "",
-        "glCode": "4111005"
       }
     ],
     "global|amz-taco-total|175362.2|1-2-cup": [
@@ -17224,8 +17192,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "182527",
         "priceSourceRecipeName": "Ingredient: Soup, Aged White Cheddar & Cauliflower Bisque, Campbell's",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 37204,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 292411,
         "priceSourceConversion": "0.16 pound = 0.16 pound; 0.16 × $3.260000/pound = $0.5216 per finished portion",
         "glCode": "4111012"
       }
@@ -17321,31 +17289,15 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Garlic Cloves, Peeled, Fresh",
         "quantity": 0.25,
         "unit": "each",
-        "costPerPortion": 0.0875,
+        "costPerPortion": 0.0887,
         "costStatus": "Needs review",
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "242171",
         "priceSourceRecipeName": "Ingredient: Crackers, CheeseSticks, Garlic Romano, 0.3 oz, John Wm. Macy's",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 2161,
-        "priceSourceConversion": "0.25 each = 0.25 each; 0.25 × $0.350000/each = $0.0875 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 136554,
+        "priceSourceConversion": "0.25 each = 0.25 each; 0.25 × $0.355000/each = $0.0887 per finished portion",
         "glCode": "4111012"
-      },
-      {
-        "id": "global-transfer|15323",
-        "mrn": "15323",
-        "name": "Oil, Olive, Extra Virgin",
-        "quantity": 0.25,
-        "unit": "tbsp",
-        "costPerPortion": 0.0425,
-        "costStatus": "Source backed",
-        "costReview": "",
-        "priceSourceRecipeMrn": "63338.2",
-        "priceSourceRecipeName": "Ingredient: Oil, Olive, Extra Virgin",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 40021,
-        "priceSourceConversion": "0.25 tbsp = 0.125 floz; 0.125 × $0.340000/floz = $0.0425 per finished portion",
-        "glCode": "4111005"
       },
       {
         "id": "global-transfer|15323",
@@ -17353,14 +17305,30 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Olive, Extra Virgin",
         "quantity": 0.083333,
         "unit": "tbsp",
-        "costPerPortion": 0.0142,
+        "costPerPortion": 0.0146,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63338.2",
         "priceSourceRecipeName": "Ingredient: Oil, Olive, Extra Virgin",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 40021,
-        "priceSourceConversion": "0.08333333 tbsp = 0.04166667 floz; 0.04166667 × $0.340000/floz = $0.0142 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 211996,
+        "priceSourceConversion": "0.08333333 tbsp = 0.04166667 floz; 0.04166667 × $0.350000/floz = $0.0146 per finished portion",
+        "glCode": "4111005"
+      },
+      {
+        "id": "global-transfer|15323",
+        "mrn": "15323",
+        "name": "Oil, Olive, Extra Virgin",
+        "quantity": 0.25,
+        "unit": "tbsp",
+        "costPerPortion": 0.0437,
+        "costStatus": "Source backed",
+        "costReview": "",
+        "priceSourceRecipeMrn": "63338.2",
+        "priceSourceRecipeName": "Ingredient: Oil, Olive, Extra Virgin",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 211996,
+        "priceSourceConversion": "0.25 tbsp = 0.125 floz; 0.125 × $0.350000/floz = $0.0437 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -17369,14 +17337,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Onions, Yellow, Fresh, Chopped",
         "quantity": 0.125,
         "unit": "cup",
-        "costPerPortion": 0.04,
+        "costPerPortion": 0.035,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "14888",
         "priceSourceRecipeName": "Ingredient: Onions, Yellow, Chopped, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 53212,
-        "priceSourceConversion": "0.125 cup = 0.125 cup; 0.125 × $0.320000/cup = $0.0400 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 226043,
+        "priceSourceConversion": "0.125 cup = 0.125 cup; 0.125 × $0.280000/cup = $0.0350 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -17385,14 +17353,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Squash, Yellow, Fresh, Diced",
         "quantity": 0.125,
         "unit": "cup",
-        "costPerPortion": 0.05,
+        "costPerPortion": 0.11,
         "costStatus": "Needs review",
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "71070",
         "priceSourceRecipeName": "Ingredient: Squash, Yellow, Diced, 1/2\", Fresh",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 81504,
-        "priceSourceConversion": "0.125 cup = 0.125 cup; 0.125 × $0.400000/cup = $0.0500 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 339193,
+        "priceSourceConversion": "0.125 cup = 0.125 cup; 0.125 × $0.880000/cup = $0.1100 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -17441,7 +17409,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|84970",
@@ -17501,14 +17469,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Chicken, Thigh, Boneless, Skinless",
         "quantity": 0.3,
         "unit": "pound",
-        "costPerPortion": 2.016,
+        "costPerPortion": 2.028,
         "costStatus": "Needs review",
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "135164",
         "priceSourceRecipeName": "Ingredient: Chicken, Thigh, Fire Braised",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 19451,
-        "priceSourceConversion": "0.3 pound = 4.8 ounce; 4.8 × $0.420000/ounce = $2.0160 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 127503,
+        "priceSourceConversion": "0.3 pound = 4.8 ounce; 4.8 × $0.422500/ounce = $2.0280 per finished portion",
         "glCode": "4111003"
       },
       {
@@ -17522,8 +17490,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "9252.2",
         "priceSourceRecipeName": "Ingredient: Garlic Cloves, Peeled, Roasted",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 16999,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 152290,
         "priceSourceConversion": "0.2 ounce = 0.0125 pound; 0.0125 × $6.600000/pound = $0.0825 per finished portion",
         "glCode": "4111012"
       },
@@ -17533,14 +17501,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.2,
         "unit": "tbsp",
-        "costPerPortion": 0.011,
+        "costPerPortion": 0.01,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.2 tbsp = 0.1 floz; 0.1 × $0.110000/floz = $0.0110 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.2 tbsp = 0.1 floz; 0.1 × $0.100000/floz = $0.0100 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -17549,14 +17517,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Peppers, Chipotle in Adobo Sauce, Embasa, Canned, Minced",
         "quantity": 0.2,
         "unit": "ounce",
-        "costPerPortion": 0.104,
+        "costPerPortion": 0.106,
         "costStatus": "Needs review",
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "249006",
         "priceSourceRecipeName": "Ingredient: Peppers, Hot Wax, Pickled in Oil, Mama Lil's, Canned",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 74090,
-        "priceSourceConversion": "0.2 ounce = 0.2 ounce; 0.2 × $0.520000/ounce = $0.1040 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 248257,
+        "priceSourceConversion": "0.2 ounce = 0.2 ounce; 0.2 × $0.530000/ounce = $0.1060 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -17570,8 +17538,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "176535",
         "priceSourceRecipeName": "Ingredient: Thyme, Fresh, Leaves",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 91406,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 62152,
         "priceSourceConversion": "0.0125 tbsp = 0.0125 tbsp; 0.0125 × $0.160000/tbsp = $0.0020 per finished portion",
         "glCode": "4111012"
       },
@@ -17605,7 +17573,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|7352",
@@ -17653,7 +17621,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|7542",
@@ -17669,7 +17637,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       }
     ],
     "global|amz-taco-total|57451.20|4-ounce": [
@@ -17684,8 +17652,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "226271",
         "priceSourceRecipeName": "Ingredient: Mustard, Dijon, Grey Poupon",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 23456,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 193999,
         "priceSourceConversion": "0.02941176 tbsp = 0.08823529 tsp; 0.08823529 × $0.060000/tsp = $0.0053 per finished portion",
         "glCode": "4111005"
       },
@@ -17695,14 +17663,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.705882,
         "unit": "tsp",
-        "costPerPortion": 0.0129,
+        "costPerPortion": 0.0118,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.70588235 tsp = 0.11764706 floz; 0.11764706 × $0.110000/floz = $0.0129 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.70588235 tsp = 0.11764706 floz; 0.11764706 × $0.100000/floz = $0.0118 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -17711,14 +17679,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Peppers, Chipotle in Adobo Sauce, Embasa, Canned",
         "quantity": 0.029412,
         "unit": "ounce",
-        "costPerPortion": 0.0153,
+        "costPerPortion": 0.0156,
         "costStatus": "Needs review",
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "249006",
         "priceSourceRecipeName": "Ingredient: Peppers, Hot Wax, Pickled in Oil, Mama Lil's, Canned",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 74090,
-        "priceSourceConversion": "0.02941176 ounce = 0.02941176 ounce; 0.02941176 × $0.520000/ounce = $0.0153 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 248257,
+        "priceSourceConversion": "0.02941176 ounce = 0.02941176 ounce; 0.02941176 × $0.530000/ounce = $0.0156 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -17732,8 +17700,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.01470588 tsp = 0.01470588 tsp; 0.01470588 × $0.080000/tsp = $0.0012 per finished portion",
         "glCode": "4111005"
       },
@@ -17743,14 +17711,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Shrimp, 31/40, P&D, Tail-Off, Raw, Slade Gorton, Frozen",
         "quantity": 0.235294,
         "unit": "pound",
-        "costPerPortion": 1.5064,
+        "costPerPortion": 0.7153,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "65373",
         "priceSourceRecipeName": "EUR: Steamed Shrimp (31/40)",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 36819,
-        "priceSourceConversion": "0.23529412 pound = 0.23529412 pound; 0.23529412 × $6.402000/pound = $1.5064 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 4481,
+        "priceSourceConversion": "0.23529412 pound = 0.23529412 pound; 0.23529412 × $3.040000/pound = $0.7153 per finished portion",
         "glCode": "4111004"
       },
       {
@@ -17799,7 +17767,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|7367",
@@ -17846,8 +17814,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "76680",
         "priceSourceRecipeName": "Ingredient: Sausage, Pork",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 32498,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 287356,
         "priceSourceConversion": "1 ounce = 1 ounce; 1 × $0.290000/ounce = $0.2900 per finished portion",
         "glCode": "4111003"
       }
@@ -17864,8 +17832,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63320",
         "priceSourceRecipeName": "Ingredient: Garlic Cloves, Peeled, Chopped, Fresh",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 19624,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 155042,
         "priceSourceConversion": "0.00442478 cup = 0.07079646 tbsp; 0.07079646 × $0.120000/tbsp = $0.0085 per finished portion",
         "glCode": "4111012"
       },
@@ -17875,14 +17843,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.00885,
         "unit": "cup",
-        "costPerPortion": 0.0078,
+        "costPerPortion": 0.0071,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.00884956 cup = 0.07079646 floz; 0.07079646 × $0.110000/floz = $0.0078 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.00884956 cup = 0.07079646 floz; 0.07079646 × $0.100000/floz = $0.0071 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -17896,10 +17864,10 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "76771.1",
         "priceSourceRecipeName": "Ingredient: Oregano, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 57949,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 231129,
         "priceSourceConversion": "0.00884956 tbsp = 0.02654867 tsp; 0.02654867 × $0.040000/tsp = $0.0011 per finished portion",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|7359",
@@ -17912,8 +17880,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63613",
         "priceSourceRecipeName": "Ingredient: Spice, Cinnamon, Ground",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 44745,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 12771,
         "priceSourceConversion": "0.01769912 tbsp = 0.05309735 tsp; 0.05309735 × $0.040000/tsp = $0.0021 per finished portion",
         "glCode": "4111005"
       },
@@ -17928,8 +17896,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63320",
         "priceSourceRecipeName": "Ingredient: Garlic Cloves, Peeled, Chopped, Fresh",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 19624,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 155042,
         "priceSourceConversion": "0.00884956 tsp = 0.00294985 tbsp; 0.00294985 × $0.120000/tbsp = $0.0004 per finished portion",
         "glCode": "4111005"
       },
@@ -18027,7 +17995,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|84566",
@@ -18101,14 +18069,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Peppers, Chili, Jalapeno, Fresh, Diced",
         "quantity": 1,
         "unit": "tbsp",
-        "costPerPortion": 0.04,
+        "costPerPortion": 0.05,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63107.1",
         "priceSourceRecipeName": "Ingredient: Peppers, Chili, Jalapeno, Diced, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 71756,
-        "priceSourceConversion": "1 tbsp = 1 tbsp; 1 × $0.040000/tbsp = $0.0400 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 245780,
+        "priceSourceConversion": "1 tbsp = 1 tbsp; 1 × $0.050000/tbsp = $0.0500 per finished portion",
         "glCode": "4111012"
       }
     ],
@@ -18119,15 +18087,15 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Tomatoes, Fresh, Small Diced, 1/4\"",
         "quantity": 0.25,
         "unit": "cup",
-        "costPerPortion": 0.18,
+        "costPerPortion": 0.4,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47955.5",
         "priceSourceRecipeName": "Ingredient: Tomatoes, Diced, 1/4\", Fresh",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 6481,
-        "priceSourceConversion": "0.25 cup = 0.25 cup; 0.25 × $0.720000/cup = $0.1800 per finished portion",
-        "glCode": "4111005"
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 67651,
+        "priceSourceConversion": "0.25 cup = 0.25 cup; 0.25 × $1.600000/cup = $0.4000 per finished portion",
+        "glCode": "4111012"
       }
     ],
     "global|amz-taco-total|41707.8|2-floz": [
@@ -18142,8 +18110,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63320",
         "priceSourceRecipeName": "Ingredient: Garlic Cloves, Peeled, Chopped, Fresh",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 19624,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 155042,
         "priceSourceConversion": "0.0625 tbsp = 0.0625 tbsp; 0.0625 × $0.120000/tbsp = $0.0075 per finished portion",
         "glCode": "4111012"
       },
@@ -18153,14 +18121,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.125,
         "unit": "tbsp",
-        "costPerPortion": 0.0069,
+        "costPerPortion": 0.0063,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.125 tbsp = 0.0625 floz; 0.0625 × $0.110000/floz = $0.0069 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.125 tbsp = 0.0625 floz; 0.0625 × $0.100000/floz = $0.0063 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -18169,14 +18137,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Onions, Yellow, Fresh, Diced",
         "quantity": 0.0625,
         "unit": "cup",
-        "costPerPortion": 0.02,
+        "costPerPortion": 0.0175,
         "costStatus": "Needs review",
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "13404.3",
         "priceSourceRecipeName": "Ingredient: Onions, Yellow, Diced, 1/4\", Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 56938,
-        "priceSourceConversion": "0.0625 cup = 0.0625 cup; 0.0625 × $0.320000/cup = $0.0200 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 230068,
+        "priceSourceConversion": "0.0625 cup = 0.0625 cup; 0.0625 × $0.280000/cup = $0.0175 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -18190,8 +18158,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.03125 tbsp = 0.09375 tsp; 0.09375 × $0.080000/tsp = $0.0075 per finished portion",
         "glCode": "4111005"
       },
@@ -18206,8 +18174,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "85064",
         "priceSourceRecipeName": "Ingredient: Spice, Turmeric",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 79592,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 49574,
         "priceSourceConversion": "0.0625 tbsp = 0.1875 tsp; 0.1875 × $0.040000/tsp = $0.0075 per finished portion",
         "glCode": "4111005"
       },
@@ -18222,8 +18190,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "227534",
         "priceSourceRecipeName": "Ingredient: Vinegar, Rice, Seasoned, Marukan",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 14505,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 76212,
         "priceSourceConversion": "0.03125 cup = 0.5 tbsp; 0.5 × $0.080000/tbsp = $0.0400 per finished portion",
         "glCode": "4111005"
       },
@@ -18257,7 +18225,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       }
     ],
     "global|amz-taco-total|11315|1-4-cup": [
@@ -18272,8 +18240,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.10416667 tsp = 0.10416667 tsp; 0.10416667 × $0.080000/tsp = $0.0083 per finished portion",
         "glCode": "4111005"
       },
@@ -18404,8 +18372,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "9252.2",
         "priceSourceRecipeName": "Ingredient: Garlic Cloves, Peeled, Roasted",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 16999,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 152290,
         "priceSourceConversion": "0.00363636 pound = 0.00363636 pound; 0.00363636 × $6.600000/pound = $0.0240 per finished portion",
         "glCode": "4111012"
       },
@@ -18415,14 +18383,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Honey, Bulk",
         "quantity": 0.029091,
         "unit": "tbsp",
-        "costPerPortion": 0.0058,
+        "costPerPortion": 0.0049,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63610",
         "priceSourceRecipeName": "Ingredient: Honey",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 30903,
-        "priceSourceConversion": "0.02909091 tbsp = 0.02909091 tbsp; 0.02909091 × $0.200000/tbsp = $0.0058 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 167174,
+        "priceSourceConversion": "0.02909091 tbsp = 0.02909091 tbsp; 0.02909091 × $0.170000/tbsp = $0.0049 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -18436,8 +18404,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "1303",
         "priceSourceRecipeName": "Ingredient: Lemon, Sliced, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 8907,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 178611,
         "priceSourceConversion": "0.00727273 each = 0.00727273 each; 0.00727273 × $0.180000/each = $0.0013 per finished portion",
         "glCode": "4111012"
       },
@@ -18447,14 +18415,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.058182,
         "unit": "tbsp",
-        "costPerPortion": 0.0032,
+        "costPerPortion": 0.0029,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.05818182 tbsp = 0.02909091 floz; 0.02909091 × $0.110000/floz = $0.0032 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.05818182 tbsp = 0.02909091 floz; 0.02909091 × $0.100000/floz = $0.0029 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -18468,8 +18436,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "2498",
         "priceSourceRecipeName": "Ingredient: Orange, 88 Count, Wedge (1/8), Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 57338,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 230485,
         "priceSourceConversion": "0.01090909 each = 0.01090909 each; 0.01090909 × $0.480000/each = $0.0052 per finished portion",
         "glCode": "4111012"
       },
@@ -18484,8 +18452,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.00181818 cup = 0.08727273 tsp; 0.08727273 × $0.080000/tsp = $0.0070 per finished portion",
         "glCode": "4111005"
       },
@@ -18500,8 +18468,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "62302",
         "priceSourceRecipeName": "Ingredient: Sauce, Hot Tabasco",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 27985,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 282600,
         "priceSourceConversion": "0.08727273 floz = 0.52363636 tsp; 0.52363636 × $0.040000/tsp = $0.0209 per finished portion",
         "glCode": "4111005"
       },
@@ -18636,22 +18604,6 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
     ],
     "global|amz-taco-total|83080|2-ounce": [
       {
-        "id": "global-transfer|2893",
-        "mrn": "2893",
-        "name": "Garlic Cloves, Peeled, Fresh, Minced",
-        "quantity": 0.083333,
-        "unit": "tbsp",
-        "costPerPortion": 0.0097,
-        "costStatus": "Source backed",
-        "costReview": "",
-        "priceSourceRecipeMrn": "4605.1",
-        "priceSourceRecipeName": "EUR: Garlic Parmesan Butter",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 22104,
-        "priceSourceConversion": "0.08333333 tbsp = 0.00520833 cup; 0.00520833 × $1.860000/cup = $0.0097 per finished portion",
-        "glCode": "4111012"
-      },
-      {
         "id": "global-transfer|7411",
         "mrn": "7411",
         "name": "Salt, Kosher",
@@ -18662,8 +18614,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.02083333 tsp = 0.02083333 tsp; 0.02083333 × $0.080000/tsp = $0.0017 per finished portion",
         "glCode": "4111005"
       },
@@ -18673,6 +18625,22 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Cilantro, Fresh, Chopped",
         "quantity": 0.333333,
         "unit": "ounce",
+        "costPerPortion": 0,
+        "costStatus": "Unknown / Needs review",
+        "costReview": "Canonical ingredient price unavailable.",
+        "priceSourceRecipeMrn": "",
+        "priceSourceRecipeName": "",
+        "priceSourceSheet": "",
+        "priceSourceRow": null,
+        "priceSourceConversion": "",
+        "glCode": "4111012"
+      },
+      {
+        "id": "global-transfer|2893",
+        "mrn": "2893",
+        "name": "Garlic Cloves, Peeled, Fresh, Minced",
+        "quantity": 0.083333,
+        "unit": "tbsp",
         "costPerPortion": 0,
         "costStatus": "Unknown / Needs review",
         "costReview": "Canonical ingredient price unavailable.",
@@ -18760,8 +18728,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "9252.2",
         "priceSourceRecipeName": "Ingredient: Garlic Cloves, Peeled, Roasted",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 16999,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 152290,
         "priceSourceConversion": "0.0390625 ounce = 0.00244141 pound; 0.00244141 × $6.600000/pound = $0.0161 per finished portion",
         "glCode": "4111012"
       },
@@ -18771,14 +18739,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.03125,
         "unit": "cup",
-        "costPerPortion": 0.0275,
+        "costPerPortion": 0.025,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.03125 cup = 0.25 floz; 0.25 × $0.110000/floz = $0.0275 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.03125 cup = 0.25 floz; 0.25 × $0.100000/floz = $0.0250 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -18787,15 +18755,15 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Peppers, Chili, Fresno, Red, Fresh",
         "quantity": 0.125,
         "unit": "ounce",
-        "costPerPortion": 0.0462,
+        "costPerPortion": 0.0813,
         "costStatus": "Needs review",
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "217797",
         "priceSourceRecipeName": "Ingredient: Peppers, Chili, Fresno, Red, Fresh, Sliced, Thin",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 70496,
-        "priceSourceConversion": "0.125 ounce = 0.125 ounce; 0.125 × $0.370000/ounce = $0.0462 per finished portion",
-        "glCode": "4111005"
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 244437,
+        "priceSourceConversion": "0.125 ounce = 0.125 ounce; 0.125 × $0.650000/ounce = $0.0813 per finished portion",
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|7695",
@@ -18803,14 +18771,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Peppers, Chipotle in Adobo Sauce, Embasa, Canned",
         "quantity": 0.03125,
         "unit": "ounce",
-        "costPerPortion": 0.0163,
+        "costPerPortion": 0.0166,
         "costStatus": "Needs review",
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "249006",
         "priceSourceRecipeName": "Ingredient: Peppers, Hot Wax, Pickled in Oil, Mama Lil's, Canned",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 74090,
-        "priceSourceConversion": "0.03125 ounce = 0.03125 ounce; 0.03125 × $0.520000/ounce = $0.0163 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 248257,
+        "priceSourceConversion": "0.03125 ounce = 0.03125 ounce; 0.03125 × $0.530000/ounce = $0.0166 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -18824,8 +18792,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.03125 tbsp = 0.09375 tsp; 0.09375 × $0.080000/tsp = $0.0075 per finished portion",
         "glCode": "4111005"
       },
@@ -18840,8 +18808,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "121745",
         "priceSourceRecipeName": "Ingredient: Sugar, White, Granulated",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 85096,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 55401,
         "priceSourceConversion": "0.0625 tbsp = 0.1875 tsp; 0.1875 × $0.010000/tsp = $0.0019 per finished portion",
         "glCode": "4111005"
       },
@@ -18954,8 +18922,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "9252.2",
         "priceSourceRecipeName": "Ingredient: Garlic Cloves, Peeled, Roasted",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 16999,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 152290,
         "priceSourceConversion": "0.05714286 ounce = 0.00357143 pound; 0.00357143 × $6.600000/pound = $0.0236 per finished portion",
         "glCode": "4111012"
       },
@@ -18965,14 +18933,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.028571,
         "unit": "tbsp",
-        "costPerPortion": 0.0016,
+        "costPerPortion": 0.0014,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.02857143 tbsp = 0.01428571 floz; 0.01428571 × $0.110000/floz = $0.0016 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.02857143 tbsp = 0.01428571 floz; 0.01428571 × $0.100000/floz = $0.0014 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -18986,8 +18954,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.02857143 tbsp = 0.08571429 tsp; 0.08571429 × $0.080000/tsp = $0.0069 per finished portion",
         "glCode": "4111005"
       },
@@ -19079,14 +19047,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Lettuce, Romaine, Fresh, Shredded",
         "quantity": 1,
         "unit": "cup",
-        "costPerPortion": 0.29,
+        "costPerPortion": 0.28,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "81493",
         "priceSourceRecipeName": "Ingredient: Lettuce, Romaine, Shredded, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 13211,
-        "priceSourceConversion": "1 cup = 1 cup; 1 × $0.290000/cup = $0.2900 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 183190,
+        "priceSourceConversion": "1 cup = 1 cup; 1 × $0.280000/cup = $0.2800 per finished portion",
         "glCode": "4111012"
       }
     ],
@@ -19102,8 +19070,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "1105",
         "priceSourceRecipeName": "Ingredient: Sour Cream, Real",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 37559,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 5261,
         "priceSourceConversion": "1 tbsp = 1 tbsp; 1 × $0.050000/tbsp = $0.0500 per finished portion",
         "glCode": "4111006"
       }
@@ -19120,8 +19088,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "9252.2",
         "priceSourceRecipeName": "Ingredient: Garlic Cloves, Peeled, Roasted",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 16999,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 152290,
         "priceSourceConversion": "0.02 ounce = 0.00125 pound; 0.00125 × $6.600000/pound = $0.0082 per finished portion",
         "glCode": "4111012"
       },
@@ -19136,8 +19104,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63606.1",
         "priceSourceRecipeName": "Ingredient: Onions, Cipollini, Balsamic Vinegar",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 46415,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 218847,
         "priceSourceConversion": "0.08 ounce = 0.08 ounce; 0.08 × $0.300000/ounce = $0.0240 per finished portion",
         "glCode": "4111005"
       },
@@ -19315,7 +19283,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|7644",
@@ -19362,8 +19330,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "68564",
         "priceSourceRecipeName": "Ingredient: Basil, Thai, Fresh",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 7207,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 100365,
         "priceSourceConversion": "1 tbsp = 3 tsp; 3 × $0.080000/tsp = $0.2400 per finished portion",
         "glCode": "4111012"
       },
@@ -19373,14 +19341,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Lime, Fresh, Wedge",
         "quantity": 1,
         "unit": "each",
-        "costPerPortion": 0.04,
+        "costPerPortion": 0.05,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "68558",
         "priceSourceRecipeName": "Ingredient: Lime, Wedge, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 14246,
-        "priceSourceConversion": "1 each = 1 each; 1 × $0.040000/each = $0.0400 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 184274,
+        "priceSourceConversion": "1 each = 1 each; 1 × $0.050000/each = $0.0500 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -19394,8 +19362,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "119323",
         "priceSourceRecipeName": "Ingredient: Wasabi Peas, Woodstock",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 15962,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 77744,
         "priceSourceConversion": "1 ounce = 1 ounce; 1 × $0.340000/ounce = $0.3400 per finished portion",
         "glCode": "4111012"
       },
@@ -19461,40 +19429,24 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       }
     ],
     "global|amz-lemongrass-lime|193556|1-bowl": [
-      {
-        "id": "global-transfer|75232",
-        "mrn": "75232",
-        "name": "Basil, Thai, Fresh, Chopped",
-        "quantity": 1,
-        "unit": "tbsp",
-        "costPerPortion": 0.12,
-        "costStatus": "Source backed",
-        "costReview": "",
-        "priceSourceRecipeMrn": "63636.1",
-        "priceSourceRecipeName": "Ingredient: Basil, Thai, Chopped, Fresh",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 7272,
-        "priceSourceConversion": "1 tbsp = 3 tsp; 3 × $0.040000/tsp = $0.1200 per finished portion",
-        "glCode": "4111012"
-      },
       {
         "id": "global-transfer|8189",
         "mrn": "8189",
         "name": "Lime, Fresh, Wedge",
         "quantity": 1,
         "unit": "each",
-        "costPerPortion": 0.04,
+        "costPerPortion": 0.05,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "68558",
         "priceSourceRecipeName": "Ingredient: Lime, Wedge, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 14246,
-        "priceSourceConversion": "1 each = 1 each; 1 × $0.040000/each = $0.0400 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 184274,
+        "priceSourceConversion": "1 each = 1 each; 1 × $0.050000/each = $0.0500 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -19508,8 +19460,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "119323",
         "priceSourceRecipeName": "Ingredient: Wasabi Peas, Woodstock",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 15962,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 77744,
         "priceSourceConversion": "1 ounce = 1 ounce; 1 × $0.340000/ounce = $0.3400 per finished portion",
         "glCode": "4111012"
       },
@@ -19559,7 +19511,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       }
     ],
     "global|amz-lemongrass-lime|101666.11|1-bowl": [
@@ -19574,8 +19526,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "68564",
         "priceSourceRecipeName": "Ingredient: Basil, Thai, Fresh",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 7207,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 100365,
         "priceSourceConversion": "1 tbsp = 3 tsp; 3 × $0.080000/tsp = $0.2400 per finished portion",
         "glCode": "4111012"
       },
@@ -19585,14 +19537,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Coconut, Sweetened, Shredded, Toasted, Azar Nut",
         "quantity": 1,
         "unit": "tbsp",
-        "costPerPortion": 0.06,
+        "costPerPortion": 0.07,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63599",
         "priceSourceRecipeName": "Ingredient: Coconut, Sweetened, Shredded",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 25372,
-        "priceSourceConversion": "1 tbsp = 1 tbsp; 1 × $0.060000/tbsp = $0.0600 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 133854,
+        "priceSourceConversion": "1 tbsp = 1 tbsp; 1 × $0.070000/tbsp = $0.0700 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -19606,8 +19558,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "13404.7",
         "priceSourceRecipeName": "Ingredient: Corn, Baby, Canned, Drained",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 1074,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 135383,
         "priceSourceConversion": "1 floz = 0.125 cup; 0.125 × $0.960000/cup = $0.1200 per finished portion",
         "glCode": "4111005"
       },
@@ -19617,14 +19569,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Lime, Fresh, Wedge",
         "quantity": 1,
         "unit": "each",
-        "costPerPortion": 0.04,
+        "costPerPortion": 0.05,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "68558",
         "priceSourceRecipeName": "Ingredient: Lime, Wedge, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 14246,
-        "priceSourceConversion": "1 each = 1 each; 1 × $0.040000/each = $0.0400 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 184274,
+        "priceSourceConversion": "1 each = 1 each; 1 × $0.050000/each = $0.0500 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -19638,8 +19590,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "119323",
         "priceSourceRecipeName": "Ingredient: Wasabi Peas, Woodstock",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 15962,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 77744,
         "priceSourceConversion": "1 ounce = 1 ounce; 1 × $0.340000/ounce = $0.3400 per finished portion",
         "glCode": "4111012"
       },
@@ -19673,26 +19625,10 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       }
     ],
     "global|amz-lemongrass-lime|193550|1-bowl": [
-      {
-        "id": "global-transfer|75232",
-        "mrn": "75232",
-        "name": "Basil, Thai, Fresh, Chopped",
-        "quantity": 1,
-        "unit": "tbsp",
-        "costPerPortion": 0.12,
-        "costStatus": "Source backed",
-        "costReview": "",
-        "priceSourceRecipeMrn": "63636.1",
-        "priceSourceRecipeName": "Ingredient: Basil, Thai, Chopped, Fresh",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 7272,
-        "priceSourceConversion": "1 tbsp = 3 tsp; 3 × $0.040000/tsp = $0.1200 per finished portion",
-        "glCode": "4111012"
-      },
       {
         "id": "global-transfer|5239",
         "mrn": "5239",
@@ -19704,8 +19640,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "119323",
         "priceSourceRecipeName": "Ingredient: Wasabi Peas, Woodstock",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 15962,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 77744,
         "priceSourceConversion": "1 ounce = 1 ounce; 1 × $0.340000/ounce = $0.3400 per finished portion",
         "glCode": "4111012"
       },
@@ -19715,14 +19651,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Shrimp, 16/20, P&D, Tail On, Raw, Slade Gorton, Frozen",
         "quantity": 0.125,
         "unit": "pound",
-        "costPerPortion": 0.94,
+        "costPerPortion": 0.9,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "14902.5",
         "priceSourceRecipeName": "Ingredient: Shrimp, 16/20",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 36527,
-        "priceSourceConversion": "0.125 pound = 0.125 pound; 0.125 × $7.520000/pound = $0.9400 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 4159,
+        "priceSourceConversion": "0.125 pound = 0.125 pound; 0.125 × $7.200000/pound = $0.9000 per finished portion",
         "glCode": "4111004"
       },
       {
@@ -19787,40 +19723,24 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       }
     ],
     "global|amz-lemongrass-lime|182206.41|1-bowl": [
-      {
-        "id": "global-transfer|75232",
-        "mrn": "75232",
-        "name": "Basil, Thai, Fresh, Chopped",
-        "quantity": 1,
-        "unit": "tbsp",
-        "costPerPortion": 0.12,
-        "costStatus": "Source backed",
-        "costReview": "",
-        "priceSourceRecipeMrn": "63636.1",
-        "priceSourceRecipeName": "Ingredient: Basil, Thai, Chopped, Fresh",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 7272,
-        "priceSourceConversion": "1 tbsp = 3 tsp; 3 × $0.040000/tsp = $0.1200 per finished portion",
-        "glCode": "4111012"
-      },
       {
         "id": "global-transfer|1842",
         "mrn": "1842",
         "name": "Coconut, Sweetened, Shredded, Toasted, Azar Nut",
         "quantity": 1,
         "unit": "tbsp",
-        "costPerPortion": 0.06,
+        "costPerPortion": 0.07,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63599",
         "priceSourceRecipeName": "Ingredient: Coconut, Sweetened, Shredded",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 25372,
-        "priceSourceConversion": "1 tbsp = 1 tbsp; 1 × $0.060000/tbsp = $0.0600 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 133854,
+        "priceSourceConversion": "1 tbsp = 1 tbsp; 1 × $0.070000/tbsp = $0.0700 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -19829,14 +19749,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Lime, Fresh, Wedge",
         "quantity": 1,
         "unit": "each",
-        "costPerPortion": 0.04,
+        "costPerPortion": 0.05,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "68558",
         "priceSourceRecipeName": "Ingredient: Lime, Wedge, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 14246,
-        "priceSourceConversion": "1 each = 1 each; 1 × $0.040000/each = $0.0400 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 184274,
+        "priceSourceConversion": "1 each = 1 each; 1 × $0.050000/each = $0.0500 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -19850,8 +19770,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "119323",
         "priceSourceRecipeName": "Ingredient: Wasabi Peas, Woodstock",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 15962,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 77744,
         "priceSourceConversion": "1 ounce = 1 ounce; 1 × $0.340000/ounce = $0.3400 per finished portion",
         "glCode": "4111012"
       },
@@ -19885,40 +19805,24 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       }
     ],
     "global|amz-lemongrass-lime|193357|1-bowl": [
       {
-        "id": "global-transfer|75232",
-        "mrn": "75232",
-        "name": "Basil, Thai, Fresh, Chopped",
-        "quantity": 1,
-        "unit": "tbsp",
-        "costPerPortion": 0.12,
-        "costStatus": "Source backed",
-        "costReview": "",
-        "priceSourceRecipeMrn": "63636.1",
-        "priceSourceRecipeName": "Ingredient: Basil, Thai, Chopped, Fresh",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 7272,
-        "priceSourceConversion": "1 tbsp = 3 tsp; 3 × $0.040000/tsp = $0.1200 per finished portion",
-        "glCode": "4111012"
-      },
-      {
         "id": "global-transfer|8189",
         "mrn": "8189",
         "name": "Lime, Fresh, Wedge",
         "quantity": 1,
         "unit": "each",
-        "costPerPortion": 0.04,
+        "costPerPortion": 0.05,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "68558",
         "priceSourceRecipeName": "Ingredient: Lime, Wedge, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 14246,
-        "priceSourceConversion": "1 each = 1 each; 1 × $0.040000/each = $0.0400 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 184274,
+        "priceSourceConversion": "1 each = 1 each; 1 × $0.050000/each = $0.0500 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -19951,40 +19855,24 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       }
     ],
     "global|amz-lemongrass-lime|193354|1-bowl": [
       {
-        "id": "global-transfer|75232",
-        "mrn": "75232",
-        "name": "Basil, Thai, Fresh, Chopped",
-        "quantity": 1,
-        "unit": "tbsp",
-        "costPerPortion": 0.12,
-        "costStatus": "Source backed",
-        "costReview": "",
-        "priceSourceRecipeMrn": "63636.1",
-        "priceSourceRecipeName": "Ingredient: Basil, Thai, Chopped, Fresh",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 7272,
-        "priceSourceConversion": "1 tbsp = 3 tsp; 3 × $0.040000/tsp = $0.1200 per finished portion",
-        "glCode": "4111012"
-      },
-      {
         "id": "global-transfer|8189",
         "mrn": "8189",
         "name": "Lime, Fresh, Wedge",
         "quantity": 1,
         "unit": "each",
-        "costPerPortion": 0.04,
+        "costPerPortion": 0.05,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "68558",
         "priceSourceRecipeName": "Ingredient: Lime, Wedge, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 14246,
-        "priceSourceConversion": "1 each = 1 each; 1 × $0.040000/each = $0.0400 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 184274,
+        "priceSourceConversion": "1 each = 1 each; 1 × $0.050000/each = $0.0500 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -20017,40 +19905,24 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       }
     ],
     "global|amz-lemongrass-lime|193354.1|1-bowl": [
       {
-        "id": "global-transfer|75232",
-        "mrn": "75232",
-        "name": "Basil, Thai, Fresh, Chopped",
-        "quantity": 1,
-        "unit": "tbsp",
-        "costPerPortion": 0.12,
-        "costStatus": "Source backed",
-        "costReview": "",
-        "priceSourceRecipeMrn": "63636.1",
-        "priceSourceRecipeName": "Ingredient: Basil, Thai, Chopped, Fresh",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 7272,
-        "priceSourceConversion": "1 tbsp = 3 tsp; 3 × $0.040000/tsp = $0.1200 per finished portion",
-        "glCode": "4111012"
-      },
-      {
         "id": "global-transfer|8189",
         "mrn": "8189",
         "name": "Lime, Fresh, Wedge",
         "quantity": 1,
         "unit": "each",
-        "costPerPortion": 0.04,
+        "costPerPortion": 0.05,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "68558",
         "priceSourceRecipeName": "Ingredient: Lime, Wedge, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 14246,
-        "priceSourceConversion": "1 each = 1 each; 1 × $0.040000/each = $0.0400 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 184274,
+        "priceSourceConversion": "1 each = 1 each; 1 × $0.050000/each = $0.0500 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -20083,40 +19955,24 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       }
     ],
     "global|amz-lemongrass-lime|193356|1-bowl": [
       {
-        "id": "global-transfer|75232",
-        "mrn": "75232",
-        "name": "Basil, Thai, Fresh, Chopped",
-        "quantity": 1,
-        "unit": "tbsp",
-        "costPerPortion": 0.12,
-        "costStatus": "Source backed",
-        "costReview": "",
-        "priceSourceRecipeMrn": "63636.1",
-        "priceSourceRecipeName": "Ingredient: Basil, Thai, Chopped, Fresh",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 7272,
-        "priceSourceConversion": "1 tbsp = 3 tsp; 3 × $0.040000/tsp = $0.1200 per finished portion",
-        "glCode": "4111012"
-      },
-      {
         "id": "global-transfer|8189",
         "mrn": "8189",
         "name": "Lime, Fresh, Wedge",
         "quantity": 1,
         "unit": "each",
-        "costPerPortion": 0.04,
+        "costPerPortion": 0.05,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "68558",
         "priceSourceRecipeName": "Ingredient: Lime, Wedge, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 14246,
-        "priceSourceConversion": "1 each = 1 each; 1 × $0.040000/each = $0.0400 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 184274,
+        "priceSourceConversion": "1 each = 1 each; 1 × $0.050000/each = $0.0500 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -20149,7 +20005,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       }
     ],
     "global|amz-lemongrass-lime|193359|1-bowl": [
@@ -20159,14 +20015,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Lime, Fresh, Wedge",
         "quantity": 1,
         "unit": "each",
-        "costPerPortion": 0.04,
+        "costPerPortion": 0.05,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "68558",
         "priceSourceRecipeName": "Ingredient: Lime, Wedge, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 14246,
-        "priceSourceConversion": "1 each = 1 each; 1 × $0.040000/each = $0.0400 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 184274,
+        "priceSourceConversion": "1 each = 1 each; 1 × $0.050000/each = $0.0500 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -20225,14 +20081,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Lime, Fresh, Wedge",
         "quantity": 1,
         "unit": "each",
-        "costPerPortion": 0.04,
+        "costPerPortion": 0.05,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "68558",
         "priceSourceRecipeName": "Ingredient: Lime, Wedge, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 14246,
-        "priceSourceConversion": "1 each = 1 each; 1 × $0.040000/each = $0.0400 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 184274,
+        "priceSourceConversion": "1 each = 1 each; 1 × $0.050000/each = $0.0500 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -20291,14 +20147,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Lime, Fresh, Wedge",
         "quantity": 1,
         "unit": "each",
-        "costPerPortion": 0.04,
+        "costPerPortion": 0.05,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "68558",
         "priceSourceRecipeName": "Ingredient: Lime, Wedge, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 14246,
-        "priceSourceConversion": "1 each = 1 each; 1 × $0.040000/each = $0.0400 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 184274,
+        "priceSourceConversion": "1 each = 1 each; 1 × $0.050000/each = $0.0500 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -20357,14 +20213,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Lime, Fresh, Wedge",
         "quantity": 1,
         "unit": "each",
-        "costPerPortion": 0.04,
+        "costPerPortion": 0.05,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "68558",
         "priceSourceRecipeName": "Ingredient: Lime, Wedge, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 14246,
-        "priceSourceConversion": "1 each = 1 each; 1 × $0.040000/each = $0.0400 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 184274,
+        "priceSourceConversion": "1 each = 1 each; 1 × $0.050000/each = $0.0500 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -20480,8 +20336,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "9252.2",
         "priceSourceRecipeName": "Ingredient: Garlic Cloves, Peeled, Roasted",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 16999,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 152290,
         "priceSourceConversion": "0.0625 ounce = 0.00390625 pound; 0.00390625 × $6.600000/pound = $0.0258 per finished portion",
         "glCode": "4111012"
       },
@@ -20491,15 +20347,15 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Peppers, Chili, Fresno, Red, Fresh, Sliced, Thin",
         "quantity": 0.041667,
         "unit": "ounce",
-        "costPerPortion": 0.0154,
+        "costPerPortion": 0.0271,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "217797",
         "priceSourceRecipeName": "Ingredient: Peppers, Chili, Fresno, Red, Fresh, Sliced, Thin",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 70496,
-        "priceSourceConversion": "0.04166667 ounce = 0.04166667 ounce; 0.04166667 × $0.370000/ounce = $0.0154 per finished portion",
-        "glCode": "4111005"
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 244437,
+        "priceSourceConversion": "0.04166667 ounce = 0.04166667 ounce; 0.04166667 × $0.650000/ounce = $0.0271 per finished portion",
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|7411",
@@ -20512,8 +20368,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.04166667 tbsp = 0.125 tsp; 0.125 × $0.080000/tsp = $0.0100 per finished portion",
         "glCode": "4111005"
       },
@@ -20547,7 +20403,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|155947",
@@ -20573,14 +20429,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Ginger Root, Fresh, Minced",
         "quantity": 0.016667,
         "unit": "tsp",
-        "costPerPortion": 0.0005,
+        "costPerPortion": 0.0006,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63608",
         "priceSourceRecipeName": "Ingredient: Ginger Root, Fresh",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 27038,
-        "priceSourceConversion": "0.01666667 tsp = 0.00555556 tbsp; 0.00555556 × $0.090000/tbsp = $0.0005 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 163023,
+        "priceSourceConversion": "0.01666667 tsp = 0.00555556 tbsp; 0.00555556 × $0.100000/tbsp = $0.0006 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -20589,15 +20445,15 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Jicama, Fresh, Peeled, Julienne-Slice",
         "quantity": 0.083333,
         "unit": "quart",
-        "costPerPortion": 0.1533,
+        "costPerPortion": 0.3333,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "10961",
         "priceSourceRecipeName": "Ingredient: Jicama, Peeled, Julienne Sliced, Fresh",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 32741,
-        "priceSourceConversion": "0.08333333 quart = 0.33333333 cup; 0.33333333 × $0.460000/cup = $0.1533 per finished portion",
-        "glCode": "4111005"
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 169140,
+        "priceSourceConversion": "0.08333333 quart = 0.33333333 cup; 0.33333333 × $1.000000/cup = $0.3333 per finished portion",
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|101685",
@@ -20610,8 +20466,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "62339.5",
         "priceSourceRecipeName": "Ingredient: Nuts, Peanuts, Dry Roasted, Granulated",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 25372,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 196019,
         "priceSourceConversion": "0.0125 cup = 0.2 tbsp; 0.2 × $0.070000/tbsp = $0.0140 per finished portion",
         "glCode": "4111005"
       },
@@ -20621,14 +20477,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.216667,
         "unit": "floz",
-        "costPerPortion": 0.0238,
+        "costPerPortion": 0.0217,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.21666667 floz = 0.21666667 floz; 0.21666667 × $0.110000/floz = $0.0238 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.21666667 floz = 0.21666667 floz; 0.21666667 × $0.100000/floz = $0.0217 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -20637,15 +20493,15 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Peppers, Chili, Fresno, Red, Fresh, Sliced, Thin",
         "quantity": 0.041667,
         "unit": "pound",
-        "costPerPortion": 0.2467,
+        "costPerPortion": 0.4333,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "217797",
         "priceSourceRecipeName": "Ingredient: Peppers, Chili, Fresno, Red, Fresh, Sliced, Thin",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 70496,
-        "priceSourceConversion": "0.04166667 pound = 0.66666667 ounce; 0.66666667 × $0.370000/ounce = $0.2467 per finished portion",
-        "glCode": "4111005"
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 244437,
+        "priceSourceConversion": "0.04166667 pound = 0.66666667 ounce; 0.66666667 × $0.650000/ounce = $0.4333 per finished portion",
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|7106",
@@ -20658,8 +20514,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "74414",
         "priceSourceRecipeName": "Ingredient: Radish, Sliced, Fresh",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 488,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 253258,
         "priceSourceConversion": "0.04166667 quart = 0.16666667 cup; 0.16666667 × $1.160000/cup = $0.1933 per finished portion",
         "glCode": "4111012"
       },
@@ -20674,25 +20530,9 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.01111111 cup = 0.53333333 tsp; 0.53333333 × $0.080000/tsp = $0.0427 per finished portion",
-        "glCode": "4111005"
-      },
-      {
-        "id": "global-transfer|7204",
-        "mrn": "7204",
-        "name": "Sauce, Soy, Less Sodium, Gluten Free, Lee Kum Kee, Bulk",
-        "quantity": 0.025,
-        "unit": "cup",
-        "costPerPortion": 0.036,
-        "costStatus": "Source backed",
-        "costReview": "",
-        "priceSourceRecipeMrn": "74417.2",
-        "priceSourceRecipeName": "Ingredient: Sauce, Soy, Less Sodium",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 29999,
-        "priceSourceConversion": "0.025 cup = 1.2 tsp; 1.2 × $0.030000/tsp = $0.0360 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -20701,14 +20541,30 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Sauce, Soy, Less Sodium, Gluten Free, Lee Kum Kee, Bulk",
         "quantity": 0.033333,
         "unit": "floz",
-        "costPerPortion": 0.006,
+        "costPerPortion": 0.004,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "74417.2",
         "priceSourceRecipeName": "Ingredient: Sauce, Soy, Less Sodium",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 29999,
-        "priceSourceConversion": "0.03333333 floz = 0.2 tsp; 0.2 × $0.030000/tsp = $0.0060 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 284684,
+        "priceSourceConversion": "0.03333333 floz = 0.2 tsp; 0.2 × $0.020000/tsp = $0.0040 per finished portion",
+        "glCode": "4111005"
+      },
+      {
+        "id": "global-transfer|7204",
+        "mrn": "7204",
+        "name": "Sauce, Soy, Less Sodium, Gluten Free, Lee Kum Kee, Bulk",
+        "quantity": 0.025,
+        "unit": "cup",
+        "costPerPortion": 0.024,
+        "costStatus": "Source backed",
+        "costReview": "",
+        "priceSourceRecipeMrn": "74417.2",
+        "priceSourceRecipeName": "Ingredient: Sauce, Soy, Less Sodium",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 284684,
+        "priceSourceConversion": "0.025 cup = 1.2 tsp; 1.2 × $0.020000/tsp = $0.0240 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -20722,8 +20578,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "226599",
         "priceSourceRecipeName": "Ingredient: Sauce, Sweet Chili, Franks RedHot",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 31432,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 286252,
         "priceSourceConversion": "0.05 tbsp = 0.15 tsp; 0.15 × $0.035000/tsp = $0.0053 per finished portion",
         "glCode": "4111005"
       },
@@ -20738,8 +20594,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "121745",
         "priceSourceRecipeName": "Ingredient: Sugar, White, Granulated",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 85096,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 55401,
         "priceSourceConversion": "0.05 tbsp = 0.15 tsp; 0.15 × $0.010000/tsp = $0.0015 per finished portion",
         "glCode": "4111005"
       },
@@ -20754,8 +20610,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "227534",
         "priceSourceRecipeName": "Ingredient: Vinegar, Rice, Seasoned, Marukan",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 14505,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 76212,
         "priceSourceConversion": "0.21666667 floz = 0.43333333 tbsp; 0.43333333 × $0.080000/tbsp = $0.0347 per finished portion",
         "glCode": "4111005"
       },
@@ -20776,11 +20632,11 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "glCode": "4111012"
       },
       {
-        "id": "global-transfer|2120",
-        "mrn": "2120",
-        "name": "Cucumbers, Fresh, Unpeeled, Sliced",
-        "quantity": 0.083333,
-        "unit": "quart",
+        "id": "global-transfer|53124",
+        "mrn": "53124",
+        "name": "Cucumbers, English, Fresh, Sliced",
+        "quantity": 1.4,
+        "unit": "ounce",
         "costPerPortion": 0,
         "costStatus": "Unknown / Needs review",
         "costReview": "Canonical ingredient price unavailable.",
@@ -20789,40 +20645,24 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       }
     ],
     "global|amz-lemongrass-lime|88266.1|1-2-cup": [
-      {
-        "id": "global-transfer|2893",
-        "mrn": "2893",
-        "name": "Garlic Cloves, Peeled, Fresh, Minced",
-        "quantity": 0.076923,
-        "unit": "tsp",
-        "costPerPortion": 0.003,
-        "costStatus": "Source backed",
-        "costReview": "",
-        "priceSourceRecipeMrn": "4605.1",
-        "priceSourceRecipeName": "EUR: Garlic Parmesan Butter",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 22104,
-        "priceSourceConversion": "0.07692308 tsp = 0.00160256 cup; 0.00160256 × $1.860000/cup = $0.0030 per finished portion",
-        "glCode": "4111012"
-      },
       {
         "id": "global-transfer|3070",
         "mrn": "3070",
         "name": "Ginger Root, Fresh, Minced",
         "quantity": 0.153846,
         "unit": "tsp",
-        "costPerPortion": 0.0046,
+        "costPerPortion": 0.0051,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63608",
         "priceSourceRecipeName": "Ingredient: Ginger Root, Fresh",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 27038,
-        "priceSourceConversion": "0.15384615 tsp = 0.05128205 tbsp; 0.05128205 × $0.090000/tbsp = $0.0046 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 163023,
+        "priceSourceConversion": "0.15384615 tsp = 0.05128205 tbsp; 0.05128205 × $0.100000/tbsp = $0.0051 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -20831,14 +20671,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Sesame",
         "quantity": 0.205128,
         "unit": "tbsp",
-        "costPerPortion": 0.0585,
+        "costPerPortion": 0.0564,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "62367",
         "priceSourceRecipeName": "Ingredient: Oil, Sesame",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 44795,
-        "priceSourceConversion": "0.20512821 tbsp = 0.1025641 floz; 0.1025641 × $0.570000/floz = $0.0585 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 217107,
+        "priceSourceConversion": "0.20512821 tbsp = 0.1025641 floz; 0.1025641 × $0.550000/floz = $0.0564 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -20852,8 +20692,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "57425",
         "priceSourceRecipeName": "Ingredient: Sauce, Chili, Sambal Oelek",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 64280,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 237827,
         "priceSourceConversion": "0.15384615 tsp = 0.02564103 floz; 0.02564103 × $0.150000/floz = $0.0038 per finished portion",
         "glCode": "4111005"
       },
@@ -20863,14 +20703,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Sauce, Soy, Less Sodium, Gluten Free, Lee Kum Kee, Bulk",
         "quantity": 0.076923,
         "unit": "tbsp",
-        "costPerPortion": 0.0069,
+        "costPerPortion": 0.0046,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "74417.2",
         "priceSourceRecipeName": "Ingredient: Sauce, Soy, Less Sodium",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 29999,
-        "priceSourceConversion": "0.07692308 tbsp = 0.23076923 tsp; 0.23076923 × $0.030000/tsp = $0.0069 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 284684,
+        "priceSourceConversion": "0.07692308 tbsp = 0.23076923 tsp; 0.23076923 × $0.020000/tsp = $0.0046 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -20884,8 +20724,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "226612",
         "priceSourceRecipeName": "Ingredient: Sauce, Sriracha, Franks",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 31133,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 285952,
         "priceSourceConversion": "0.15384615 tsp = 0.15384615 tsp; 0.15384615 × $0.030000/tsp = $0.0046 per finished portion",
         "glCode": "4111005"
       },
@@ -20900,8 +20740,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "15576",
         "priceSourceRecipeName": "Ingredient: Sugar, Brown, Light",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 83241,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 53470,
         "priceSourceConversion": "0.15384615 tbsp = 0.15384615 tbsp; 0.15384615 × $0.050000/tbsp = $0.0077 per finished portion",
         "glCode": "4111005"
       },
@@ -20936,6 +20776,22 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceRow": null,
         "priceSourceConversion": "",
         "glCode": "4111005"
+      },
+      {
+        "id": "global-transfer|2893",
+        "mrn": "2893",
+        "name": "Garlic Cloves, Peeled, Fresh, Minced",
+        "quantity": 0.076923,
+        "unit": "tsp",
+        "costPerPortion": 0,
+        "costStatus": "Unknown / Needs review",
+        "costReview": "Canonical ingredient price unavailable.",
+        "priceSourceRecipeMrn": "",
+        "priceSourceRecipeName": "",
+        "priceSourceSheet": "",
+        "priceSourceRow": null,
+        "priceSourceConversion": "",
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|3542",
@@ -20999,7 +20855,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|155947",
@@ -21046,8 +20902,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "68564",
         "priceSourceRecipeName": "Ingredient: Basil, Thai, Fresh",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 7207,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 100365,
         "priceSourceConversion": "0.02777778 cup = 1.33333333 tsp; 1.33333333 × $0.080000/tsp = $0.1067 per finished portion",
         "glCode": "4111012"
       },
@@ -21062,10 +20918,10 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "5887",
         "priceSourceRecipeName": "Ingredient: Carrots, Baby, Whole, Fresh",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 7461,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 114793,
         "priceSourceConversion": "0.66666667 ounce = 0.04166667 pound; 0.04166667 × $1.900000/pound = $0.0792 per finished portion",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|7411",
@@ -21078,8 +20934,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.02777778 tsp = 0.02777778 tsp; 0.02777778 × $0.080000/tsp = $0.0022 per finished portion",
         "glCode": "4111005"
       },
@@ -21094,26 +20950,10 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "121745",
         "priceSourceRecipeName": "Ingredient: Sugar, White, Granulated",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 85096,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 55401,
         "priceSourceConversion": "0.02777778 cup = 1.33333333 tsp; 1.33333333 × $0.010000/tsp = $0.0133 per finished portion",
         "glCode": "4111005"
-      },
-      {
-        "id": "global-transfer|8992",
-        "mrn": "8992",
-        "name": "Beans, Green, Snapped, Fresh",
-        "quantity": 0.444444,
-        "unit": "ounce",
-        "costPerPortion": 0,
-        "costStatus": "Unknown / Needs review",
-        "costReview": "Canonical ingredient price unavailable.",
-        "priceSourceRecipeMrn": "",
-        "priceSourceRecipeName": "",
-        "priceSourceSheet": "",
-        "priceSourceRow": null,
-        "priceSourceConversion": "",
-        "glCode": "4111012"
       },
       {
         "id": "global-transfer|1185",
@@ -21177,7 +21017,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|155947",
@@ -21208,8 +21048,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63600.2",
         "priceSourceRecipeName": "Ingredient: Cilantro, Fresh, Sprigs",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 24612,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 133046,
         "priceSourceConversion": "3 each = 3 each; 3 × $0.020000/each = $0.0600 per finished portion",
         "glCode": "4111012"
       },
@@ -21219,14 +21059,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Lime, Fresh, Wedge",
         "quantity": 1,
         "unit": "each",
-        "costPerPortion": 0.04,
+        "costPerPortion": 0.05,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "68558",
         "priceSourceRecipeName": "Ingredient: Lime, Wedge, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 14246,
-        "priceSourceConversion": "1 each = 1 each; 1 × $0.040000/each = $0.0400 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 184274,
+        "priceSourceConversion": "1 each = 1 each; 1 × $0.050000/each = $0.0500 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -21235,14 +21075,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Onions, Green, Scallion, Each, Fresh, Bias Cut",
         "quantity": 1,
         "unit": "tbsp",
-        "costPerPortion": 0.0725,
+        "costPerPortion": 0.065,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63075",
         "priceSourceRecipeName": "Ingredient: Onions, Green, Scallion, Each, Bias Cut, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 48494,
-        "priceSourceConversion": "1 tbsp = 0.0625 cup; 0.0625 × $1.160000/cup = $0.0725 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 221073,
+        "priceSourceConversion": "1 tbsp = 0.0625 cup; 0.0625 × $1.040000/cup = $0.0650 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -21256,10 +21096,10 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63320.5",
         "priceSourceRecipeName": "Ingredient: Shallots, Peeled, Fresh, Thinly Sliced",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 36345,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 3973,
         "priceSourceConversion": "1 tbsp = 3 tsp; 3 × $0.030000/tsp = $0.0900 per finished portion",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|65839",
@@ -21275,7 +21115,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111009"
       },
       {
         "id": "global-transfer|160101",
@@ -21306,8 +21146,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63600.2",
         "priceSourceRecipeName": "Ingredient: Cilantro, Fresh, Sprigs",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 24612,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 133046,
         "priceSourceConversion": "5 each = 5 each; 5 × $0.020000/each = $0.1000 per finished portion",
         "glCode": "4111012"
       },
@@ -21322,8 +21162,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "66248.1",
         "priceSourceRecipeName": "Ingredient: Lettuce, Boston Bibb, Individual Leaf, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 11398,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 181269,
         "priceSourceConversion": "4 each = 4 each; 4 × $0.070000/each = $0.2800 per finished portion",
         "glCode": "4111012"
       },
@@ -21373,7 +21213,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|2105",
@@ -21389,7 +21229,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|83047",
@@ -21436,8 +21276,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63600.2",
         "priceSourceRecipeName": "Ingredient: Cilantro, Fresh, Sprigs",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 24612,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 133046,
         "priceSourceConversion": "5 each = 5 each; 5 × $0.020000/each = $0.1000 per finished portion",
         "glCode": "4111012"
       },
@@ -21452,8 +21292,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "66248.1",
         "priceSourceRecipeName": "Ingredient: Lettuce, Boston Bibb, Individual Leaf, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 11398,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 181269,
         "priceSourceConversion": "4 each = 4 each; 4 × $0.070000/each = $0.2800 per finished portion",
         "glCode": "4111012"
       },
@@ -21503,7 +21343,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|2105",
@@ -21519,7 +21359,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|83047",
@@ -21566,10 +21406,10 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "76506.1",
         "priceSourceRecipeName": "Ingredient: Broth, Thai, Vegan, Passport",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 13923,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 105893,
         "priceSourceConversion": "0.01388889 pound = 0.22222222 ounce; 0.22222222 × $0.213750/ounce = $0.0475 per finished portion",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|10618",
@@ -21577,14 +21417,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Makrut Lime Leaves, Fresh",
         "quantity": 0.166667,
         "unit": "each",
-        "costPerPortion": 0.0067,
+        "costPerPortion": 0.0083,
         "costStatus": "Needs review",
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "68558",
         "priceSourceRecipeName": "Ingredient: Lime, Wedge, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 14246,
-        "priceSourceConversion": "0.16666667 each = 0.16666667 each; 0.16666667 × $0.040000/each = $0.0067 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 184274,
+        "priceSourceConversion": "0.16666667 each = 0.16666667 each; 0.16666667 × $0.050000/each = $0.0083 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -21593,14 +21433,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.027778,
         "unit": "floz",
-        "costPerPortion": 0.0031,
+        "costPerPortion": 0.0028,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.02777778 floz = 0.02777778 floz; 0.02777778 × $0.110000/floz = $0.0031 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.02777778 floz = 0.02777778 floz; 0.02777778 × $0.100000/floz = $0.0028 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -21609,14 +21449,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Paste, Tamarind",
         "quantity": 0.166667,
         "unit": "floz",
-        "costPerPortion": 0.0883,
+        "costPerPortion": 0.0917,
         "costStatus": "Needs review",
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "145428",
         "priceSourceRecipeName": "Ingredient: Paste, Sesame Tahini",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 65060,
-        "priceSourceConversion": "0.16666667 floz = 0.16666667 floz; 0.16666667 × $0.530000/floz = $0.0883 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 238664,
+        "priceSourceConversion": "0.16666667 floz = 0.16666667 floz; 0.16666667 × $0.550000/floz = $0.0917 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -21630,8 +21470,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.01388889 tbsp = 0.04166667 tsp; 0.04166667 × $0.080000/tsp = $0.0033 per finished portion",
         "glCode": "4111005"
       },
@@ -21641,15 +21481,15 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Sauce, Fish, Vegan",
         "quantity": 0.034722,
         "unit": "floz",
-        "costPerPortion": 0.0073,
+        "costPerPortion": 0.0076,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "74416",
         "priceSourceRecipeName": "Ingredient: Sauce, Fish",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 27536,
-        "priceSourceConversion": "0.03472222 floz = 0.03472222 floz; 0.03472222 × $0.210000/floz = $0.0073 per finished portion",
-        "glCode": "4111004"
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 282129,
+        "priceSourceConversion": "0.03472222 floz = 0.03472222 floz; 0.03472222 × $0.220000/floz = $0.0076 per finished portion",
+        "glCode": "4111005"
       },
       {
         "id": "global-transfer|12214",
@@ -21657,14 +21497,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Sauce, Soy, Mushroom, Golden Pheasant",
         "quantity": 0.027778,
         "unit": "floz",
-        "costPerPortion": 0.0017,
+        "costPerPortion": 0.0033,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "74417.1",
         "priceSourceRecipeName": "Ingredient: Sauce, Soy",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 29115,
-        "priceSourceConversion": "0.02777778 floz = 0.02777778 floz; 0.02777778 × $0.060000/floz = $0.0017 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 283768,
+        "priceSourceConversion": "0.02777778 floz = 0.02777778 floz; 0.02777778 × $0.120000/floz = $0.0033 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -21678,8 +21518,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "15576",
         "priceSourceRecipeName": "Ingredient: Sugar, Brown, Light",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 83241,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 53470,
         "priceSourceConversion": "0.02430556 cup = 0.38888889 tbsp; 0.38888889 × $0.050000/tbsp = $0.0194 per finished portion",
         "glCode": "4111005"
       },
@@ -21744,10 +21584,10 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "76506.1",
         "priceSourceRecipeName": "Ingredient: Broth, Thai, Vegan, Passport",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 13923,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 105893,
         "priceSourceConversion": "0.02083333 pound = 0.33333333 ounce; 0.33333333 × $0.213750/ounce = $0.0712 per finished portion",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|169286",
@@ -21755,14 +21595,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.005208,
         "unit": "cup",
-        "costPerPortion": 0.0046,
+        "costPerPortion": 0.0042,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.00520833 cup = 0.04166667 floz; 0.04166667 × $0.110000/floz = $0.0046 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.00520833 cup = 0.04166667 floz; 0.04166667 × $0.100000/floz = $0.0042 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -21771,14 +21611,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Paste, Tamarind",
         "quantity": 0.015625,
         "unit": "cup",
-        "costPerPortion": 0.0663,
+        "costPerPortion": 0.0688,
         "costStatus": "Needs review",
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "145428",
         "priceSourceRecipeName": "Ingredient: Paste, Sesame Tahini",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 65060,
-        "priceSourceConversion": "0.015625 cup = 0.125 floz; 0.125 × $0.530000/floz = $0.0663 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 238664,
+        "priceSourceConversion": "0.015625 cup = 0.125 floz; 0.125 × $0.550000/floz = $0.0688 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -21792,8 +21632,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.00260417 cup = 0.125 tsp; 0.125 × $0.080000/tsp = $0.0100 per finished portion",
         "glCode": "4111005"
       },
@@ -21803,15 +21643,15 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Sauce, Fish, Three Crabs",
         "quantity": 0.015625,
         "unit": "cup",
-        "costPerPortion": 0.0262,
+        "costPerPortion": 0.0275,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "74416",
         "priceSourceRecipeName": "Ingredient: Sauce, Fish",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 27536,
-        "priceSourceConversion": "0.015625 cup = 0.125 floz; 0.125 × $0.210000/floz = $0.0262 per finished portion",
-        "glCode": "4111004"
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 282129,
+        "priceSourceConversion": "0.015625 cup = 0.125 floz; 0.125 × $0.220000/floz = $0.0275 per finished portion",
+        "glCode": "4111005"
       },
       {
         "id": "global-transfer|7204",
@@ -21819,14 +21659,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Sauce, Soy, Less Sodium, Gluten Free, Lee Kum Kee, Bulk",
         "quantity": 0.013021,
         "unit": "cup",
-        "costPerPortion": 0.0188,
+        "costPerPortion": 0.0125,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "74417.2",
         "priceSourceRecipeName": "Ingredient: Sauce, Soy, Less Sodium",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 29999,
-        "priceSourceConversion": "0.01302083 cup = 0.625 tsp; 0.625 × $0.030000/tsp = $0.0188 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 284684,
+        "priceSourceConversion": "0.01302083 cup = 0.625 tsp; 0.625 × $0.020000/tsp = $0.0125 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -21835,14 +21675,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Sauce, Soy, Mushroom, Golden Pheasant",
         "quantity": 0.018229,
         "unit": "cup",
-        "costPerPortion": 0.0088,
+        "costPerPortion": 0.0175,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "74417.1",
         "priceSourceRecipeName": "Ingredient: Sauce, Soy",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 29115,
-        "priceSourceConversion": "0.01822917 cup = 0.14583333 floz; 0.14583333 × $0.060000/floz = $0.0088 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 283768,
+        "priceSourceConversion": "0.01822917 cup = 0.14583333 floz; 0.14583333 × $0.120000/floz = $0.0175 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -21856,8 +21696,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "15576",
         "priceSourceRecipeName": "Ingredient: Sugar, Brown, Light",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 83241,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 53470,
         "priceSourceConversion": "0.01302083 cup = 0.20833333 tbsp; 0.20833333 × $0.050000/tbsp = $0.0104 per finished portion",
         "glCode": "4111005"
       },
@@ -21954,8 +21794,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63600.2",
         "priceSourceRecipeName": "Ingredient: Cilantro, Fresh, Sprigs",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 24612,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 133046,
         "priceSourceConversion": "3 each = 3 each; 3 × $0.020000/each = $0.0600 per finished portion",
         "glCode": "4111012"
       },
@@ -21965,14 +21805,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Lime, Fresh, Wedge",
         "quantity": 1,
         "unit": "each",
-        "costPerPortion": 0.04,
+        "costPerPortion": 0.05,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "68558",
         "priceSourceRecipeName": "Ingredient: Lime, Wedge, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 14246,
-        "priceSourceConversion": "1 each = 1 each; 1 × $0.040000/each = $0.0400 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 184274,
+        "priceSourceConversion": "1 each = 1 each; 1 × $0.050000/each = $0.0500 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -21981,14 +21821,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Onions, Green, Scallion, Each, Fresh, Bias Cut",
         "quantity": 1,
         "unit": "tbsp",
-        "costPerPortion": 0.0725,
+        "costPerPortion": 0.065,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63075",
         "priceSourceRecipeName": "Ingredient: Onions, Green, Scallion, Each, Bias Cut, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 48494,
-        "priceSourceConversion": "1 tbsp = 0.0625 cup; 0.0625 × $1.160000/cup = $0.0725 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 221073,
+        "priceSourceConversion": "1 tbsp = 0.0625 cup; 0.0625 × $1.040000/cup = $0.0650 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -22002,10 +21842,10 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63320.5",
         "priceSourceRecipeName": "Ingredient: Shallots, Peeled, Fresh, Thinly Sliced",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 36345,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 3973,
         "priceSourceConversion": "1 tbsp = 3 tsp; 3 × $0.030000/tsp = $0.0900 per finished portion",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|65839",
@@ -22021,7 +21861,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111009"
       },
       {
         "id": "global-transfer|160101",
@@ -22070,8 +21910,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "9252.2",
         "priceSourceRecipeName": "Ingredient: Garlic Cloves, Peeled, Roasted",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 16999,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 152290,
         "priceSourceConversion": "0.0625 ounce = 0.00390625 pound; 0.00390625 × $6.600000/pound = $0.0258 per finished portion",
         "glCode": "4111012"
       },
@@ -22081,15 +21921,15 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Peppers, Chili, Fresno, Red, Fresh, Sliced, Thin",
         "quantity": 0.041667,
         "unit": "ounce",
-        "costPerPortion": 0.0154,
+        "costPerPortion": 0.0271,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "217797",
         "priceSourceRecipeName": "Ingredient: Peppers, Chili, Fresno, Red, Fresh, Sliced, Thin",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 70496,
-        "priceSourceConversion": "0.04166667 ounce = 0.04166667 ounce; 0.04166667 × $0.370000/ounce = $0.0154 per finished portion",
-        "glCode": "4111005"
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 244437,
+        "priceSourceConversion": "0.04166667 ounce = 0.04166667 ounce; 0.04166667 × $0.650000/ounce = $0.0271 per finished portion",
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|7411",
@@ -22102,8 +21942,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.04166667 tbsp = 0.125 tsp; 0.125 × $0.080000/tsp = $0.0100 per finished portion",
         "glCode": "4111005"
       },
@@ -22137,7 +21977,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|155947",
@@ -22163,14 +22003,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Bread, Pita, Traditional, Pocket, 6.75\", Atoria's",
         "quantity": 0.5,
         "unit": "each",
-        "costPerPortion": 0.195,
+        "costPerPortion": 0.205,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "192141",
         "priceSourceRecipeName": "Ingredient: Bread, Pita, Traditional, Pocket, 6.75\", Atoria's",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 12665,
-        "priceSourceConversion": "0.5 each = 0.5 each; 0.5 × $0.390000/each = $0.1950 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 104543,
+        "priceSourceConversion": "0.5 each = 0.5 each; 0.5 × $0.410000/each = $0.2050 per finished portion",
         "glCode": "4111010"
       },
       {
@@ -22197,14 +22037,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Bread, Pita, Traditional, Pocket, 6.75\", Atoria's",
         "quantity": 0.5,
         "unit": "each",
-        "costPerPortion": 0.195,
+        "costPerPortion": 0.205,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "192141",
         "priceSourceRecipeName": "Ingredient: Bread, Pita, Traditional, Pocket, 6.75\", Atoria's",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 12665,
-        "priceSourceConversion": "0.5 each = 0.5 each; 0.5 × $0.390000/each = $0.1950 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 104543,
+        "priceSourceConversion": "0.5 each = 0.5 each; 0.5 × $0.410000/each = $0.2050 per finished portion",
         "glCode": "4111010"
       },
       {
@@ -22231,14 +22071,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Bread, Pita, Traditional, Pocket, 6.75\", Atoria's",
         "quantity": 0.5,
         "unit": "each",
-        "costPerPortion": 0.195,
+        "costPerPortion": 0.205,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "192141",
         "priceSourceRecipeName": "Ingredient: Bread, Pita, Traditional, Pocket, 6.75\", Atoria's",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 12665,
-        "priceSourceConversion": "0.5 each = 0.5 each; 0.5 × $0.390000/each = $0.1950 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 104543,
+        "priceSourceConversion": "0.5 each = 0.5 each; 0.5 × $0.410000/each = $0.2050 per finished portion",
         "glCode": "4111010"
       },
       {
@@ -22265,14 +22105,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Bread, Pita, Traditional, Pocket, 6.75\", Atoria's",
         "quantity": 0.5,
         "unit": "each",
-        "costPerPortion": 0.195,
+        "costPerPortion": 0.205,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "192141",
         "priceSourceRecipeName": "Ingredient: Bread, Pita, Traditional, Pocket, 6.75\", Atoria's",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 12665,
-        "priceSourceConversion": "0.5 each = 0.5 each; 0.5 × $0.390000/each = $0.1950 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 104543,
+        "priceSourceConversion": "0.5 each = 0.5 each; 0.5 × $0.410000/each = $0.2050 per finished portion",
         "glCode": "4111010"
       },
       {
@@ -22299,14 +22139,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Bread, Pita, Traditional, Pocket, 6.75\", Atoria's",
         "quantity": 0.5,
         "unit": "each",
-        "costPerPortion": 0.195,
+        "costPerPortion": 0.205,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "192141",
         "priceSourceRecipeName": "Ingredient: Bread, Pita, Traditional, Pocket, 6.75\", Atoria's",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 12665,
-        "priceSourceConversion": "0.5 each = 0.5 each; 0.5 × $0.390000/each = $0.1950 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 104543,
+        "priceSourceConversion": "0.5 each = 0.5 each; 0.5 × $0.410000/each = $0.2050 per finished portion",
         "glCode": "4111010"
       }
     ],
@@ -22317,14 +22157,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Bread, Pita, Traditional, Pocket, 6.75\", Atoria's",
         "quantity": 0.5,
         "unit": "each",
-        "costPerPortion": 0.195,
+        "costPerPortion": 0.205,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "192141",
         "priceSourceRecipeName": "Ingredient: Bread, Pita, Traditional, Pocket, 6.75\", Atoria's",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 12665,
-        "priceSourceConversion": "0.5 each = 0.5 each; 0.5 × $0.390000/each = $0.1950 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 104543,
+        "priceSourceConversion": "0.5 each = 0.5 each; 0.5 × $0.410000/each = $0.2050 per finished portion",
         "glCode": "4111010"
       },
       {
@@ -22351,14 +22191,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Bread, Pita, Traditional, Pocket, 6.75\", Atoria's",
         "quantity": 0.5,
         "unit": "each",
-        "costPerPortion": 0.195,
+        "costPerPortion": 0.205,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "192141",
         "priceSourceRecipeName": "Ingredient: Bread, Pita, Traditional, Pocket, 6.75\", Atoria's",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 12665,
-        "priceSourceConversion": "0.5 each = 0.5 each; 0.5 × $0.390000/each = $0.1950 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 104543,
+        "priceSourceConversion": "0.5 each = 0.5 each; 0.5 × $0.410000/each = $0.2050 per finished portion",
         "glCode": "4111010"
       }
     ],
@@ -22374,8 +22214,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63596",
         "priceSourceRecipeName": "Ingredient: Juice, Lemon, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 1714,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 170876,
         "priceSourceConversion": "0.04166667 cup = 0.66666667 tbsp; 0.66666667 × $0.050000/tbsp = $0.0333 per finished portion",
         "glCode": "4111012"
       },
@@ -22390,8 +22230,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "81895.4",
         "priceSourceRecipeName": "Ingredient: Mint, Chopped, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 19918,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 190212,
         "priceSourceConversion": "0.5 tbsp = 1.5 tsp; 1.5 × $0.190000/tsp = $0.2850 per finished portion",
         "glCode": "4111012"
       },
@@ -22401,14 +22241,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.166667,
         "unit": "tbsp",
-        "costPerPortion": 0.0092,
+        "costPerPortion": 0.0083,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.16666667 tbsp = 0.08333333 floz; 0.08333333 × $0.110000/floz = $0.0092 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.16666667 tbsp = 0.08333333 floz; 0.08333333 × $0.100000/floz = $0.0083 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -22417,14 +22257,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Olive, Extra Virgin",
         "quantity": 0.208333,
         "unit": "tbsp",
-        "costPerPortion": 0.0354,
+        "costPerPortion": 0.0365,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63338.2",
         "priceSourceRecipeName": "Ingredient: Oil, Olive, Extra Virgin",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 40021,
-        "priceSourceConversion": "0.20833333 tbsp = 0.10416667 floz; 0.10416667 × $0.340000/floz = $0.0354 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 211996,
+        "priceSourceConversion": "0.20833333 tbsp = 0.10416667 floz; 0.10416667 × $0.350000/floz = $0.0365 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -22438,8 +22278,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "148498",
         "priceSourceRecipeName": "Ingredient: Onions, Red, Julienned, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 50193,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 222861,
         "priceSourceConversion": "0.25 cup = 0.25 cup; 0.25 × $0.320000/cup = $0.0800 per finished portion",
         "glCode": "4111012"
       },
@@ -22454,8 +22294,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.16666667 tbsp = 0.5 tsp; 0.5 × $0.080000/tsp = $0.0400 per finished portion",
         "glCode": "4111005"
       },
@@ -22465,14 +22305,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Tomatoes, Roma, Fresh, Small Diced, 1/4\"",
         "quantity": 0.25,
         "unit": "cup",
-        "costPerPortion": 0.18,
+        "costPerPortion": 0.4,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "14890",
         "priceSourceRecipeName": "Ingredient: Tomatoes, Diced, Fresh",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 5136,
-        "priceSourceConversion": "0.25 cup = 0.25 cup; 0.25 × $0.720000/cup = $0.1800 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 66235,
+        "priceSourceConversion": "0.25 cup = 0.25 cup; 0.25 × $1.600000/cup = $0.4000 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -22489,7 +22329,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|7390",
@@ -22520,10 +22360,10 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "123285",
         "priceSourceRecipeName": "EURNA: Fried Egg (Butter)",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 8015,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 142748,
         "priceSourceConversion": "0.16666667 each = 0.16666667 each; 0.16666667 × $0.260000/each = $0.0433 per finished portion",
-        "glCode": "4111005"
+        "glCode": "4111006"
       },
       {
         "id": "global-transfer|7411",
@@ -22536,8 +22376,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.04166667 tbsp = 0.125 tsp; 0.125 × $0.080000/tsp = $0.0100 per finished portion",
         "glCode": "4111005"
       },
@@ -22552,9 +22392,25 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "85064",
         "priceSourceRecipeName": "Ingredient: Spice, Turmeric",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 79592,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 49574,
         "priceSourceConversion": "0.08333333 tbsp = 0.25 tsp; 0.25 × $0.040000/tsp = $0.0100 per finished portion",
+        "glCode": "4111005"
+      },
+      {
+        "id": "global-transfer|7644",
+        "mrn": "7644",
+        "name": "Water, Tap",
+        "quantity": 0.020833,
+        "unit": "cup",
+        "costPerPortion": 0.007,
+        "costStatus": "Source backed",
+        "costReview": "",
+        "priceSourceRecipeMrn": "55990",
+        "priceSourceRecipeName": "EUR: Anasazi Beans (cooked)",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 86622,
+        "priceSourceConversion": "0.02083333 cup = 0.00520833 quart; 0.00520833 × $1.344000/quart = $0.0070 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -22568,8 +22424,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "65282.1",
         "priceSourceRecipeName": "Ingredient: Yogurt, Plain, Greek, 2%, Fage",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 28798,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 91422,
         "priceSourceConversion": "0.33333333 ounce = 0.33333333 ounce; 0.33333333 × $0.172500/ounce = $0.0575 per finished portion",
         "glCode": "4111006"
       },
@@ -22604,22 +22460,6 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceRow": null,
         "priceSourceConversion": "",
         "glCode": "4111005"
-      },
-      {
-        "id": "global-transfer|7644",
-        "mrn": "7644",
-        "name": "Water, Tap",
-        "quantity": 0.020833,
-        "unit": "cup",
-        "costPerPortion": 0,
-        "costStatus": "Unknown / Needs review",
-        "costReview": "Canonical ingredient price unavailable.",
-        "priceSourceRecipeMrn": "",
-        "priceSourceRecipeName": "",
-        "priceSourceSheet": "",
-        "priceSourceRow": null,
-        "priceSourceConversion": "",
-        "glCode": "4111005"
       }
     ],
     "global|amz-anisa|172546|4-ounce": [
@@ -22629,14 +22469,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Olive, Extra Virgin",
         "quantity": 0.125,
         "unit": "tbsp",
-        "costPerPortion": 0.0213,
+        "costPerPortion": 0.0219,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63338.2",
         "priceSourceRecipeName": "Ingredient: Oil, Olive, Extra Virgin",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 40021,
-        "priceSourceConversion": "0.125 tbsp = 0.0625 floz; 0.0625 × $0.340000/floz = $0.0213 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 211996,
+        "priceSourceConversion": "0.125 tbsp = 0.0625 floz; 0.0625 × $0.350000/floz = $0.0219 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -22650,8 +22490,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.08333333 tsp = 0.08333333 tsp; 0.08333333 × $0.080000/tsp = $0.0067 per finished portion",
         "glCode": "4111005"
       },
@@ -22666,8 +22506,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "44283.4",
         "priceSourceRecipeName": "Ingredient: Nectarines, Yellow, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 24475,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 195072,
         "priceSourceConversion": "0.125 each = 0.125 each; 0.125 × $0.350000/each = $0.0437 per finished portion",
         "glCode": "4111012"
       },
@@ -22717,7 +22557,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|7796",
@@ -22796,8 +22636,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "182527",
         "priceSourceRecipeName": "Ingredient: Soup, Aged White Cheddar & Cauliflower Bisque, Campbell's",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 37204,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 292411,
         "priceSourceConversion": "0.33333333 pound = 0.33333333 pound; 0.33333333 × $3.260000/pound = $1.0867 per finished portion",
         "glCode": "4111012"
       },
@@ -22807,14 +22647,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Dill Weed, Fresh, Chopped",
         "quantity": 0.0625,
         "unit": "cup",
-        "costPerPortion": 0.05,
+        "costPerPortion": 0.06,
         "costStatus": "Needs review",
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "47957.13",
         "priceSourceRecipeName": "Ingredient: Pickle Relish, Dill",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 74577,
-        "priceSourceConversion": "0.0625 cup = 1 tbsp; 1 × $0.050000/tbsp = $0.0500 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 248775,
+        "priceSourceConversion": "0.0625 cup = 1 tbsp; 1 × $0.060000/tbsp = $0.0600 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -22823,14 +22663,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.041667,
         "unit": "cup",
-        "costPerPortion": 0.0367,
+        "costPerPortion": 0.0333,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.04166667 cup = 0.33333333 floz; 0.33333333 × $0.110000/floz = $0.0367 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.04166667 cup = 0.33333333 floz; 0.33333333 × $0.100000/floz = $0.0333 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -22844,8 +22684,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63601",
         "priceSourceRecipeName": "Ingredient: Parsley, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 59832,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 233119,
         "priceSourceConversion": "0.0625 cup = 1 tbsp; 1 × $0.060000/tbsp = $0.0600 per finished portion",
         "glCode": "4111012"
       },
@@ -22860,8 +22700,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.08333333 tbsp = 0.25 tsp; 0.25 × $0.080000/tsp = $0.0200 per finished portion",
         "glCode": "4111005"
       },
@@ -22926,8 +22766,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "62347",
         "priceSourceRecipeName": "Ingredient: Cranberries, Dried",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 2328,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 136726,
         "priceSourceConversion": "0.04166667 cup = 0.66666667 tbsp; 0.66666667 × $0.070000/tbsp = $0.0467 per finished portion",
         "glCode": "4111005"
       },
@@ -22937,14 +22777,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Dill Weed, Fresh, Minced",
         "quantity": 0.25,
         "unit": "tbsp",
-        "costPerPortion": 0.0125,
+        "costPerPortion": 0.015,
         "costStatus": "Needs review",
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "47957.13",
         "priceSourceRecipeName": "Ingredient: Pickle Relish, Dill",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 74577,
-        "priceSourceConversion": "0.25 tbsp = 0.25 tbsp; 0.25 × $0.050000/tbsp = $0.0125 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 248775,
+        "priceSourceConversion": "0.25 tbsp = 0.25 tbsp; 0.25 × $0.060000/tbsp = $0.0150 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -22958,8 +22798,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "55091.14",
         "priceSourceRecipeName": "Ingredient: Figs, Dried",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 11481,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 146394,
         "priceSourceConversion": "0.04166667 cup = 0.66666667 tbsp; 0.66666667 × $0.170000/tbsp = $0.1133 per finished portion",
         "glCode": "4111005"
       },
@@ -22969,14 +22809,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.166667,
         "unit": "tbsp",
-        "costPerPortion": 0.0092,
+        "costPerPortion": 0.0083,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.16666667 tbsp = 0.08333333 floz; 0.08333333 × $0.110000/floz = $0.0092 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.16666667 tbsp = 0.08333333 floz; 0.08333333 × $0.100000/floz = $0.0083 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -22990,8 +22830,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63601",
         "priceSourceRecipeName": "Ingredient: Parsley, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 59832,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 233119,
         "priceSourceConversion": "0.25 tbsp = 0.25 tbsp; 0.25 × $0.060000/tbsp = $0.0150 per finished portion",
         "glCode": "4111012"
       },
@@ -23006,8 +22846,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63613",
         "priceSourceRecipeName": "Ingredient: Spice, Cinnamon, Ground",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 44745,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 12771,
         "priceSourceConversion": "0.04166667 tbsp = 0.125 tsp; 0.125 × $0.040000/tsp = $0.0050 per finished portion",
         "glCode": "4111005"
       },
@@ -23025,7 +22865,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|4176",
@@ -23131,14 +22971,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Butter, Unsalted",
         "quantity": 0.055556,
         "unit": "ounce",
-        "costPerPortion": 0.0089,
+        "costPerPortion": 0.0078,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "66191",
         "priceSourceRecipeName": "Ingredient: Butter, Unsalted",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 1550,
-        "priceSourceConversion": "0.05555556 ounce = 0.11111111 tbsp; 0.11111111 × $0.080000/tbsp = $0.0089 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 108512,
+        "priceSourceConversion": "0.05555556 ounce = 0.11111111 tbsp; 0.11111111 × $0.070000/tbsp = $0.0078 per finished portion",
         "glCode": "4111006"
       },
       {
@@ -23152,8 +22992,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.05555556 tbsp = 0.16666667 tsp; 0.16666667 × $0.080000/tsp = $0.0133 per finished portion",
         "glCode": "4111005"
       },
@@ -23197,15 +23037,15 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Cucumbers, Fresh, Peeled, Small Diced, 1/4\"",
         "quantity": 0.1875,
         "unit": "cup",
-        "costPerPortion": 0.135,
+        "costPerPortion": 0.1575,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "62336",
         "priceSourceRecipeName": "Ingredient: Cucumbers, Peeled, Diced, Fresh",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 5234,
-        "priceSourceConversion": "0.1875 cup = 0.1875 cup; 0.1875 × $0.720000/cup = $0.1350 per finished portion",
-        "glCode": "4111005"
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 139849,
+        "priceSourceConversion": "0.1875 cup = 0.1875 cup; 0.1875 × $0.840000/cup = $0.1575 per finished portion",
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|3539",
@@ -23218,8 +23058,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63596",
         "priceSourceRecipeName": "Ingredient: Juice, Lemon, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 1714,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 170876,
         "priceSourceConversion": "0.1875 floz = 0.375 tbsp; 0.375 × $0.050000/tbsp = $0.0188 per finished portion",
         "glCode": "4111012"
       },
@@ -23229,14 +23069,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Olive, Extra Virgin",
         "quantity": 0.25,
         "unit": "floz",
-        "costPerPortion": 0.085,
+        "costPerPortion": 0.0875,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63338.2",
         "priceSourceRecipeName": "Ingredient: Oil, Olive, Extra Virgin",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 40021,
-        "priceSourceConversion": "0.25 floz = 0.25 floz; 0.25 × $0.340000/floz = $0.0850 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 211996,
+        "priceSourceConversion": "0.25 floz = 0.25 floz; 0.25 × $0.350000/floz = $0.0875 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -23250,8 +23090,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.0625 tbsp = 0.1875 tsp; 0.1875 × $0.080000/tsp = $0.0150 per finished portion",
         "glCode": "4111005"
       },
@@ -23261,14 +23101,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Tomatoes, Roma, Fresh, Small Diced, 1/4\"",
         "quantity": 0.1875,
         "unit": "cup",
-        "costPerPortion": 0.135,
+        "costPerPortion": 0.3,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "14890",
         "priceSourceRecipeName": "Ingredient: Tomatoes, Diced, Fresh",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 5136,
-        "priceSourceConversion": "0.1875 cup = 0.1875 cup; 0.1875 × $0.720000/cup = $0.1350 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 66235,
+        "priceSourceConversion": "0.1875 cup = 0.1875 cup; 0.1875 × $1.600000/cup = $0.3000 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -23332,8 +23172,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63320",
         "priceSourceRecipeName": "Ingredient: Garlic Cloves, Peeled, Chopped, Fresh",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 19624,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 155042,
         "priceSourceConversion": "0.01041667 cup = 0.16666667 tbsp; 0.16666667 × $0.120000/tbsp = $0.0200 per finished portion",
         "glCode": "4111012"
       },
@@ -23348,8 +23188,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63596",
         "priceSourceRecipeName": "Ingredient: Juice, Lemon, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 1714,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 170876,
         "priceSourceConversion": "0.03125 cup = 0.5 tbsp; 0.5 × $0.050000/tbsp = $0.0250 per finished portion",
         "glCode": "4111012"
       },
@@ -23359,14 +23199,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.010417,
         "unit": "cup",
-        "costPerPortion": 0.0092,
+        "costPerPortion": 0.0083,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.01041667 cup = 0.08333333 floz; 0.08333333 × $0.110000/floz = $0.0092 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.01041667 cup = 0.08333333 floz; 0.08333333 × $0.100000/floz = $0.0083 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -23375,14 +23215,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Olive, Extra Virgin",
         "quantity": 0.010417,
         "unit": "cup",
-        "costPerPortion": 0.0283,
+        "costPerPortion": 0.0292,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63338.2",
         "priceSourceRecipeName": "Ingredient: Oil, Olive, Extra Virgin",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 40021,
-        "priceSourceConversion": "0.01041667 cup = 0.08333333 floz; 0.08333333 × $0.340000/floz = $0.0283 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 211996,
+        "priceSourceConversion": "0.01041667 cup = 0.08333333 floz; 0.08333333 × $0.350000/floz = $0.0292 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -23391,14 +23231,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Paste, Sesame Tahini",
         "quantity": 0.0625,
         "unit": "cup",
-        "costPerPortion": 0.265,
+        "costPerPortion": 0.275,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "145428",
         "priceSourceRecipeName": "Ingredient: Paste, Sesame Tahini",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 65060,
-        "priceSourceConversion": "0.0625 cup = 0.5 floz; 0.5 × $0.530000/floz = $0.2650 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 238664,
+        "priceSourceConversion": "0.0625 cup = 0.5 floz; 0.5 × $0.550000/floz = $0.2750 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -23412,8 +23252,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.04166667 tbsp = 0.125 tsp; 0.125 × $0.080000/tsp = $0.0100 per finished portion",
         "glCode": "4111005"
       },
@@ -23441,30 +23281,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Dill Weed, Fresh, Minced",
         "quantity": 0.25,
         "unit": "tbsp",
-        "costPerPortion": 0.0125,
+        "costPerPortion": 0.015,
         "costStatus": "Needs review",
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "47957.13",
         "priceSourceRecipeName": "Ingredient: Pickle Relish, Dill",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 74577,
-        "priceSourceConversion": "0.25 tbsp = 0.25 tbsp; 0.25 × $0.050000/tbsp = $0.0125 per finished portion",
-        "glCode": "4111012"
-      },
-      {
-        "id": "global-transfer|2893",
-        "mrn": "2893",
-        "name": "Garlic Cloves, Peeled, Fresh, Minced",
-        "quantity": 0.020833,
-        "unit": "cup",
-        "costPerPortion": 0.0387,
-        "costStatus": "Source backed",
-        "costReview": "",
-        "priceSourceRecipeMrn": "4605.1",
-        "priceSourceRecipeName": "EUR: Garlic Parmesan Butter",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 22104,
-        "priceSourceConversion": "0.02083333 cup = 0.02083333 cup; 0.02083333 × $1.860000/cup = $0.0387 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 248775,
+        "priceSourceConversion": "0.25 tbsp = 0.25 tbsp; 0.25 × $0.060000/tbsp = $0.0150 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -23478,8 +23302,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "81895.4",
         "priceSourceRecipeName": "Ingredient: Mint, Chopped, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 19918,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 190212,
         "priceSourceConversion": "0.25 tbsp = 0.75 tsp; 0.75 × $0.190000/tsp = $0.1425 per finished portion",
         "glCode": "4111012"
       },
@@ -23489,14 +23313,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.020833,
         "unit": "cup",
-        "costPerPortion": 0.0183,
+        "costPerPortion": 0.0167,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.02083333 cup = 0.16666667 floz; 0.16666667 × $0.110000/floz = $0.0183 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.02083333 cup = 0.16666667 floz; 0.16666667 × $0.100000/floz = $0.0167 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -23505,14 +23329,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Raisins, Golden, Bulk",
         "quantity": 0.25,
         "unit": "tbsp",
-        "costPerPortion": 0.0225,
+        "costPerPortion": 0.02,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "64579",
         "priceSourceRecipeName": "Ingredient: Raisins, Golden",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 890,
-        "priceSourceConversion": "0.25 tbsp = 0.25 tbsp; 0.25 × $0.090000/tbsp = $0.0225 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 253670,
+        "priceSourceConversion": "0.25 tbsp = 0.25 tbsp; 0.25 × $0.080000/tbsp = $0.0200 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -23526,8 +23350,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.04166667 tbsp = 0.125 tsp; 0.125 × $0.080000/tsp = $0.0100 per finished portion",
         "glCode": "4111005"
       },
@@ -23542,8 +23366,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "65282.1",
         "priceSourceRecipeName": "Ingredient: Yogurt, Plain, Greek, 2%, Fage",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 28798,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 91422,
         "priceSourceConversion": "1 ounce = 1 ounce; 1 × $0.172500/ounce = $0.1725 per finished portion",
         "glCode": "4111006"
       },
@@ -23561,7 +23385,23 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
+      },
+      {
+        "id": "global-transfer|2893",
+        "mrn": "2893",
+        "name": "Garlic Cloves, Peeled, Fresh, Minced",
+        "quantity": 0.020833,
+        "unit": "cup",
+        "costPerPortion": 0,
+        "costStatus": "Unknown / Needs review",
+        "costReview": "Canonical ingredient price unavailable.",
+        "priceSourceRecipeMrn": "",
+        "priceSourceRecipeName": "",
+        "priceSourceSheet": "",
+        "priceSourceRow": null,
+        "priceSourceConversion": "",
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|4235",
@@ -23608,8 +23448,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63596",
         "priceSourceRecipeName": "Ingredient: Juice, Lemon, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 1714,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 170876,
         "priceSourceConversion": "0.025 cup = 0.4 tbsp; 0.4 × $0.050000/tbsp = $0.0200 per finished portion",
         "glCode": "4111012"
       },
@@ -23624,8 +23464,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63597",
         "priceSourceRecipeName": "Ingredient: Mint, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 19641,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 189929,
         "priceSourceConversion": "0.1 tbsp = 0.1 tbsp; 0.1 × $0.560000/tbsp = $0.0560 per finished portion",
         "glCode": "4111012"
       },
@@ -23635,14 +23475,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.025,
         "unit": "cup",
-        "costPerPortion": 0.022,
+        "costPerPortion": 0.02,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.025 cup = 0.2 floz; 0.2 × $0.110000/floz = $0.0220 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.025 cup = 0.2 floz; 0.2 × $0.100000/floz = $0.0200 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -23651,14 +23491,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Olive, Extra Virgin",
         "quantity": 0.0125,
         "unit": "cup",
-        "costPerPortion": 0.034,
+        "costPerPortion": 0.035,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63338.2",
         "priceSourceRecipeName": "Ingredient: Oil, Olive, Extra Virgin",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 40021,
-        "priceSourceConversion": "0.0125 cup = 0.1 floz; 0.1 × $0.340000/floz = $0.0340 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 211996,
+        "priceSourceConversion": "0.0125 cup = 0.1 floz; 0.1 × $0.350000/floz = $0.0350 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -23672,8 +23512,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63601",
         "priceSourceRecipeName": "Ingredient: Parsley, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 59832,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 233119,
         "priceSourceConversion": "0.1 tbsp = 0.1 tbsp; 0.1 × $0.060000/tbsp = $0.0060 per finished portion",
         "glCode": "4111012"
       },
@@ -23688,8 +23528,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.05 tbsp = 0.15 tsp; 0.15 × $0.080000/tsp = $0.0120 per finished portion",
         "glCode": "4111005"
       },
@@ -23699,14 +23539,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Tomatoes, Roma, Fresh, Small Diced, 1/4\"",
         "quantity": 0.05,
         "unit": "cup",
-        "costPerPortion": 0.036,
+        "costPerPortion": 0.08,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "14890",
         "priceSourceRecipeName": "Ingredient: Tomatoes, Diced, Fresh",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 5136,
-        "priceSourceConversion": "0.05 cup = 0.05 cup; 0.05 × $0.720000/cup = $0.0360 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 66235,
+        "priceSourceConversion": "0.05 cup = 0.05 cup; 0.05 × $1.600000/cup = $0.0800 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -23723,7 +23563,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|4257",
@@ -23797,14 +23637,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Butter, Unsalted",
         "quantity": 0.125,
         "unit": "pound",
-        "costPerPortion": 0.32,
+        "costPerPortion": 0.28,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "66191",
         "priceSourceRecipeName": "Ingredient: Butter, Unsalted",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 1550,
-        "priceSourceConversion": "0.125 pound = 4 tbsp; 4 × $0.080000/tbsp = $0.3200 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 108512,
+        "priceSourceConversion": "0.125 pound = 4 tbsp; 4 × $0.070000/tbsp = $0.2800 per finished portion",
         "glCode": "4111006"
       },
       {
@@ -23818,8 +23658,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63613",
         "priceSourceRecipeName": "Ingredient: Spice, Cinnamon, Ground",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 44745,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 12771,
         "priceSourceConversion": "0.03125 tbsp = 0.09375 tsp; 0.09375 × $0.040000/tsp = $0.0037 per finished portion",
         "glCode": "4111005"
       },
@@ -23834,8 +23674,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63320",
         "priceSourceRecipeName": "Ingredient: Garlic Cloves, Peeled, Chopped, Fresh",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 19624,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 155042,
         "priceSourceConversion": "0.0625 tsp = 0.02083333 tbsp; 0.02083333 × $0.120000/tbsp = $0.0025 per finished portion",
         "glCode": "4111005"
       },
@@ -23850,8 +23690,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63612",
         "priceSourceRecipeName": "Ingredient: Spice, Nutmeg, Ground",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 55663,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 24230,
         "priceSourceConversion": "0.0625 tsp = 0.0625 tsp; 0.0625 × $0.070000/tsp = $0.0044 per finished portion",
         "glCode": "4111005"
       },
@@ -23922,22 +23762,6 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
     ],
     "global|amz-anisa|191730|1-4-cup": [
       {
-        "id": "global-transfer|2893",
-        "mrn": "2893",
-        "name": "Garlic Cloves, Peeled, Fresh, Minced",
-        "quantity": 0.027778,
-        "unit": "tbsp",
-        "costPerPortion": 0.0032,
-        "costStatus": "Source backed",
-        "costReview": "",
-        "priceSourceRecipeMrn": "4605.1",
-        "priceSourceRecipeName": "EUR: Garlic Parmesan Butter",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 22104,
-        "priceSourceConversion": "0.02777778 tbsp = 0.00173611 cup; 0.00173611 × $1.860000/cup = $0.0032 per finished portion",
-        "glCode": "4111012"
-      },
-      {
         "id": "global-transfer|14394",
         "mrn": "14394",
         "name": "Glace, Balsamic Vinegar, Colavita",
@@ -23948,8 +23772,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "62296",
         "priceSourceRecipeName": "Ingredient: Glace, Balsamic Vinegar",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 29191,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 165381,
         "priceSourceConversion": "0.05555556 tbsp = 0.02777778 floz; 0.02777778 × $0.360000/floz = $0.0100 per finished portion",
         "glCode": "4111005"
       },
@@ -23964,8 +23788,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63596",
         "priceSourceRecipeName": "Ingredient: Juice, Lemon, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 1714,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 170876,
         "priceSourceConversion": "0.01388889 cup = 0.22222222 tbsp; 0.22222222 × $0.050000/tbsp = $0.0111 per finished portion",
         "glCode": "4111012"
       },
@@ -23975,14 +23799,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Peppers, Bell, Red, Fresh, Diced, Small, 1/4\"",
         "quantity": 0.055556,
         "unit": "cup",
-        "costPerPortion": 0.0911,
+        "costPerPortion": 0.1044,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63107",
         "priceSourceRecipeName": "Ingredient: Peppers, Bell, Red, Diced, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 68308,
-        "priceSourceConversion": "0.05555556 cup = 0.05555556 cup; 0.05555556 × $1.640000/cup = $0.0911 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 242123,
+        "priceSourceConversion": "0.05555556 cup = 0.05555556 cup; 0.05555556 × $1.880000/cup = $0.1044 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -23996,8 +23820,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "78631",
         "priceSourceRecipeName": "Ingredient: Peppers, Red, Roasted, Canned",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 74317,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 248505,
         "priceSourceConversion": "0.11111111 cup = 0.11111111 cup; 0.11111111 × $0.840000/cup = $0.0933 per finished portion",
         "glCode": "4111005"
       },
@@ -24012,8 +23836,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.05555556 tbsp = 0.16666667 tsp; 0.16666667 × $0.080000/tsp = $0.0133 per finished portion",
         "glCode": "4111005"
       },
@@ -24023,14 +23847,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Seeds, Pumpkin, Kernels (Pepitas)",
         "quantity": 0.027778,
         "unit": "cup",
-        "costPerPortion": 0.1644,
+        "costPerPortion": 0.0844,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "71070.3",
         "priceSourceRecipeName": "Ingredient: Seeds, Pumpkin, Hulled",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 35075,
-        "priceSourceConversion": "0.02777778 cup = 0.44444444 tbsp; 0.44444444 × $0.370000/tbsp = $0.1644 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 2609,
+        "priceSourceConversion": "0.02777778 cup = 0.44444444 tbsp; 0.44444444 × $0.190000/tbsp = $0.0844 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -24044,8 +23868,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63612",
         "priceSourceRecipeName": "Ingredient: Spice, Nutmeg, Ground",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 55663,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 24230,
         "priceSourceConversion": "0.02777778 tbsp = 0.08333333 tsp; 0.08333333 × $0.070000/tsp = $0.0058 per finished portion",
         "glCode": "4111005"
       },
@@ -24064,6 +23888,22 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceRow": null,
         "priceSourceConversion": "",
         "glCode": "4111010"
+      },
+      {
+        "id": "global-transfer|2893",
+        "mrn": "2893",
+        "name": "Garlic Cloves, Peeled, Fresh, Minced",
+        "quantity": 0.027778,
+        "unit": "tbsp",
+        "costPerPortion": 0,
+        "costStatus": "Unknown / Needs review",
+        "costReview": "Canonical ingredient price unavailable.",
+        "priceSourceRecipeMrn": "",
+        "priceSourceRecipeName": "",
+        "priceSourceSheet": "",
+        "priceSourceRow": null,
+        "priceSourceConversion": "",
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|7532",
@@ -24094,8 +23934,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "62296",
         "priceSourceRecipeName": "Ingredient: Glace, Balsamic Vinegar",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 29191,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 165381,
         "priceSourceConversion": "0.08333333 tbsp = 0.04166667 floz; 0.04166667 × $0.360000/floz = $0.0150 per finished portion",
         "glCode": "4111005"
       },
@@ -24110,8 +23950,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63596",
         "priceSourceRecipeName": "Ingredient: Juice, Lemon, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 1714,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 170876,
         "priceSourceConversion": "0.02083333 cup = 0.33333333 tbsp; 0.33333333 × $0.050000/tbsp = $0.0167 per finished portion",
         "glCode": "4111012"
       },
@@ -24121,14 +23961,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Olive, Extra Virgin",
         "quantity": 0.083333,
         "unit": "tbsp",
-        "costPerPortion": 0.0142,
+        "costPerPortion": 0.0146,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63338.2",
         "priceSourceRecipeName": "Ingredient: Oil, Olive, Extra Virgin",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 40021,
-        "priceSourceConversion": "0.08333333 tbsp = 0.04166667 floz; 0.04166667 × $0.340000/floz = $0.0142 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 211996,
+        "priceSourceConversion": "0.08333333 tbsp = 0.04166667 floz; 0.04166667 × $0.350000/floz = $0.0146 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -24142,8 +23982,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "46017.23",
         "priceSourceRecipeName": "Ingredient: Onions, Red, Slivered, Thin, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 51244,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 223987,
         "priceSourceConversion": "0.66666667 cup = 0.66666667 cup; 0.66666667 × $0.360000/cup = $0.2400 per finished portion",
         "glCode": "4111012"
       },
@@ -24158,8 +23998,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63601",
         "priceSourceRecipeName": "Ingredient: Parsley, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 59832,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 233119,
         "priceSourceConversion": "0.16666667 tbsp = 0.16666667 tbsp; 0.16666667 × $0.060000/tbsp = $0.0100 per finished portion",
         "glCode": "4111012"
       },
@@ -24174,8 +24014,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.08333333 tbsp = 0.25 tsp; 0.25 × $0.080000/tsp = $0.0200 per finished portion",
         "glCode": "4111005"
       },
@@ -24214,22 +24054,6 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
     ],
     "global|amz-anisa|61291.6|2-floz": [
       {
-        "id": "global-transfer|2893",
-        "mrn": "2893",
-        "name": "Garlic Cloves, Peeled, Fresh, Minced",
-        "quantity": 0.015625,
-        "unit": "cup",
-        "costPerPortion": 0.0291,
-        "costStatus": "Source backed",
-        "costReview": "",
-        "priceSourceRecipeMrn": "4605.1",
-        "priceSourceRecipeName": "EUR: Garlic Parmesan Butter",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 22104,
-        "priceSourceConversion": "0.015625 cup = 0.015625 cup; 0.015625 × $1.860000/cup = $0.0291 per finished portion",
-        "glCode": "4111012"
-      },
-      {
         "id": "global-transfer|3539",
         "mrn": "3539",
         "name": "Juice, Lemon, Fresh Pressed",
@@ -24240,8 +24064,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63596",
         "priceSourceRecipeName": "Ingredient: Juice, Lemon, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 1714,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 170876,
         "priceSourceConversion": "0.03125 cup = 0.5 tbsp; 0.5 × $0.050000/tbsp = $0.0250 per finished portion",
         "glCode": "4111012"
       },
@@ -24251,30 +24075,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Paste, Sesame Tahini",
         "quantity": 0.125,
         "unit": "cup",
-        "costPerPortion": 0.53,
+        "costPerPortion": 0.55,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "145428",
         "priceSourceRecipeName": "Ingredient: Paste, Sesame Tahini",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 65060,
-        "priceSourceConversion": "0.125 cup = 1 floz; 1 × $0.530000/floz = $0.5300 per finished portion",
-        "glCode": "4111005"
-      },
-      {
-        "id": "global-transfer|7367",
-        "mrn": "7367",
-        "name": "Spice, Cumin, Ground",
-        "quantity": 0.0625,
-        "unit": "tbsp",
-        "costPerPortion": 0,
-        "costStatus": "Unknown / Needs review",
-        "costReview": "Canonical ingredient price unavailable.",
-        "priceSourceRecipeMrn": "",
-        "priceSourceRecipeName": "",
-        "priceSourceSheet": "",
-        "priceSourceRow": null,
-        "priceSourceConversion": "",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 238664,
+        "priceSourceConversion": "0.125 cup = 1 floz; 1 × $0.550000/floz = $0.5500 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -24283,6 +24091,38 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Water, Tap",
         "quantity": 0.09375,
         "unit": "cup",
+        "costPerPortion": 0.0315,
+        "costStatus": "Source backed",
+        "costReview": "",
+        "priceSourceRecipeMrn": "55990",
+        "priceSourceRecipeName": "EUR: Anasazi Beans (cooked)",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 86622,
+        "priceSourceConversion": "0.09375 cup = 0.0234375 quart; 0.0234375 × $1.344000/quart = $0.0315 per finished portion",
+        "glCode": "4111005"
+      },
+      {
+        "id": "global-transfer|2893",
+        "mrn": "2893",
+        "name": "Garlic Cloves, Peeled, Fresh, Minced",
+        "quantity": 0.015625,
+        "unit": "cup",
+        "costPerPortion": 0,
+        "costStatus": "Unknown / Needs review",
+        "costReview": "Canonical ingredient price unavailable.",
+        "priceSourceRecipeMrn": "",
+        "priceSourceRecipeName": "",
+        "priceSourceSheet": "",
+        "priceSourceRow": null,
+        "priceSourceConversion": "",
+        "glCode": "4111012"
+      },
+      {
+        "id": "global-transfer|7367",
+        "mrn": "7367",
+        "name": "Spice, Cumin, Ground",
+        "quantity": 0.0625,
+        "unit": "tbsp",
         "costPerPortion": 0,
         "costStatus": "Unknown / Needs review",
         "costReview": "Canonical ingredient price unavailable.",
@@ -24306,8 +24146,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "9252.2",
         "priceSourceRecipeName": "Ingredient: Garlic Cloves, Peeled, Roasted",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 16999,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 152290,
         "priceSourceConversion": "0.28125 ounce = 0.01757813 pound; 0.01757813 × $6.600000/pound = $0.1160 per finished portion",
         "glCode": "4111012"
       },
@@ -24322,8 +24162,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63596.2",
         "priceSourceRecipeName": "Ingredient: Juice, Lemon",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 432,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 169526,
         "priceSourceConversion": "0.015625 cup = 0.25 tbsp; 0.25 × $0.050000/tbsp = $0.0125 per finished portion",
         "glCode": "4111012"
       },
@@ -24333,14 +24173,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.1875,
         "unit": "cup",
-        "costPerPortion": 0.165,
+        "costPerPortion": 0.15,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.1875 cup = 1.5 floz; 1.5 × $0.110000/floz = $0.1650 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.1875 cup = 1.5 floz; 1.5 × $0.100000/floz = $0.1500 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -24354,8 +24194,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.125 tsp = 0.125 tsp; 0.125 × $0.080000/tsp = $0.0100 per finished portion",
         "glCode": "4111005"
       },
@@ -24365,14 +24205,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Water, Tap",
         "quantity": 0.015625,
         "unit": "cup",
-        "costPerPortion": 0,
-        "costStatus": "Unknown / Needs review",
-        "costReview": "Canonical ingredient price unavailable.",
-        "priceSourceRecipeMrn": "",
-        "priceSourceRecipeName": "",
-        "priceSourceSheet": "",
-        "priceSourceRow": null,
-        "priceSourceConversion": "",
+        "costPerPortion": 0.0053,
+        "costStatus": "Source backed",
+        "costReview": "",
+        "priceSourceRecipeMrn": "55990",
+        "priceSourceRecipeName": "EUR: Anasazi Beans (cooked)",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 86622,
+        "priceSourceConversion": "0.015625 cup = 0.00390625 quart; 0.00390625 × $1.344000/quart = $0.0053 per finished portion",
         "glCode": "4111005"
       }
     ],
@@ -24383,14 +24223,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Bread, Pita, Traditional, Pocket, 6.75\", Atoria's",
         "quantity": 1,
         "unit": "each",
-        "costPerPortion": 0.39,
+        "costPerPortion": 0.41,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "192141",
         "priceSourceRecipeName": "Ingredient: Bread, Pita, Traditional, Pocket, 6.75\", Atoria's",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 12665,
-        "priceSourceConversion": "1 each = 1 each; 1 × $0.390000/each = $0.3900 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 104543,
+        "priceSourceConversion": "1 each = 1 each; 1 × $0.410000/each = $0.4100 per finished portion",
         "glCode": "4111010"
       },
       {
@@ -24399,14 +24239,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Lettuce, Romaine, Fresh, Shredded",
         "quantity": 0.25,
         "unit": "cup",
-        "costPerPortion": 0.0725,
+        "costPerPortion": 0.07,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "81493",
         "priceSourceRecipeName": "Ingredient: Lettuce, Romaine, Shredded, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 13211,
-        "priceSourceConversion": "0.25 cup = 0.25 cup; 0.25 × $0.290000/cup = $0.0725 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 183190,
+        "priceSourceConversion": "0.25 cup = 0.25 cup; 0.25 × $0.280000/cup = $0.0700 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -24420,8 +24260,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "79892",
         "priceSourceRecipeName": "Ingredient: Snack Mix, Diet Delight",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 37033,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 292233,
         "priceSourceConversion": "2 ounce = 2 ounce; 2 × $0.225000/ounce = $0.4500 per finished portion",
         "glCode": "4111005"
       },
@@ -24455,7 +24295,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|187182",
@@ -24503,7 +24343,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       }
     ],
     "global|amz-cypress|213388.4|1-each": [
@@ -24513,14 +24353,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Bread, Pita, Traditional, Pocket, 6.75\", Atoria's",
         "quantity": 0.5,
         "unit": "each",
-        "costPerPortion": 0.195,
+        "costPerPortion": 0.205,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "192141",
         "priceSourceRecipeName": "Ingredient: Bread, Pita, Traditional, Pocket, 6.75\", Atoria's",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 12665,
-        "priceSourceConversion": "0.5 each = 0.5 each; 0.5 × $0.390000/each = $0.1950 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 104543,
+        "priceSourceConversion": "0.5 each = 0.5 each; 0.5 × $0.410000/each = $0.2050 per finished portion",
         "glCode": "4111010"
       },
       {
@@ -24534,8 +24374,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "62345",
         "priceSourceRecipeName": "Ingredient: Cheese, Feta, Crumbled",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 12346,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 119928,
         "priceSourceConversion": "0.25 cup = 4 tbsp; 4 × $0.070000/tbsp = $0.2800 per finished portion",
         "glCode": "4111006"
       },
@@ -24550,8 +24390,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63316",
         "priceSourceRecipeName": "Ingredient: Olives, Kalamata, Pitted, Halved",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 46049,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 218474,
         "priceSourceConversion": "1 tbsp = 0.0625 cup; 0.0625 × $1.360000/cup = $0.0850 per finished portion",
         "glCode": "4111005"
       },
@@ -24569,7 +24409,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|4254",
@@ -24601,7 +24441,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|155947",
@@ -24627,14 +24467,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Bread, Pita, Traditional, Pocket, 6.75\", Atoria's",
         "quantity": 1,
         "unit": "each",
-        "costPerPortion": 0.39,
+        "costPerPortion": 0.41,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "192141",
         "priceSourceRecipeName": "Ingredient: Bread, Pita, Traditional, Pocket, 6.75\", Atoria's",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 12665,
-        "priceSourceConversion": "1 each = 1 each; 1 × $0.390000/each = $0.3900 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 104543,
+        "priceSourceConversion": "1 each = 1 each; 1 × $0.410000/each = $0.4100 per finished portion",
         "glCode": "4111010"
       },
       {
@@ -24643,14 +24483,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Lettuce, Romaine, Fresh, Shredded",
         "quantity": 0.25,
         "unit": "cup",
-        "costPerPortion": 0.0725,
+        "costPerPortion": 0.07,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "81493",
         "priceSourceRecipeName": "Ingredient: Lettuce, Romaine, Shredded, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 13211,
-        "priceSourceConversion": "0.25 cup = 0.25 cup; 0.25 × $0.290000/cup = $0.0725 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 183190,
+        "priceSourceConversion": "0.25 cup = 0.25 cup; 0.25 × $0.280000/cup = $0.0700 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -24664,8 +24504,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "79892",
         "priceSourceRecipeName": "Ingredient: Snack Mix, Diet Delight",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 37033,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 292233,
         "priceSourceConversion": "2 ounce = 2 ounce; 2 × $0.225000/ounce = $0.4500 per finished portion",
         "glCode": "4111005"
       },
@@ -24699,7 +24539,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|187182",
@@ -24747,7 +24587,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       }
     ],
     "global|amz-cypress|213388.3|1-each": [
@@ -24757,14 +24597,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Bread, Pita, Traditional, Pocket, 6.75\", Atoria's",
         "quantity": 0.5,
         "unit": "each",
-        "costPerPortion": 0.195,
+        "costPerPortion": 0.205,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "192141",
         "priceSourceRecipeName": "Ingredient: Bread, Pita, Traditional, Pocket, 6.75\", Atoria's",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 12665,
-        "priceSourceConversion": "0.5 each = 0.5 each; 0.5 × $0.390000/each = $0.1950 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 104543,
+        "priceSourceConversion": "0.5 each = 0.5 each; 0.5 × $0.410000/each = $0.2050 per finished portion",
         "glCode": "4111010"
       },
       {
@@ -24778,8 +24618,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "62345",
         "priceSourceRecipeName": "Ingredient: Cheese, Feta, Crumbled",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 12346,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 119928,
         "priceSourceConversion": "0.25 cup = 4 tbsp; 4 × $0.070000/tbsp = $0.2800 per finished portion",
         "glCode": "4111006"
       },
@@ -24794,8 +24634,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63316",
         "priceSourceRecipeName": "Ingredient: Olives, Kalamata, Pitted, Halved",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 46049,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 218474,
         "priceSourceConversion": "1 tbsp = 0.0625 cup; 0.0625 × $1.360000/cup = $0.0850 per finished portion",
         "glCode": "4111005"
       },
@@ -24813,7 +24653,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|4254",
@@ -24845,7 +24685,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|155947",
@@ -24871,14 +24711,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Bread, Pita, Traditional, Pocket, 6.75\", Atoria's",
         "quantity": 1,
         "unit": "each",
-        "costPerPortion": 0.39,
+        "costPerPortion": 0.41,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "192141",
         "priceSourceRecipeName": "Ingredient: Bread, Pita, Traditional, Pocket, 6.75\", Atoria's",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 12665,
-        "priceSourceConversion": "1 each = 1 each; 1 × $0.390000/each = $0.3900 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 104543,
+        "priceSourceConversion": "1 each = 1 each; 1 × $0.410000/each = $0.4100 per finished portion",
         "glCode": "4111010"
       },
       {
@@ -24892,8 +24732,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "62345",
         "priceSourceRecipeName": "Ingredient: Cheese, Feta, Crumbled",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 12346,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 119928,
         "priceSourceConversion": "0.25 cup = 4 tbsp; 4 × $0.070000/tbsp = $0.2800 per finished portion",
         "glCode": "4111006"
       },
@@ -24908,8 +24748,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63316",
         "priceSourceRecipeName": "Ingredient: Olives, Kalamata, Pitted, Halved",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 46049,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 218474,
         "priceSourceConversion": "1 tbsp = 0.0625 cup; 0.0625 × $1.360000/cup = $0.0850 per finished portion",
         "glCode": "4111005"
       },
@@ -24927,7 +24767,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|4254",
@@ -24959,7 +24799,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|155947",
@@ -24985,14 +24825,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Bread, Pita, Traditional, Pocket, 6.75\", Atoria's",
         "quantity": 1,
         "unit": "each",
-        "costPerPortion": 0.39,
+        "costPerPortion": 0.41,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "192141",
         "priceSourceRecipeName": "Ingredient: Bread, Pita, Traditional, Pocket, 6.75\", Atoria's",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 12665,
-        "priceSourceConversion": "1 each = 1 each; 1 × $0.390000/each = $0.3900 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 104543,
+        "priceSourceConversion": "1 each = 1 each; 1 × $0.410000/each = $0.4100 per finished portion",
         "glCode": "4111010"
       },
       {
@@ -25001,14 +24841,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Lettuce, Romaine, Fresh, Shredded",
         "quantity": 0.25,
         "unit": "cup",
-        "costPerPortion": 0.0725,
+        "costPerPortion": 0.07,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "81493",
         "priceSourceRecipeName": "Ingredient: Lettuce, Romaine, Shredded, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 13211,
-        "priceSourceConversion": "0.25 cup = 0.25 cup; 0.25 × $0.290000/cup = $0.0725 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 183190,
+        "priceSourceConversion": "0.25 cup = 0.25 cup; 0.25 × $0.280000/cup = $0.0700 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -25022,8 +24862,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "79892",
         "priceSourceRecipeName": "Ingredient: Snack Mix, Diet Delight",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 37033,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 292233,
         "priceSourceConversion": "2 ounce = 2 ounce; 2 × $0.225000/ounce = $0.4500 per finished portion",
         "glCode": "4111005"
       },
@@ -25057,7 +24897,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|187182",
@@ -25105,7 +24945,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       }
     ],
     "global|amz-cypress|213388.1|1-each": [
@@ -25115,14 +24955,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Bread, Pita, Traditional, Pocket, 6.75\", Atoria's",
         "quantity": 0.5,
         "unit": "each",
-        "costPerPortion": 0.195,
+        "costPerPortion": 0.205,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "192141",
         "priceSourceRecipeName": "Ingredient: Bread, Pita, Traditional, Pocket, 6.75\", Atoria's",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 12665,
-        "priceSourceConversion": "0.5 each = 0.5 each; 0.5 × $0.390000/each = $0.1950 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 104543,
+        "priceSourceConversion": "0.5 each = 0.5 each; 0.5 × $0.410000/each = $0.2050 per finished portion",
         "glCode": "4111010"
       },
       {
@@ -25136,8 +24976,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "62345",
         "priceSourceRecipeName": "Ingredient: Cheese, Feta, Crumbled",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 12346,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 119928,
         "priceSourceConversion": "0.25 cup = 4 tbsp; 4 × $0.070000/tbsp = $0.2800 per finished portion",
         "glCode": "4111006"
       },
@@ -25152,8 +24992,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63316",
         "priceSourceRecipeName": "Ingredient: Olives, Kalamata, Pitted, Halved",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 46049,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 218474,
         "priceSourceConversion": "1 tbsp = 0.0625 cup; 0.0625 × $1.360000/cup = $0.0850 per finished portion",
         "glCode": "4111005"
       },
@@ -25171,7 +25011,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|4254",
@@ -25203,7 +25043,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|155947",
@@ -25229,14 +25069,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Bread, Pita, Traditional, Pocket, 6.75\", Atoria's",
         "quantity": 1,
         "unit": "each",
-        "costPerPortion": 0.39,
+        "costPerPortion": 0.41,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "192141",
         "priceSourceRecipeName": "Ingredient: Bread, Pita, Traditional, Pocket, 6.75\", Atoria's",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 12665,
-        "priceSourceConversion": "1 each = 1 each; 1 × $0.390000/each = $0.3900 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 104543,
+        "priceSourceConversion": "1 each = 1 each; 1 × $0.410000/each = $0.4100 per finished portion",
         "glCode": "4111010"
       },
       {
@@ -25245,14 +25085,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Lettuce, Romaine, Fresh, Shredded",
         "quantity": 0.25,
         "unit": "cup",
-        "costPerPortion": 0.0725,
+        "costPerPortion": 0.07,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "81493",
         "priceSourceRecipeName": "Ingredient: Lettuce, Romaine, Shredded, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 13211,
-        "priceSourceConversion": "0.25 cup = 0.25 cup; 0.25 × $0.290000/cup = $0.0725 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 183190,
+        "priceSourceConversion": "0.25 cup = 0.25 cup; 0.25 × $0.280000/cup = $0.0700 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -25266,8 +25106,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "79892",
         "priceSourceRecipeName": "Ingredient: Snack Mix, Diet Delight",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 37033,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 292233,
         "priceSourceConversion": "2 ounce = 2 ounce; 2 × $0.225000/ounce = $0.4500 per finished portion",
         "glCode": "4111005"
       },
@@ -25301,7 +25141,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|187182",
@@ -25349,7 +25189,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       }
     ],
     "global|amz-cypress|213388.2|1-each": [
@@ -25359,14 +25199,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Bread, Pita, Traditional, Pocket, 6.75\", Atoria's",
         "quantity": 0.5,
         "unit": "each",
-        "costPerPortion": 0.195,
+        "costPerPortion": 0.205,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "192141",
         "priceSourceRecipeName": "Ingredient: Bread, Pita, Traditional, Pocket, 6.75\", Atoria's",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 12665,
-        "priceSourceConversion": "0.5 each = 0.5 each; 0.5 × $0.390000/each = $0.1950 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 104543,
+        "priceSourceConversion": "0.5 each = 0.5 each; 0.5 × $0.410000/each = $0.2050 per finished portion",
         "glCode": "4111010"
       },
       {
@@ -25380,8 +25220,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "62345",
         "priceSourceRecipeName": "Ingredient: Cheese, Feta, Crumbled",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 12346,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 119928,
         "priceSourceConversion": "0.25 cup = 4 tbsp; 4 × $0.070000/tbsp = $0.2800 per finished portion",
         "glCode": "4111006"
       },
@@ -25396,8 +25236,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63316",
         "priceSourceRecipeName": "Ingredient: Olives, Kalamata, Pitted, Halved",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 46049,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 218474,
         "priceSourceConversion": "1 tbsp = 0.0625 cup; 0.0625 × $1.360000/cup = $0.0850 per finished portion",
         "glCode": "4111005"
       },
@@ -25415,7 +25255,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|4254",
@@ -25447,7 +25287,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|155947",
@@ -25473,14 +25313,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Bread, Pita, Traditional, Pocket, 6.75\", Atoria's",
         "quantity": 1,
         "unit": "each",
-        "costPerPortion": 0.39,
+        "costPerPortion": 0.41,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "192141",
         "priceSourceRecipeName": "Ingredient: Bread, Pita, Traditional, Pocket, 6.75\", Atoria's",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 12665,
-        "priceSourceConversion": "1 each = 1 each; 1 × $0.390000/each = $0.3900 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 104543,
+        "priceSourceConversion": "1 each = 1 each; 1 × $0.410000/each = $0.4100 per finished portion",
         "glCode": "4111010"
       },
       {
@@ -25489,14 +25329,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Lettuce, Romaine, Fresh, Shredded",
         "quantity": 0.25,
         "unit": "cup",
-        "costPerPortion": 0.0725,
+        "costPerPortion": 0.07,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "81493",
         "priceSourceRecipeName": "Ingredient: Lettuce, Romaine, Shredded, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 13211,
-        "priceSourceConversion": "0.25 cup = 0.25 cup; 0.25 × $0.290000/cup = $0.0725 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 183190,
+        "priceSourceConversion": "0.25 cup = 0.25 cup; 0.25 × $0.280000/cup = $0.0700 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -25510,8 +25350,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "79892",
         "priceSourceRecipeName": "Ingredient: Snack Mix, Diet Delight",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 37033,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 292233,
         "priceSourceConversion": "2 ounce = 2 ounce; 2 × $0.225000/ounce = $0.4500 per finished portion",
         "glCode": "4111005"
       },
@@ -25545,7 +25385,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|187182",
@@ -25593,7 +25433,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       }
     ],
     "global|amz-cypress|213388.5|1-each": [
@@ -25603,14 +25443,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Bread, Pita, Traditional, Pocket, 6.75\", Atoria's",
         "quantity": 1,
         "unit": "each",
-        "costPerPortion": 0.39,
+        "costPerPortion": 0.41,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "192141",
         "priceSourceRecipeName": "Ingredient: Bread, Pita, Traditional, Pocket, 6.75\", Atoria's",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 12665,
-        "priceSourceConversion": "1 each = 1 each; 1 × $0.390000/each = $0.3900 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 104543,
+        "priceSourceConversion": "1 each = 1 each; 1 × $0.410000/each = $0.4100 per finished portion",
         "glCode": "4111010"
       },
       {
@@ -25624,8 +25464,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "62345",
         "priceSourceRecipeName": "Ingredient: Cheese, Feta, Crumbled",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 12346,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 119928,
         "priceSourceConversion": "0.25 cup = 4 tbsp; 4 × $0.070000/tbsp = $0.2800 per finished portion",
         "glCode": "4111006"
       },
@@ -25635,14 +25475,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Lettuce, Romaine, Fresh, Shredded",
         "quantity": 1,
         "unit": "tbsp",
-        "costPerPortion": 0.0181,
+        "costPerPortion": 0.0175,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "81493",
         "priceSourceRecipeName": "Ingredient: Lettuce, Romaine, Shredded, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 13211,
-        "priceSourceConversion": "1 tbsp = 0.0625 cup; 0.0625 × $0.290000/cup = $0.0181 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 183190,
+        "priceSourceConversion": "1 tbsp = 0.0625 cup; 0.0625 × $0.280000/cup = $0.0175 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -25656,8 +25496,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63316",
         "priceSourceRecipeName": "Ingredient: Olives, Kalamata, Pitted, Halved",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 46049,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 218474,
         "priceSourceConversion": "1 tbsp = 0.0625 cup; 0.0625 × $1.360000/cup = $0.0850 per finished portion",
         "glCode": "4111005"
       },
@@ -25675,7 +25515,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|90859",
@@ -25691,7 +25531,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|155947",
@@ -25712,22 +25552,6 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
     ],
     "global|amz-cypress|74147.1|1-2-cup": [
       {
-        "id": "global-transfer|169563",
-        "mrn": "169563",
-        "name": "Beans, Garbanzo, Pouch",
-        "quantity": 0.25,
-        "unit": "cup",
-        "costPerPortion": 0.16,
-        "costStatus": "Source backed",
-        "costReview": "",
-        "priceSourceRecipeMrn": "64056.8",
-        "priceSourceRecipeName": "Ingredient: Beans, Garbanzo, Pouch",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 8329,
-        "priceSourceConversion": "0.25 cup = 0.25 cup; 0.25 × $0.640000/cup = $0.1600 per finished portion",
-        "glCode": "4111005"
-      },
-      {
         "id": "global-transfer|3539",
         "mrn": "3539",
         "name": "Juice, Lemon, Fresh Pressed",
@@ -25738,8 +25562,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63596",
         "priceSourceRecipeName": "Ingredient: Juice, Lemon, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 1714,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 170876,
         "priceSourceConversion": "0.16666667 tbsp = 0.16666667 tbsp; 0.16666667 × $0.050000/tbsp = $0.0083 per finished portion",
         "glCode": "4111012"
       },
@@ -25754,8 +25578,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "81895.4",
         "priceSourceRecipeName": "Ingredient: Mint, Chopped, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 19918,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 190212,
         "priceSourceConversion": "0.02083333 cup = 1 tsp; 1 × $0.190000/tsp = $0.1900 per finished portion",
         "glCode": "4111012"
       },
@@ -25765,14 +25589,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Olive, Extra Virgin",
         "quantity": 0.333333,
         "unit": "tbsp",
-        "costPerPortion": 0.0567,
+        "costPerPortion": 0.0583,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63338.2",
         "priceSourceRecipeName": "Ingredient: Oil, Olive, Extra Virgin",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 40021,
-        "priceSourceConversion": "0.33333333 tbsp = 0.16666667 floz; 0.16666667 × $0.340000/floz = $0.0567 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 211996,
+        "priceSourceConversion": "0.33333333 tbsp = 0.16666667 floz; 0.16666667 × $0.350000/floz = $0.0583 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -25786,8 +25610,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.02083333 tsp = 0.02083333 tsp; 0.02083333 × $0.080000/tsp = $0.0017 per finished portion",
         "glCode": "4111005"
       },
@@ -25805,7 +25629,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|7390",
@@ -25852,8 +25676,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63596",
         "priceSourceRecipeName": "Ingredient: Juice, Lemon, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 1714,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 170876,
         "priceSourceConversion": "0.14285714 tbsp = 0.14285714 tbsp; 0.14285714 × $0.050000/tbsp = $0.0071 per finished portion",
         "glCode": "4111012"
       },
@@ -25863,14 +25687,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Olive, Extra Virgin",
         "quantity": 0.119048,
         "unit": "tbsp",
-        "costPerPortion": 0.0202,
+        "costPerPortion": 0.0208,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63338.2",
         "priceSourceRecipeName": "Ingredient: Oil, Olive, Extra Virgin",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 40021,
-        "priceSourceConversion": "0.11904762 tbsp = 0.05952381 floz; 0.05952381 × $0.340000/floz = $0.0202 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 211996,
+        "priceSourceConversion": "0.11904762 tbsp = 0.05952381 floz; 0.05952381 × $0.350000/floz = $0.0208 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -25884,8 +25708,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.03571429 tsp = 0.03571429 tsp; 0.03571429 × $0.080000/tsp = $0.0029 per finished portion",
         "glCode": "4111005"
       },
@@ -25903,7 +25727,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|4257",
@@ -25982,8 +25806,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63596",
         "priceSourceRecipeName": "Ingredient: Juice, Lemon, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 1714,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 170876,
         "priceSourceConversion": "0.33333333 tbsp = 0.33333333 tbsp; 0.33333333 × $0.050000/tbsp = $0.0167 per finished portion",
         "glCode": "4111012"
       },
@@ -25998,8 +25822,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "81895.4",
         "priceSourceRecipeName": "Ingredient: Mint, Chopped, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 19918,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 190212,
         "priceSourceConversion": "0.33333333 tsp = 0.33333333 tsp; 0.33333333 × $0.190000/tsp = $0.0633 per finished portion",
         "glCode": "4111012"
       },
@@ -26009,14 +25833,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Olive, Extra Virgin",
         "quantity": 0.166667,
         "unit": "tbsp",
-        "costPerPortion": 0.0283,
+        "costPerPortion": 0.0292,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63338.2",
         "priceSourceRecipeName": "Ingredient: Oil, Olive, Extra Virgin",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 40021,
-        "priceSourceConversion": "0.16666667 tbsp = 0.08333333 floz; 0.08333333 × $0.340000/floz = $0.0283 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 211996,
+        "priceSourceConversion": "0.16666667 tbsp = 0.08333333 floz; 0.08333333 × $0.350000/floz = $0.0292 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -26025,14 +25849,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Olive, Extra Virgin",
         "quantity": 0.333333,
         "unit": "tbsp",
-        "costPerPortion": 0.0567,
+        "costPerPortion": 0.0583,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63338.2",
         "priceSourceRecipeName": "Ingredient: Oil, Olive, Extra Virgin",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 40021,
-        "priceSourceConversion": "0.33333333 tbsp = 0.16666667 floz; 0.16666667 × $0.340000/floz = $0.0567 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 211996,
+        "priceSourceConversion": "0.33333333 tbsp = 0.16666667 floz; 0.16666667 × $0.350000/floz = $0.0583 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -26046,8 +25870,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "96517.1",
         "priceSourceRecipeName": "Ingredient: Olives, Kalamata, Pitted",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 45941,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 218352,
         "priceSourceConversion": "0.33333333 ounce = 0.33333333 ounce; 0.33333333 × $0.285000/ounce = $0.0950 per finished portion",
         "glCode": "4111005"
       },
@@ -26062,8 +25886,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "2498",
         "priceSourceRecipeName": "Ingredient: Orange, 88 Count, Wedge (1/8), Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 57338,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 230485,
         "priceSourceConversion": "0.16666667 each = 0.16666667 each; 0.16666667 × $0.480000/each = $0.0800 per finished portion",
         "glCode": "4111012"
       },
@@ -26078,8 +25902,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63601",
         "priceSourceRecipeName": "Ingredient: Parsley, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 59832,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 233119,
         "priceSourceConversion": "0.33333333 tsp = 0.11111111 tbsp; 0.11111111 × $0.060000/tbsp = $0.0067 per finished portion",
         "glCode": "4111012"
       },
@@ -26094,8 +25918,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.08333333 tsp = 0.08333333 tsp; 0.08333333 × $0.080000/tsp = $0.0067 per finished portion",
         "glCode": "4111005"
       },
@@ -26144,10 +25968,10 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "57858.7",
         "priceSourceRecipeName": "Ingredient: Carrots, Shredded, Fresh",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 6770,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 114069,
         "priceSourceConversion": "1 cup = 1 cup; 1 × $0.640000/cup = $0.6400 per finished portion",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|2892",
@@ -26155,14 +25979,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Garlic Cloves, Peeled, Fresh",
         "quantity": 0.166667,
         "unit": "each",
-        "costPerPortion": 0.0583,
+        "costPerPortion": 0.0592,
         "costStatus": "Needs review",
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "242171",
         "priceSourceRecipeName": "Ingredient: Crackers, CheeseSticks, Garlic Romano, 0.3 oz, John Wm. Macy's",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 2161,
-        "priceSourceConversion": "0.16666667 each = 0.16666667 each; 0.16666667 × $0.350000/each = $0.0583 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 136554,
+        "priceSourceConversion": "0.16666667 each = 0.16666667 each; 0.16666667 × $0.355000/each = $0.0592 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -26176,8 +26000,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63596",
         "priceSourceRecipeName": "Ingredient: Juice, Lemon, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 1714,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 170876,
         "priceSourceConversion": "0.04166667 cup = 0.66666667 tbsp; 0.66666667 × $0.050000/tbsp = $0.0333 per finished portion",
         "glCode": "4111012"
       },
@@ -26187,14 +26011,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Olive, Extra Virgin",
         "quantity": 0.020833,
         "unit": "cup",
-        "costPerPortion": 0.0567,
+        "costPerPortion": 0.0583,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63338.2",
         "priceSourceRecipeName": "Ingredient: Oil, Olive, Extra Virgin",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 40021,
-        "priceSourceConversion": "0.02083333 cup = 0.16666667 floz; 0.16666667 × $0.340000/floz = $0.0567 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 211996,
+        "priceSourceConversion": "0.02083333 cup = 0.16666667 floz; 0.16666667 × $0.350000/floz = $0.0583 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -26208,8 +26032,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.16666667 tsp = 0.16666667 tsp; 0.16666667 × $0.080000/tsp = $0.0133 per finished portion",
         "glCode": "4111005"
       },
@@ -26224,8 +26048,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63613",
         "priceSourceRecipeName": "Ingredient: Spice, Cinnamon, Ground",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 44745,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 12771,
         "priceSourceConversion": "0.08333333 tsp = 0.08333333 tsp; 0.08333333 × $0.040000/tsp = $0.0033 per finished portion",
         "glCode": "4111005"
       },
@@ -26240,8 +26064,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "121745",
         "priceSourceRecipeName": "Ingredient: Sugar, White, Granulated",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 85096,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 55401,
         "priceSourceConversion": "0.08333333 tbsp = 0.25 tsp; 0.25 × $0.010000/tsp = $0.0025 per finished portion",
         "glCode": "4111005"
       },
@@ -26296,22 +26120,6 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
     ],
     "global|amz-cypress|35992.17|1-2-cup": [
       {
-        "id": "global-transfer|2893",
-        "mrn": "2893",
-        "name": "Garlic Cloves, Peeled, Fresh, Minced",
-        "quantity": 0.166667,
-        "unit": "tsp",
-        "costPerPortion": 0.0065,
-        "costStatus": "Source backed",
-        "costReview": "",
-        "priceSourceRecipeMrn": "4605.1",
-        "priceSourceRecipeName": "EUR: Garlic Parmesan Butter",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 22104,
-        "priceSourceConversion": "0.16666667 tsp = 0.00347222 cup; 0.00347222 × $1.860000/cup = $0.0065 per finished portion",
-        "glCode": "4111012"
-      },
-      {
         "id": "global-transfer|3772",
         "mrn": "3772",
         "name": "Lentils, Yellow, Dry",
@@ -26322,8 +26130,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "100883.7",
         "priceSourceRecipeName": "Ingredient: Sauce, Curry, Yellow, Thai Style, Passport",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 32373,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 287229,
         "priceSourceConversion": "1.66666667 ounce = 1.66666667 ounce; 1.66666667 × $0.405000/ounce = $0.6750 per finished portion",
         "glCode": "4111005"
       },
@@ -26338,8 +26146,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "81895.4",
         "priceSourceRecipeName": "Ingredient: Mint, Chopped, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 19918,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 190212,
         "priceSourceConversion": "0.08333333 cup = 4 tsp; 4 × $0.190000/tsp = $0.7600 per finished portion",
         "glCode": "4111012"
       },
@@ -26349,14 +26157,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Olive, Extra Virgin",
         "quantity": 0.333333,
         "unit": "tbsp",
-        "costPerPortion": 0.0567,
+        "costPerPortion": 0.0583,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63338.2",
         "priceSourceRecipeName": "Ingredient: Oil, Olive, Extra Virgin",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 40021,
-        "priceSourceConversion": "0.33333333 tbsp = 0.16666667 floz; 0.16666667 × $0.340000/floz = $0.0567 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 211996,
+        "priceSourceConversion": "0.33333333 tbsp = 0.16666667 floz; 0.16666667 × $0.350000/floz = $0.0583 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -26365,14 +26173,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Onions, Green, Scallion, Bunch, Fresh, Chopped",
         "quantity": 0.083333,
         "unit": "cup",
-        "costPerPortion": 0.0967,
+        "costPerPortion": 0.0867,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63606",
         "priceSourceRecipeName": "Ingredient: Onions, Green, Scallion, Chopped, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 46837,
-        "priceSourceConversion": "0.08333333 cup = 0.08333333 cup; 0.08333333 × $1.160000/cup = $0.0967 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 219286,
+        "priceSourceConversion": "0.08333333 cup = 0.08333333 cup; 0.08333333 × $1.040000/cup = $0.0867 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -26381,14 +26189,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Peppers, Bell, Red, Fresh, Diced, Small, 1/4\"",
         "quantity": 0.166667,
         "unit": "cup",
-        "costPerPortion": 0.2733,
+        "costPerPortion": 0.3133,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63107",
         "priceSourceRecipeName": "Ingredient: Peppers, Bell, Red, Diced, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 68308,
-        "priceSourceConversion": "0.16666667 cup = 0.16666667 cup; 0.16666667 × $1.640000/cup = $0.2733 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 242123,
+        "priceSourceConversion": "0.16666667 cup = 0.16666667 cup; 0.16666667 × $1.880000/cup = $0.3133 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -26402,8 +26210,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.02083333 tsp = 0.02083333 tsp; 0.02083333 × $0.080000/tsp = $0.0017 per finished portion",
         "glCode": "4111005"
       },
@@ -26418,10 +26226,26 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "62369",
         "priceSourceRecipeName": "Ingredient: Vinegar, Red Wine",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 12956,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 74542,
         "priceSourceConversion": "0.5 tbsp = 0.25 floz; 0.25 × $0.100000/floz = $0.0250 per finished portion",
         "glCode": "4111005"
+      },
+      {
+        "id": "global-transfer|2893",
+        "mrn": "2893",
+        "name": "Garlic Cloves, Peeled, Fresh, Minced",
+        "quantity": 0.166667,
+        "unit": "tsp",
+        "costPerPortion": 0,
+        "costStatus": "Unknown / Needs review",
+        "costReview": "Canonical ingredient price unavailable.",
+        "priceSourceRecipeMrn": "",
+        "priceSourceRecipeName": "",
+        "priceSourceSheet": "",
+        "priceSourceRow": null,
+        "priceSourceConversion": "",
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|7390",
@@ -26442,22 +26266,6 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
     ],
     "global|amz-cypress|123443|1-2-cup": [
       {
-        "id": "global-transfer|2893",
-        "mrn": "2893",
-        "name": "Garlic Cloves, Peeled, Fresh, Minced",
-        "quantity": 0.045455,
-        "unit": "tsp",
-        "costPerPortion": 0.0018,
-        "costStatus": "Source backed",
-        "costReview": "",
-        "priceSourceRecipeMrn": "4605.1",
-        "priceSourceRecipeName": "EUR: Garlic Parmesan Butter",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 22104,
-        "priceSourceConversion": "0.04545455 tsp = 0.00094697 cup; 0.00094697 × $1.860000/cup = $0.0018 per finished portion",
-        "glCode": "4111012"
-      },
-      {
         "id": "global-transfer|3539",
         "mrn": "3539",
         "name": "Juice, Lemon, Fresh Pressed",
@@ -26468,8 +26276,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63596",
         "priceSourceRecipeName": "Ingredient: Juice, Lemon, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 1714,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 170876,
         "priceSourceConversion": "0.09090909 tbsp = 0.09090909 tbsp; 0.09090909 × $0.050000/tbsp = $0.0045 per finished portion",
         "glCode": "4111012"
       },
@@ -26484,8 +26292,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "81895.4",
         "priceSourceRecipeName": "Ingredient: Mint, Chopped, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 19918,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 190212,
         "priceSourceConversion": "0.02272727 cup = 1.09090909 tsp; 1.09090909 × $0.190000/tsp = $0.2073 per finished portion",
         "glCode": "4111012"
       },
@@ -26495,14 +26303,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Olive, Extra Virgin",
         "quantity": 0.045455,
         "unit": "tbsp",
-        "costPerPortion": 0.0077,
+        "costPerPortion": 0.008,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63338.2",
         "priceSourceRecipeName": "Ingredient: Oil, Olive, Extra Virgin",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 40021,
-        "priceSourceConversion": "0.04545455 tbsp = 0.02272727 floz; 0.02272727 × $0.340000/floz = $0.0077 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 211996,
+        "priceSourceConversion": "0.04545455 tbsp = 0.02272727 floz; 0.02272727 × $0.350000/floz = $0.0080 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -26511,14 +26319,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Peppers, Bell, Red, Fresh, Diced, Fine",
         "quantity": 0.022727,
         "unit": "cup",
-        "costPerPortion": 0.0373,
+        "costPerPortion": 0.0427,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63107",
         "priceSourceRecipeName": "Ingredient: Peppers, Bell, Red, Diced, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 68308,
-        "priceSourceConversion": "0.02272727 cup = 0.02272727 cup; 0.02272727 × $1.640000/cup = $0.0373 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 242123,
+        "priceSourceConversion": "0.02272727 cup = 0.02272727 cup; 0.02272727 × $1.880000/cup = $0.0427 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -26532,8 +26340,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.09090909 tsp = 0.09090909 tsp; 0.09090909 × $0.080000/tsp = $0.0073 per finished portion",
         "glCode": "4111005"
       },
@@ -26552,6 +26360,22 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceRow": null,
         "priceSourceConversion": "",
         "glCode": "4111005"
+      },
+      {
+        "id": "global-transfer|2893",
+        "mrn": "2893",
+        "name": "Garlic Cloves, Peeled, Fresh, Minced",
+        "quantity": 0.045455,
+        "unit": "tsp",
+        "costPerPortion": 0,
+        "costStatus": "Unknown / Needs review",
+        "costReview": "Canonical ingredient price unavailable.",
+        "priceSourceRecipeMrn": "",
+        "priceSourceRecipeName": "",
+        "priceSourceSheet": "",
+        "priceSourceRow": null,
+        "priceSourceConversion": "",
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|3772",
@@ -26598,8 +26422,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.22222222 tsp = 0.22222222 tsp; 0.22222222 × $0.080000/tsp = $0.0178 per finished portion",
         "glCode": "4111005"
       },
@@ -26614,8 +26438,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "85064",
         "priceSourceRecipeName": "Ingredient: Spice, Turmeric",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 79592,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 49574,
         "priceSourceConversion": "0.22222222 tsp = 0.22222222 tsp; 0.22222222 × $0.040000/tsp = $0.0089 per finished portion",
         "glCode": "4111005"
       },
@@ -26643,15 +26467,15 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Cucumbers, Fresh, Peeled, Small Diced, 1/4\"",
         "quantity": 0.1875,
         "unit": "cup",
-        "costPerPortion": 0.135,
+        "costPerPortion": 0.1575,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "62336",
         "priceSourceRecipeName": "Ingredient: Cucumbers, Peeled, Diced, Fresh",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 5234,
-        "priceSourceConversion": "0.1875 cup = 0.1875 cup; 0.1875 × $0.720000/cup = $0.1350 per finished portion",
-        "glCode": "4111005"
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 139849,
+        "priceSourceConversion": "0.1875 cup = 0.1875 cup; 0.1875 × $0.840000/cup = $0.1575 per finished portion",
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|3539",
@@ -26664,8 +26488,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63596",
         "priceSourceRecipeName": "Ingredient: Juice, Lemon, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 1714,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 170876,
         "priceSourceConversion": "0.1875 floz = 0.375 tbsp; 0.375 × $0.050000/tbsp = $0.0188 per finished portion",
         "glCode": "4111012"
       },
@@ -26675,14 +26499,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Olive, Extra Virgin",
         "quantity": 0.25,
         "unit": "floz",
-        "costPerPortion": 0.085,
+        "costPerPortion": 0.0875,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63338.2",
         "priceSourceRecipeName": "Ingredient: Oil, Olive, Extra Virgin",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 40021,
-        "priceSourceConversion": "0.25 floz = 0.25 floz; 0.25 × $0.340000/floz = $0.0850 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 211996,
+        "priceSourceConversion": "0.25 floz = 0.25 floz; 0.25 × $0.350000/floz = $0.0875 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -26696,8 +26520,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.0625 tbsp = 0.1875 tsp; 0.1875 × $0.080000/tsp = $0.0150 per finished portion",
         "glCode": "4111005"
       },
@@ -26707,14 +26531,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Tomatoes, Roma, Fresh, Small Diced, 1/4\"",
         "quantity": 0.1875,
         "unit": "cup",
-        "costPerPortion": 0.135,
+        "costPerPortion": 0.3,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "14890",
         "priceSourceRecipeName": "Ingredient: Tomatoes, Diced, Fresh",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 5136,
-        "priceSourceConversion": "0.1875 cup = 0.1875 cup; 0.1875 × $0.720000/cup = $0.1350 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 66235,
+        "priceSourceConversion": "0.1875 cup = 0.1875 cup; 0.1875 × $1.600000/cup = $0.3000 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -26778,8 +26602,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63596",
         "priceSourceRecipeName": "Ingredient: Juice, Lemon, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 1714,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 170876,
         "priceSourceConversion": "0.14285714 tbsp = 0.14285714 tbsp; 0.14285714 × $0.050000/tbsp = $0.0071 per finished portion",
         "glCode": "4111012"
       },
@@ -26789,14 +26613,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.857143,
         "unit": "tsp",
-        "costPerPortion": 0.0157,
+        "costPerPortion": 0.0143,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.85714286 tsp = 0.14285714 floz; 0.14285714 × $0.110000/floz = $0.0157 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.85714286 tsp = 0.14285714 floz; 0.14285714 × $0.100000/floz = $0.0143 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -26810,25 +26634,9 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.01785714 tsp = 0.01785714 tsp; 0.01785714 × $0.080000/tsp = $0.0014 per finished portion",
-        "glCode": "4111005"
-      },
-      {
-        "id": "global-transfer|546",
-        "mrn": "546",
-        "name": "Beans, Cannellini, Low Sodium, Canned, Drained, Rinsed",
-        "quantity": 0.285714,
-        "unit": "cup",
-        "costPerPortion": 0,
-        "costStatus": "Unknown / Needs review",
-        "costReview": "Canonical ingredient price unavailable.",
-        "priceSourceRecipeMrn": "",
-        "priceSourceRecipeName": "",
-        "priceSourceSheet": "",
-        "priceSourceRow": null,
-        "priceSourceConversion": "",
         "glCode": "4111005"
       },
       {
@@ -26899,8 +26707,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "182527",
         "priceSourceRecipeName": "Ingredient: Soup, Aged White Cheddar & Cauliflower Bisque, Campbell's",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 37204,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 292411,
         "priceSourceConversion": "0.20833333 pound = 0.20833333 pound; 0.20833333 × $3.260000/pound = $0.6792 per finished portion",
         "glCode": "4111012"
       },
@@ -26910,14 +26718,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.041667,
         "unit": "cup",
-        "costPerPortion": 0.0367,
+        "costPerPortion": 0.0333,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.04166667 cup = 0.33333333 floz; 0.33333333 × $0.110000/floz = $0.0367 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.04166667 cup = 0.33333333 floz; 0.33333333 × $0.100000/floz = $0.0333 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -27013,8 +26821,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.08333333 tbsp = 0.25 tsp; 0.25 × $0.080000/tsp = $0.0200 per finished portion",
         "glCode": "4111005"
       },
@@ -27079,10 +26887,10 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "39571.4",
         "priceSourceRecipeName": "Ingredient: Sauce, Chana Masala, Passport",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 10066,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 117537,
         "priceSourceConversion": "0.66666667 ounce = 0.66666667 ounce; 0.66666667 × $0.277500/ounce = $0.1850 per finished portion",
-        "glCode": "4111005"
+        "glCode": "4111009"
       },
       {
         "id": "global-transfer|169286",
@@ -27090,14 +26898,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.020833,
         "unit": "cup",
-        "costPerPortion": 0.0183,
+        "costPerPortion": 0.0167,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.02083333 cup = 0.16666667 floz; 0.16666667 × $0.110000/floz = $0.0183 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.02083333 cup = 0.16666667 floz; 0.16666667 × $0.100000/floz = $0.0167 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -27130,7 +26938,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|7694",
@@ -27146,7 +26954,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|49464",
@@ -27194,40 +27002,24 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111011"
+        "glCode": "4111009"
       }
     ],
     "global|amz-balti|165741.13|1-2-cup": [
-      {
-        "id": "global-transfer|169563",
-        "mrn": "169563",
-        "name": "Beans, Garbanzo, Pouch",
-        "quantity": 0.1875,
-        "unit": "cup",
-        "costPerPortion": 0.12,
-        "costStatus": "Source backed",
-        "costReview": "",
-        "priceSourceRecipeMrn": "64056.8",
-        "priceSourceRecipeName": "Ingredient: Beans, Garbanzo, Pouch",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 8329,
-        "priceSourceConversion": "0.1875 cup = 0.1875 cup; 0.1875 × $0.640000/cup = $0.1200 per finished portion",
-        "glCode": "4111005"
-      },
       {
         "id": "global-transfer|158759",
         "mrn": "158759",
         "name": "Coconut Milk, Unsweetened, Thai Kitchen",
         "quantity": 0.0625,
         "unit": "cup",
-        "costPerPortion": 0.05,
+        "costPerPortion": 0.055,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "57683.4",
         "priceSourceRecipeName": "Ingredient: Coconut Milk",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 24945,
-        "priceSourceConversion": "0.0625 cup = 0.5 floz; 0.5 × $0.100000/floz = $0.0500 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 133399,
+        "priceSourceConversion": "0.0625 cup = 0.5 floz; 0.5 × $0.110000/floz = $0.0550 per finished portion",
         "glCode": "4111006"
       },
       {
@@ -27236,14 +27028,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Ginger Root, Fresh, Minced",
         "quantity": 0.0625,
         "unit": "tbsp",
-        "costPerPortion": 0.0056,
+        "costPerPortion": 0.0063,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63608",
         "priceSourceRecipeName": "Ingredient: Ginger Root, Fresh",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 27038,
-        "priceSourceConversion": "0.0625 tbsp = 0.0625 tbsp; 0.0625 × $0.090000/tbsp = $0.0056 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 163023,
+        "priceSourceConversion": "0.0625 tbsp = 0.0625 tbsp; 0.0625 × $0.100000/tbsp = $0.0063 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -27252,14 +27044,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.007813,
         "unit": "cup",
-        "costPerPortion": 0.0069,
+        "costPerPortion": 0.0063,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.0078125 cup = 0.0625 floz; 0.0625 × $0.110000/floz = $0.0069 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.0078125 cup = 0.0625 floz; 0.0625 × $0.100000/floz = $0.0063 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -27292,7 +27084,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|49473",
@@ -27308,7 +27100,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|128954",
@@ -27339,10 +27131,10 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "39571.4",
         "priceSourceRecipeName": "Ingredient: Sauce, Chana Masala, Passport",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 10066,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 117537,
         "priceSourceConversion": "0.25 pound = 4 ounce; 4 × $0.277500/ounce = $1.1100 per finished portion",
-        "glCode": "4111005"
+        "glCode": "4111009"
       },
       {
         "id": "global-transfer|1781",
@@ -27368,14 +27160,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Bread, Naan, Flatbread, Stonefire, 4.4 oz",
         "quantity": 1,
         "unit": "each",
-        "costPerPortion": 0.97,
+        "costPerPortion": 0.96,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "97343.1",
         "priceSourceRecipeName": "Ingredient: Bread, Naan, Flatbread, Stonefire, 4.4 oz",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 12550,
-        "priceSourceConversion": "1 each = 1 each; 1 × $0.970000/each = $0.9700 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 104422,
+        "priceSourceConversion": "1 each = 1 each; 1 × $0.960000/each = $0.9600 per finished portion",
         "glCode": "4111010"
       }
     ],
@@ -27386,14 +27178,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Bread, Naan, Flatbread, Stonefire, 4.4 oz",
         "quantity": 1,
         "unit": "each",
-        "costPerPortion": 0.97,
+        "costPerPortion": 0.96,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "97343.1",
         "priceSourceRecipeName": "Ingredient: Bread, Naan, Flatbread, Stonefire, 4.4 oz",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 12550,
-        "priceSourceConversion": "1 each = 1 each; 1 × $0.970000/each = $0.9700 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 104422,
+        "priceSourceConversion": "1 each = 1 each; 1 × $0.960000/each = $0.9600 per finished portion",
         "glCode": "4111010"
       },
       {
@@ -27402,14 +27194,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Olive, Extra Virgin",
         "quantity": 1,
         "unit": "tsp",
-        "costPerPortion": 0.0567,
+        "costPerPortion": 0.0583,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63338.2",
         "priceSourceRecipeName": "Ingredient: Oil, Olive, Extra Virgin",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 40021,
-        "priceSourceConversion": "1 tsp = 0.16666667 floz; 0.16666667 × $0.340000/floz = $0.0567 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 211996,
+        "priceSourceConversion": "1 tsp = 0.16666667 floz; 0.16666667 × $0.350000/floz = $0.0583 per finished portion",
         "glCode": "4111005"
       }
     ],
@@ -27420,14 +27212,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.083333,
         "unit": "tsp",
-        "costPerPortion": 0.0015,
+        "costPerPortion": 0.0014,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.08333333 tsp = 0.01388889 floz; 0.01388889 × $0.110000/floz = $0.0015 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.08333333 tsp = 0.01388889 floz; 0.01388889 × $0.100000/floz = $0.0014 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -27514,22 +27306,6 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
     "global|amz-balti|165741.111|1-2-cup": [],
     "global|amz-balti|193119|1-2-cup": [
       {
-        "id": "global-transfer|2893",
-        "mrn": "2893",
-        "name": "Garlic Cloves, Peeled, Fresh, Minced",
-        "quantity": 0.041667,
-        "unit": "cup",
-        "costPerPortion": 0.0775,
-        "costStatus": "Source backed",
-        "costReview": "",
-        "priceSourceRecipeMrn": "4605.1",
-        "priceSourceRecipeName": "EUR: Garlic Parmesan Butter",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 22104,
-        "priceSourceConversion": "0.04166667 cup = 0.04166667 cup; 0.04166667 × $1.860000/cup = $0.0775 per finished portion",
-        "glCode": "4111012"
-      },
-      {
         "id": "global-transfer|3678",
         "mrn": "3678",
         "name": "Kale, Fresh, Chopped",
@@ -27540,8 +27316,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "122329",
         "priceSourceRecipeName": "Ingredient: Soup, Parmesan Kale & Italian Sausage, Chef Francisco",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 37284,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 292493,
         "priceSourceConversion": "0.20833333 pound = 0.20833333 pound; 0.20833333 × $4.420000/pound = $0.9208 per finished portion",
         "glCode": "4111012"
       },
@@ -27551,14 +27327,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.020833,
         "unit": "cup",
-        "costPerPortion": 0.0183,
+        "costPerPortion": 0.0167,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.02083333 cup = 0.16666667 floz; 0.16666667 × $0.110000/floz = $0.0183 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.02083333 cup = 0.16666667 floz; 0.16666667 × $0.100000/floz = $0.0167 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -27567,14 +27343,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Onions, Yellow, Fresh, Diced",
         "quantity": 0.083333,
         "unit": "cup",
-        "costPerPortion": 0.0267,
+        "costPerPortion": 0.0233,
         "costStatus": "Needs review",
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "13404.3",
         "priceSourceRecipeName": "Ingredient: Onions, Yellow, Diced, 1/4\", Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 56938,
-        "priceSourceConversion": "0.08333333 cup = 0.08333333 cup; 0.08333333 × $0.320000/cup = $0.0267 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 230068,
+        "priceSourceConversion": "0.08333333 cup = 0.08333333 cup; 0.08333333 × $0.280000/cup = $0.0233 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -27588,8 +27364,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "81447",
         "priceSourceRecipeName": "Ingredient: Peppers, Chili, Bird's Eye, Dried, Sliced",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 70209,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 244128,
         "priceSourceConversion": "0.04166667 ounce = 0.04166667 ounce; 0.04166667 × $0.300000/ounce = $0.0125 per finished portion",
         "glCode": "4111005"
       },
@@ -27608,6 +27384,22 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceRow": null,
         "priceSourceConversion": "",
         "glCode": "4111005"
+      },
+      {
+        "id": "global-transfer|2893",
+        "mrn": "2893",
+        "name": "Garlic Cloves, Peeled, Fresh, Minced",
+        "quantity": 0.041667,
+        "unit": "cup",
+        "costPerPortion": 0,
+        "costStatus": "Unknown / Needs review",
+        "costReview": "Canonical ingredient price unavailable.",
+        "priceSourceRecipeMrn": "",
+        "priceSourceRecipeName": "",
+        "priceSourceSheet": "",
+        "priceSourceRow": null,
+        "priceSourceConversion": "",
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|7366",
@@ -27649,14 +27441,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Ginger Root, Fresh, Chopped",
         "quantity": 0.333333,
         "unit": "tbsp",
-        "costPerPortion": 0.03,
+        "costPerPortion": 0.0333,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63608",
         "priceSourceRecipeName": "Ingredient: Ginger Root, Fresh",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 27038,
-        "priceSourceConversion": "0.33333333 tbsp = 0.33333333 tbsp; 0.33333333 × $0.090000/tbsp = $0.0300 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 163023,
+        "priceSourceConversion": "0.33333333 tbsp = 0.33333333 tbsp; 0.33333333 × $0.100000/tbsp = $0.0333 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -27670,8 +27462,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63596",
         "priceSourceRecipeName": "Ingredient: Juice, Lemon, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 1714,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 170876,
         "priceSourceConversion": "0.22222222 tbsp = 0.22222222 tbsp; 0.22222222 × $0.050000/tbsp = $0.0111 per finished portion",
         "glCode": "4111012"
       },
@@ -27686,8 +27478,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "85305",
         "priceSourceRecipeName": "Ingredient: Nuts, Cashews, Whole",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 25126,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 195754,
         "priceSourceConversion": "0.05555556 cup = 0.88888889 tbsp; 0.88888889 × $0.280000/tbsp = $0.2489 per finished portion",
         "glCode": "4111005"
       },
@@ -27697,14 +27489,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.027778,
         "unit": "cup",
-        "costPerPortion": 0.0244,
+        "costPerPortion": 0.0222,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.02777778 cup = 0.22222222 floz; 0.22222222 × $0.110000/floz = $0.0244 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.02777778 cup = 0.22222222 floz; 0.22222222 × $0.100000/floz = $0.0222 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -27713,15 +27505,15 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Peppers, Chili, Serrano, Fresh, Seeded, Minced",
         "quantity": 0.222222,
         "unit": "tbsp",
-        "costPerPortion": 0.0133,
+        "costPerPortion": 0.0156,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "74512",
         "priceSourceRecipeName": "Ingredient: Peppers, Chili, Serrano, Seeded, Minced, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 73193,
-        "priceSourceConversion": "0.22222222 tbsp = 0.22222222 tbsp; 0.22222222 × $0.060000/tbsp = $0.0133 per finished portion",
-        "glCode": "4111005"
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 247317,
+        "priceSourceConversion": "0.22222222 tbsp = 0.22222222 tbsp; 0.22222222 × $0.070000/tbsp = $0.0156 per finished portion",
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|7411",
@@ -27734,8 +27526,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.05555556 tbsp = 0.16666667 tsp; 0.16666667 × $0.080000/tsp = $0.0133 per finished portion",
         "glCode": "4111005"
       },
@@ -27750,8 +27542,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "85064",
         "priceSourceRecipeName": "Ingredient: Spice, Turmeric",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 79592,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 49574,
         "priceSourceConversion": "0.05555556 tsp = 0.05555556 tsp; 0.05555556 × $0.040000/tsp = $0.0022 per finished portion",
         "glCode": "4111005"
       },
@@ -27785,7 +27577,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|3774",
@@ -27817,7 +27609,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|7116",
@@ -27875,14 +27667,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Butter, Unsalted",
         "quantity": 0.111111,
         "unit": "ounce",
-        "costPerPortion": 0.0178,
+        "costPerPortion": 0.0156,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "66191",
         "priceSourceRecipeName": "Ingredient: Butter, Unsalted",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 1550,
-        "priceSourceConversion": "0.11111111 ounce = 0.22222222 tbsp; 0.22222222 × $0.080000/tbsp = $0.0178 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 108512,
+        "priceSourceConversion": "0.11111111 ounce = 0.22222222 tbsp; 0.22222222 × $0.070000/tbsp = $0.0156 per finished portion",
         "glCode": "4111006"
       },
       {
@@ -27891,14 +27683,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Ginger Root, Fresh, Minced",
         "quantity": 0.055556,
         "unit": "tbsp",
-        "costPerPortion": 0.005,
+        "costPerPortion": 0.0056,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63608",
         "priceSourceRecipeName": "Ingredient: Ginger Root, Fresh",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 27038,
-        "priceSourceConversion": "0.05555556 tbsp = 0.05555556 tbsp; 0.05555556 × $0.090000/tbsp = $0.0050 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 163023,
+        "priceSourceConversion": "0.05555556 tbsp = 0.05555556 tbsp; 0.05555556 × $0.100000/tbsp = $0.0056 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -27912,8 +27704,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63596",
         "priceSourceRecipeName": "Ingredient: Juice, Lemon, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 1714,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 170876,
         "priceSourceConversion": "0.01851852 cup = 0.2962963 tbsp; 0.2962963 × $0.050000/tbsp = $0.0148 per finished portion",
         "glCode": "4111012"
       },
@@ -27923,14 +27715,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.111111,
         "unit": "tbsp",
-        "costPerPortion": 0.0061,
+        "costPerPortion": 0.0056,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.11111111 tbsp = 0.05555556 floz; 0.05555556 × $0.110000/floz = $0.0061 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.11111111 tbsp = 0.05555556 floz; 0.05555556 × $0.100000/floz = $0.0056 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -27939,15 +27731,15 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Peppers, Chili, Serrano, Fresh, Seeded, Minced",
         "quantity": 0.111111,
         "unit": "tbsp",
-        "costPerPortion": 0.0067,
+        "costPerPortion": 0.0078,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "74512",
         "priceSourceRecipeName": "Ingredient: Peppers, Chili, Serrano, Seeded, Minced, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 73193,
-        "priceSourceConversion": "0.11111111 tbsp = 0.11111111 tbsp; 0.11111111 × $0.060000/tbsp = $0.0067 per finished portion",
-        "glCode": "4111005"
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 247317,
+        "priceSourceConversion": "0.11111111 tbsp = 0.11111111 tbsp; 0.11111111 × $0.070000/tbsp = $0.0078 per finished portion",
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|7421",
@@ -27960,8 +27752,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "85064",
         "priceSourceRecipeName": "Ingredient: Spice, Turmeric",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 79592,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 49574,
         "priceSourceConversion": "0.02777778 tsp = 0.02777778 tsp; 0.02777778 × $0.040000/tsp = $0.0011 per finished portion",
         "glCode": "4111005"
       },
@@ -27995,7 +27787,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|130495",
@@ -28043,7 +27835,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|7366",
@@ -28091,7 +27883,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111011"
+        "glCode": "4111009"
       }
     ],
     "global|amz-balti|165741.12|1-2-cup": [
@@ -28106,10 +27898,10 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "39571.4",
         "priceSourceRecipeName": "Ingredient: Sauce, Chana Masala, Passport",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 10066,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 117537,
         "priceSourceConversion": "2 ounce = 2 ounce; 2 × $0.277500/ounce = $0.5550 per finished portion",
-        "glCode": "4111005"
+        "glCode": "4111009"
       },
       {
         "id": "global-transfer|655",
@@ -28122,8 +27914,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "64056.2",
         "priceSourceRecipeName": "Ingredient: Beans, Kidney, Dark Red, Canned, Drained, Rinsed",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 8756,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 100410,
         "priceSourceConversion": "0.5 cup = 0.5 cup; 0.5 × $0.360000/cup = $0.1800 per finished portion",
         "glCode": "4111005"
       },
@@ -28138,8 +27930,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63600",
         "priceSourceRecipeName": "Ingredient: Cilantro, Chopped, Fresh",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 20782,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 128920,
         "priceSourceConversion": "0.0625 cup = 1 tbsp; 1 × $0.030000/tbsp = $0.0300 per finished portion",
         "glCode": "4111012"
       },
@@ -28149,14 +27941,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.020833,
         "unit": "cup",
-        "costPerPortion": 0.0183,
+        "costPerPortion": 0.0167,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.02083333 cup = 0.16666667 floz; 0.16666667 × $0.110000/floz = $0.0183 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.02083333 cup = 0.16666667 floz; 0.16666667 × $0.100000/floz = $0.0167 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -28170,8 +27962,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "85064",
         "priceSourceRecipeName": "Ingredient: Spice, Turmeric",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 79592,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 49574,
         "priceSourceConversion": "0.0625 tbsp = 0.1875 tsp; 0.1875 × $0.040000/tsp = $0.0075 per finished portion",
         "glCode": "4111005"
       },
@@ -28268,10 +28060,10 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "149692.3",
         "priceSourceRecipeName": "Ingredient: Soup, Chana Masala Cauliflower, Wholesome Crave, Blount",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 37224,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 292431,
         "priceSourceConversion": "0.5 floz = 0.5 floz; 0.5 × $0.173333/floz = $0.0867 per finished portion",
-        "glCode": "4111005"
+        "glCode": "4111009"
       },
       {
         "id": "global-transfer|3070",
@@ -28279,14 +28071,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Ginger Root, Fresh, Minced",
         "quantity": 0.010417,
         "unit": "cup",
-        "costPerPortion": 0.015,
+        "costPerPortion": 0.0167,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63608",
         "priceSourceRecipeName": "Ingredient: Ginger Root, Fresh",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 27038,
-        "priceSourceConversion": "0.01041667 cup = 0.16666667 tbsp; 0.16666667 × $0.090000/tbsp = $0.0150 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 163023,
+        "priceSourceConversion": "0.01041667 cup = 0.16666667 tbsp; 0.16666667 × $0.100000/tbsp = $0.0167 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -28295,14 +28087,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.010417,
         "unit": "cup",
-        "costPerPortion": 0.0092,
+        "costPerPortion": 0.0083,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.01041667 cup = 0.08333333 floz; 0.08333333 × $0.110000/floz = $0.0092 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.01041667 cup = 0.08333333 floz; 0.08333333 × $0.100000/floz = $0.0083 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -28311,15 +28103,15 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Peppers, Chili, Serrano, Fresh, Seeded, Minced",
         "quantity": 0.010417,
         "unit": "cup",
-        "costPerPortion": 0.01,
+        "costPerPortion": 0.0117,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "74512",
         "priceSourceRecipeName": "Ingredient: Peppers, Chili, Serrano, Seeded, Minced, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 73193,
-        "priceSourceConversion": "0.01041667 cup = 0.16666667 tbsp; 0.16666667 × $0.060000/tbsp = $0.0100 per finished portion",
-        "glCode": "4111005"
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 247317,
+        "priceSourceConversion": "0.01041667 cup = 0.16666667 tbsp; 0.16666667 × $0.070000/tbsp = $0.0117 per finished portion",
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|49464",
@@ -28399,7 +28191,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111011"
+        "glCode": "4111009"
       }
     ],
     "global|amz-balti|165741.30|1-2-cup": [
@@ -28433,7 +28225,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111011"
+        "glCode": "4111009"
       }
     ],
     "global|amz-balti|165741.22|1-cup": [
@@ -28448,10 +28240,10 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "5887",
         "priceSourceRecipeName": "Ingredient: Carrots, Baby, Whole, Fresh",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 7461,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 114793,
         "priceSourceConversion": "0.22222222 ounce = 0.01388889 pound; 0.01388889 × $1.900000/pound = $0.0264 per finished portion",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|3889",
@@ -28464,8 +28256,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63629.1",
         "priceSourceRecipeName": "Ingredient: Yogurt, Plain, Greek, Whole Milk",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 29455,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 92114,
         "priceSourceConversion": "0.16666667 cup = 0.16666667 cup; 0.16666667 × $0.780000/cup = $0.1300 per finished portion",
         "glCode": "4111006"
       },
@@ -28480,10 +28272,10 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "119323",
         "priceSourceRecipeName": "Ingredient: Wasabi Peas, Woodstock",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 15962,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 77744,
         "priceSourceConversion": "0.22222222 ounce = 0.22222222 ounce; 0.22222222 × $0.340000/ounce = $0.0756 per finished portion",
-        "glCode": "4111012"
+        "glCode": "4111009"
       },
       {
         "id": "global-transfer|7411",
@@ -28496,8 +28288,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.05555556 tbsp = 0.16666667 tsp; 0.16666667 × $0.080000/tsp = $0.0133 per finished portion",
         "glCode": "4111005"
       },
@@ -28512,8 +28304,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "85064",
         "priceSourceRecipeName": "Ingredient: Spice, Turmeric",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 79592,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 49574,
         "priceSourceConversion": "0.02777778 tsp = 0.02777778 tsp; 0.02777778 × $0.040000/tsp = $0.0011 per finished portion",
         "glCode": "4111005"
       },
@@ -28528,26 +28320,10 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "121745",
         "priceSourceRecipeName": "Ingredient: Sugar, White, Granulated",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 85096,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 55401,
         "priceSourceConversion": "0.11111111 tbsp = 0.33333333 tsp; 0.33333333 × $0.010000/tsp = $0.0033 per finished portion",
         "glCode": "4111005"
-      },
-      {
-        "id": "global-transfer|8992",
-        "mrn": "8992",
-        "name": "Beans, Green, Snapped, Fresh",
-        "quantity": 0.222222,
-        "unit": "ounce",
-        "costPerPortion": 0,
-        "costStatus": "Unknown / Needs review",
-        "costReview": "Canonical ingredient price unavailable.",
-        "priceSourceRecipeMrn": "",
-        "priceSourceRecipeName": "",
-        "priceSourceSheet": "",
-        "priceSourceRow": null,
-        "priceSourceConversion": "",
-        "glCode": "4111012"
       },
       {
         "id": "global-transfer|3045",
@@ -28674,8 +28450,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "90398",
         "priceSourceRecipeName": "Ingredient: Mango, Puree, Monin",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 15174,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 185231,
         "priceSourceConversion": "0.05882353 pound = 0.94117647 ounce; 0.94117647 × $0.440000/ounce = $0.4141 per finished portion",
         "glCode": "4111009"
       },
@@ -28685,14 +28461,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Onions, Yellow, Fresh, Diced",
         "quantity": 0.023529,
         "unit": "cup",
-        "costPerPortion": 0.0075,
+        "costPerPortion": 0.0066,
         "costStatus": "Needs review",
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "13404.3",
         "priceSourceRecipeName": "Ingredient: Onions, Yellow, Diced, 1/4\", Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 56938,
-        "priceSourceConversion": "0.02352941 cup = 0.02352941 cup; 0.02352941 × $0.320000/cup = $0.0075 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 230068,
+        "priceSourceConversion": "0.02352941 cup = 0.02352941 cup; 0.02352941 × $0.280000/cup = $0.0066 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -28706,8 +28482,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "62348",
         "priceSourceRecipeName": "Ingredient: Raisins",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 738,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 253515,
         "priceSourceConversion": "0.01764706 cup = 0.28235294 tbsp; 0.28235294 × $0.070000/tbsp = $0.0198 per finished portion",
         "glCode": "4111005"
       },
@@ -28722,8 +28498,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.02352941 tsp = 0.02352941 tsp; 0.02352941 × $0.080000/tsp = $0.0019 per finished portion",
         "glCode": "4111005"
       },
@@ -28738,8 +28514,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63613",
         "priceSourceRecipeName": "Ingredient: Spice, Cinnamon, Ground",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 44745,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 12771,
         "priceSourceConversion": "0.01176471 tbsp = 0.03529412 tsp; 0.03529412 × $0.040000/tsp = $0.0014 per finished portion",
         "glCode": "4111005"
       },
@@ -28754,8 +28530,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "138522",
         "priceSourceRecipeName": "Ingredient: Spice, Pepper, Cayenne, Ground",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 73559,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 43218,
         "priceSourceConversion": "0.01176471 tbsp = 0.03529412 tsp; 0.03529412 × $0.050000/tsp = $0.0018 per finished portion",
         "glCode": "4111005"
       },
@@ -28770,8 +28546,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "15576",
         "priceSourceRecipeName": "Ingredient: Sugar, Brown, Light",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 83241,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 53470,
         "priceSourceConversion": "0.08235294 cup = 1.31764706 tbsp; 1.31764706 × $0.050000/tbsp = $0.0659 per finished portion",
         "glCode": "4111005"
       },
@@ -28786,8 +28562,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63338",
         "priceSourceRecipeName": "Ingredient: Vinegar, White",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 15342,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 77084,
         "priceSourceConversion": "0.01764706 cup = 0.14117647 floz; 0.14117647 × $0.040000/floz = $0.0056 per finished portion",
         "glCode": "4111005"
       },
@@ -28815,14 +28591,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Olive, Extra Virgin",
         "quantity": 0.092593,
         "unit": "tbsp",
-        "costPerPortion": 0.0157,
+        "costPerPortion": 0.0162,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63338.2",
         "priceSourceRecipeName": "Ingredient: Oil, Olive, Extra Virgin",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 40021,
-        "priceSourceConversion": "0.09259259 tbsp = 0.0462963 floz; 0.0462963 × $0.340000/floz = $0.0157 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 211996,
+        "priceSourceConversion": "0.09259259 tbsp = 0.0462963 floz; 0.0462963 × $0.350000/floz = $0.0162 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -28831,14 +28607,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Onions, Yellow, Fresh, Chopped",
         "quantity": 0.009259,
         "unit": "cup",
-        "costPerPortion": 0.003,
+        "costPerPortion": 0.0026,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "14888",
         "priceSourceRecipeName": "Ingredient: Onions, Yellow, Chopped, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 53212,
-        "priceSourceConversion": "0.00925926 cup = 0.00925926 cup; 0.00925926 × $0.320000/cup = $0.0030 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 226043,
+        "priceSourceConversion": "0.00925926 cup = 0.00925926 cup; 0.00925926 × $0.280000/cup = $0.0026 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -28847,14 +28623,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Peppers, Chili, Jalapeno, Fresh, Seeded, Diced, Small, 1/4\"",
         "quantity": 0.092593,
         "unit": "tsp",
-        "costPerPortion": 0.0012,
+        "costPerPortion": 0.0015,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63107.1",
         "priceSourceRecipeName": "Ingredient: Peppers, Chili, Jalapeno, Diced, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 71756,
-        "priceSourceConversion": "0.09259259 tsp = 0.0308642 tbsp; 0.0308642 × $0.040000/tbsp = $0.0012 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 245780,
+        "priceSourceConversion": "0.09259259 tsp = 0.0308642 tbsp; 0.0308642 × $0.050000/tbsp = $0.0015 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -28868,8 +28644,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "138522",
         "priceSourceRecipeName": "Ingredient: Spice, Pepper, Cayenne, Ground",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 73559,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 43218,
         "priceSourceConversion": "0.00925926 tsp = 0.00925926 tsp; 0.00925926 × $0.050000/tsp = $0.0005 per finished portion",
         "glCode": "4111005"
       },
@@ -28884,8 +28660,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "85064",
         "priceSourceRecipeName": "Ingredient: Spice, Turmeric",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 79592,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 49574,
         "priceSourceConversion": "0.01388889 tsp = 0.01388889 tsp; 0.01388889 × $0.040000/tsp = $0.0006 per finished portion",
         "glCode": "4111005"
       },
@@ -28900,8 +28676,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "228072",
         "priceSourceRecipeName": "Ingredient: Yogurt, Plain, Greek, Fat Free, Oikos, Bulk",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 29024,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 91663,
         "priceSourceConversion": "0.09259259 cup = 0.09259259 cup; 0.09259259 × $1.373333/cup = $0.1272 per finished portion",
         "glCode": "4111006"
       },
@@ -28982,25 +28758,9 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63600",
         "priceSourceRecipeName": "Ingredient: Cilantro, Chopped, Fresh",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 20782,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 128920,
         "priceSourceConversion": "0.16666667 cup = 2.66666667 tbsp; 2.66666667 × $0.030000/tbsp = $0.0800 per finished portion",
-        "glCode": "4111012"
-      },
-      {
-        "id": "global-transfer|2893",
-        "mrn": "2893",
-        "name": "Garlic Cloves, Peeled, Fresh, Minced",
-        "quantity": 0.083333,
-        "unit": "tbsp",
-        "costPerPortion": 0.0097,
-        "costStatus": "Source backed",
-        "costReview": "",
-        "priceSourceRecipeMrn": "4605.1",
-        "priceSourceRecipeName": "EUR: Garlic Parmesan Butter",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 22104,
-        "priceSourceConversion": "0.08333333 tbsp = 0.00520833 cup; 0.00520833 × $1.860000/cup = $0.0097 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -29009,14 +28769,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Ginger Root, Fresh, Minced",
         "quantity": 0.083333,
         "unit": "tbsp",
-        "costPerPortion": 0.0075,
+        "costPerPortion": 0.0083,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63608",
         "priceSourceRecipeName": "Ingredient: Ginger Root, Fresh",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 27038,
-        "priceSourceConversion": "0.08333333 tbsp = 0.08333333 tbsp; 0.08333333 × $0.090000/tbsp = $0.0075 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 163023,
+        "priceSourceConversion": "0.08333333 tbsp = 0.08333333 tbsp; 0.08333333 × $0.100000/tbsp = $0.0083 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -29025,14 +28785,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Peppers, Chili, Jalapeno, Fresh",
         "quantity": 0.166667,
         "unit": "each",
-        "costPerPortion": 0.0117,
-        "costStatus": "Source backed",
-        "costReview": "",
-        "priceSourceRecipeMrn": "83083",
-        "priceSourceRecipeName": "EURNA: Jalapeno Oil",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 71023,
-        "priceSourceConversion": "0.16666667 each = 0.16666667 each; 0.16666667 × $0.070000/each = $0.0117 per finished portion",
+        "costPerPortion": 0.1667,
+        "costStatus": "Needs review",
+        "costReview": "Substitute price source requires operator review.",
+        "priceSourceRecipeMrn": "74821.5",
+        "priceSourceRecipeName": "Ingredient: Scone, Jalapeno Cheddar, RTB, 3.75 oz",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 142256,
+        "priceSourceConversion": "0.16666667 each = 0.16666667 each; 0.16666667 × $1.000000/each = $0.1667 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -29046,8 +28806,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "121745",
         "priceSourceRecipeName": "Ingredient: Sugar, White, Granulated",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 85096,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 55401,
         "priceSourceConversion": "0.02083333 cup = 1 tsp; 1 × $0.010000/tsp = $0.0100 per finished portion",
         "glCode": "4111005"
       },
@@ -29062,10 +28822,26 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "227534",
         "priceSourceRecipeName": "Ingredient: Vinegar, Rice, Seasoned, Marukan",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 14505,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 76212,
         "priceSourceConversion": "0.16666667 floz = 0.33333333 tbsp; 0.33333333 × $0.080000/tbsp = $0.0267 per finished portion",
         "glCode": "4111005"
+      },
+      {
+        "id": "global-transfer|2893",
+        "mrn": "2893",
+        "name": "Garlic Cloves, Peeled, Fresh, Minced",
+        "quantity": 0.083333,
+        "unit": "tbsp",
+        "costPerPortion": 0,
+        "costStatus": "Unknown / Needs review",
+        "costReview": "Canonical ingredient price unavailable.",
+        "priceSourceRecipeMrn": "",
+        "priceSourceRecipeName": "",
+        "priceSourceSheet": "",
+        "priceSourceRow": null,
+        "priceSourceConversion": "",
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|3542",
@@ -29091,14 +28867,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Paste, Tamarind, D'Allesandro",
         "quantity": 0.166667,
         "unit": "cup",
-        "costPerPortion": 0.7067,
+        "costPerPortion": 0.7333,
         "costStatus": "Needs review",
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "145428",
         "priceSourceRecipeName": "Ingredient: Paste, Sesame Tahini",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 65060,
-        "priceSourceConversion": "0.16666667 cup = 1.33333333 floz; 1.33333333 × $0.530000/floz = $0.7067 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 238664,
+        "priceSourceConversion": "0.16666667 cup = 1.33333333 floz; 1.33333333 × $0.550000/floz = $0.7333 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -29112,8 +28888,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.08333333 tbsp = 0.25 tsp; 0.25 × $0.080000/tsp = $0.0200 per finished portion",
         "glCode": "4111005"
       },
@@ -29128,8 +28904,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63651.8",
         "priceSourceRecipeName": "Ingredient: Bagel, Sesame Seed, 4 oz, Fresh",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 3147,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 95976,
         "priceSourceConversion": "0.10416667 ounce = 0.10416667 ounce; 0.10416667 × $0.115000/ounce = $0.0120 per finished portion",
         "glCode": "4111005"
       },
@@ -29144,10 +28920,10 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "150183",
         "priceSourceRecipeName": "Ingredient: Spice, Ginger, Ground",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 54204,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 22723,
         "priceSourceConversion": "0.16666667 tsp = 0.05555556 tbsp; 0.05555556 × $0.160000/tbsp = $0.0089 per finished portion",
-        "glCode": "4111012"
+        "glCode": "4111005"
       },
       {
         "id": "global-transfer|7492",
@@ -29160,8 +28936,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "15576",
         "priceSourceRecipeName": "Ingredient: Sugar, Brown, Light",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 83241,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 53470,
         "priceSourceConversion": "0.08333333 cup = 1.33333333 tbsp; 1.33333333 × $0.050000/tbsp = $0.0667 per finished portion",
         "glCode": "4111005"
       },
@@ -29226,10 +29002,10 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "62266.4",
         "priceSourceRecipeName": "Ingredient: Bread, Naan, Garlic, 3 oz",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 12589,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 104467,
         "priceSourceConversion": "1 each = 1 each; 1 × $1.050000/each = $1.0500 per finished portion",
-        "glCode": "4111010"
+        "glCode": "4111009"
       },
       {
         "id": "global-transfer|3753",
@@ -29242,8 +29018,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "47795.1",
         "priceSourceRecipeName": "Ingredient: Lettuce, Salad Mix, Spring (Mesclun)",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 13667,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 183656,
         "priceSourceConversion": "0.25 cup = 0.25 cup; 0.25 × $0.590000/cup = $0.1475 per finished portion",
         "glCode": "4111012"
       },
@@ -29258,8 +29034,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "81895.4",
         "priceSourceRecipeName": "Ingredient: Mint, Chopped, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 19918,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 190212,
         "priceSourceConversion": "1 tbsp = 3 tsp; 3 × $0.190000/tsp = $0.5700 per finished portion",
         "glCode": "4111012"
       }
@@ -29276,10 +29052,10 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "62266.4",
         "priceSourceRecipeName": "Ingredient: Bread, Naan, Garlic, 3 oz",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 12589,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 104467,
         "priceSourceConversion": "1 each = 1 each; 1 × $1.050000/each = $1.0500 per finished portion",
-        "glCode": "4111010"
+        "glCode": "4111009"
       },
       {
         "id": "global-transfer|3753",
@@ -29292,8 +29068,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "47795.1",
         "priceSourceRecipeName": "Ingredient: Lettuce, Salad Mix, Spring (Mesclun)",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 13667,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 183656,
         "priceSourceConversion": "0.25 cup = 0.25 cup; 0.25 × $0.590000/cup = $0.1475 per finished portion",
         "glCode": "4111012"
       },
@@ -29308,8 +29084,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "81895.4",
         "priceSourceRecipeName": "Ingredient: Mint, Chopped, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 19918,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 190212,
         "priceSourceConversion": "1 tbsp = 3 tsp; 3 × $0.190000/tsp = $0.5700 per finished portion",
         "glCode": "4111012"
       }
@@ -29326,10 +29102,10 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "62266.4",
         "priceSourceRecipeName": "Ingredient: Bread, Naan, Garlic, 3 oz",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 12589,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 104467,
         "priceSourceConversion": "1 each = 1 each; 1 × $1.050000/each = $1.0500 per finished portion",
-        "glCode": "4111010"
+        "glCode": "4111009"
       },
       {
         "id": "global-transfer|3753",
@@ -29342,8 +29118,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "47795.1",
         "priceSourceRecipeName": "Ingredient: Lettuce, Salad Mix, Spring (Mesclun)",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 13667,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 183656,
         "priceSourceConversion": "0.25 cup = 0.25 cup; 0.25 × $0.590000/cup = $0.1475 per finished portion",
         "glCode": "4111012"
       },
@@ -29358,8 +29134,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "81895.4",
         "priceSourceRecipeName": "Ingredient: Mint, Chopped, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 19918,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 190212,
         "priceSourceConversion": "1 tbsp = 3 tsp; 3 × $0.190000/tsp = $0.5700 per finished portion",
         "glCode": "4111012"
       }
@@ -29376,10 +29152,10 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "62266.4",
         "priceSourceRecipeName": "Ingredient: Bread, Naan, Garlic, 3 oz",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 12589,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 104467,
         "priceSourceConversion": "1 each = 1 each; 1 × $1.050000/each = $1.0500 per finished portion",
-        "glCode": "4111010"
+        "glCode": "4111009"
       },
       {
         "id": "global-transfer|3753",
@@ -29392,8 +29168,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "47795.1",
         "priceSourceRecipeName": "Ingredient: Lettuce, Salad Mix, Spring (Mesclun)",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 13667,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 183656,
         "priceSourceConversion": "0.25 cup = 0.25 cup; 0.25 × $0.590000/cup = $0.1475 per finished portion",
         "glCode": "4111012"
       },
@@ -29408,8 +29184,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "81895.4",
         "priceSourceRecipeName": "Ingredient: Mint, Chopped, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 19918,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 190212,
         "priceSourceConversion": "1 tbsp = 3 tsp; 3 × $0.190000/tsp = $0.5700 per finished portion",
         "glCode": "4111012"
       }
@@ -29426,10 +29202,10 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "62266.4",
         "priceSourceRecipeName": "Ingredient: Bread, Naan, Garlic, 3 oz",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 12589,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 104467,
         "priceSourceConversion": "1 each = 1 each; 1 × $1.050000/each = $1.0500 per finished portion",
-        "glCode": "4111010"
+        "glCode": "4111009"
       },
       {
         "id": "global-transfer|3753",
@@ -29442,8 +29218,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "47795.1",
         "priceSourceRecipeName": "Ingredient: Lettuce, Salad Mix, Spring (Mesclun)",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 13667,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 183656,
         "priceSourceConversion": "0.25 cup = 0.25 cup; 0.25 × $0.590000/cup = $0.1475 per finished portion",
         "glCode": "4111012"
       },
@@ -29458,8 +29234,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "81895.4",
         "priceSourceRecipeName": "Ingredient: Mint, Chopped, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 19918,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 190212,
         "priceSourceConversion": "1 tbsp = 3 tsp; 3 × $0.190000/tsp = $0.5700 per finished portion",
         "glCode": "4111012"
       }
@@ -29476,8 +29252,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "182527",
         "priceSourceRecipeName": "Ingredient: Soup, Aged White Cheddar & Cauliflower Bisque, Campbell's",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 37204,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 292411,
         "priceSourceConversion": "0.20833333 pound = 0.20833333 pound; 0.20833333 × $3.260000/pound = $0.6792 per finished portion",
         "glCode": "4111012"
       },
@@ -29487,14 +29263,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.041667,
         "unit": "cup",
-        "costPerPortion": 0.0367,
+        "costPerPortion": 0.0333,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.04166667 cup = 0.33333333 floz; 0.33333333 × $0.110000/floz = $0.0367 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.04166667 cup = 0.33333333 floz; 0.33333333 × $0.100000/floz = $0.0333 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -29590,10 +29366,10 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "39571.4",
         "priceSourceRecipeName": "Ingredient: Sauce, Chana Masala, Passport",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 10066,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 117537,
         "priceSourceConversion": "0.25 pound = 4 ounce; 4 × $0.277500/ounce = $1.1100 per finished portion",
-        "glCode": "4111005"
+        "glCode": "4111009"
       },
       {
         "id": "global-transfer|1781",
@@ -29614,38 +29390,6 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
     ],
     "global|amz-street-eats|118715|1-2-cup": [
       {
-        "id": "global-transfer|119609",
-        "mrn": "119609",
-        "name": "Beans, Urad, Black, Split, Dry",
-        "quantity": 0.046875,
-        "unit": "cup",
-        "costPerPortion": 0.03,
-        "costStatus": "Source backed",
-        "costReview": "",
-        "priceSourceRecipeMrn": "64056.7",
-        "priceSourceRecipeName": "Ingredient: Beans, Black, Pouch",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 7633,
-        "priceSourceConversion": "0.046875 cup = 0.046875 cup; 0.046875 × $0.640000/cup = $0.0300 per finished portion",
-        "glCode": "4111005"
-      },
-      {
-        "id": "global-transfer|51557",
-        "mrn": "51557",
-        "name": "Beans, Urad, Black, Whole, Dry",
-        "quantity": 0.046875,
-        "unit": "cup",
-        "costPerPortion": 0.03,
-        "costStatus": "Source backed",
-        "costReview": "",
-        "priceSourceRecipeMrn": "64056.7",
-        "priceSourceRecipeName": "Ingredient: Beans, Black, Pouch",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 7633,
-        "priceSourceConversion": "0.046875 cup = 0.046875 cup; 0.046875 × $0.640000/cup = $0.0300 per finished portion",
-        "glCode": "4111005"
-      },
-      {
         "id": "global-transfer|1780",
         "mrn": "1780",
         "name": "Cilantro, Fresh, Minced",
@@ -29656,8 +29400,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "81895.3",
         "priceSourceRecipeName": "Ingredient: Cilantro, Minced, Fresh",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 24228,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 132640,
         "priceSourceConversion": "0.015625 cup = 0.75 tsp; 0.75 × $0.020000/tsp = $0.0150 per finished portion",
         "glCode": "4111012"
       },
@@ -29672,8 +29416,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "81895.4",
         "priceSourceRecipeName": "Ingredient: Mint, Chopped, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 19918,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 190212,
         "priceSourceConversion": "0.03125 cup = 1.5 tsp; 1.5 × $0.190000/tsp = $0.2850 per finished portion",
         "glCode": "4111012"
       },
@@ -29688,8 +29432,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.00390625 cup = 0.1875 tsp; 0.1875 × $0.080000/tsp = $0.0150 per finished portion",
         "glCode": "4111005"
       },
@@ -29699,20 +29443,52 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Tomatoes, Roma, Fresh, Diced, Medium, 1/2\"",
         "quantity": 0.078125,
         "unit": "cup",
-        "costPerPortion": 0.0562,
+        "costPerPortion": 0.125,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "13404.2",
         "priceSourceRecipeName": "Ingredient: Tomatoes, Diced, 1/2\", Fresh",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 5251,
-        "priceSourceConversion": "0.078125 cup = 0.078125 cup; 0.078125 × $0.720000/cup = $0.0562 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 66369,
+        "priceSourceConversion": "0.078125 cup = 0.078125 cup; 0.078125 × $1.600000/cup = $0.1250 per finished portion",
         "glCode": "4111012"
       },
       {
         "id": "global-transfer|119526",
         "mrn": "119526",
         "name": "Beans, Mung Dal, No Skin, Dry",
+        "quantity": 0.046875,
+        "unit": "cup",
+        "costPerPortion": 0,
+        "costStatus": "Unknown / Needs review",
+        "costReview": "Canonical ingredient price unavailable.",
+        "priceSourceRecipeMrn": "",
+        "priceSourceRecipeName": "",
+        "priceSourceSheet": "",
+        "priceSourceRow": null,
+        "priceSourceConversion": "",
+        "glCode": "4111005"
+      },
+      {
+        "id": "global-transfer|119609",
+        "mrn": "119609",
+        "name": "Beans, Urad, Black, Split, Dry",
+        "quantity": 0.046875,
+        "unit": "cup",
+        "costPerPortion": 0,
+        "costStatus": "Unknown / Needs review",
+        "costReview": "Canonical ingredient price unavailable.",
+        "priceSourceRecipeMrn": "",
+        "priceSourceRecipeName": "",
+        "priceSourceSheet": "",
+        "priceSourceRow": null,
+        "priceSourceConversion": "",
+        "glCode": "4111005"
+      },
+      {
+        "id": "global-transfer|51557",
+        "mrn": "51557",
+        "name": "Beans, Urad, Black, Whole, Dry",
         "quantity": 0.046875,
         "unit": "cup",
         "costPerPortion": 0,
@@ -29733,14 +29509,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Chutney, Cilantro, Monsoon Kitchens Inc., Frozen",
         "quantity": 0.25,
         "unit": "floz",
-        "costPerPortion": 0.105,
+        "costPerPortion": 0.1062,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "169572",
         "priceSourceRecipeName": "Ingredient: Chutney, Cilantro, Monsoon Kitchens",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 20560,
-        "priceSourceConversion": "0.25 floz = 0.25 floz; 0.25 × $0.420000/floz = $0.1050 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 128689,
+        "priceSourceConversion": "0.25 floz = 0.25 floz; 0.25 × $0.425000/floz = $0.1062 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -29754,8 +29530,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "169587",
         "priceSourceRecipeName": "Ingredient: Chutney, Tamarind, Monsoon Kitchens",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 20581,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 128710,
         "priceSourceConversion": "0.125 ounce = 0.125 ounce; 0.125 × $0.335000/ounce = $0.0419 per finished portion",
         "glCode": "4111005"
       },
@@ -29765,15 +29541,15 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Tomatoes, Fresh, Julienne Sliced",
         "quantity": 0.083333,
         "unit": "pound",
-        "costPerPortion": 0.14,
+        "costPerPortion": 0.3067,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47955.11",
         "priceSourceRecipeName": "Ingredient: Tomatoes, Julienne Sliced, Fresh",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 6315,
-        "priceSourceConversion": "0.08333333 pound = 1.33333333 ounce; 1.33333333 × $0.105000/ounce = $0.1400 per finished portion",
-        "glCode": "4111005"
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 67477,
+        "priceSourceConversion": "0.08333333 pound = 1.33333333 ounce; 1.33333333 × $0.230000/ounce = $0.3067 per finished portion",
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|50595",
@@ -29789,7 +29565,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|130495",
@@ -29837,7 +29613,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       }
     ],
     "global|amz-street-eats|165741.30|1-2-cup": [
@@ -29871,7 +29647,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111011"
+        "glCode": "4111009"
       }
     ],
     "global|amz-lotus|165520.3|1-cup": [
@@ -29885,9 +29661,9 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costStatus": "Needs review",
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "4456",
-        "priceSourceRecipeName": "Ingredient: Soup, Broccoli Cheddar, Chef Francisco",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 37210,
+        "priceSourceRecipeName": "Ingredient: Soup, Broccoli Cheddar, Heinz",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 292419,
         "priceSourceConversion": "0.08333333 pound = 0.08333333 pound; 0.08333333 × $2.475000/pound = $0.2062 per finished portion",
         "glCode": "4111012"
       },
@@ -29902,8 +29678,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "9252.2",
         "priceSourceRecipeName": "Ingredient: Garlic Cloves, Peeled, Roasted",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 16999,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 152290,
         "priceSourceConversion": "0.04166667 ounce = 0.00260417 pound; 0.00260417 × $6.600000/pound = $0.0172 per finished portion",
         "glCode": "4111012"
       },
@@ -29913,14 +29689,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.020833,
         "unit": "cup",
-        "costPerPortion": 0.0183,
+        "costPerPortion": 0.0167,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.02083333 cup = 0.16666667 floz; 0.16666667 × $0.110000/floz = $0.0183 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.02083333 cup = 0.16666667 floz; 0.16666667 × $0.100000/floz = $0.0167 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -29929,14 +29705,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Spice, Sesame Seeds",
         "quantity": 0.041667,
         "unit": "tbsp",
-        "costPerPortion": 0.0025,
+        "costPerPortion": 0.0075,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63113",
         "priceSourceRecipeName": "Ingredient: Spice, Sesame Seeds",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 78181,
-        "priceSourceConversion": "0.04166667 tbsp = 0.125 tsp; 0.125 × $0.020000/tsp = $0.0025 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 48072,
+        "priceSourceConversion": "0.04166667 tbsp = 0.125 tsp; 0.125 × $0.060000/tsp = $0.0075 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -30000,8 +29776,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63320",
         "priceSourceRecipeName": "Ingredient: Garlic Cloves, Peeled, Chopped, Fresh",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 19624,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 155042,
         "priceSourceConversion": "0.01041667 cup = 0.16666667 tbsp; 0.16666667 × $0.120000/tbsp = $0.0200 per finished portion",
         "glCode": "4111012"
       },
@@ -30011,14 +29787,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.020833,
         "unit": "cup",
-        "costPerPortion": 0.0183,
+        "costPerPortion": 0.0167,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.02083333 cup = 0.16666667 floz; 0.16666667 × $0.110000/floz = $0.0183 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.02083333 cup = 0.16666667 floz; 0.16666667 × $0.100000/floz = $0.0167 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -30027,14 +29803,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Onions, Green, Scallion, Each, Fresh, Bias Cut",
         "quantity": 0.010417,
         "unit": "cup",
-        "costPerPortion": 0.0121,
+        "costPerPortion": 0.0108,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63075",
         "priceSourceRecipeName": "Ingredient: Onions, Green, Scallion, Each, Bias Cut, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 48494,
-        "priceSourceConversion": "0.01041667 cup = 0.01041667 cup; 0.01041667 × $1.160000/cup = $0.0121 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 221073,
+        "priceSourceConversion": "0.01041667 cup = 0.01041667 cup; 0.01041667 × $1.040000/cup = $0.0108 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -30043,14 +29819,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Sauce, Soy, Less Sodium, Gluten Free, Lee Kum Kee, Bulk",
         "quantity": 0.010417,
         "unit": "cup",
-        "costPerPortion": 0.015,
+        "costPerPortion": 0.01,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "74417.2",
         "priceSourceRecipeName": "Ingredient: Sauce, Soy, Less Sodium",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 29999,
-        "priceSourceConversion": "0.01041667 cup = 0.5 tsp; 0.5 × $0.030000/tsp = $0.0150 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 284684,
+        "priceSourceConversion": "0.01041667 cup = 0.5 tsp; 0.5 × $0.020000/tsp = $0.0100 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -30147,7 +29923,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111004"
+        "glCode": "4111005"
       },
       {
         "id": "global-transfer|75666",
@@ -30178,8 +29954,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "57683.2",
         "priceSourceRecipeName": "Ingredient: Cocoa, Baking",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 24839,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 133287,
         "priceSourceConversion": "0.07142857 tsp = 0.02380952 tbsp; 0.02380952 × $0.110000/tbsp = $0.0026 per finished portion",
         "glCode": "4112002"
       },
@@ -30193,9 +29969,9 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costStatus": "Needs review",
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "4456",
-        "priceSourceRecipeName": "Ingredient: Soup, Broccoli Cheddar, Chef Francisco",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 37210,
+        "priceSourceRecipeName": "Ingredient: Soup, Broccoli Cheddar, Heinz",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 292419,
         "priceSourceConversion": "0.05357143 pound = 0.05357143 pound; 0.05357143 × $2.475000/pound = $0.1326 per finished portion",
         "glCode": "4111012"
       },
@@ -30205,14 +29981,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Chicken, Thigh, Boneless, Skinless",
         "quantity": 0.285714,
         "unit": "pound",
-        "costPerPortion": 1.92,
+        "costPerPortion": 1.9314,
         "costStatus": "Needs review",
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "135164",
         "priceSourceRecipeName": "Ingredient: Chicken, Thigh, Fire Braised",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 19451,
-        "priceSourceConversion": "0.28571429 pound = 4.57142857 ounce; 4.57142857 × $0.420000/ounce = $1.9200 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 127503,
+        "priceSourceConversion": "0.28571429 pound = 4.57142857 ounce; 4.57142857 × $0.422500/ounce = $1.9314 per finished portion",
         "glCode": "4111003"
       },
       {
@@ -30226,10 +30002,10 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "73988",
         "priceSourceRecipeName": "Ingredient: Egg, Liquid",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 10303,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 145123,
         "priceSourceConversion": "0.01785714 cup = 0.01785714 cup; 0.01785714 × $1.520000/cup = $0.0271 per finished portion",
-        "glCode": "4111003"
+        "glCode": "4111006"
       },
       {
         "id": "global-transfer|169286",
@@ -30237,14 +30013,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.008929,
         "unit": "cup",
-        "costPerPortion": 0.0079,
+        "costPerPortion": 0.0071,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.00892857 cup = 0.07142857 floz; 0.07142857 × $0.110000/floz = $0.0079 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.00892857 cup = 0.07142857 floz; 0.07142857 × $0.100000/floz = $0.0071 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -30253,14 +30029,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Sesame",
         "quantity": 0.017857,
         "unit": "cup",
-        "costPerPortion": 0.0814,
+        "costPerPortion": 0.0786,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "62367",
         "priceSourceRecipeName": "Ingredient: Oil, Sesame",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 44795,
-        "priceSourceConversion": "0.01785714 cup = 0.14285714 floz; 0.14285714 × $0.570000/floz = $0.0814 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 217107,
+        "priceSourceConversion": "0.01785714 cup = 0.14285714 floz; 0.14285714 × $0.550000/floz = $0.0786 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -30274,8 +30050,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.07142857 tsp = 0.07142857 tsp; 0.07142857 × $0.080000/tsp = $0.0057 per finished portion",
         "glCode": "4111005"
       },
@@ -30285,21 +30061,21 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Sauce, Soy, Less Sodium, Gluten Free, Lee Kum Kee, Bulk",
         "quantity": 0.053571,
         "unit": "cup",
-        "costPerPortion": 0.0771,
+        "costPerPortion": 0.0514,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "74417.2",
         "priceSourceRecipeName": "Ingredient: Sauce, Soy, Less Sodium",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 29999,
-        "priceSourceConversion": "0.05357143 cup = 2.57142857 tsp; 2.57142857 × $0.030000/tsp = $0.0771 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 284684,
+        "priceSourceConversion": "0.05357143 cup = 2.57142857 tsp; 2.57142857 × $0.020000/tsp = $0.0514 per finished portion",
         "glCode": "4111005"
       },
       {
         "id": "global-transfer|1924",
         "mrn": "1924",
         "name": "Corn Starch, 100% Pure",
-        "quantity": 0.214286,
+        "quantity": 0.053571,
         "unit": "cup",
         "costPerPortion": 0,
         "costStatus": "Unknown / Needs review",
@@ -30315,7 +30091,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "id": "global-transfer|1924",
         "mrn": "1924",
         "name": "Corn Starch, 100% Pure",
-        "quantity": 0.053571,
+        "quantity": 0.214286,
         "unit": "cup",
         "costPerPortion": 0,
         "costStatus": "Unknown / Needs review",
@@ -30357,7 +30133,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|7664",
@@ -30378,35 +30154,19 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
     ],
     "global|amz-lotus|165520.2|1-cup": [
       {
-        "id": "global-transfer|2893",
-        "mrn": "2893",
-        "name": "Garlic Cloves, Peeled, Fresh, Minced",
-        "quantity": 0.083333,
-        "unit": "tbsp",
-        "costPerPortion": 0.0097,
-        "costStatus": "Source backed",
-        "costReview": "",
-        "priceSourceRecipeMrn": "4605.1",
-        "priceSourceRecipeName": "EUR: Garlic Parmesan Butter",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 22104,
-        "priceSourceConversion": "0.08333333 tbsp = 0.00520833 cup; 0.00520833 × $1.860000/cup = $0.0097 per finished portion",
-        "glCode": "4111012"
-      },
-      {
         "id": "global-transfer|3070",
         "mrn": "3070",
         "name": "Ginger Root, Fresh, Minced",
         "quantity": 0.041667,
         "unit": "tbsp",
-        "costPerPortion": 0.0037,
+        "costPerPortion": 0.0042,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63608",
         "priceSourceRecipeName": "Ingredient: Ginger Root, Fresh",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 27038,
-        "priceSourceConversion": "0.04166667 tbsp = 0.04166667 tbsp; 0.04166667 × $0.090000/tbsp = $0.0037 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 163023,
+        "priceSourceConversion": "0.04166667 tbsp = 0.04166667 tbsp; 0.04166667 × $0.100000/tbsp = $0.0042 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -30415,14 +30175,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.010417,
         "unit": "cup",
-        "costPerPortion": 0.0092,
+        "costPerPortion": 0.0083,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.01041667 cup = 0.08333333 floz; 0.08333333 × $0.110000/floz = $0.0092 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.01041667 cup = 0.08333333 floz; 0.08333333 × $0.100000/floz = $0.0083 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -30436,8 +30196,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "39571.15",
         "priceSourceRecipeName": "Ingredient: Sauce, Orange, Clean Label, Passport",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 28628,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 283268,
         "priceSourceConversion": "1 ounce = 1 ounce; 1 × $0.270000/ounce = $0.2700 per finished portion",
         "glCode": "4111005"
       },
@@ -30447,14 +30207,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Spice, Sesame Seeds",
         "quantity": 0.041667,
         "unit": "tbsp",
-        "costPerPortion": 0.0025,
+        "costPerPortion": 0.0075,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63113",
         "priceSourceRecipeName": "Ingredient: Spice, Sesame Seeds",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 78181,
-        "priceSourceConversion": "0.04166667 tbsp = 0.125 tsp; 0.125 × $0.020000/tsp = $0.0025 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 48072,
+        "priceSourceConversion": "0.04166667 tbsp = 0.125 tsp; 0.125 × $0.060000/tsp = $0.0075 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -30472,6 +30232,22 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceRow": null,
         "priceSourceConversion": "",
         "glCode": "4111003"
+      },
+      {
+        "id": "global-transfer|2893",
+        "mrn": "2893",
+        "name": "Garlic Cloves, Peeled, Fresh, Minced",
+        "quantity": 0.083333,
+        "unit": "tbsp",
+        "costPerPortion": 0,
+        "costStatus": "Unknown / Needs review",
+        "costReview": "Canonical ingredient price unavailable.",
+        "priceSourceRecipeMrn": "",
+        "priceSourceRecipeName": "",
+        "priceSourceSheet": "",
+        "priceSourceRow": null,
+        "priceSourceConversion": "",
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|85770",
@@ -30535,40 +30311,24 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       }
     ],
     "global|amz-lotus|165520.4|1-cup": [
-      {
-        "id": "global-transfer|2893",
-        "mrn": "2893",
-        "name": "Garlic Cloves, Peeled, Fresh, Minced",
-        "quantity": 0.083333,
-        "unit": "tbsp",
-        "costPerPortion": 0.0097,
-        "costStatus": "Source backed",
-        "costReview": "",
-        "priceSourceRecipeMrn": "4605.1",
-        "priceSourceRecipeName": "EUR: Garlic Parmesan Butter",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 22104,
-        "priceSourceConversion": "0.08333333 tbsp = 0.00520833 cup; 0.00520833 × $1.860000/cup = $0.0097 per finished portion",
-        "glCode": "4111012"
-      },
       {
         "id": "global-transfer|3070",
         "mrn": "3070",
         "name": "Ginger Root, Fresh, Minced",
         "quantity": 0.041667,
         "unit": "tbsp",
-        "costPerPortion": 0.0037,
+        "costPerPortion": 0.0042,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63608",
         "priceSourceRecipeName": "Ingredient: Ginger Root, Fresh",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 27038,
-        "priceSourceConversion": "0.04166667 tbsp = 0.04166667 tbsp; 0.04166667 × $0.090000/tbsp = $0.0037 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 163023,
+        "priceSourceConversion": "0.04166667 tbsp = 0.04166667 tbsp; 0.04166667 × $0.100000/tbsp = $0.0042 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -30577,14 +30337,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.010417,
         "unit": "cup",
-        "costPerPortion": 0.0092,
+        "costPerPortion": 0.0083,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.01041667 cup = 0.08333333 floz; 0.08333333 × $0.110000/floz = $0.0092 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.01041667 cup = 0.08333333 floz; 0.08333333 × $0.100000/floz = $0.0083 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -30598,8 +30358,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "39571.15",
         "priceSourceRecipeName": "Ingredient: Sauce, Orange, Clean Label, Passport",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 28628,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 283268,
         "priceSourceConversion": "1 ounce = 1 ounce; 1 × $0.270000/ounce = $0.2700 per finished portion",
         "glCode": "4111005"
       },
@@ -30609,14 +30369,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Sauce, Soy, Less Sodium, Gluten Free, Lee Kum Kee, Bulk",
         "quantity": 0.020833,
         "unit": "cup",
-        "costPerPortion": 0.03,
+        "costPerPortion": 0.02,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "74417.2",
         "priceSourceRecipeName": "Ingredient: Sauce, Soy, Less Sodium",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 29999,
-        "priceSourceConversion": "0.02083333 cup = 1 tsp; 1 × $0.030000/tsp = $0.0300 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 284684,
+        "priceSourceConversion": "0.02083333 cup = 1 tsp; 1 × $0.020000/tsp = $0.0200 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -30625,14 +30385,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Spice, Sesame Seeds",
         "quantity": 0.083333,
         "unit": "tbsp",
-        "costPerPortion": 0.005,
+        "costPerPortion": 0.015,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63113",
         "priceSourceRecipeName": "Ingredient: Spice, Sesame Seeds",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 78181,
-        "priceSourceConversion": "0.08333333 tbsp = 0.25 tsp; 0.25 × $0.020000/tsp = $0.0050 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 48072,
+        "priceSourceConversion": "0.08333333 tbsp = 0.25 tsp; 0.25 × $0.060000/tsp = $0.0150 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -30666,6 +30426,22 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceRow": null,
         "priceSourceConversion": "",
         "glCode": "4111005"
+      },
+      {
+        "id": "global-transfer|2893",
+        "mrn": "2893",
+        "name": "Garlic Cloves, Peeled, Fresh, Minced",
+        "quantity": 0.083333,
+        "unit": "tbsp",
+        "costPerPortion": 0,
+        "costStatus": "Unknown / Needs review",
+        "costReview": "Canonical ingredient price unavailable.",
+        "priceSourceRecipeMrn": "",
+        "priceSourceRecipeName": "",
+        "priceSourceSheet": "",
+        "priceSourceRow": null,
+        "priceSourceConversion": "",
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|54495",
@@ -30729,7 +30505,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|7397",
@@ -30776,8 +30552,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "57683.2",
         "priceSourceRecipeName": "Ingredient: Cocoa, Baking",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 24839,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 133287,
         "priceSourceConversion": "0.04166667 tsp = 0.01388889 tbsp; 0.01388889 × $0.110000/tbsp = $0.0015 per finished portion",
         "glCode": "4112002"
       },
@@ -30787,14 +30563,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.020833,
         "unit": "cup",
-        "costPerPortion": 0.0183,
+        "costPerPortion": 0.0167,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.02083333 cup = 0.16666667 floz; 0.16666667 × $0.110000/floz = $0.0183 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.02083333 cup = 0.16666667 floz; 0.16666667 × $0.100000/floz = $0.0167 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -30803,14 +30579,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Onions, Yellow, Fresh, Julienne Sliced",
         "quantity": 0.041667,
         "unit": "pound",
-        "costPerPortion": 0.04,
+        "costPerPortion": 0.035,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "17142.2",
         "priceSourceRecipeName": "EURNA: Fried Onions",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 55831,
-        "priceSourceConversion": "0.04166667 pound = 0.04166667 pound; 0.04166667 × $0.960000/pound = $0.0400 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 228901,
+        "priceSourceConversion": "0.04166667 pound = 0.04166667 pound; 0.04166667 × $0.840000/pound = $0.0350 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -30824,8 +30600,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.08333333 tsp = 0.08333333 tsp; 0.08333333 × $0.080000/tsp = $0.0067 per finished portion",
         "glCode": "4111005"
       },
@@ -30840,8 +30616,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63317",
         "priceSourceRecipeName": "Ingredient: Spice, Pepper, Red, Crushed",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 75023,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 44763,
         "priceSourceConversion": "0.04166667 tsp = 0.04166667 tsp; 0.04166667 × $0.030000/tsp = $0.0012 per finished portion",
         "glCode": "4111005"
       },
@@ -30933,14 +30709,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.010417,
         "unit": "cup",
-        "costPerPortion": 0.0092,
+        "costPerPortion": 0.0083,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.01041667 cup = 0.08333333 floz; 0.08333333 × $0.110000/floz = $0.0092 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.01041667 cup = 0.08333333 floz; 0.08333333 × $0.100000/floz = $0.0083 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -30949,14 +30725,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Onions, Yellow, Fresh, Julienne Sliced",
         "quantity": 0.041667,
         "unit": "pound",
-        "costPerPortion": 0.04,
+        "costPerPortion": 0.035,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "17142.2",
         "priceSourceRecipeName": "EURNA: Fried Onions",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 55831,
-        "priceSourceConversion": "0.04166667 pound = 0.04166667 pound; 0.04166667 × $0.960000/pound = $0.0400 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 228901,
+        "priceSourceConversion": "0.04166667 pound = 0.04166667 pound; 0.04166667 × $0.840000/pound = $0.0350 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -30965,14 +30741,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Sauce, Soy, Less Sodium, Gluten Free, Lee Kum Kee, Bulk",
         "quantity": 0.020833,
         "unit": "cup",
-        "costPerPortion": 0.03,
+        "costPerPortion": 0.02,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "74417.2",
         "priceSourceRecipeName": "Ingredient: Sauce, Soy, Less Sodium",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 29999,
-        "priceSourceConversion": "0.02083333 cup = 1 tsp; 1 × $0.030000/tsp = $0.0300 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 284684,
+        "priceSourceConversion": "0.02083333 cup = 1 tsp; 1 × $0.020000/tsp = $0.0200 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -30986,8 +30762,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63317",
         "priceSourceRecipeName": "Ingredient: Spice, Pepper, Red, Crushed",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 75023,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 44763,
         "priceSourceConversion": "0.04166667 tsp = 0.04166667 tsp; 0.04166667 × $0.030000/tsp = $0.0012 per finished portion",
         "glCode": "4111005"
       },
@@ -31115,9 +30891,9 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costStatus": "Needs review",
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "4456",
-        "priceSourceRecipeName": "Ingredient: Soup, Broccoli Cheddar, Chef Francisco",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 37210,
+        "priceSourceRecipeName": "Ingredient: Soup, Broccoli Cheddar, Heinz",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 292419,
         "priceSourceConversion": "0.04166667 pound = 0.04166667 pound; 0.04166667 × $2.475000/pound = $0.1031 per finished portion",
         "glCode": "4111012"
       },
@@ -31127,14 +30903,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.020833,
         "unit": "cup",
-        "costPerPortion": 0.0183,
+        "costPerPortion": 0.0167,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.02083333 cup = 0.16666667 floz; 0.16666667 × $0.110000/floz = $0.0183 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.02083333 cup = 0.16666667 floz; 0.16666667 × $0.100000/floz = $0.0167 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -31143,14 +30919,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Sesame",
         "quantity": 0.083333,
         "unit": "tbsp",
-        "costPerPortion": 0.0237,
+        "costPerPortion": 0.0229,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "62367",
         "priceSourceRecipeName": "Ingredient: Oil, Sesame",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 44795,
-        "priceSourceConversion": "0.08333333 tbsp = 0.04166667 floz; 0.04166667 × $0.570000/floz = $0.0237 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 217107,
+        "priceSourceConversion": "0.08333333 tbsp = 0.04166667 floz; 0.04166667 × $0.550000/floz = $0.0229 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -31159,14 +30935,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Sauce, Soy, Less Sodium, Gluten Free, Lee Kum Kee, Bulk",
         "quantity": 0.010417,
         "unit": "cup",
-        "costPerPortion": 0.015,
+        "costPerPortion": 0.01,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "74417.2",
         "priceSourceRecipeName": "Ingredient: Sauce, Soy, Less Sodium",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 29999,
-        "priceSourceConversion": "0.01041667 cup = 0.5 tsp; 0.5 × $0.030000/tsp = $0.0150 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 284684,
+        "priceSourceConversion": "0.01041667 cup = 0.5 tsp; 0.5 × $0.020000/tsp = $0.0100 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -31175,14 +30951,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Spice, Sesame Seeds",
         "quantity": 0.083333,
         "unit": "tbsp",
-        "costPerPortion": 0.005,
+        "costPerPortion": 0.015,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63113",
         "priceSourceRecipeName": "Ingredient: Spice, Sesame Seeds",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 78181,
-        "priceSourceConversion": "0.08333333 tbsp = 0.25 tsp; 0.25 × $0.020000/tsp = $0.0050 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 48072,
+        "priceSourceConversion": "0.08333333 tbsp = 0.25 tsp; 0.25 × $0.060000/tsp = $0.0150 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -31268,22 +31044,6 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
     ],
     "global|amz-lotus|165520.6|1-cup": [
       {
-        "id": "global-transfer|2893",
-        "mrn": "2893",
-        "name": "Garlic Cloves, Peeled, Fresh, Minced",
-        "quantity": 0.083333,
-        "unit": "tbsp",
-        "costPerPortion": 0.0097,
-        "costStatus": "Source backed",
-        "costReview": "",
-        "priceSourceRecipeMrn": "4605.1",
-        "priceSourceRecipeName": "EUR: Garlic Parmesan Butter",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 22104,
-        "priceSourceConversion": "0.08333333 tbsp = 0.00520833 cup; 0.00520833 × $1.860000/cup = $0.0097 per finished portion",
-        "glCode": "4111012"
-      },
-      {
         "id": "global-transfer|4155",
         "mrn": "4155",
         "name": "Nuts, Cashew, Whole, Salted, John B Sanfilippo",
@@ -31294,8 +31054,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "85305",
         "priceSourceRecipeName": "Ingredient: Nuts, Cashews, Whole",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 25126,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 195754,
         "priceSourceConversion": "0.08333333 cup = 1.33333333 tbsp; 1.33333333 × $0.280000/tbsp = $0.3733 per finished portion",
         "glCode": "4111005"
       },
@@ -31305,14 +31065,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.083333,
         "unit": "floz",
-        "costPerPortion": 0.0092,
+        "costPerPortion": 0.0083,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.08333333 floz = 0.08333333 floz; 0.08333333 × $0.110000/floz = $0.0092 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.08333333 floz = 0.08333333 floz; 0.08333333 × $0.100000/floz = $0.0083 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -31321,14 +31081,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Sauce, Hoisin, Lee Kum Kee",
         "quantity": 0.010417,
         "unit": "cup",
-        "costPerPortion": 0.0125,
+        "costPerPortion": 0.0133,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "14984.1",
         "priceSourceRecipeName": "Ingredient: Sauce, Hoisin",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 27836,
-        "priceSourceConversion": "0.01041667 cup = 0.08333333 floz; 0.08333333 × $0.150000/floz = $0.0125 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 282445,
+        "priceSourceConversion": "0.01041667 cup = 0.08333333 floz; 0.08333333 × $0.160000/floz = $0.0133 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -31362,6 +31122,22 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceRow": null,
         "priceSourceConversion": "",
         "glCode": "4111005"
+      },
+      {
+        "id": "global-transfer|2893",
+        "mrn": "2893",
+        "name": "Garlic Cloves, Peeled, Fresh, Minced",
+        "quantity": 0.083333,
+        "unit": "tbsp",
+        "costPerPortion": 0,
+        "costStatus": "Unknown / Needs review",
+        "costReview": "Canonical ingredient price unavailable.",
+        "priceSourceRecipeMrn": "",
+        "priceSourceRecipeName": "",
+        "priceSourceSheet": "",
+        "priceSourceRow": null,
+        "priceSourceConversion": "",
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|4228",
@@ -31425,7 +31201,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|7795",
@@ -31467,14 +31243,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.0125,
         "unit": "cup",
-        "costPerPortion": 0.011,
+        "costPerPortion": 0.01,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.0125 cup = 0.1 floz; 0.1 × $0.110000/floz = $0.0110 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.0125 cup = 0.1 floz; 0.1 × $0.100000/floz = $0.0100 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -31483,14 +31259,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Onions, Green, Scallion, Each, Fresh, Bias Cut",
         "quantity": 0.0125,
         "unit": "cup",
-        "costPerPortion": 0.0145,
+        "costPerPortion": 0.013,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63075",
         "priceSourceRecipeName": "Ingredient: Onions, Green, Scallion, Each, Bias Cut, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 48494,
-        "priceSourceConversion": "0.0125 cup = 0.0125 cup; 0.0125 × $1.160000/cup = $0.0145 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 221073,
+        "priceSourceConversion": "0.0125 cup = 0.0125 cup; 0.0125 × $1.040000/cup = $0.0130 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -31504,8 +31280,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "39571.16",
         "priceSourceRecipeName": "Ingredient: Sauce, Sweet & Sour, Passport",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 31318,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 286139,
         "priceSourceConversion": "0.8 ounce = 0.8 ounce; 0.8 × $0.260000/ounce = $0.2080 per finished portion",
         "glCode": "4111005"
       },
@@ -31597,14 +31373,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 1,
         "unit": "tbsp",
-        "costPerPortion": 0.055,
+        "costPerPortion": 0.05,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "1 tbsp = 0.5 floz; 0.5 × $0.110000/floz = $0.0550 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "1 tbsp = 0.5 floz; 0.5 × $0.100000/floz = $0.0500 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -31613,14 +31389,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Pineapple, Fresh, Cubed",
         "quantity": 1,
         "unit": "ounce",
-        "costPerPortion": 0.084,
+        "costPerPortion": 0.4183,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "146745.11",
         "priceSourceRecipeName": "EUR: Fresh Pressed Pineapple Orange Juice",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 75172,
-        "priceSourceConversion": "1 ounce = 1 ounce; 1 × $0.084000/ounce = $0.0840 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 249374,
+        "priceSourceConversion": "1 ounce = 1 ounce; 1 × $0.418333/ounce = $0.4183 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -31629,14 +31405,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Spice, Sesame Seeds",
         "quantity": 1,
         "unit": "tsp",
-        "costPerPortion": 0.02,
+        "costPerPortion": 0.06,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63113",
         "priceSourceRecipeName": "Ingredient: Spice, Sesame Seeds",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 78181,
-        "priceSourceConversion": "1 tsp = 1 tsp; 1 × $0.020000/tsp = $0.0200 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 48072,
+        "priceSourceConversion": "1 tsp = 1 tsp; 1 × $0.060000/tsp = $0.0600 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -31645,14 +31421,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Tofu, Extra Firm, Including Liquids, Fresh",
         "quantity": 5,
         "unit": "ounce",
-        "costPerPortion": 0.4059,
+        "costPerPortion": 0.8119,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "62286.3",
         "priceSourceRecipeName": "Ingredient: Tofu, Extra Firm, Fresh, Sliced",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 2663,
-        "priceSourceConversion": "5 ounce = 5 ounce; 5 × $0.081190/ounce = $0.4059 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 63517,
+        "priceSourceConversion": "5 ounce = 5 ounce; 5 × $0.162381/ounce = $0.8119 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -31669,7 +31445,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|54495",
@@ -31711,14 +31487,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Ginger Root, Fresh, Minced",
         "quantity": 0.083333,
         "unit": "tbsp",
-        "costPerPortion": 0.0075,
+        "costPerPortion": 0.0083,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63608",
         "priceSourceRecipeName": "Ingredient: Ginger Root, Fresh",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 27038,
-        "priceSourceConversion": "0.08333333 tbsp = 0.08333333 tbsp; 0.08333333 × $0.090000/tbsp = $0.0075 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 163023,
+        "priceSourceConversion": "0.08333333 tbsp = 0.08333333 tbsp; 0.08333333 × $0.100000/tbsp = $0.0083 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -31727,14 +31503,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Nuts, Peanuts, Dry Roasted, Unsalted",
         "quantity": 0.041667,
         "unit": "cup",
-        "costPerPortion": 0.0567,
+        "costPerPortion": 0.06,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "196563",
         "priceSourceRecipeName": "Ingredient: Nuts, Peanuts, Dry Roasted, Unsalted",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 25410,
-        "priceSourceConversion": "0.04166667 cup = 0.66666667 tbsp; 0.66666667 × $0.085000/tbsp = $0.0567 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 196058,
+        "priceSourceConversion": "0.04166667 cup = 0.66666667 tbsp; 0.66666667 × $0.090000/tbsp = $0.0600 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -31743,14 +31519,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.020833,
         "unit": "cup",
-        "costPerPortion": 0.0183,
+        "costPerPortion": 0.0167,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.02083333 cup = 0.16666667 floz; 0.16666667 × $0.110000/floz = $0.0183 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.02083333 cup = 0.16666667 floz; 0.16666667 × $0.100000/floz = $0.0167 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -31764,10 +31540,10 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "119323",
         "priceSourceRecipeName": "Ingredient: Wasabi Peas, Woodstock",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 15962,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 77744,
         "priceSourceConversion": "0.04166667 pound = 0.66666667 ounce; 0.66666667 × $0.340000/ounce = $0.2267 per finished portion",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|76664",
@@ -31775,14 +31551,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Shrimp, 31/40, P&D, Tail-Off, Raw, Slade Gorton, Frozen",
         "quantity": 0.166667,
         "unit": "pound",
-        "costPerPortion": 1.067,
+        "costPerPortion": 0.5067,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "65373",
         "priceSourceRecipeName": "EUR: Steamed Shrimp (31/40)",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 36819,
-        "priceSourceConversion": "0.16666667 pound = 0.16666667 pound; 0.16666667 × $6.402000/pound = $1.0670 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 4481,
+        "priceSourceConversion": "0.16666667 pound = 0.16666667 pound; 0.16666667 × $3.040000/pound = $0.5067 per finished portion",
         "glCode": "4111004"
       },
       {
@@ -31836,35 +31612,19 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
     ],
     "global|amz-lotus|176734|4-ounce": [
       {
-        "id": "global-transfer|10669",
-        "mrn": "10669",
-        "name": "Beans, Green, French, Fresh",
-        "quantity": 2,
-        "unit": "ounce",
-        "costPerPortion": 0.775,
-        "costStatus": "Source backed",
-        "costReview": "",
-        "priceSourceRecipeMrn": "9002.20",
-        "priceSourceRecipeName": "EUR: Blanched Green Beans",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 8478,
-        "priceSourceConversion": "2 ounce = 0.125 pound; 0.125 × $6.200000/pound = $0.7750 per finished portion",
-        "glCode": "4111012"
-      },
-      {
         "id": "global-transfer|169286",
         "mrn": "169286",
         "name": "Oil, Canola, 100%",
         "quantity": 0.083333,
         "unit": "tbsp",
-        "costPerPortion": 0.0046,
+        "costPerPortion": 0.0042,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.08333333 tbsp = 0.04166667 floz; 0.04166667 × $0.110000/floz = $0.0046 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.08333333 tbsp = 0.04166667 floz; 0.04166667 × $0.100000/floz = $0.0042 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -31878,8 +31638,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.04166667 tbsp = 0.125 tsp; 0.125 × $0.080000/tsp = $0.0100 per finished portion",
         "glCode": "4111005"
       },
@@ -31902,26 +31662,26 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
     ],
     "global|amz-lotus|16882.7|1-cup": [
       {
-        "id": "global-transfer|7117",
-        "mrn": "7117",
-        "name": "Rice, Brown, Whole Grain, Parboiled, Dry",
-        "quantity": 0.166667,
-        "unit": "cup",
-        "costPerPortion": 0,
-        "costStatus": "Unknown / Needs review",
-        "costReview": "Canonical ingredient price unavailable.",
-        "priceSourceRecipeMrn": "",
-        "priceSourceRecipeName": "",
-        "priceSourceSheet": "",
-        "priceSourceRow": null,
-        "priceSourceConversion": "",
-        "glCode": "4111005"
-      },
-      {
         "id": "global-transfer|7644",
         "mrn": "7644",
         "name": "Water, Tap",
         "quantity": 0.333333,
+        "unit": "cup",
+        "costPerPortion": 0.112,
+        "costStatus": "Source backed",
+        "costReview": "",
+        "priceSourceRecipeMrn": "55990",
+        "priceSourceRecipeName": "EUR: Anasazi Beans (cooked)",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 86622,
+        "priceSourceConversion": "0.33333333 cup = 0.08333333 quart; 0.08333333 × $1.344000/quart = $0.1120 per finished portion",
+        "glCode": "4111005"
+      },
+      {
+        "id": "global-transfer|7117",
+        "mrn": "7117",
+        "name": "Rice, Brown, Whole Grain, Parboiled, Dry",
+        "quantity": 0.166667,
         "unit": "cup",
         "costPerPortion": 0,
         "costStatus": "Unknown / Needs review",
@@ -31941,14 +31701,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Cabbage, Chinese (Napa), Fresh, Shredded",
         "quantity": 0.238095,
         "unit": "cup",
-        "costPerPortion": 0.0548,
+        "costPerPortion": 0.0595,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63079",
         "priceSourceRecipeName": "Ingredient: Cabbage, Chinese, Shredded, Fresh",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 3245,
-        "priceSourceConversion": "0.23809524 cup = 0.23809524 cup; 0.23809524 × $0.230000/cup = $0.0548 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 110329,
+        "priceSourceConversion": "0.23809524 cup = 0.23809524 cup; 0.23809524 × $0.250000/cup = $0.0595 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -31962,10 +31722,10 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "119962",
         "priceSourceRecipeName": "Ingredient: Carrots, Pre-Shredded, Fresh",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 7374,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 114702,
         "priceSourceConversion": "0.11904762 cup = 0.11904762 cup; 0.11904762 × $0.520000/cup = $0.0619 per finished portion",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|4203",
@@ -31973,14 +31733,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Sesame",
         "quantity": 0.02381,
         "unit": "tbsp",
-        "costPerPortion": 0.0068,
+        "costPerPortion": 0.0065,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "62367",
         "priceSourceRecipeName": "Ingredient: Oil, Sesame",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 44795,
-        "priceSourceConversion": "0.02380952 tbsp = 0.01190476 floz; 0.01190476 × $0.570000/floz = $0.0068 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 217107,
+        "priceSourceConversion": "0.02380952 tbsp = 0.01190476 floz; 0.01190476 × $0.550000/floz = $0.0065 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -31994,8 +31754,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.03571429 tsp = 0.03571429 tsp; 0.03571429 × $0.080000/tsp = $0.0029 per finished portion",
         "glCode": "4111005"
       },
@@ -32010,8 +31770,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "121745",
         "priceSourceRecipeName": "Ingredient: Sugar, White, Granulated",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 85096,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 55401,
         "priceSourceConversion": "0.04761905 tbsp = 0.14285714 tsp; 0.14285714 × $0.010000/tsp = $0.0014 per finished portion",
         "glCode": "4111005"
       },
@@ -32026,8 +31786,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "227534",
         "priceSourceRecipeName": "Ingredient: Vinegar, Rice, Seasoned, Marukan",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 14505,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 76212,
         "priceSourceConversion": "0.02380952 tsp = 0.00793651 tbsp; 0.00793651 × $0.080000/tbsp = $0.0006 per finished portion",
         "glCode": "4111005"
       },
@@ -32094,10 +31854,10 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "5887",
         "priceSourceRecipeName": "Ingredient: Carrots, Baby, Whole, Fresh",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 7461,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 114793,
         "priceSourceConversion": "0.13888889 pound = 0.13888889 pound; 0.13888889 × $1.900000/pound = $0.2639 per finished portion",
-        "glCode": "4111005"
+        "glCode": "4111012"
       }
     ],
     "global|amz-lotus|86471.11|1-2-cup": [
@@ -32112,10 +31872,10 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "5887",
         "priceSourceRecipeName": "Ingredient: Carrots, Baby, Whole, Fresh",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 7461,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 114793,
         "priceSourceConversion": "0.23076923 pound = 0.23076923 pound; 0.23076923 × $1.900000/pound = $0.4385 per finished portion",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|4203",
@@ -32123,14 +31883,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Sesame",
         "quantity": 0.038462,
         "unit": "cup",
-        "costPerPortion": 0.1754,
+        "costPerPortion": 0.1692,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "62367",
         "priceSourceRecipeName": "Ingredient: Oil, Sesame",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 44795,
-        "priceSourceConversion": "0.03846154 cup = 0.30769231 floz; 0.30769231 × $0.570000/floz = $0.1754 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 217107,
+        "priceSourceConversion": "0.03846154 cup = 0.30769231 floz; 0.30769231 × $0.550000/floz = $0.1692 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -32144,8 +31904,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "62331.16",
         "priceSourceRecipeName": "Ingredient: Beef, Roast Beef, With Soy, Deli",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 10240,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 101968,
         "priceSourceConversion": "0.38461538 ounce = 0.38461538 ounce; 0.38461538 × $0.590000/ounce = $0.2269 per finished portion",
         "glCode": "4111005"
       },
@@ -32194,10 +31954,10 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "5887",
         "priceSourceRecipeName": "Ingredient: Carrots, Baby, Whole, Fresh",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 7461,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 114793,
         "priceSourceConversion": "1.33333333 ounce = 0.08333333 pound; 0.08333333 × $1.900000/pound = $0.1583 per finished portion",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|2264",
@@ -32205,15 +31965,15 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Egg, Fresh, Large, Cage Free, HFAC, Pasteurized, Deb-El",
         "quantity": 0.333333,
         "unit": "each",
-        "costPerPortion": 0.1598,
+        "costPerPortion": 0.1606,
         "costStatus": "Source backed",
         "costReview": "",
-        "priceSourceRecipeMrn": "5306.44",
-        "priceSourceRecipeName": "AMZ: 2 Eggs (Cooked to Order)",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 8082,
-        "priceSourceConversion": "0.33333333 each = 0.33333333 each; 0.33333333 × $0.479375/each = $0.1598 per finished portion",
-        "glCode": "4111005"
+        "priceSourceRecipeMrn": "17655",
+        "priceSourceRecipeName": "EUR: Ham & Cheddar Omelet",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 143065,
+        "priceSourceConversion": "0.33333333 each = 0.33333333 each; 0.33333333 × $0.481667/each = $0.1606 per finished portion",
+        "glCode": "4111006"
       },
       {
         "id": "global-transfer|2893",
@@ -32226,8 +31986,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "9252.2",
         "priceSourceRecipeName": "Ingredient: Garlic Cloves, Peeled, Roasted",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 16999,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 152290,
         "priceSourceConversion": "0.08333333 ounce = 0.00520833 pound; 0.00520833 × $6.600000/pound = $0.0344 per finished portion",
         "glCode": "4111012"
       },
@@ -32237,14 +31997,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.166667,
         "unit": "tbsp",
-        "costPerPortion": 0.0092,
+        "costPerPortion": 0.0083,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.16666667 tbsp = 0.08333333 floz; 0.08333333 × $0.110000/floz = $0.0092 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.16666667 tbsp = 0.08333333 floz; 0.08333333 × $0.100000/floz = $0.0083 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -32253,14 +32013,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.666667,
         "unit": "tbsp",
-        "costPerPortion": 0.0367,
+        "costPerPortion": 0.0333,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.66666667 tbsp = 0.33333333 floz; 0.33333333 × $0.110000/floz = $0.0367 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.66666667 tbsp = 0.33333333 floz; 0.33333333 × $0.100000/floz = $0.0333 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -32269,14 +32029,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.083333,
         "unit": "tbsp",
-        "costPerPortion": 0.0046,
+        "costPerPortion": 0.0042,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.08333333 tbsp = 0.04166667 floz; 0.04166667 × $0.110000/floz = $0.0046 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.08333333 tbsp = 0.04166667 floz; 0.04166667 × $0.100000/floz = $0.0042 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -32285,14 +32045,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Sesame",
         "quantity": 0.333333,
         "unit": "tsp",
-        "costPerPortion": 0.0317,
+        "costPerPortion": 0.0306,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "62367",
         "priceSourceRecipeName": "Ingredient: Oil, Sesame",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 44795,
-        "priceSourceConversion": "0.33333333 tsp = 0.05555556 floz; 0.05555556 × $0.570000/floz = $0.0317 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 217107,
+        "priceSourceConversion": "0.33333333 tsp = 0.05555556 floz; 0.05555556 × $0.550000/floz = $0.0306 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -32306,10 +32066,10 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "119323",
         "priceSourceRecipeName": "Ingredient: Wasabi Peas, Woodstock",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 15962,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 77744,
         "priceSourceConversion": "1.33333333 ounce = 1.33333333 ounce; 1.33333333 × $0.340000/ounce = $0.4533 per finished portion",
-        "glCode": "4111012"
+        "glCode": "4111009"
       },
       {
         "id": "global-transfer|7411",
@@ -32322,8 +32082,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.02083333 tsp = 0.02083333 tsp; 0.02083333 × $0.080000/tsp = $0.0017 per finished portion",
         "glCode": "4111005"
       },
@@ -32338,8 +32098,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.04166667 tsp = 0.04166667 tsp; 0.04166667 × $0.080000/tsp = $0.0033 per finished portion",
         "glCode": "4111005"
       },
@@ -32354,8 +32114,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.08333333 tsp = 0.08333333 tsp; 0.08333333 × $0.080000/tsp = $0.0067 per finished portion",
         "glCode": "4111005"
       },
@@ -32365,14 +32125,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Sauce, Soy, Less Sodium, Gluten Free, Lee Kum Kee, Bulk",
         "quantity": 0.166667,
         "unit": "tbsp",
-        "costPerPortion": 0.015,
+        "costPerPortion": 0.01,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "74417.2",
         "priceSourceRecipeName": "Ingredient: Sauce, Soy, Less Sodium",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 29999,
-        "priceSourceConversion": "0.16666667 tbsp = 0.5 tsp; 0.5 × $0.030000/tsp = $0.0150 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 284684,
+        "priceSourceConversion": "0.16666667 tbsp = 0.5 tsp; 0.5 × $0.020000/tsp = $0.0100 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -32420,10 +32180,10 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "5887",
         "priceSourceRecipeName": "Ingredient: Carrots, Baby, Whole, Fresh",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 7461,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 114793,
         "priceSourceConversion": "0.05555556 pound = 0.05555556 pound; 0.05555556 × $1.900000/pound = $0.1056 per finished portion",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|2893",
@@ -32436,8 +32196,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "9252.2",
         "priceSourceRecipeName": "Ingredient: Garlic Cloves, Peeled, Roasted",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 16999,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 152290,
         "priceSourceConversion": "0.05555556 ounce = 0.00347222 pound; 0.00347222 × $6.600000/pound = $0.0229 per finished portion",
         "glCode": "4111012"
       },
@@ -32447,14 +32207,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.027778,
         "unit": "cup",
-        "costPerPortion": 0.0244,
+        "costPerPortion": 0.0222,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.02777778 cup = 0.22222222 floz; 0.22222222 × $0.110000/floz = $0.0244 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.02777778 cup = 0.22222222 floz; 0.22222222 × $0.100000/floz = $0.0222 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -32463,14 +32223,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Onions, Yellow, Fresh, Julienne Sliced",
         "quantity": 0.333333,
         "unit": "ounce",
-        "costPerPortion": 0.02,
+        "costPerPortion": 0.0175,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "17142.2",
         "priceSourceRecipeName": "EURNA: Fried Onions",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 55831,
-        "priceSourceConversion": "0.33333333 ounce = 0.02083333 pound; 0.02083333 × $0.960000/pound = $0.0200 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 228901,
+        "priceSourceConversion": "0.33333333 ounce = 0.02083333 pound; 0.02083333 × $0.840000/pound = $0.0175 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -32479,14 +32239,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Spice, Sesame Seeds",
         "quantity": 0.027778,
         "unit": "cup",
-        "costPerPortion": 0.0267,
+        "costPerPortion": 0.08,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63113",
         "priceSourceRecipeName": "Ingredient: Spice, Sesame Seeds",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 78181,
-        "priceSourceConversion": "0.02777778 cup = 1.33333333 tsp; 1.33333333 × $0.020000/tsp = $0.0267 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 48072,
+        "priceSourceConversion": "0.02777778 cup = 1.33333333 tsp; 1.33333333 × $0.060000/tsp = $0.0800 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -32551,7 +32311,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111009"
       },
       {
         "id": "global-transfer|4225",
@@ -32582,10 +32342,10 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "78386.3",
         "priceSourceRecipeName": "Ingredient: Egg Roll, Vegetable, 3 oz",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 7604,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 142322,
         "priceSourceConversion": "1 each = 1 each; 1 × $0.690000/each = $0.6900 per finished portion",
-        "glCode": "4111003"
+        "glCode": "4111006"
       }
     ],
     "global|amz-lotus|141183|1-2-cup": [
@@ -32600,8 +32360,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63320",
         "priceSourceRecipeName": "Ingredient: Garlic Cloves, Peeled, Chopped, Fresh",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 19624,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 155042,
         "priceSourceConversion": "0.08333333 tsp = 0.02777778 tbsp; 0.02777778 × $0.120000/tbsp = $0.0033 per finished portion",
         "glCode": "4111012"
       },
@@ -32616,8 +32376,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "122329",
         "priceSourceRecipeName": "Ingredient: Soup, Parmesan Kale & Italian Sausage, Chef Francisco",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 37284,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 292493,
         "priceSourceConversion": "0.25 pound = 0.25 pound; 0.25 × $4.420000/pound = $1.1050 per finished portion",
         "glCode": "4111012"
       },
@@ -32627,14 +32387,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.166667,
         "unit": "tsp",
-        "costPerPortion": 0.0031,
+        "costPerPortion": 0.0028,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.16666667 tsp = 0.02777778 floz; 0.02777778 × $0.110000/floz = $0.0031 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.16666667 tsp = 0.02777778 floz; 0.02777778 × $0.100000/floz = $0.0028 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -32648,8 +32408,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.08333333 tsp = 0.08333333 tsp; 0.08333333 × $0.080000/tsp = $0.0067 per finished portion",
         "glCode": "4111005"
       },
@@ -32664,8 +32424,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63317",
         "priceSourceRecipeName": "Ingredient: Spice, Pepper, Red, Crushed",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 75023,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 44763,
         "priceSourceConversion": "0.08333333 tsp = 0.08333333 tsp; 0.08333333 × $0.030000/tsp = $0.0025 per finished portion",
         "glCode": "4111005"
       }
@@ -32682,8 +32442,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "9252.2",
         "priceSourceRecipeName": "Ingredient: Garlic Cloves, Peeled, Roasted",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 16999,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 152290,
         "priceSourceConversion": "0.13636364 ounce = 0.00852273 pound; 0.00852273 × $6.600000/pound = $0.0562 per finished portion",
         "glCode": "4111012"
       },
@@ -32698,8 +32458,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "62331.16",
         "priceSourceRecipeName": "Ingredient: Beef, Roast Beef, With Soy, Deli",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 10240,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 101968,
         "priceSourceConversion": "0.18181818 ounce = 0.18181818 ounce; 0.18181818 × $0.590000/ounce = $0.1073 per finished portion",
         "glCode": "4111005"
       },
@@ -32714,8 +32474,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63606.1",
         "priceSourceRecipeName": "Ingredient: Onions, Cipollini, Balsamic Vinegar",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 46415,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 218847,
         "priceSourceConversion": "0.72727273 ounce = 0.72727273 ounce; 0.72727273 × $0.300000/ounce = $0.2182 per finished portion",
         "glCode": "4111005"
       },
@@ -32768,9 +32528,9 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "glCode": "4111005"
       },
       {
-        "id": "global-transfer|94358",
-        "mrn": "94358",
-        "name": "Sauce, Soy, Less Sodium, Kikkoman, Bulk",
+        "id": "global-transfer|7204",
+        "mrn": "7204",
+        "name": "Sauce, Soy, Less Sodium, Gluten Free, Lee Kum Kee, Bulk",
         "quantity": 0.272727,
         "unit": "ounce",
         "costPerPortion": 0,
@@ -32834,6 +32594,22 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
     ],
     "global|amz-lotus|31693.4|1-1-2-floz": [
       {
+        "id": "global-transfer|3724",
+        "mrn": "3724",
+        "name": "Ketchup, Pouch Pack, KraftHeinz, Bulk",
+        "quantity": 0.135,
+        "unit": "cup",
+        "costPerPortion": 0.0864,
+        "costStatus": "Source backed",
+        "costReview": "",
+        "priceSourceRecipeMrn": "47957.12",
+        "priceSourceRecipeName": "Ingredient: Ketchup, Pouch Pack, KraftHeinz, Bulk",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 177403,
+        "priceSourceConversion": "0.135 cup = 2.16 tbsp; 2.16 × $0.040000/tbsp = $0.0864 per finished portion",
+        "glCode": "4111005"
+      },
+      {
         "id": "global-transfer|22802",
         "mrn": "22802",
         "name": "Sauce, Steak, A-1",
@@ -32844,10 +32620,10 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "140120",
         "priceSourceRecipeName": "Ingredient: Seasoning, Montreal Steak Rub",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 34124,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 289105,
         "priceSourceConversion": "0.025 floz = 0.15 tsp; 0.15 × $0.040000/tsp = $0.0060 per finished portion",
-        "glCode": "4111003"
+        "glCode": "4111005"
       },
       {
         "id": "global-transfer|7371",
@@ -32860,10 +32636,10 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "82254",
         "priceSourceRecipeName": "Ingredient: Spice, Garlic Powder",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 52386,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 20816,
         "priceSourceConversion": "0.00125 cup = 0.06 tsp; 0.06 × $0.040000/tsp = $0.0024 per finished portion",
-        "glCode": "4111012"
+        "glCode": "4111005"
       },
       {
         "id": "global-transfer|7374",
@@ -32876,10 +32652,10 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "150183",
         "priceSourceRecipeName": "Ingredient: Spice, Ginger, Ground",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 54204,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 22723,
         "priceSourceConversion": "0.01 tbsp = 0.01 tbsp; 0.01 × $0.160000/tbsp = $0.0016 per finished portion",
-        "glCode": "4111012"
+        "glCode": "4111005"
       },
       {
         "id": "global-transfer|3434",
@@ -32912,22 +32688,6 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceRow": null,
         "priceSourceConversion": "",
         "glCode": "4111012"
-      },
-      {
-        "id": "global-transfer|3724",
-        "mrn": "3724",
-        "name": "Ketchup, Pouch Pack, KraftHeinz, Bulk",
-        "quantity": 0.135,
-        "unit": "cup",
-        "costPerPortion": 0,
-        "costStatus": "Unknown / Needs review",
-        "costReview": "Canonical ingredient price unavailable.",
-        "priceSourceRecipeMrn": "",
-        "priceSourceRecipeName": "",
-        "priceSourceSheet": "",
-        "priceSourceRow": null,
-        "priceSourceConversion": "",
-        "glCode": "4111005"
       },
       {
         "id": "global-transfer|7380",
@@ -32990,8 +32750,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "9252.2",
         "priceSourceRecipeName": "Ingredient: Garlic Cloves, Peeled, Roasted",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 16999,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 152290,
         "priceSourceConversion": "0.09375 ounce = 0.00585938 pound; 0.00585938 × $6.600000/pound = $0.0387 per finished portion",
         "glCode": "4111012"
       },
@@ -33001,14 +32761,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.03125,
         "unit": "tbsp",
-        "costPerPortion": 0.0017,
+        "costPerPortion": 0.0016,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.03125 tbsp = 0.015625 floz; 0.015625 × $0.110000/floz = $0.0017 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.03125 tbsp = 0.015625 floz; 0.015625 × $0.100000/floz = $0.0016 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -33017,14 +32777,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Sauce, Soy, Sweet, Asian Food Trading",
         "quantity": 0.03125,
         "unit": "cup",
-        "costPerPortion": 0.015,
+        "costPerPortion": 0.03,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "74417.1",
         "priceSourceRecipeName": "Ingredient: Sauce, Soy",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 29115,
-        "priceSourceConversion": "0.03125 cup = 0.25 floz; 0.25 × $0.060000/floz = $0.0150 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 283768,
+        "priceSourceConversion": "0.03125 cup = 0.25 floz; 0.25 × $0.120000/floz = $0.0300 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -33085,14 +32845,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Chicken, Thigh, Boneless, Skinless",
         "quantity": 0.6,
         "unit": "pound",
-        "costPerPortion": 4.032,
+        "costPerPortion": 4.056,
         "costStatus": "Needs review",
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "135164",
         "priceSourceRecipeName": "Ingredient: Chicken, Thigh, Fire Braised",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 19451,
-        "priceSourceConversion": "0.6 pound = 9.6 ounce; 9.6 × $0.420000/ounce = $4.0320 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 127503,
+        "priceSourceConversion": "0.6 pound = 9.6 ounce; 9.6 × $0.422500/ounce = $4.0560 per finished portion",
         "glCode": "4111003"
       }
     ],
@@ -33104,30 +32864,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Onions, Green, Scallion, Each, Fresh, Bias Cut",
         "quantity": 0.033333,
         "unit": "cup",
-        "costPerPortion": 0.0387,
+        "costPerPortion": 0.0347,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63075",
         "priceSourceRecipeName": "Ingredient: Onions, Green, Scallion, Each, Bias Cut, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 48494,
-        "priceSourceConversion": "0.03333333 cup = 0.03333333 cup; 0.03333333 × $1.160000/cup = $0.0387 per finished portion",
-        "glCode": "4111012"
-      },
-      {
-        "id": "global-transfer|145914",
-        "mrn": "145914",
-        "name": "Tofu, Extra Firm, Fresh, Drained",
-        "quantity": 0.2,
-        "unit": "pound",
-        "costPerPortion": 0.336,
-        "costStatus": "Needs review",
-        "costReview": "Substitute price source requires operator review.",
-        "priceSourceRecipeMrn": "185328.2",
-        "priceSourceRecipeName": "Ingredient: Potatoes, French Fries, Skin On, 5/16\", Extra Long, McCain, Frozen",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 77455,
-        "priceSourceConversion": "0.2 pound = 0.2 pound; 0.2 × $1.680000/pound = $0.3360 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 221073,
+        "priceSourceConversion": "0.03333333 cup = 0.03333333 cup; 0.03333333 × $1.040000/cup = $0.0347 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -33144,16 +32888,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
-      }
-    ],
-    "global|amz-house-of-teriyaki|16882.7|1-cup": [
+        "glCode": "4111012"
+      },
       {
-        "id": "global-transfer|7117",
-        "mrn": "7117",
-        "name": "Rice, Brown, Whole Grain, Parboiled, Dry",
-        "quantity": 0.166667,
-        "unit": "cup",
+        "id": "global-transfer|145914",
+        "mrn": "145914",
+        "name": "Tofu, Extra Firm, Fresh, Drained",
+        "quantity": 0.2,
+        "unit": "pound",
         "costPerPortion": 0,
         "costStatus": "Unknown / Needs review",
         "costReview": "Canonical ingredient price unavailable.",
@@ -33162,13 +32904,31 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
-      },
+        "glCode": "4111012"
+      }
+    ],
+    "global|amz-house-of-teriyaki|16882.7|1-cup": [
       {
         "id": "global-transfer|7644",
         "mrn": "7644",
         "name": "Water, Tap",
         "quantity": 0.333333,
+        "unit": "cup",
+        "costPerPortion": 0.112,
+        "costStatus": "Source backed",
+        "costReview": "",
+        "priceSourceRecipeMrn": "55990",
+        "priceSourceRecipeName": "EUR: Anasazi Beans (cooked)",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 86622,
+        "priceSourceConversion": "0.33333333 cup = 0.08333333 quart; 0.08333333 × $1.344000/quart = $0.1120 per finished portion",
+        "glCode": "4111005"
+      },
+      {
+        "id": "global-transfer|7117",
+        "mrn": "7117",
+        "name": "Rice, Brown, Whole Grain, Parboiled, Dry",
+        "quantity": 0.166667,
         "unit": "cup",
         "costPerPortion": 0,
         "costStatus": "Unknown / Needs review",
@@ -33193,10 +32953,10 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "57858",
         "priceSourceRecipeName": "Ingredient: Carrots, Grated, Fresh",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 6035,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 113269,
         "priceSourceConversion": "0.1 cup = 0.1 cup; 0.1 × $0.640000/cup = $0.0640 per finished portion",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|3885",
@@ -33209,8 +32969,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "81895.4",
         "priceSourceRecipeName": "Ingredient: Mint, Chopped, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 19918,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 190212,
         "priceSourceConversion": "0.025 cup = 1.2 tsp; 1.2 × $0.190000/tsp = $0.2280 per finished portion",
         "glCode": "4111012"
       },
@@ -33225,8 +32985,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.2 tsp = 0.2 tsp; 0.2 × $0.080000/tsp = $0.0160 per finished portion",
         "glCode": "4111005"
       },
@@ -33236,14 +32996,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Spice, Sesame Seeds",
         "quantity": 0.1,
         "unit": "tbsp",
-        "costPerPortion": 0.006,
+        "costPerPortion": 0.018,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63113",
         "priceSourceRecipeName": "Ingredient: Spice, Sesame Seeds",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 78181,
-        "priceSourceConversion": "0.1 tbsp = 0.3 tsp; 0.3 × $0.020000/tsp = $0.0060 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 48072,
+        "priceSourceConversion": "0.1 tbsp = 0.3 tsp; 0.3 × $0.060000/tsp = $0.0180 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -33252,14 +33012,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Spice, Sesame Seeds, Black",
         "quantity": 0.1,
         "unit": "tbsp",
-        "costPerPortion": 0.006,
+        "costPerPortion": 0.018,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63113",
         "priceSourceRecipeName": "Ingredient: Spice, Sesame Seeds",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 78181,
-        "priceSourceConversion": "0.1 tbsp = 0.3 tsp; 0.3 × $0.020000/tsp = $0.0060 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 48072,
+        "priceSourceConversion": "0.1 tbsp = 0.3 tsp; 0.3 × $0.060000/tsp = $0.0180 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -33273,8 +33033,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "121745",
         "priceSourceRecipeName": "Ingredient: Sugar, White, Granulated",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 85096,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 55401,
         "priceSourceConversion": "0.1 cup = 4.8 tsp; 4.8 × $0.010000/tsp = $0.0480 per finished portion",
         "glCode": "4111005"
       },
@@ -33289,8 +33049,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "227534",
         "priceSourceRecipeName": "Ingredient: Vinegar, Rice, Seasoned, Marukan",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 14505,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 76212,
         "priceSourceConversion": "0.2 cup = 3.2 tbsp; 3.2 × $0.080000/tbsp = $0.2560 per finished portion",
         "glCode": "4111005"
       },
@@ -33324,7 +33084,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|53211",
@@ -33340,7 +33100,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|7273",
@@ -33356,7 +33116,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       }
     ],
     "global|amz-house-of-teriyaki|5354.11|1-cup": [
@@ -33384,14 +33144,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Broccoli, Fresh",
         "quantity": 0.32,
         "unit": "pound",
-        "costPerPortion": 1.28,
+        "costPerPortion": 1.2,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "4911.36",
         "priceSourceRecipeName": "EUR: Steamed Broccoli",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 13471,
-        "priceSourceConversion": "0.32 pound = 0.32 pound; 0.32 × $4.000000/pound = $1.2800 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 105386,
+        "priceSourceConversion": "0.32 pound = 0.32 pound; 0.32 × $3.750000/pound = $1.2000 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -33405,8 +33165,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.02 tbsp = 0.06 tsp; 0.06 × $0.080000/tsp = $0.0048 per finished portion",
         "glCode": "4111005"
       },
@@ -33434,14 +33194,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Sesame",
         "quantity": 0.166667,
         "unit": "tbsp",
-        "costPerPortion": 0.0475,
+        "costPerPortion": 0.0458,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "62367",
         "priceSourceRecipeName": "Ingredient: Oil, Sesame",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 44795,
-        "priceSourceConversion": "0.16666667 tbsp = 0.08333333 floz; 0.08333333 × $0.570000/floz = $0.0475 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 217107,
+        "priceSourceConversion": "0.16666667 tbsp = 0.08333333 floz; 0.08333333 × $0.550000/floz = $0.0458 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -33455,8 +33215,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.08333333 tbsp = 0.25 tsp; 0.25 × $0.080000/tsp = $0.0200 per finished portion",
         "glCode": "4111005"
       },
@@ -33466,14 +33226,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Sauce, Soy, Less Sodium, Gluten Free, Lee Kum Kee, Bulk",
         "quantity": 0.041667,
         "unit": "cup",
-        "costPerPortion": 0.06,
+        "costPerPortion": 0.04,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "74417.2",
         "priceSourceRecipeName": "Ingredient: Sauce, Soy, Less Sodium",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 29999,
-        "priceSourceConversion": "0.04166667 cup = 2 tsp; 2 × $0.030000/tsp = $0.0600 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 284684,
+        "priceSourceConversion": "0.04166667 cup = 2 tsp; 2 × $0.020000/tsp = $0.0400 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -33487,8 +33247,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "217776",
         "priceSourceRecipeName": "Ingredient: Seaweed, Nori, Sheet, Dried, 2\" Cut Squares",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 34487,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 1966,
         "priceSourceConversion": "0.04166667 each = 0.04166667 each; 0.04166667 × $0.040000/each = $0.0017 per finished portion",
         "glCode": "4111005"
       },
@@ -33498,14 +33258,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Spice, Sesame Seeds",
         "quantity": 0.166667,
         "unit": "tbsp",
-        "costPerPortion": 0.01,
+        "costPerPortion": 0.03,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63113",
         "priceSourceRecipeName": "Ingredient: Spice, Sesame Seeds",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 78181,
-        "priceSourceConversion": "0.16666667 tbsp = 0.5 tsp; 0.5 × $0.020000/tsp = $0.0100 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 48072,
+        "priceSourceConversion": "0.16666667 tbsp = 0.5 tsp; 0.5 × $0.060000/tsp = $0.0300 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -33519,8 +33279,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "121745",
         "priceSourceRecipeName": "Ingredient: Sugar, White, Granulated",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 85096,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 55401,
         "priceSourceConversion": "0.16666667 tbsp = 0.5 tsp; 0.5 × $0.010000/tsp = $0.0050 per finished portion",
         "glCode": "4111005"
       },
@@ -33535,8 +33295,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "227534",
         "priceSourceRecipeName": "Ingredient: Vinegar, Rice, Seasoned, Marukan",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 14505,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 76212,
         "priceSourceConversion": "0.08333333 cup = 1.33333333 tbsp; 1.33333333 × $0.080000/tbsp = $0.1067 per finished portion",
         "glCode": "4111005"
       },
@@ -33601,10 +33361,10 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "5887",
         "priceSourceRecipeName": "Ingredient: Carrots, Baby, Whole, Fresh",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 7461,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 114793,
         "priceSourceConversion": "0.15384615 ounce = 0.00961538 pound; 0.00961538 × $1.900000/pound = $0.0183 per finished portion",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|53304",
@@ -33642,35 +33402,19 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
     "global|amz-house-of-teriyaki|83251.2|1-serving-s": [],
     "global|amz-house-of-teriyaki|112463|4-ounce": [
       {
-        "id": "global-transfer|2893",
-        "mrn": "2893",
-        "name": "Garlic Cloves, Peeled, Fresh, Minced",
-        "quantity": 0.006356,
-        "unit": "cup",
-        "costPerPortion": 0.0118,
-        "costStatus": "Source backed",
-        "costReview": "",
-        "priceSourceRecipeMrn": "4605.1",
-        "priceSourceRecipeName": "EUR: Garlic Parmesan Butter",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 22104,
-        "priceSourceConversion": "0.00635593 cup = 0.00635593 cup; 0.00635593 × $1.860000/cup = $0.0118 per finished portion",
-        "glCode": "4111012"
-      },
-      {
         "id": "global-transfer|3070",
         "mrn": "3070",
         "name": "Ginger Root, Fresh, Minced",
         "quantity": 0.006356,
         "unit": "cup",
-        "costPerPortion": 0.0092,
+        "costPerPortion": 0.0102,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63608",
         "priceSourceRecipeName": "Ingredient: Ginger Root, Fresh",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 27038,
-        "priceSourceConversion": "0.00635593 cup = 0.10169492 tbsp; 0.10169492 × $0.090000/tbsp = $0.0092 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 163023,
+        "priceSourceConversion": "0.00635593 cup = 0.10169492 tbsp; 0.10169492 × $0.100000/tbsp = $0.0102 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -33684,10 +33428,10 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "56881.11",
         "priceSourceRecipeName": "Ingredient: Noodles, Yakisoba, Pre-Cooked, Select",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 24698,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 195314,
         "priceSourceConversion": "0.16949153 pound = 2.71186441 ounce; 2.71186441 × $0.097500/ounce = $0.2644 per finished portion",
-        "glCode": "4111005"
+        "glCode": "4111009"
       },
       {
         "id": "global-transfer|169286",
@@ -33695,14 +33439,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.016949,
         "unit": "tbsp",
-        "costPerPortion": 0.0009,
+        "costPerPortion": 0.0008,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.01694915 tbsp = 0.00847458 floz; 0.00847458 × $0.110000/floz = $0.0009 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.01694915 tbsp = 0.00847458 floz; 0.00847458 × $0.100000/floz = $0.0008 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -33711,14 +33455,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Sesame",
         "quantity": 0.050847,
         "unit": "floz",
-        "costPerPortion": 0.029,
+        "costPerPortion": 0.028,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "62367",
         "priceSourceRecipeName": "Ingredient: Oil, Sesame",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 44795,
-        "priceSourceConversion": "0.05084746 floz = 0.05084746 floz; 0.05084746 × $0.570000/floz = $0.0290 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 217107,
+        "priceSourceConversion": "0.05084746 floz = 0.05084746 floz; 0.05084746 × $0.550000/floz = $0.0280 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -33751,40 +33495,72 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
-      }
-    ],
-    "global|amz-house-of-teriyaki|81555.7|1-ounce": [
+        "glCode": "4111012"
+      },
       {
         "id": "global-transfer|2893",
         "mrn": "2893",
         "name": "Garlic Cloves, Peeled, Fresh, Minced",
-        "quantity": 0.1875,
-        "unit": "tbsp",
-        "costPerPortion": 0.0218,
-        "costStatus": "Source backed",
-        "costReview": "",
-        "priceSourceRecipeMrn": "4605.1",
-        "priceSourceRecipeName": "EUR: Garlic Parmesan Butter",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 22104,
-        "priceSourceConversion": "0.1875 tbsp = 0.01171875 cup; 0.01171875 × $1.860000/cup = $0.0218 per finished portion",
+        "quantity": 0.006356,
+        "unit": "cup",
+        "costPerPortion": 0,
+        "costStatus": "Unknown / Needs review",
+        "costReview": "Canonical ingredient price unavailable.",
+        "priceSourceRecipeMrn": "",
+        "priceSourceRecipeName": "",
+        "priceSourceSheet": "",
+        "priceSourceRow": null,
+        "priceSourceConversion": "",
         "glCode": "4111012"
-      },
+      }
+    ],
+    "global|amz-house-of-teriyaki|81555.7|1-ounce": [
       {
         "id": "global-transfer|3070",
         "mrn": "3070",
         "name": "Ginger Root, Fresh, Minced",
         "quantity": 0.28125,
         "unit": "tbsp",
-        "costPerPortion": 0.0253,
+        "costPerPortion": 0.0281,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63608",
         "priceSourceRecipeName": "Ingredient: Ginger Root, Fresh",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 27038,
-        "priceSourceConversion": "0.28125 tbsp = 0.28125 tbsp; 0.28125 × $0.090000/tbsp = $0.0253 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 163023,
+        "priceSourceConversion": "0.28125 tbsp = 0.28125 tbsp; 0.28125 × $0.100000/tbsp = $0.0281 per finished portion",
+        "glCode": "4111012"
+      },
+      {
+        "id": "global-transfer|3190",
+        "mrn": "3190",
+        "name": "Honey, Bulk",
+        "quantity": 0.1875,
+        "unit": "ounce",
+        "costPerPortion": 0.0547,
+        "costStatus": "Source backed",
+        "costReview": "",
+        "priceSourceRecipeMrn": "136853",
+        "priceSourceRecipeName": "RA Honey Whipped Butter",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 167363,
+        "priceSourceConversion": "0.1875 ounce = 5.31553558 g; 5.31553558 × $0.010284/g = $0.0547 per finished portion",
+        "glCode": "4111005"
+      },
+      {
+        "id": "global-transfer|2893",
+        "mrn": "2893",
+        "name": "Garlic Cloves, Peeled, Fresh, Minced",
+        "quantity": 0.1875,
+        "unit": "tbsp",
+        "costPerPortion": 0,
+        "costStatus": "Unknown / Needs review",
+        "costReview": "Canonical ingredient price unavailable.",
+        "priceSourceRecipeMrn": "",
+        "priceSourceRecipeName": "",
+        "priceSourceSheet": "",
+        "priceSourceRow": null,
+        "priceSourceConversion": "",
         "glCode": "4111012"
       },
       {
@@ -33792,22 +33568,6 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "mrn": "15323",
         "name": "Oil, Olive, Extra Virgin",
         "quantity": 0.375,
-        "unit": "ounce",
-        "costPerPortion": 0.0394,
-        "costStatus": "Needs review",
-        "costReview": "Substitute price source requires operator review.",
-        "priceSourceRecipeMrn": "185328.2",
-        "priceSourceRecipeName": "Ingredient: Potatoes, French Fries, Skin On, 5/16\", Extra Long, McCain, Frozen",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 77455,
-        "priceSourceConversion": "0.375 ounce = 0.0234375 pound; 0.0234375 × $1.680000/pound = $0.0394 per finished portion",
-        "glCode": "4111005"
-      },
-      {
-        "id": "global-transfer|3190",
-        "mrn": "3190",
-        "name": "Honey, Bulk",
-        "quantity": 0.1875,
         "unit": "ounce",
         "costPerPortion": 0,
         "costStatus": "Unknown / Needs review",
@@ -33848,8 +33608,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "9252.2",
         "priceSourceRecipeName": "Ingredient: Garlic Cloves, Peeled, Roasted",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 16999,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 152290,
         "priceSourceConversion": "0.13636364 ounce = 0.00852273 pound; 0.00852273 × $6.600000/pound = $0.0562 per finished portion",
         "glCode": "4111012"
       },
@@ -33864,8 +33624,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "62331.16",
         "priceSourceRecipeName": "Ingredient: Beef, Roast Beef, With Soy, Deli",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 10240,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 101968,
         "priceSourceConversion": "0.18181818 ounce = 0.18181818 ounce; 0.18181818 × $0.590000/ounce = $0.1073 per finished portion",
         "glCode": "4111005"
       },
@@ -33880,8 +33640,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63606.1",
         "priceSourceRecipeName": "Ingredient: Onions, Cipollini, Balsamic Vinegar",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 46415,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 218847,
         "priceSourceConversion": "0.72727273 ounce = 0.72727273 ounce; 0.72727273 × $0.300000/ounce = $0.2182 per finished portion",
         "glCode": "4111005"
       },
@@ -33934,9 +33694,9 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "glCode": "4111005"
       },
       {
-        "id": "global-transfer|94358",
-        "mrn": "94358",
-        "name": "Sauce, Soy, Less Sodium, Kikkoman, Bulk",
+        "id": "global-transfer|7204",
+        "mrn": "7204",
+        "name": "Sauce, Soy, Less Sodium, Gluten Free, Lee Kum Kee, Bulk",
         "quantity": 0.272727,
         "unit": "ounce",
         "costPerPortion": 0,
@@ -34010,8 +33770,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "57425",
         "priceSourceRecipeName": "Ingredient: Sauce, Chili, Sambal Oelek",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 64280,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 237827,
         "priceSourceConversion": "0.5 floz = 0.5 floz; 0.5 × $0.150000/floz = $0.0750 per finished portion",
         "glCode": "4111005"
       },
@@ -34026,8 +33786,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "226612",
         "priceSourceRecipeName": "Ingredient: Sauce, Sriracha, Franks",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 31133,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 285952,
         "priceSourceConversion": "0.25 floz = 1.5 tsp; 1.5 × $0.030000/tsp = $0.0450 per finished portion",
         "glCode": "4111005"
       },
@@ -34042,8 +33802,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "226599",
         "priceSourceRecipeName": "Ingredient: Sauce, Sweet Chili, Franks RedHot",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 31432,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 286252,
         "priceSourceConversion": "0.25 floz = 1.5 tsp; 1.5 × $0.035000/tsp = $0.0525 per finished portion",
         "glCode": "4111005"
       }
@@ -34060,8 +33820,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "9252.2",
         "priceSourceRecipeName": "Ingredient: Garlic Cloves, Peeled, Roasted",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 16999,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 152290,
         "priceSourceConversion": "0.09375 ounce = 0.00585938 pound; 0.00585938 × $6.600000/pound = $0.0387 per finished portion",
         "glCode": "4111012"
       },
@@ -34071,14 +33831,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.03125,
         "unit": "tbsp",
-        "costPerPortion": 0.0017,
+        "costPerPortion": 0.0016,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.03125 tbsp = 0.015625 floz; 0.015625 × $0.110000/floz = $0.0017 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.03125 tbsp = 0.015625 floz; 0.015625 × $0.100000/floz = $0.0016 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -34087,14 +33847,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Sauce, Soy, Sweet, Asian Food Trading",
         "quantity": 0.03125,
         "unit": "cup",
-        "costPerPortion": 0.015,
+        "costPerPortion": 0.03,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "74417.1",
         "priceSourceRecipeName": "Ingredient: Sauce, Soy",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 29115,
-        "priceSourceConversion": "0.03125 cup = 0.25 floz; 0.25 × $0.060000/floz = $0.0150 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 283768,
+        "priceSourceConversion": "0.03125 cup = 0.25 floz; 0.25 × $0.120000/floz = $0.0300 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -34142,8 +33902,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "62331.16",
         "priceSourceRecipeName": "Ingredient: Beef, Roast Beef, With Soy, Deli",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 10240,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 101968,
         "priceSourceConversion": "0.69135802 ounce = 0.69135802 ounce; 0.69135802 × $0.590000/ounce = $0.4079 per finished portion",
         "glCode": "4111005"
       },
@@ -34158,8 +33918,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "180759",
         "priceSourceRecipeName": "Ingredient: Rice, Brown, Fully Cooked, RTE Cuisine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 1358,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 254176,
         "priceSourceConversion": "0.88888889 ounce = 0.88888889 ounce; 0.88888889 × $0.370000/ounce = $0.3289 per finished portion",
         "glCode": "4111005"
       },
@@ -34256,8 +34016,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.16666667 tsp = 0.16666667 tsp; 0.16666667 × $0.080000/tsp = $0.0133 per finished portion",
         "glCode": "4111005"
       },
@@ -34272,8 +34032,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "144725",
         "priceSourceRecipeName": "Ingredient: Sauce, Barbecue, Honey",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26756,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 281318,
         "priceSourceConversion": "0.16666667 cup = 1.33333333 floz; 1.33333333 × $0.120000/floz = $0.1600 per finished portion",
         "glCode": "4111005"
       },
@@ -34288,8 +34048,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "138522",
         "priceSourceRecipeName": "Ingredient: Spice, Pepper, Cayenne, Ground",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 73559,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 43218,
         "priceSourceConversion": "0.33333333 tsp = 0.33333333 tsp; 0.33333333 × $0.050000/tsp = $0.0167 per finished portion",
         "glCode": "4111005"
       },
@@ -34304,8 +34064,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "15576",
         "priceSourceRecipeName": "Ingredient: Sugar, Brown, Light",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 83241,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 53470,
         "priceSourceConversion": "0.33333333 tbsp = 0.33333333 tbsp; 0.33333333 × $0.050000/tbsp = $0.0167 per finished portion",
         "glCode": "4111005"
       },
@@ -34403,8 +34163,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "47957.10",
         "priceSourceRecipeName": "Ingredient: Mustard, Yellow",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 24150,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 194736,
         "priceSourceConversion": "0.125 tbsp = 0.125 tbsp; 0.125 × $0.030000/tbsp = $0.0037 per finished portion",
         "glCode": "4111005"
       },
@@ -34419,8 +34179,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.0625 tsp = 0.0625 tsp; 0.0625 × $0.080000/tsp = $0.0050 per finished portion",
         "glCode": "4111005"
       },
@@ -34430,14 +34190,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Seasoning, Cajun, McCormick",
         "quantity": 0.125,
         "unit": "tbsp",
-        "costPerPortion": 0.0075,
+        "costPerPortion": 0.0244,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "82254.7",
         "priceSourceRecipeName": "Ingredient: Seasoning, Cajun Blackened",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 33166,
-        "priceSourceConversion": "0.125 tbsp = 0.375 tsp; 0.375 × $0.020000/tsp = $0.0075 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 548,
+        "priceSourceConversion": "0.125 tbsp = 0.375 tsp; 0.375 × $0.065000/tsp = $0.0244 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -34451,8 +34211,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63338",
         "priceSourceRecipeName": "Ingredient: Vinegar, White",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 15342,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 77084,
         "priceSourceConversion": "0.25 tbsp = 0.125 floz; 0.125 × $0.040000/floz = $0.0050 per finished portion",
         "glCode": "4111005"
       },
@@ -34518,8 +34278,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "9252.2",
         "priceSourceRecipeName": "Ingredient: Garlic Cloves, Peeled, Roasted",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 16999,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 152290,
         "priceSourceConversion": "0.01041667 ounce = 0.00065104 pound; 0.00065104 × $6.600000/pound = $0.0043 per finished portion",
         "glCode": "4111012"
       },
@@ -34529,14 +34289,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Honey, Bulk",
         "quantity": 0.0625,
         "unit": "tsp",
-        "costPerPortion": 0.0042,
+        "costPerPortion": 0.0035,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63610",
         "priceSourceRecipeName": "Ingredient: Honey",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 30903,
-        "priceSourceConversion": "0.0625 tsp = 0.02083333 tbsp; 0.02083333 × $0.200000/tbsp = $0.0042 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 167174,
+        "priceSourceConversion": "0.0625 tsp = 0.02083333 tbsp; 0.02083333 × $0.170000/tbsp = $0.0035 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -34545,14 +34305,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.013889,
         "unit": "cup",
-        "costPerPortion": 0.0122,
+        "costPerPortion": 0.0111,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.01388889 cup = 0.11111111 floz; 0.11111111 × $0.110000/floz = $0.0122 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.01388889 cup = 0.11111111 floz; 0.11111111 × $0.100000/floz = $0.0111 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -34566,8 +34326,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "39576",
         "priceSourceRecipeName": "Ingredient: Sauce, Barbecue, Classic, Kansas City",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26614,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 281169,
         "priceSourceConversion": "1 floz = 1 floz; 1 × $0.110000/floz = $0.1100 per finished portion",
         "glCode": "4111005"
       },
@@ -34582,8 +34342,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "62298",
         "priceSourceRecipeName": "Ingredient: Sauce, Hot Original, Franks",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 28345,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 282981,
         "priceSourceConversion": "0.02083333 tsp = 0.00347222 floz; 0.00347222 × $0.120000/floz = $0.0004 per finished portion",
         "glCode": "4111005"
       },
@@ -34617,7 +34377,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|7137",
@@ -34643,14 +34403,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Peppers, Chipotle in Adobo Sauce, Embasa, Canned, Minced",
         "quantity": 0.09375,
         "unit": "ounce",
-        "costPerPortion": 0.0488,
+        "costPerPortion": 0.0497,
         "costStatus": "Needs review",
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "249006",
         "priceSourceRecipeName": "Ingredient: Peppers, Hot Wax, Pickled in Oil, Mama Lil's, Canned",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 74090,
-        "priceSourceConversion": "0.09375 ounce = 0.09375 ounce; 0.09375 × $0.520000/ounce = $0.0488 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 248257,
+        "priceSourceConversion": "0.09375 ounce = 0.09375 ounce; 0.09375 × $0.530000/ounce = $0.0497 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -34664,8 +34424,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "200427",
         "priceSourceRecipeName": "Ingredient: Pretzels, Mustard, Mini, G&S Foods",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 78333,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 252741,
         "priceSourceConversion": "0.36111111 g = 0.01273782 ounce; 0.01273782 × $0.400000/ounce = $0.0051 per finished portion",
         "glCode": "4111005"
       },
@@ -34680,8 +34440,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "82664.2",
         "priceSourceRecipeName": "Ingredient: Spread, Pimento Paprika Creamy Cashew",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 81029,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 338672,
         "priceSourceConversion": "1.16666667 g = 0.04115296 ounce; 0.04115296 × $0.820000/ounce = $0.0337 per finished portion",
         "glCode": "4111005"
       },
@@ -34696,8 +34456,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "180759",
         "priceSourceRecipeName": "Ingredient: Rice, Brown, Fully Cooked, RTE Cuisine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 1358,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 254176,
         "priceSourceConversion": "0.3125 ounce = 0.3125 ounce; 0.3125 × $0.370000/ounce = $0.1156 per finished portion",
         "glCode": "4111005"
       },
@@ -34795,7 +34555,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111012"
+        "glCode": "4111005"
       },
       {
         "id": "global-transfer|7390",
@@ -34910,8 +34670,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "62303.3",
         "priceSourceRecipeName": "Ingredient: Chips, Corn, Fritos",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 19648,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 127720,
         "priceSourceConversion": "1 ounce = 1 ounce; 1 × $0.180000/ounce = $0.1800 per finished portion",
         "glCode": "4111005"
       },
@@ -34955,14 +34715,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Garlic Cloves, Peeled, Fresh, Minced",
         "quantity": 0.666667,
         "unit": "each",
-        "costPerPortion": 0.2333,
+        "costPerPortion": 0.2367,
         "costStatus": "Needs review",
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "242171",
         "priceSourceRecipeName": "Ingredient: Crackers, CheeseSticks, Garlic Romano, 0.3 oz, John Wm. Macy's",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 2161,
-        "priceSourceConversion": "0.66666667 each = 0.66666667 each; 0.66666667 × $0.350000/each = $0.2333 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 136554,
+        "priceSourceConversion": "0.66666667 each = 0.66666667 each; 0.66666667 × $0.355000/each = $0.2367 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -34971,14 +34731,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Olive, Extra Virgin",
         "quantity": 0.333333,
         "unit": "tbsp",
-        "costPerPortion": 0.0567,
+        "costPerPortion": 0.0583,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63338.2",
         "priceSourceRecipeName": "Ingredient: Oil, Olive, Extra Virgin",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 40021,
-        "priceSourceConversion": "0.33333333 tbsp = 0.16666667 floz; 0.16666667 × $0.340000/floz = $0.0567 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 211996,
+        "priceSourceConversion": "0.33333333 tbsp = 0.16666667 floz; 0.16666667 × $0.350000/floz = $0.0583 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -34992,8 +34752,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.16666667 tsp = 0.16666667 tsp; 0.16666667 × $0.080000/tsp = $0.0133 per finished portion",
         "glCode": "4111005"
       },
@@ -35003,14 +34763,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Sauce, Soy, Tamari, Low Sodium, Gluten Free, Kikkoman",
         "quantity": 0.083333,
         "unit": "cup",
-        "costPerPortion": 0.04,
+        "costPerPortion": 0.08,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "74417.1",
         "priceSourceRecipeName": "Ingredient: Sauce, Soy",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 29115,
-        "priceSourceConversion": "0.08333333 cup = 0.66666667 floz; 0.66666667 × $0.060000/floz = $0.0400 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 283768,
+        "priceSourceConversion": "0.08333333 cup = 0.66666667 floz; 0.66666667 × $0.120000/floz = $0.0800 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -35024,8 +34784,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "21033",
         "priceSourceRecipeName": "Ingredient: Sugar, Brown, Dark",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 82638,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 52851,
         "priceSourceConversion": "0.08333333 cup = 1.33333333 tbsp; 1.33333333 × $0.050000/tbsp = $0.0667 per finished portion",
         "glCode": "4111005"
       },
@@ -35075,7 +34835,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|7037",
@@ -35133,14 +34893,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Tofu, Extra Firm, Including Liquids, Fresh",
         "quantity": 0.25,
         "unit": "pound",
-        "costPerPortion": 0.3248,
+        "costPerPortion": 0.6495,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "62286.3",
         "priceSourceRecipeName": "Ingredient: Tofu, Extra Firm, Fresh, Sliced",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 2663,
-        "priceSourceConversion": "0.25 pound = 4 ounce; 4 × $0.081190/ounce = $0.3248 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 63517,
+        "priceSourceConversion": "0.25 pound = 4 ounce; 4 × $0.162381/ounce = $0.6495 per finished portion",
         "glCode": "4111012"
       }
     ],
@@ -35152,14 +34912,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Onions, Yellow, Fresh, Chopped, Fine",
         "quantity": 0.083333,
         "unit": "cup",
-        "costPerPortion": 0.0267,
+        "costPerPortion": 0.0233,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "14888",
         "priceSourceRecipeName": "Ingredient: Onions, Yellow, Chopped, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 53212,
-        "priceSourceConversion": "0.08333333 cup = 0.08333333 cup; 0.08333333 × $0.320000/cup = $0.0267 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 226043,
+        "priceSourceConversion": "0.08333333 cup = 0.08333333 cup; 0.08333333 × $0.280000/cup = $0.0233 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -35173,8 +34933,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "39576",
         "priceSourceRecipeName": "Ingredient: Sauce, Barbecue, Classic, Kansas City",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26614,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 281169,
         "priceSourceConversion": "0.08333333 cup = 0.66666667 floz; 0.66666667 × $0.110000/floz = $0.0733 per finished portion",
         "glCode": "4111005"
       },
@@ -35189,25 +34949,9 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "15576",
         "priceSourceRecipeName": "Ingredient: Sugar, Brown, Light",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 83241,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 53470,
         "priceSourceConversion": "0.01041667 cup = 0.16666667 tbsp; 0.16666667 × $0.050000/tbsp = $0.0083 per finished portion",
-        "glCode": "4111005"
-      },
-      {
-        "id": "global-transfer|85813",
-        "mrn": "85813",
-        "name": "Beans, Baked, Vegetarian, Reduced Sodium, Bush's Best, Canned",
-        "quantity": 0.166667,
-        "unit": "pound",
-        "costPerPortion": 0,
-        "costStatus": "Unknown / Needs review",
-        "costReview": "Canonical ingredient price unavailable.",
-        "priceSourceRecipeMrn": "",
-        "priceSourceRecipeName": "",
-        "priceSourceSheet": "",
-        "priceSourceRow": null,
-        "priceSourceConversion": "",
         "glCode": "4111005"
       },
       {
@@ -35239,10 +34983,10 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "5887",
         "priceSourceRecipeName": "Ingredient: Carrots, Baby, Whole, Fresh",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 7461,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 114793,
         "priceSourceConversion": "0.16666667 ounce = 0.01041667 pound; 0.01041667 × $1.900000/pound = $0.0198 per finished portion",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|71089",
@@ -35255,8 +34999,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "47957.20",
         "priceSourceRecipeName": "Ingredient: Mayonnaise, Deluxe, Signature, Kraft",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 16021,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 186109,
         "priceSourceConversion": "0.08333333 cup = 1.33333333 tbsp; 1.33333333 × $0.090000/tbsp = $0.1200 per finished portion",
         "glCode": "4111005"
       },
@@ -35271,8 +35015,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.08333333 tsp = 0.08333333 tsp; 0.08333333 × $0.080000/tsp = $0.0067 per finished portion",
         "glCode": "4111005"
       },
@@ -35287,8 +35031,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "121745",
         "priceSourceRecipeName": "Ingredient: Sugar, White, Granulated",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 85096,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 55401,
         "priceSourceConversion": "0.08333333 tbsp = 0.25 tsp; 0.25 × $0.010000/tsp = $0.0025 per finished portion",
         "glCode": "4111005"
       },
@@ -35303,8 +35047,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "78645",
         "priceSourceRecipeName": "Ingredient: Vinegar, Cider",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 11100,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 72551,
         "priceSourceConversion": "0.25 tbsp = 0.125 floz; 0.125 × $0.080000/floz = $0.0100 per finished portion",
         "glCode": "4111005"
       },
@@ -35370,8 +35114,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63397.2",
         "priceSourceRecipeName": "Ingredient: Butter, Softened",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 709,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 107661,
         "priceSourceConversion": "0.10714286 cup = 1.71428571 tbsp; 1.71428571 × $0.080000/tbsp = $0.1371 per finished portion",
         "glCode": "4111006"
       },
@@ -35386,25 +35130,9 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "13404.8",
         "priceSourceRecipeName": "Ingredient: Corn, Whole Kernel, Fresh",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 1261,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 135580,
         "priceSourceConversion": "0.10714286 cup = 0.10714286 cup; 0.10714286 × $0.640000/cup = $0.0686 per finished portion",
-        "glCode": "4111012"
-      },
-      {
-        "id": "global-transfer|2893",
-        "mrn": "2893",
-        "name": "Garlic Cloves, Peeled, Fresh, Minced",
-        "quantity": 0.035714,
-        "unit": "tbsp",
-        "costPerPortion": 0.0042,
-        "costStatus": "Source backed",
-        "costReview": "",
-        "priceSourceRecipeMrn": "4605.1",
-        "priceSourceRecipeName": "EUR: Garlic Parmesan Butter",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 22104,
-        "priceSourceConversion": "0.03571429 tbsp = 0.00223214 cup; 0.00223214 × $1.860000/cup = $0.0042 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -35418,8 +35146,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.03571429 tbsp = 0.10714286 tsp; 0.10714286 × $0.080000/tsp = $0.0086 per finished portion",
         "glCode": "4111005"
       },
@@ -35434,8 +35162,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "121745",
         "priceSourceRecipeName": "Ingredient: Sugar, White, Granulated",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 85096,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 55401,
         "priceSourceConversion": "0.01785714 cup = 0.85714286 tsp; 0.85714286 × $0.010000/tsp = $0.0086 per finished portion",
         "glCode": "4111005"
       },
@@ -35453,7 +35181,23 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111009"
+      },
+      {
+        "id": "global-transfer|2893",
+        "mrn": "2893",
+        "name": "Garlic Cloves, Peeled, Fresh, Minced",
+        "quantity": 0.035714,
+        "unit": "tbsp",
+        "costPerPortion": 0,
+        "costStatus": "Unknown / Needs review",
+        "costReview": "Canonical ingredient price unavailable.",
+        "priceSourceRecipeMrn": "",
+        "priceSourceRecipeName": "",
+        "priceSourceSheet": "",
+        "priceSourceRow": null,
+        "priceSourceConversion": "",
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|4257",
@@ -35501,7 +35245,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       }
     ],
     "global|amz-smokehouse-bbq|140479|4-ounce": [
@@ -35516,8 +35260,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "66191.1",
         "priceSourceRecipeName": "Ingredient: Butter, Melted",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 312,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 107260,
         "priceSourceConversion": "0.02 pound = 0.64 tbsp; 0.64 × $0.080000/tbsp = $0.0512 per finished portion",
         "glCode": "4111006"
       },
@@ -35527,15 +35271,15 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Egg, Fresh, Large, Cage Free, HFAC, Pasteurized, Deb-El",
         "quantity": 0.16,
         "unit": "each",
-        "costPerPortion": 0.0767,
+        "costPerPortion": 0.0771,
         "costStatus": "Source backed",
         "costReview": "",
-        "priceSourceRecipeMrn": "5306.44",
-        "priceSourceRecipeName": "AMZ: 2 Eggs (Cooked to Order)",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 8082,
-        "priceSourceConversion": "0.16 each = 0.16 each; 0.16 × $0.479375/each = $0.0767 per finished portion",
-        "glCode": "4111005"
+        "priceSourceRecipeMrn": "17655",
+        "priceSourceRecipeName": "EUR: Ham & Cheddar Omelet",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 143065,
+        "priceSourceConversion": "0.16 each = 0.16 each; 0.16 × $0.481667/each = $0.0771 per finished portion",
+        "glCode": "4111006"
       },
       {
         "id": "global-transfer|3878",
@@ -35543,14 +35287,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Milk, Lowfat, 2%, Bulk",
         "quantity": 0.04,
         "unit": "quart",
-        "costPerPortion": 0.0688,
+        "costPerPortion": 0.0768,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "57683.6",
         "priceSourceRecipeName": "Beverage: Milk, 2%",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 18501,
-        "priceSourceConversion": "0.04 quart = 1.28 floz; 1.28 × $0.053750/floz = $0.0688 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 188690,
+        "priceSourceConversion": "0.04 quart = 1.28 floz; 1.28 × $0.060000/floz = $0.0768 per finished portion",
         "glCode": "4111006"
       },
       {
@@ -35564,8 +35308,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.04 tsp = 0.04 tsp; 0.04 × $0.080000/tsp = $0.0032 per finished portion",
         "glCode": "4111005"
       },
@@ -35662,8 +35406,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "62363",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 34634,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 205757,
         "priceSourceConversion": "0.01 cup = 0.08 floz; 0.08 × $0.110000/floz = $0.0088 per finished portion",
         "glCode": "4111005"
       },
@@ -35678,8 +35422,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.05 tsp = 0.05 tsp; 0.05 × $0.080000/tsp = $0.0040 per finished portion",
         "glCode": "4111005"
       },
@@ -35728,8 +35472,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "186225",
         "priceSourceRecipeName": "Ingredient: Snack Mix, Jalapeno Cornbread Kick, Tropical Nut & Fruits",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 37040,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 292241,
         "priceSourceConversion": "0.10416667 pound = 1.66666667 ounce; 1.66666667 × $0.350000/ounce = $0.5833 per finished portion",
         "glCode": "4111005"
       },
@@ -35744,8 +35488,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.04166667 tsp = 0.04166667 tsp; 0.04166667 × $0.080000/tsp = $0.0033 per finished portion",
         "glCode": "4111005"
       },
@@ -35760,9 +35504,25 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "138522",
         "priceSourceRecipeName": "Ingredient: Spice, Pepper, Cayenne, Ground",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 73559,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 43218,
         "priceSourceConversion": "0.04166667 tsp = 0.04166667 tsp; 0.04166667 × $0.050000/tsp = $0.0021 per finished portion",
+        "glCode": "4111005"
+      },
+      {
+        "id": "global-transfer|7644",
+        "mrn": "7644",
+        "name": "Water, Tap",
+        "quantity": 0.666667,
+        "unit": "floz",
+        "costPerPortion": 0.028,
+        "costStatus": "Source backed",
+        "costReview": "",
+        "priceSourceRecipeMrn": "55990",
+        "priceSourceRecipeName": "EUR: Anasazi Beans (cooked)",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 86622,
+        "priceSourceConversion": "0.66666667 floz = 0.02083333 quart; 0.02083333 × $1.344000/quart = $0.0280 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -35811,7 +35571,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111012"
+        "glCode": "4111005"
       },
       {
         "id": "global-transfer|16255",
@@ -35819,22 +35579,6 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Spice, Paprika, Smoked",
         "quantity": 0.083333,
         "unit": "tsp",
-        "costPerPortion": 0,
-        "costStatus": "Unknown / Needs review",
-        "costReview": "Canonical ingredient price unavailable.",
-        "priceSourceRecipeMrn": "",
-        "priceSourceRecipeName": "",
-        "priceSourceSheet": "",
-        "priceSourceRow": null,
-        "priceSourceConversion": "",
-        "glCode": "4111005"
-      },
-      {
-        "id": "global-transfer|7644",
-        "mrn": "7644",
-        "name": "Water, Tap",
-        "quantity": 0.666667,
-        "unit": "floz",
         "costPerPortion": 0,
         "costStatus": "Unknown / Needs review",
         "costReview": "Canonical ingredient price unavailable.",
@@ -35853,14 +35597,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Cheese, Cheddar, Mild, Pre-Shredded, Feathered, Great Lakes",
         "quantity": 0.05,
         "unit": "cup",
-        "costPerPortion": 0.04,
+        "costPerPortion": 0.032,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "62344",
         "priceSourceRecipeName": "Ingredient: Cheese, Cheddar, Mild, Pre-Shredded, Feathered, Great Lakes",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 11599,
-        "priceSourceConversion": "0.05 cup = 0.8 tbsp; 0.8 × $0.050000/tbsp = $0.0400 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 119138,
+        "priceSourceConversion": "0.05 cup = 0.8 tbsp; 0.8 × $0.040000/tbsp = $0.0320 per finished portion",
         "glCode": "4111006"
       },
       {
@@ -35874,8 +35618,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "47957.9",
         "priceSourceRecipeName": "Ingredient: Mayonnaise, Light",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 17088,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 187222,
         "priceSourceConversion": "0.05 cup = 0.8 tbsp; 0.8 × $0.080000/tbsp = $0.0640 per finished portion",
         "glCode": "4111005"
       },
@@ -35890,8 +35634,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.025 tsp = 0.025 tsp; 0.025 × $0.080000/tsp = $0.0020 per finished portion",
         "glCode": "4111005"
       },
@@ -35906,8 +35650,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "1105",
         "priceSourceRecipeName": "Ingredient: Sour Cream, Real",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 37559,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 5261,
         "priceSourceConversion": "0.4 tbsp = 0.4 tbsp; 0.4 × $0.050000/tbsp = $0.0200 per finished portion",
         "glCode": "4111006"
       },
@@ -35951,14 +35695,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Cheese, Cheddar, Mild, Pre-Shredded, Feathered, Great Lakes",
         "quantity": 0.026316,
         "unit": "pound",
-        "costPerPortion": 0.0842,
+        "costPerPortion": 0.0674,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "62344",
         "priceSourceRecipeName": "Ingredient: Cheese, Cheddar, Mild, Pre-Shredded, Feathered, Great Lakes",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 11599,
-        "priceSourceConversion": "0.02631579 pound = 1.68421053 tbsp; 1.68421053 × $0.050000/tbsp = $0.0842 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 119138,
+        "priceSourceConversion": "0.02631579 pound = 1.68421053 tbsp; 1.68421053 × $0.040000/tbsp = $0.0674 per finished portion",
         "glCode": "4111006"
       },
       {
@@ -35972,8 +35716,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "3664.8",
         "priceSourceRecipeName": "Ingredient: Cheese, Mozzarella, Provolone, Blend, Part Skim, Shredded",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 13911,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 121595,
         "priceSourceConversion": "0.21052632 ounce = 0.84210526 tbsp; 0.84210526 × $0.040000/tbsp = $0.0337 per finished portion",
         "glCode": "4111006"
       },
@@ -35988,8 +35732,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "81236.2",
         "priceSourceRecipeName": "EURNA: American Cheese Sauce",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 2929,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 137351,
         "priceSourceConversion": "0.01315789 quart = 0.00328947 gallon; 0.00328947 × $19.280000/gallon = $0.0634 per finished portion",
         "glCode": "4111006"
       },
@@ -36004,8 +35748,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "90260",
         "priceSourceRecipeName": "Ingredient: Cream, Whipping, Heavy",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 3208,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 137643,
         "priceSourceConversion": "0.02631579 quart = 1.68421053 tbsp; 1.68421053 × $0.080000/tbsp = $0.1347 per finished portion",
         "glCode": "4111006"
       },
@@ -36020,8 +35764,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.03947368 tbsp = 0.11842105 tsp; 0.11842105 × $0.080000/tsp = $0.0095 per finished portion",
         "glCode": "4111005"
       },
@@ -36071,7 +35815,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111012"
+        "glCode": "4111005"
       },
       {
         "id": "global-transfer|7387",
@@ -36097,14 +35841,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.96,
         "unit": "tsp",
-        "costPerPortion": 0.0176,
+        "costPerPortion": 0.016,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.96 tsp = 0.16 floz; 0.16 × $0.110000/floz = $0.0176 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.96 tsp = 0.16 floz; 0.16 × $0.100000/floz = $0.0160 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -36118,8 +35862,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63601",
         "priceSourceRecipeName": "Ingredient: Parsley, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 59832,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 233119,
         "priceSourceConversion": "0.02 cup = 0.32 tbsp; 0.32 × $0.060000/tbsp = $0.0192 per finished portion",
         "glCode": "4111012"
       },
@@ -36134,8 +35878,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.02 tsp = 0.02 tsp; 0.02 × $0.080000/tsp = $0.0016 per finished portion",
         "glCode": "4111005"
       },
@@ -36169,7 +35913,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       }
     ],
     "global|amz-smokehouse-bbq|162176|1-2-cup": [
@@ -36179,14 +35923,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Beets, Gold, Fresh",
         "quantity": 0.083333,
         "unit": "cup",
-        "costPerPortion": 0.03,
+        "costPerPortion": 0.0267,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63604.2",
         "priceSourceRecipeName": "Ingredient: Beets, Gold, Fresh",
-        "priceSourceSheet": "Ingredients 5",
-        "priceSourceRow": 10760,
-        "priceSourceConversion": "0.08333333 cup = 0.08333333 cup; 0.08333333 × $0.360000/cup = $0.0300 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 102532,
+        "priceSourceConversion": "0.08333333 cup = 0.08333333 cup; 0.08333333 × $0.320000/cup = $0.0267 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -36195,14 +35939,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Butter, Unsalted",
         "quantity": 0.166667,
         "unit": "ounce",
-        "costPerPortion": 0.0267,
+        "costPerPortion": 0.0233,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "66191",
         "priceSourceRecipeName": "Ingredient: Butter, Unsalted",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 1550,
-        "priceSourceConversion": "0.16666667 ounce = 0.33333333 tbsp; 0.33333333 × $0.080000/tbsp = $0.0267 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 108512,
+        "priceSourceConversion": "0.16666667 ounce = 0.33333333 tbsp; 0.33333333 × $0.070000/tbsp = $0.0233 per finished portion",
         "glCode": "4111006"
       },
       {
@@ -36211,14 +35955,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Garlic Cloves, Peeled, Fresh, Minced",
         "quantity": 0.166667,
         "unit": "each",
-        "costPerPortion": 0.0583,
+        "costPerPortion": 0.0592,
         "costStatus": "Needs review",
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "242171",
         "priceSourceRecipeName": "Ingredient: Crackers, CheeseSticks, Garlic Romano, 0.3 oz, John Wm. Macy's",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 2161,
-        "priceSourceConversion": "0.16666667 each = 0.16666667 each; 0.16666667 × $0.350000/each = $0.0583 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 136554,
+        "priceSourceConversion": "0.16666667 each = 0.16666667 each; 0.16666667 × $0.355000/each = $0.0592 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -36227,14 +35971,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Peppers, Bell, Red, Fresh, Diced, Medium, 1/2\"",
         "quantity": 0.083333,
         "unit": "cup",
-        "costPerPortion": 0.1367,
+        "costPerPortion": 0.1567,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63107",
         "priceSourceRecipeName": "Ingredient: Peppers, Bell, Red, Diced, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 68308,
-        "priceSourceConversion": "0.08333333 cup = 0.08333333 cup; 0.08333333 × $1.640000/cup = $0.1367 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 242123,
+        "priceSourceConversion": "0.08333333 cup = 0.08333333 cup; 0.08333333 × $1.880000/cup = $0.1567 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -36248,8 +35992,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.16666667 tsp = 0.16666667 tsp; 0.16666667 × $0.080000/tsp = $0.0133 per finished portion",
         "glCode": "4111005"
       },
@@ -36264,10 +36008,10 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63320.5",
         "priceSourceRecipeName": "Ingredient: Shallots, Peeled, Fresh, Thinly Sliced",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 36345,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 3973,
         "priceSourceConversion": "0.04166667 cup = 2 tsp; 2 × $0.030000/tsp = $0.0600 per finished portion",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|78707",
@@ -36283,7 +36027,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|11451",
@@ -36299,7 +36043,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|7390",
@@ -36352,35 +36096,19 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
     ],
     "global|amz-smokehouse-bbq|18326.5|1-2-cup": [
       {
-        "id": "global-transfer|2893",
-        "mrn": "2893",
-        "name": "Garlic Cloves, Peeled, Fresh, Minced",
-        "quantity": 0.083333,
-        "unit": "tbsp",
-        "costPerPortion": 0.0097,
-        "costStatus": "Source backed",
-        "costReview": "",
-        "priceSourceRecipeMrn": "4605.1",
-        "priceSourceRecipeName": "EUR: Garlic Parmesan Butter",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 22104,
-        "priceSourceConversion": "0.08333333 tbsp = 0.00520833 cup; 0.00520833 × $1.860000/cup = $0.0097 per finished portion",
-        "glCode": "4111012"
-      },
-      {
         "id": "global-transfer|169286",
         "mrn": "169286",
         "name": "Oil, Canola, 100%",
         "quantity": 0.041667,
         "unit": "tbsp",
-        "costPerPortion": 0.0023,
+        "costPerPortion": 0.0021,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.04166667 tbsp = 0.02083333 floz; 0.02083333 × $0.110000/floz = $0.0023 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.04166667 tbsp = 0.02083333 floz; 0.02083333 × $0.100000/floz = $0.0021 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -36394,8 +36122,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.04166667 tbsp = 0.125 tsp; 0.125 × $0.080000/tsp = $0.0100 per finished portion",
         "glCode": "4111005"
       },
@@ -36410,8 +36138,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63317",
         "priceSourceRecipeName": "Ingredient: Spice, Pepper, Red, Crushed",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 75023,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 44763,
         "priceSourceConversion": "0.04166667 tsp = 0.04166667 tsp; 0.04166667 × $0.030000/tsp = $0.0012 per finished portion",
         "glCode": "4111005"
       },
@@ -36426,8 +36154,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "121745",
         "priceSourceRecipeName": "Ingredient: Sugar, White, Granulated",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 85096,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 55401,
         "priceSourceConversion": "0.02083333 tsp = 0.02083333 tsp; 0.02083333 × $0.010000/tsp = $0.0002 per finished portion",
         "glCode": "4111005"
       },
@@ -36437,14 +36165,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Tomatoes, Roma, Fresh, Small Diced, 1/4\"",
         "quantity": 0.104167,
         "unit": "cup",
-        "costPerPortion": 0.075,
+        "costPerPortion": 0.1667,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "14890",
         "priceSourceRecipeName": "Ingredient: Tomatoes, Diced, Fresh",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 5136,
-        "priceSourceConversion": "0.10416667 cup = 0.10416667 cup; 0.10416667 × $0.720000/cup = $0.0750 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 66235,
+        "priceSourceConversion": "0.10416667 cup = 0.10416667 cup; 0.10416667 × $1.600000/cup = $0.1667 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -36458,10 +36186,26 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "78645",
         "priceSourceRecipeName": "Ingredient: Vinegar, Cider",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 11100,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 72551,
         "priceSourceConversion": "0.01041667 cup = 0.08333333 floz; 0.08333333 × $0.080000/floz = $0.0067 per finished portion",
         "glCode": "4111005"
+      },
+      {
+        "id": "global-transfer|2893",
+        "mrn": "2893",
+        "name": "Garlic Cloves, Peeled, Fresh, Minced",
+        "quantity": 0.083333,
+        "unit": "tbsp",
+        "costPerPortion": 0,
+        "costStatus": "Unknown / Needs review",
+        "costReview": "Canonical ingredient price unavailable.",
+        "priceSourceRecipeMrn": "",
+        "priceSourceRecipeName": "",
+        "priceSourceSheet": "",
+        "priceSourceRow": null,
+        "priceSourceConversion": "",
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|17570",
@@ -36524,8 +36268,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "184229",
         "priceSourceRecipeName": "Ingredient: Sauce, Barbecue, Original, Cattleman's",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26764,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 281326,
         "priceSourceConversion": "2 tbsp = 2 tbsp; 2 × $0.055000/tbsp = $0.1100 per finished portion",
         "glCode": "4111005"
       }
@@ -36542,8 +36286,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "9252.2",
         "priceSourceRecipeName": "Ingredient: Garlic Cloves, Peeled, Roasted",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 16999,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 152290,
         "priceSourceConversion": "0.04 ounce = 0.0025 pound; 0.0025 × $6.600000/pound = $0.0165 per finished portion",
         "glCode": "4111012"
       },
@@ -36596,9 +36340,9 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "glCode": "4111005"
       },
       {
-        "id": "global-transfer|94358",
-        "mrn": "94358",
-        "name": "Sauce, Soy, Less Sodium, Kikkoman, Bulk",
+        "id": "global-transfer|7204",
+        "mrn": "7204",
+        "name": "Sauce, Soy, Less Sodium, Gluten Free, Lee Kum Kee, Bulk",
         "quantity": 0.08,
         "unit": "ounce",
         "costPerPortion": 0,
@@ -36656,8 +36400,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "39571",
         "priceSourceRecipeName": "Ingredient: Sauce, Barbecue, Gold",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26448,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280999,
         "priceSourceConversion": "1 floz = 1 floz; 1 × $0.120000/floz = $0.1200 per finished portion",
         "glCode": "4111005"
       }
@@ -36674,8 +36418,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "144725",
         "priceSourceRecipeName": "Ingredient: Sauce, Barbecue, Honey",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26756,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 281318,
         "priceSourceConversion": "1 floz = 1 floz; 1 × $0.120000/floz = $0.1200 per finished portion",
         "glCode": "4111005"
       }
@@ -36687,14 +36431,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Honey, Bulk",
         "quantity": 0.083333,
         "unit": "cup",
-        "costPerPortion": 0.2667,
+        "costPerPortion": 0.2267,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63610",
         "priceSourceRecipeName": "Ingredient: Honey",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 30903,
-        "priceSourceConversion": "0.08333333 cup = 1.33333333 tbsp; 1.33333333 × $0.200000/tbsp = $0.2667 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 167174,
+        "priceSourceConversion": "0.08333333 cup = 1.33333333 tbsp; 1.33333333 × $0.170000/tbsp = $0.2267 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -36708,8 +36452,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "39576",
         "priceSourceRecipeName": "Ingredient: Sauce, Barbecue, Classic, Kansas City",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26614,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 281169,
         "priceSourceConversion": "0.16666667 cup = 1.33333333 floz; 1.33333333 × $0.110000/floz = $0.1467 per finished portion",
         "glCode": "4111005"
       }
@@ -36726,8 +36470,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "177645",
         "priceSourceRecipeName": "Ingredient: Snack Mix, Apple Crisp",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 37021,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 292221,
         "priceSourceConversion": "0.03125 pound = 0.5 ounce; 0.5 × $0.661667/ounce = $0.3308 per finished portion",
         "glCode": "4111012"
       },
@@ -36742,8 +36486,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63606.1",
         "priceSourceRecipeName": "Ingredient: Onions, Cipollini, Balsamic Vinegar",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 46415,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 218847,
         "priceSourceConversion": "0.03125 pound = 0.5 ounce; 0.5 × $0.300000/ounce = $0.1500 per finished portion",
         "glCode": "4111005"
       },
@@ -36776,8 +36520,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "180759",
         "priceSourceRecipeName": "Ingredient: Rice, Brown, Fully Cooked, RTE Cuisine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 1358,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 254176,
         "priceSourceConversion": "0.66666667 ounce = 0.66666667 ounce; 0.66666667 × $0.370000/ounce = $0.2467 per finished portion",
         "glCode": "4111005"
       },
@@ -36821,14 +36565,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Shrimp, 16/20, P&D, Tail On, Raw, Slade Gorton, Frozen",
         "quantity": 0.3125,
         "unit": "pound",
-        "costPerPortion": 2.35,
+        "costPerPortion": 2.25,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "14902.5",
         "priceSourceRecipeName": "Ingredient: Shrimp, 16/20",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 36527,
-        "priceSourceConversion": "0.3125 pound = 0.3125 pound; 0.3125 × $7.520000/pound = $2.3500 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 4159,
+        "priceSourceConversion": "0.3125 pound = 0.3125 pound; 0.3125 × $7.200000/pound = $2.2500 per finished portion",
         "glCode": "4111004"
       }
     ],
@@ -36891,14 +36635,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Chicken, Thigh, Boneless, Skinless",
         "quantity": 5,
         "unit": "ounce",
-        "costPerPortion": 2.1,
+        "costPerPortion": 2.1125,
         "costStatus": "Needs review",
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "135164",
         "priceSourceRecipeName": "Ingredient: Chicken, Thigh, Fire Braised",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 19451,
-        "priceSourceConversion": "5 ounce = 5 ounce; 5 × $0.420000/ounce = $2.1000 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 127503,
+        "priceSourceConversion": "5 ounce = 5 ounce; 5 × $0.422500/ounce = $2.1125 per finished portion",
         "glCode": "4111003"
       }
     ],
@@ -36950,8 +36694,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "9252.2",
         "priceSourceRecipeName": "Ingredient: Garlic Cloves, Peeled, Roasted",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 16999,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 152290,
         "priceSourceConversion": "0.06666667 ounce = 0.00416667 pound; 0.00416667 × $6.600000/pound = $0.0275 per finished portion",
         "glCode": "4111012"
       },
@@ -36966,8 +36710,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "180759",
         "priceSourceRecipeName": "Ingredient: Rice, Brown, Fully Cooked, RTE Cuisine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 1358,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 254176,
         "priceSourceConversion": "0.4 ounce = 0.4 ounce; 0.4 × $0.370000/ounce = $0.1480 per finished portion",
         "glCode": "4111005"
       },
@@ -37020,9 +36764,9 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "glCode": "4111005"
       },
       {
-        "id": "global-transfer|94358",
-        "mrn": "94358",
-        "name": "Sauce, Soy, Less Sodium, Kikkoman, Bulk",
+        "id": "global-transfer|7204",
+        "mrn": "7204",
+        "name": "Sauce, Soy, Less Sodium, Gluten Free, Lee Kum Kee, Bulk",
         "quantity": 0.233333,
         "unit": "ounce",
         "costPerPortion": 0,
@@ -37048,10 +36792,10 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "5887",
         "priceSourceRecipeName": "Ingredient: Carrots, Baby, Whole, Fresh",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 7461,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 114793,
         "priceSourceConversion": "0.5 ounce = 0.03125 pound; 0.03125 × $1.900000/pound = $0.0594 per finished portion",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|3539",
@@ -37064,8 +36808,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63596",
         "priceSourceRecipeName": "Ingredient: Juice, Lemon, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 1714,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 170876,
         "priceSourceConversion": "0.16666667 floz = 0.33333333 tbsp; 0.33333333 × $0.050000/tbsp = $0.0167 per finished portion",
         "glCode": "4111012"
       },
@@ -37080,8 +36824,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.08333333 tbsp = 0.25 tsp; 0.25 × $0.080000/tsp = $0.0200 per finished portion",
         "glCode": "4111005"
       },
@@ -37096,8 +36840,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "227534",
         "priceSourceRecipeName": "Ingredient: Vinegar, Rice, Seasoned, Marukan",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 14505,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 76212,
         "priceSourceConversion": "0.16666667 floz = 0.33333333 tbsp; 0.33333333 × $0.080000/tbsp = $0.0267 per finished portion",
         "glCode": "4111005"
       },
@@ -37115,7 +36859,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|1184",
@@ -37163,7 +36907,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|108406",
@@ -37210,26 +36954,10 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "3664.3",
         "priceSourceRecipeName": "Ingredient: Cheese, Mozzarella, Part Skim, Shredded",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 13762,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 121431,
         "priceSourceConversion": "1.5 ounce = 6 tbsp; 6 × $0.040000/tbsp = $0.2400 per finished portion",
         "glCode": "4111006"
-      },
-      {
-        "id": "global-transfer|65843",
-        "mrn": "65843",
-        "name": "Noodles, Japanese, Udon, Pre-Cooked, Schwan, Frozen",
-        "quantity": 2,
-        "unit": "ounce",
-        "costPerPortion": 0.32,
-        "costStatus": "Source backed",
-        "costReview": "",
-        "priceSourceRecipeMrn": "56881.10",
-        "priceSourceRecipeName": "Ingredient: Noodles, Japanese, Udon, Pre-Cooked, Select",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 24519,
-        "priceSourceConversion": "2 ounce = 2 ounce; 2 × $0.160000/ounce = $0.3200 per finished portion",
-        "glCode": "4111005"
       },
       {
         "id": "global-transfer|4236",
@@ -37246,6 +36974,22 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceRow": null,
         "priceSourceConversion": "",
         "glCode": "4111012"
+      },
+      {
+        "id": "global-transfer|209695",
+        "mrn": "209695",
+        "name": "Rice Cake, Stick, Mini, Chilkab Foods, Bulk",
+        "quantity": 2,
+        "unit": "ounce",
+        "costPerPortion": 0,
+        "costStatus": "Unknown / Needs review",
+        "costReview": "Canonical ingredient price unavailable.",
+        "priceSourceRecipeMrn": "",
+        "priceSourceRecipeName": "",
+        "priceSourceSheet": "",
+        "priceSourceRow": null,
+        "priceSourceConversion": "",
+        "glCode": "4111010"
       }
     ],
     "global|amz-roam-bbq|86472.1|4-ounce": [
@@ -37260,10 +37004,10 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "5887",
         "priceSourceRecipeName": "Ingredient: Carrots, Baby, Whole, Fresh",
-        "priceSourceSheet": "Ingredients 6",
-        "priceSourceRow": 7461,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 114793,
         "priceSourceConversion": "1 ounce = 0.0625 pound; 0.0625 × $1.900000/pound = $0.1188 per finished portion",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|169286",
@@ -37271,14 +37015,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Oil, Canola, 100%",
         "quantity": 0.5,
         "unit": "tbsp",
-        "costPerPortion": 0.0275,
+        "costPerPortion": 0.025,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "47805.3",
         "priceSourceRecipeName": "Ingredient: Oil, Canola",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 29205,
-        "priceSourceConversion": "0.5 tbsp = 0.25 floz; 0.25 × $0.110000/floz = $0.0275 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 199951,
+        "priceSourceConversion": "0.5 tbsp = 0.25 floz; 0.25 × $0.100000/floz = $0.0250 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -37287,14 +37031,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Onions, Green, Scallion, Bunch, Fresh, Chopped",
         "quantity": 0.5,
         "unit": "tsp",
-        "costPerPortion": 0.0121,
+        "costPerPortion": 0.0108,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63606",
         "priceSourceRecipeName": "Ingredient: Onions, Green, Scallion, Chopped, Fresh",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 46837,
-        "priceSourceConversion": "0.5 tsp = 0.01041667 cup; 0.01041667 × $1.160000/cup = $0.0121 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 219286,
+        "priceSourceConversion": "0.5 tsp = 0.01041667 cup; 0.01041667 × $1.040000/cup = $0.0108 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -37303,14 +37047,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Spice, Sesame Seeds",
         "quantity": 0.5,
         "unit": "tsp",
-        "costPerPortion": 0.01,
+        "costPerPortion": 0.03,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "63113",
         "priceSourceRecipeName": "Ingredient: Spice, Sesame Seeds",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 78181,
-        "priceSourceConversion": "0.5 tsp = 0.5 tsp; 0.5 × $0.020000/tsp = $0.0100 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 48072,
+        "priceSourceConversion": "0.5 tsp = 0.5 tsp; 0.5 × $0.060000/tsp = $0.0300 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -37327,7 +37071,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|55450",
@@ -37343,7 +37087,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111005"
+        "glCode": "4111012"
       },
       {
         "id": "global-transfer|4218",
@@ -37406,8 +37150,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "63326.1",
         "priceSourceRecipeName": "Ingredient: Salt, Sea, Himalayan, Ground, Fine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 26151,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 280699,
         "priceSourceConversion": "0.16666667 tsp = 0.16666667 tsp; 0.16666667 × $0.080000/tsp = $0.0133 per finished portion",
         "glCode": "4111005"
       },
@@ -37440,8 +37184,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "226271",
         "priceSourceRecipeName": "Ingredient: Mustard, Dijon, Grey Poupon",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 23456,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 193999,
         "priceSourceConversion": "0.08333333 tbsp = 0.25 tsp; 0.25 × $0.060000/tsp = $0.0150 per finished portion",
         "glCode": "4111005"
       },
@@ -37456,8 +37200,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "227534",
         "priceSourceRecipeName": "Ingredient: Vinegar, Rice, Seasoned, Marukan",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 14505,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 76212,
         "priceSourceConversion": "0.33333333 floz = 0.66666667 tbsp; 0.66666667 × $0.080000/tbsp = $0.0533 per finished portion",
         "glCode": "4111005"
       },
@@ -37620,8 +37364,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "63438.1",
         "priceSourceRecipeName": "Ingredient: Pickles, Bread & Butter",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 74735,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 248933,
         "priceSourceConversion": "4 each = 4 each; 4 × $0.012500/each = $0.0500 per finished portion",
         "glCode": "4111006"
       }
@@ -37638,8 +37382,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "9252.2",
         "priceSourceRecipeName": "Ingredient: Garlic Cloves, Peeled, Roasted",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 16999,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 152290,
         "priceSourceConversion": "0.04 ounce = 0.0025 pound; 0.0025 × $6.600000/pound = $0.0165 per finished portion",
         "glCode": "4111012"
       },
@@ -37692,9 +37436,9 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "glCode": "4111005"
       },
       {
-        "id": "global-transfer|94358",
-        "mrn": "94358",
-        "name": "Sauce, Soy, Less Sodium, Kikkoman, Bulk",
+        "id": "global-transfer|7204",
+        "mrn": "7204",
+        "name": "Sauce, Soy, Less Sodium, Gluten Free, Lee Kum Kee, Bulk",
         "quantity": 0.08,
         "unit": "ounce",
         "costPerPortion": 0,
@@ -37752,10 +37496,26 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "9252.2",
         "priceSourceRecipeName": "Ingredient: Garlic Cloves, Peeled, Roasted",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 16999,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 152290,
         "priceSourceConversion": "0.06666667 ounce = 0.00416667 pound; 0.00416667 × $6.600000/pound = $0.0275 per finished portion",
         "glCode": "4111012"
+      },
+      {
+        "id": "global-transfer|3190",
+        "mrn": "3190",
+        "name": "Honey, Bulk",
+        "quantity": 0.8,
+        "unit": "ounce",
+        "costPerPortion": 0.2332,
+        "costStatus": "Source backed",
+        "costReview": "",
+        "priceSourceRecipeMrn": "136853",
+        "priceSourceRecipeName": "RA Honey Whipped Butter",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 167363,
+        "priceSourceConversion": "0.8 ounce = 22.67961847 g; 22.67961847 × $0.010284/g = $0.2332 per finished portion",
+        "glCode": "4111005"
       },
       {
         "id": "global-transfer|7203",
@@ -37763,14 +37523,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Sauce, Soy, Kikkoman, Bulk",
         "quantity": 0.1,
         "unit": "floz",
-        "costPerPortion": 0.006,
+        "costPerPortion": 0.012,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "74417.1",
         "priceSourceRecipeName": "Ingredient: Sauce, Soy",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 29115,
-        "priceSourceConversion": "0.1 floz = 0.1 floz; 0.1 × $0.060000/floz = $0.0060 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 283768,
+        "priceSourceConversion": "0.1 floz = 0.1 floz; 0.1 × $0.120000/floz = $0.0120 per finished portion",
         "glCode": "4111005"
       },
       {
@@ -37784,8 +37544,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "226612",
         "priceSourceRecipeName": "Ingredient: Sauce, Sriracha, Franks",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 31133,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 285952,
         "priceSourceConversion": "0.2 floz = 1.2 tsp; 1.2 × $0.030000/tsp = $0.0360 per finished portion",
         "glCode": "4111005"
       },
@@ -37800,8 +37560,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "227534",
         "priceSourceRecipeName": "Ingredient: Vinegar, Rice, Seasoned, Marukan",
-        "priceSourceSheet": "Ingredients 1",
-        "priceSourceRow": 14505,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 76212,
         "priceSourceConversion": "0.1 floz = 0.2 tbsp; 0.2 × $0.080000/tbsp = $0.0160 per finished portion",
         "glCode": "4111005"
       },
@@ -37820,22 +37580,6 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceRow": null,
         "priceSourceConversion": "",
         "glCode": "4111012"
-      },
-      {
-        "id": "global-transfer|3190",
-        "mrn": "3190",
-        "name": "Honey, Bulk",
-        "quantity": 0.8,
-        "unit": "ounce",
-        "costPerPortion": 0,
-        "costStatus": "Unknown / Needs review",
-        "costReview": "Canonical ingredient price unavailable.",
-        "priceSourceRecipeMrn": "",
-        "priceSourceRecipeName": "",
-        "priceSourceSheet": "",
-        "priceSourceRow": null,
-        "priceSourceConversion": "",
-        "glCode": "4111005"
       },
       {
         "id": "global-transfer|7973",
@@ -37866,8 +37610,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "144772",
         "priceSourceRecipeName": "Ingredient: Kimchi, Pickled Vegetables, Bulk",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 8063,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 177680,
         "priceSourceConversion": "1 floz = 1 floz; 1 × $0.180000/floz = $0.1800 per finished portion",
         "glCode": "4111005"
       }
@@ -37902,8 +37646,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "122329",
         "priceSourceRecipeName": "Ingredient: Soup, Parmesan Kale & Italian Sausage, Chef Francisco",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 37284,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 292493,
         "priceSourceConversion": "2 ounce = 0.125 pound; 0.125 × $4.420000/pound = $0.5525 per finished portion",
         "glCode": "4111012"
       }
@@ -37920,8 +37664,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "9252.2",
         "priceSourceRecipeName": "Ingredient: Garlic Cloves, Peeled, Roasted",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 16999,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 152290,
         "priceSourceConversion": "0.1 ounce = 0.00625 pound; 0.00625 × $6.600000/pound = $0.0413 per finished portion",
         "glCode": "4111012"
       },
@@ -37936,8 +37680,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "Substitute price source requires operator review.",
         "priceSourceRecipeMrn": "180759",
         "priceSourceRecipeName": "Ingredient: Rice, Brown, Fully Cooked, RTE Cuisine",
-        "priceSourceSheet": "Ingredients 4",
-        "priceSourceRow": 1358,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 254176,
         "priceSourceConversion": "0.2 ounce = 0.2 ounce; 0.2 × $0.370000/ounce = $0.0740 per finished portion",
         "glCode": "4111005"
       },
@@ -38053,7 +37797,7 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "priceSourceSheet": "",
         "priceSourceRow": null,
         "priceSourceConversion": "",
-        "glCode": "4111004"
+        "glCode": "4111005"
       },
       {
         "id": "global-transfer|112953",
@@ -38132,8 +37876,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "costReview": "",
         "priceSourceRecipeMrn": "9252.2",
         "priceSourceRecipeName": "Ingredient: Garlic Cloves, Peeled, Roasted",
-        "priceSourceSheet": "Ingredients 2",
-        "priceSourceRow": 16999,
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 152290,
         "priceSourceConversion": "0.03125 ounce = 0.00195313 pound; 0.00195313 × $6.600000/pound = $0.0129 per finished portion",
         "glCode": "4111012"
       },
@@ -38143,14 +37887,14 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "name": "Onions, Yellow, Fresh, Julienne Sliced",
         "quantity": 0.125,
         "unit": "ounce",
-        "costPerPortion": 0.0075,
+        "costPerPortion": 0.0066,
         "costStatus": "Source backed",
         "costReview": "",
         "priceSourceRecipeMrn": "17142.2",
         "priceSourceRecipeName": "EURNA: Fried Onions",
-        "priceSourceSheet": "Ingredients 3",
-        "priceSourceRow": 55831,
-        "priceSourceConversion": "0.125 ounce = 0.0078125 pound; 0.0078125 × $0.960000/pound = $0.0075 per finished portion",
+        "priceSourceSheet": "Ingredient Usage Combined",
+        "priceSourceRow": 228901,
+        "priceSourceConversion": "0.125 ounce = 0.0078125 pound; 0.0078125 × $0.840000/pound = $0.0066 per finished portion",
         "glCode": "4111012"
       },
       {
@@ -38218,9 +37962,9 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
         "glCode": "4111005"
       },
       {
-        "id": "global-transfer|94358",
-        "mrn": "94358",
-        "name": "Sauce, Soy, Less Sodium, Kikkoman, Bulk",
+        "id": "global-transfer|7204",
+        "mrn": "7204",
+        "name": "Sauce, Soy, Less Sodium, Gluten Free, Lee Kum Kee, Bulk",
         "quantity": 0.0625,
         "unit": "ounce",
         "costPerPortion": 0,
@@ -38303,8 +38047,8 @@ export const GLOBAL_ORDERING_PROGRAM = Object.freeze({
     "catalog": "supabase.recipe_items",
     "catalogRosterSha256": "dbeef8f5887b3cb0a9c390d57515655a4998f5accd5e64a865fa35c4d5494e5f",
     "baseRecipeProjection": {
-      "title": "Ingredient Costing 9.19.26",
-      "file": "/resources/Ingredient_Costing_9.19.26.xlsx",
+      "title": "Ingredient Costing 12.14",
+      "file": "/resources/Ingredient_Costing_12.14.xlsx",
       "lookupMethod": "Canonical Ingredient: price references, using exact MRN first and then high-confidence normalized ingredient-form matching. Includes standard volume/weight/metric conversions, explicitly matched slice/each forms, shredded/grated cheese at 4 tablespoons per ounce, form-limited avocado/butter density conversions, and approved named substitutions. Fallback substitutes require strong food-identity overlap, exclude supplier/brand words, and reject conflicting product or preparation types. When exact pricing is unavailable, a single unresolved recipe component may receive the authoritative Item + Waste Cost remainder at runtime on its existing mapped G/L; multiple unresolved components still require chef review. Ordinary menu rows are never used directly as ingredient prices."
     },
     "supplementalRecipeHashes": {

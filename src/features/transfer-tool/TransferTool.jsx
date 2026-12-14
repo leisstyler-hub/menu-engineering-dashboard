@@ -416,7 +416,7 @@ export default function TransferTool({ onBackToPlatform, onOpenSmartsheetHealth 
               </div>
               <h1 className="mt-2 text-3xl font-black md:text-5xl">Transfer Tool</h1>
               <p className="mt-3 max-w-4xl text-sm font-semibold leading-6 text-slate-600">
-                Build and save a reference transfer, then export it to Excel for separate entry in S4. Ingredient Costing 9.19.26 automatically assigns the per-portion G/L allocation.
+                Build and save a reference transfer, then export it to Excel for separate entry in S4. Ingredient Costing 12.14 automatically assigns the per-portion G/L allocation.
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -584,7 +584,7 @@ function ChefReviewCost({ line }) {
 }
 
 function IngredientAllocationList({ line, glAccounts: S4_GL_ACCOUNTS, onChooseAllocationGl }) {
-  if (line.allocationStatus === "loading") return <p className="pt-3 text-xs font-bold text-amber-800">Loading Ingredient Costing 9.19.26 allocation…</p>;
+  if (line.allocationStatus === "loading") return <p className="pt-3 text-xs font-bold text-amber-800">Loading Ingredient Costing 12.14 allocation…</p>;
   if (!line.ingredientAllocations?.length) return <p role="alert" className="pt-3 text-xs font-bold text-rose-800">{line.allocationMessage || "No ingredient mapping is available for this menu item."}</p>;
   const requiresReview = line.allocationStatus !== "ready";
   const usesPreparedFoodsFallback = line.ingredientAllocations.some((allocation) => allocation.isPreparedFoodsFallback);

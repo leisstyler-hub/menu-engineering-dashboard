@@ -24,7 +24,7 @@ The cycle repeats after Week 6. Weeks before November 16 do not expose Grill ord
 
 ## Data and calculations
 
-The Menu Library remains the live authority for sandwich name, MRN, portion and Item + Waste Cost. Each saved order snapshots the current selected-item cost so the locked order and S4 export remain auditable. Ingredient prep quantities come from `Ingredient_Costing_9.19.26.xlsx`: direct level-1 ingredients plus unique immediate level-2 sub-recipes. This preserves components such as the smashburger patty and sandwich sauces without expanding and double-counting their nested ingredients.
+The Menu Library remains the live authority for sandwich name, MRN, portion and Item + Waste Cost. Each saved order snapshots the current selected-item cost so the locked order and S4 export remain auditable. Ingredient prep quantities come from the active `Ingredient_Costing_12.14.xlsx`: direct level-1 ingredients plus unique immediate level-2 sub-recipes. This preserves components such as the smashburger patty and sandwich sauces without expanding and double-counting their nested ingredients.
 
 The consolidated Prep List and Friday/Monday/Wednesday delivery maps multiply component quantity per sandwich by the saved sandwich count, then roll matching component MRN/unit pairs across sandwiches and cafes. Finished-dish provenance remains visible. S4 uses one finished sandwich line and maps the exact Item + Waste Cost to Prepared Foods, matching the existing automatic fallback rule.
 

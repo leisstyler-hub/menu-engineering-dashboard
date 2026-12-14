@@ -6,7 +6,7 @@ import CATALOG from "../src/data/transferToolCatalog.json" with { type: "json" }
 import RECIPE_GRAPH from "../src/data/allMenusWpAnalysis.json" with { type: "json" };
 
 const root = process.cwd();
-const sourcePath = resolve(root, "public/resources/Ingredient_Costing_9.19.26.xlsx");
+const sourcePath = resolve(root, "public/resources/Ingredient_Costing_12.14.xlsx");
 const outputPath = resolve(root, "api/data/ingredientCosting91926.json");
 // These recipe MRNs are operational production authorities even though the
 // customer-facing Global menu orders the corresponding composite plate MRNs.
@@ -307,7 +307,7 @@ function main() {
       const ingredientName = text(row["Ingredient Name"]);
       const normalizedName = ingredientName.toLocaleLowerCase("en-US");
       const cost = money(row["Recipe Portion Cost"]);
-      const glCode = text(row["S4 G/L Code"]);
+      const glCode = text(row["S4 G/L Code"] || row["G/L Code"]);
       const base = {
         ingredientMrn,
         ingredientName,
@@ -553,8 +553,8 @@ function main() {
   }]));
   const payload = {
     resource: {
-      title: "Ingredient Costing 9.19.26",
-      file: "/resources/Ingredient_Costing_9.19.26.xlsx",
+      title: "Ingredient Costing 12.14",
+      file: "/resources/Ingredient_Costing_12.14.xlsx",
       lookupMethod: "Canonical Ingredient: price references, using exact MRN first and then high-confidence normalized ingredient-form matching. Includes standard volume/weight/metric conversions, explicitly matched slice/each forms, shredded/grated cheese at 4 tablespoons per ounce, form-limited avocado/butter density conversions, and approved named substitutions. Fallback substitutes require strong food-identity overlap, exclude supplier/brand words, and reject conflicting product or preparation types. When exact pricing is unavailable, a single unresolved recipe component may receive the authoritative Item + Waste Cost remainder at runtime on its existing mapped G/L; multiple unresolved components still require chef review. Ordinary menu rows are never used directly as ingredient prices.",
     },
     recipes: compactRecipes,
