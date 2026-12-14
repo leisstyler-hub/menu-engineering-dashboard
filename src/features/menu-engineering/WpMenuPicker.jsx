@@ -13,7 +13,7 @@ export default function WpMenuPicker({projections, selectedMenus, onChange, trus
   }).sort((a,b) => a.name.localeCompare(b.name)), [projections, trusted]);
   const toggle = name => onChange(selectedMenus.includes(name) ? selectedMenus.filter(n => n !== name) : [...selectedMenus, name]);
   const visible = options.filter(o => o.name.toLowerCase().includes(search.toLowerCase()));
-  return <fieldset aria-label="Menu selection" className="min-w-0 rounded-3xl border border-slate-200 bg-gradient-to-br from-white via-slate-50 to-teal-50/60 p-4 md:p-5">
+  return <fieldset aria-label="Menu selection" className="wp-menu-picker min-w-0 rounded-3xl border border-slate-200 bg-gradient-to-br from-white via-slate-50 to-teal-50/60 p-4 md:p-5">
     <legend className="px-2 text-sm font-bold text-teal-950">Explore menus</legend>
     <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
       <div><h3 className="text-lg font-bold tracking-tight text-slate-950">Find your W&amp;P spread</h3><p className="mt-1 text-sm text-slate-500">{selectedMenus.length ? `${selectedMenus.length} menus selected` : 'All menus'} / {options.length} available</p></div>

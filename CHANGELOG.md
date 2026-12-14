@@ -1,5 +1,7 @@
 ## 2026-12-14
 
+- [Dec 14, 6:48 AM] Polish W&P with labeled filters, clearer selections, softer cards, and roomier phone controls.
+
 - [Dec 14, 6:28 AM] Give every W&P food a temperature planning placement, with clear badges and roomier phone search controls.
 
 - [Dec 14, 6:20 AM] Refresh active Ingredient Costing from 12.14 data, expanding canonical price and approved G/L coverage for commissary transfers.

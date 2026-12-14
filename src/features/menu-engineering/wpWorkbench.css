@@ -111,7 +111,54 @@
 .wp-service-ambient{background:#f3f5ee;color:#42612c;border-color:#d5dfc7}
 .wp-service-basis{color:#64748b;font-weight:400}
 
-.wp-browse-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px 16px}
-.wp-browse-controls input{grid-column:1/-1;width:100%}
-.wp-browse-controls select:last-of-type{grid-column:1/-1}
-@media(min-width:640px){.wp-browse-controls{grid-template-columns:repeat(3,minmax(0,1fr))}.wp-browse-controls select:last-of-type{grid-column:auto}}
+/* Unified controls, selection states and surfaces across the W&P workbench. */
+.wp-workbench { background:#f5f7f4; border-color:#d7e1d5; }
+.wp-workbench-header { padding:4px 0 18px; border-bottom:1px solid #d7e1d5; }
+.wp-workbench-header h2 { letter-spacing:-.035em; }
+.wp-menu-picker { background:linear-gradient(135deg,#fff,#f0f5ed); border-color:#d7e1d5; }
+.wp-menu-picker [data-testid="menu-tile"] { box-shadow:none; border-radius:12px; }
+.wp-menu-picker [data-testid="menu-tile"]:has(input:checked) { background:#294b3b; border-color:#294b3b; box-shadow:0 3px 9px #294b3b20; }
+.wp-menu-picker button:focus-visible, .wp-menu-picker input:focus-visible { outline:3px solid #718b72; outline-offset:3px; }
+.wp-menu-picker button { min-height:40px; }
+.wp-browse-heading { background:#f8faf6; border-radius:16px 16px 0 0; }
+.wp-browse-controls { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; padding:16px; }
+.wp-browse-controls label { display:grid; gap:6px; min-width:0; color:#526457; font-size:11px; font-weight:700; }
+.wp-browse-controls input, .wp-browse-controls select { width:100%; min-height:44px; background:#fff; border-color:#cbd7c7; color:#283e31; font-size:14px; font-weight:400; }
+.wp-browse-controls .wp-food-search { grid-column:1/-1; grid-row:1; }
+.wp-results-toolbar { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px; border-top:1px solid #e3e9df; font-size:12px; color:#526457; }
+.wp-results-toolbar p { font-weight:700; }
+.wp-results-toolbar span { display:block; margin-top:3px; font-weight:400; }
+.wp-results-toolbar button { flex-shrink:0; min-height:40px; padding:8px 10px; border:1px solid #cbd7c7; border-radius:8px; background:white; font-weight:600; }
+.wp-results-toolbar button:disabled { opacity:.45; cursor:default; }
+.wp-food-columns { position:sticky; top:0; z-index:1; background:#edf2e9; border-bottom:1px solid #d7e1d5; }
+.wp-food { border-bottom:0; border-top:1px solid #e1e7dd; padding:14px 12px; background:white; }
+.wp-food:nth-child(even) { background:#f8faf6; }
+.wp-food:hover { background:#edf4e8; }
+.wp-food[aria-pressed=true] { background:#e7f1e1; box-shadow:inset 4px 0 #405e48; }
+.wp-food-list { scrollbar-width:thin; scrollbar-color:#b3c4ad #f5f7f4; }
+.wp-food-list h4 { padding-top:9px; padding-bottom:9px; background:#f0f4ec; font-size:12px; }
+.wp-empty-results { padding:24px 16px; color:#526457; font-size:13px; }
+.wp-empty-results strong { display:block; margin-bottom:6px; color:#283e31; font-size:15px; }
+.wp-station-food { border:1px solid #cad8c5; border-left:4px solid #607b68; box-shadow:none; }
+.wp-station-food:nth-child(even) { background:#f8faf6; }
+.wp-station-food + .wp-station-food { margin-top:12px; }
+.wp-projection { border:1px solid #c6d7be; background:linear-gradient(135deg,#edf4e7,#f7faf4); }
+.wp-projection dl > div { padding:10px; background:#ffffffb3; border-radius:9px; }
+.wp-projection dt { color:#526457; font-size:12px; }
+.wp-projection dd { margin-top:4px; }
+.wp-primary { box-shadow:0 2px 4px #294b3b18; }
+.wp-bar-settings:not(.wp-bar-docked) { background:#f5f8f1; border-color:#cbd9c5; padding:16px; }
+@media(max-width:639px) {
+  .wp-browse-controls { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; padding:12px; }
+  .wp-browse-controls label:last-of-type { grid-column:1/-1; }
+  .wp-browse-controls label:nth-of-type(3) { grid-column:1/-1; }
+  .wp-browse-controls input, .wp-browse-controls select { font-size:16px; }
+  .wp-workbench-header .wp-menu-export { width:100%; min-height:44px; }
+  .wp-category-list { padding:12px 12px 0; gap:6px; }
+  .wp-category { min-height:40px; padding:7px 10px; }
+  .wp-results-toolbar { padding:10px 12px; gap:8px; }
+  .wp-food strong { font-size:14px; }
+  .wp-projection { padding:12px; }
+  .wp-projection dl { gap:8px; }
+  .wp-projection dd { font-size:20px; overflow-wrap:anywhere; }
+}
