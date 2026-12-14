@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, CheckCircle2, Cloud, Download, FileDown, FileSpreadsheet, LoaderCircle, LockKeyhole, PackageCheck, Truck } from "lucide-react";
 
 import { money } from "../../shared/formatting.js";
@@ -244,6 +244,8 @@ function weekOptions(now = new Date()) {
   const earlier = Array.from({ length: 8 }, (_, index) => addDays(open, -(8 - index) * 7));
   return [COMMISSARY_TEST_WEEK_START, ...earlier, ...selectableWeeks(now, 16)];
 }
+
+const RecipeTraceV2TestWeek = lazy(() => import("./RecipeTraceV2TestWeek.jsx"));
 
 export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsheetHealth }) {
   const [activeView, setActiveView] = useState("orders");
@@ -819,7 +821,7 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
   };
 
   useEffect(() => {
-    if (!editRevision || loading || !cafe || locked) return;
+    if (!editRevision || loading || !cafe || locked || isCommissaryTestWeek(weekStart)) return;
     if (global.legacyReviewRequired) {
       setAutosaveStatus({ state: "error", message: "Choose one Global menu to resume autosave" });
       return;
@@ -954,7 +956,7 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
   }, [activeView]);
 
   const togglePrepItem = (delivery, itemId) => {
-    if (!locked && !prepBoardPilot) return;
+    if (isCommissaryTestWeek(weekStart) || (!locked && !prepBoardPilot)) return;
     const previous = prepProgressRecord || buildPrepProgressRecord({ weekStart, hub: prepHub, completed: {} });
     const next = buildPrepProgressRecord({ weekStart, hub: prepHub, completed: togglePrepCompleted(previous.completed, delivery, itemId) });
     const progressKey = prepProgressKey(next);
@@ -975,6 +977,23 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
       enqueuePrepAutosave(job);
     }, PREP_AUTOSAVE_DEBOUNCE_MS);
   };
+
+  if (activeView === "orders" && isCommissaryTestWeek(weekStart)) {
+    return (
+      <Suspense fallback={<main role="status" className="p-5">Loading Recipe Trace v2 TEST WEEK.</main>}>
+        <RecipeTraceV2TestWeek
+          initialCafe={cafe || "Cricket"}
+          onBack={() => setWeekStart(firstOpenWeek())}
+          onShowPrep={(sandboxCafe) => {
+            const hub = isCommissaryHub(sandboxCafe) ? sandboxCafe : "Cricket";
+            setCafe(hub);
+            setPrepHub(hub);
+            setActiveView("prep");
+          }}
+        />
+      </Suspense>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-slate-50 pb-24 text-slate-950">

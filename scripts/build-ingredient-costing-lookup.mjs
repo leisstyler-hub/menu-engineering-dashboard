@@ -1,5 +1,6 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import XLSX from "xlsx";
 
 import CATALOG from "../src/data/transferToolCatalog.json" with { type: "json" };
@@ -283,8 +284,9 @@ function selectedUnitPrice(candidates = [], requestedUnit, options = {}) {
   return selectedUnitPriceResult(candidates, requestedUnit, options).candidate;
 }
 
-function main() {
+export function compileIngredientCosting({ observeWorkbook } = {}) {
   const workbook = XLSX.readFile(sourcePath, { raw: false });
+  const additionalRecipeMrns = observeWorkbook?.(workbook) || [];
   const recipeRows = [];
   const unitPriceCandidates = new Map();
   const canonicalPriceCandidates = [];
@@ -404,6 +406,7 @@ function main() {
   const catalogMrns = new Set([
     ...CATALOG.items.map((item) => mrn(item.mrn)).filter(Boolean),
     ...supplementalOperationalRecipeMrns,
+    ...additionalRecipeMrns,
   ]);
   const canonicalCandidatesByAnchor = new Map();
   for (const candidate of canonicalPriceCandidates) {
@@ -559,6 +562,12 @@ function main() {
     },
     recipes: compactRecipes,
   };
+  return payload;
+}
+
+function main() {
+  const payload = compileIngredientCosting();
+  const compactRecipes = payload.recipes;
   const rendered = `${JSON.stringify(payload, null, 2)}\n`;
   if (process.argv.includes("--check")) {
     if (readFileSync(outputPath, "utf8").replace(/\r\n/g, "\n") !== rendered) throw new Error("Ingredient Costing lookup is stale. Run node scripts/build-ingredient-costing-lookup.mjs.");
@@ -570,4 +579,4 @@ function main() {
   console.log(`Built Ingredient Costing lookup: ${Object.keys(compactRecipes).length} recipes.`);
 }
 
-main();
+if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) main();

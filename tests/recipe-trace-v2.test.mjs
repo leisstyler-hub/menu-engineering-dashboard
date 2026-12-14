@@ -1,0 +1,79 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import E from "../src/features/commissary-ordering/recipeTraceV2Evidence.json" with {type:"json"};
+import { buildRecipeTraceV2, traceUnitConversion } from "../src/features/commissary-ordering/recipeTraceV2.js";
+import { TRACE_CAFES,listTraceChoices,buildTraceTestRecord } from "../src/features/commissary-ordering/recipeTraceV2Fixtures.js";
+
+const preview="2099-12-07";
+const w="2026-12-14";
+const choice=(c,week,predicate)=>{const l=listTraceChoices(c,week);const option=l.find(predicate);assert.ok(option,`No required fixture for ${c} ${week}`);return {option,l};};
+function actual(c,week,predicate,n=10){
+ const {option,l}=choice(c,week,predicate);
+ const {record}=buildTraceTestRecord(c,week,l,{[option.id]:n});
+ return buildRecipeTraceV2({testWeek:preview,record,evidence:E});
+}
+
+test("all configured cafés and implemented station branches can build a TEST WEEK result without writes",()=>{
+ const stations=new Set();
+ for(const {name:c} of TRACE_CAFES){
+   const l=listTraceChoices(c,w);
+   const picks=[...new Map(l.map(x=>[x.kind,x])).values()];
+   assert.ok(picks.length,c);
+   const {record}=buildTraceTestRecord(c,w,l,Object.fromEntries(picks.map(x=>[x.id,2])));
+   const before=structuredClone(record);
+   const out=buildRecipeTraceV2({testWeek:preview,record,evidence:E});
+   assert.ok(out.groups.length,c);
+   for(const g of out.groups){
+      stations.add(g.station);
+      assert.match(g.sourcePC,/^\d{5}$/);
+      assert.match(g.receivingPC,/^\d{5}$/);
+      if(!g.ready)assert.ok(g.rows.every(r=>r.cents==null));
+   }
+   assert.deepEqual(record,before);
+ }
+ for(const station of ["Salad Bar","Grill","Deli Core","Global","Daily Global","Breakfast","Soup","Flatbreads","Fresh Five","Composed Salads","Everest Composed Salads","Dawson Pop-Up","LEO Hand Fruit"]) assert.ok(stations.has(station),station);
+});
+
+test("real Caesar dressing traces through 78326 but not into verified dollars when prices are unresolved",()=>{
+ const a=actual("Cricket",w,x=>x.kind==="deli"&&x.mrn==="37311.43");
+ assert.equal(a.groups[0].quantity,10);
+ assert.ok(a.groups[0].rows.some(r=>r.path==="37311.43 → 78326"&&r.mrn==="71089"));
+ assert.ok(a.groups[0].rows.some(r=>r.path==="37311.43 → 16856.56"&&r.mrn==="1712"));
+ assert.equal(a.groups[0].ready,false);
+ assert.equal(a.verifiedCents,0);
+});
+
+test("verified nested leaf amounts scale once, not a duplicate subrecipe subtotal",()=>{
+ const {option,l}=choice("Cricket",w,x=>x.kind==="deli"&&x.mrn==="37311.43");
+ const {record}=buildTraceTestRecord("Cricket",w,l,{[option.id]:10});
+ record.deli.items["37311.43"].itemWasteCost=.66;
+ const e={source:"Synthetic fixture",sha:"test",nodes:{
+  "37311.43":{l:[],b:[["78326",2,"floz","Fixture"]] },
+  "78326":{u:"1 floz",l:[["mayo","Mayo",1,"oz","4111005",.11,"canonical","M",2],["cheese","Parmesan",1,"oz","4111006",.11,"canonical","C",3],["fish","Anchovy",1,"oz","4111005",.11,"canonical","A",4]],b:[]}
+ }};
+ const out=buildRecipeTraceV2({testWeek:preview,record,evidence:e});
+ assert.equal(out.verifiedCents,660);
+ assert.deepEqual(out.groups[0].rows.map(r=>r.cents),[220,220,220]);
+ assert.ok(!out.groups[0].rows.some(r=>r.mrn==="78326"));
+ assert.throws(()=>buildRecipeTraceV2({testWeek:w,record,evidence:e}),/restricted/);
+ assert.equal(traceUnitConversion("oz","floz"),null);
+});
+
+test("local Grill buns, Global prep, and LEO plate exceptions remain independently scoped",()=>{
+ const grill=actual("Nessie",w,x=>x.kind==="grill"||x.kind==="grillCore");
+ assert.ok(grill.groups.length);
+ assert.ok(!grill.groups.some(x=>/\bbun\b|patty/i.test(x.name)));
+ const balti=actual("Day 1","2026-12-07",x=>x.kind==="global"&&x.mrn==="212486.1");
+ assert.ok(balti.prep.some(x=>/marinade/i.test(x.name)));
+ assert.ok(balti.prep.some(x=>/Butter Chicken Sauce/i.test(x.name)));
+ assert.ok(!balti.groups.some(x=>/Chicken, Thigh/i.test(x.name)));
+ const leo=actual("Gemini",w,x=>x.kind==="daily"&&x.type==="animal");
+ assert.ok(leo.groups.some(x=>x.station==="Daily Global"&&/chicken|pork|steak|fish|beef|salmon/i.test(x.name)));
+ assert.ok(leo.groups.some(x=>x.station==="Daily Global"&&/rice/i.test(x.name)));
+ assert.ok(leo.groups.filter(g=>g.station==="Daily Global").every(g=>g.sourcePC==="56746"));
+ const rox=actual("Roxanne Coffee",w,x=>x.kind==="dawson");
+ assert.ok(rox.groups.every(g=>g.sourcePC==="28675"&&g.receivingPC==="28671"));
+ const soup=actual("Roxanne Coffee",w,x=>x.kind==="soup",0.5);
+ assert.equal(soup.groups[0].quantity,.5);
+ assert.equal(soup.groups[0].sourcePC,"22472");
+});

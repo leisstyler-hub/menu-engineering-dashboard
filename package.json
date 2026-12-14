@@ -16,6 +16,7 @@
     "verify:menu-dedupe": "node scripts/verify-menu-row-dedupe.mjs",
     "install:browser": "node scripts/install-playwright-browsers.mjs",
     "verify:browser": "node scripts/run-playwright.mjs",
+    "verify:recipe-trace-v2": "node --test tests/recipe-trace-v2.test.mjs",
     "verify:release": "node scripts/verify-release-workflow.mjs",
     "release:check": "node scripts/release-health.mjs",
     "release:health": "node scripts/release-health.mjs",

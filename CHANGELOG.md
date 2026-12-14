@@ -1,5 +1,7 @@
 ## 2026-12-14
 
+- [Dec 14, 10:44 AM] Open the labeled Recipe Trace v2 sandbox for all cafés in Commissary TEST WEEK only; normal service-week exports are unchanged.
+
 - [Dec 14, 8:28 AM] Reconcile Cricket Deli ingredient costs to each finished item's Item + Waste Cost before multiplying by ordered quantities.
 
 - [Dec 14, 7:22 AM] Refresh landing cards with clearer headings, softer actions and readable phone links; remove outdated New badges.
