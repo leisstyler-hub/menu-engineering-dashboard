@@ -3,6 +3,7 @@ for (const width of [390,1440]) test(`landing preview at ${width}`,async({page})
  await page.setViewportSize({width,height:width===390?1000:1120});
  const errors=[];page.on('pageerror',e=>errors.push(e.message));
  await page.route('**/api/**',route=>route.fulfill({json:{ok:true,enabled:false,rows:[],records:[],menus:[]}}));
+ await page.route('**/_vercel/insights/**',route=>route.fulfill({contentType:'application/javascript',body:''}));
  await page.goto('/');
  const sections=page.getByTestId(width===390?'landing-mobile-tool-section':'landing-tool-section');
  await expect(sections).toHaveCount(2);
