@@ -46,3 +46,5 @@ The Draft Commissary Ordering Tool stores one shared Supabase order per receivin
 - One-week authorized exception (Tyler, 2026-10-29): service week 2026-11-02 closes Thursday October 29 at 5 PM Pacific. Every other week retains prior Wednesday 5 PM Pacific, including November 9-13. Both server validation and browser use the shared effective cutoff; no scheduled cleanup is required.
 
 On Cafe Orders, **Pack Out PDF** uses the selected receiving cafe and saved service week, whether ordering is open or locked. The checklist groups actual delivery dates and station, shows quantities/units and known sources, and does not save a hub packet or export S4 pricing.
+
+Eastside Fresh Five uses one dated program for cafe eligibility and Sonic Production, Assembly and Pack Out. Production shows recipe components; Assembly and Pack Out show finished counts. Fresh Five transfers use SEA112 Sonic; other station sources and saved orders are unchanged.

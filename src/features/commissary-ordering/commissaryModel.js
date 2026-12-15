@@ -11,7 +11,7 @@ import { COMMISSARY_STATIONS, cafeRoutesToHub, isCafeStationEnabled } from "./co
 import { filterCommissaryComponents, filterGrillCommissaryComponents, isExcludedLoosePrepItem, isGlobalInUnitRiceComponent, prepareCommissaryComponents, prepareGlobalCommissaryComponents, prepareGlobalTransferComponents, prepareLeoGlobalCommissaryComponents, prepareLeoGlobalTransferComponents } from "./commissaryPrepPolicy.js";
 import { normalizeRoxanneDawsonOrder, roxanneDawsonOrderLines } from "./roxanneDawsonProjection.js";
 import { normalizeRoxanneFlatbreadOrder, normalizeRoxanneSoupOrder, roxanneFlatbreadOrderLines, roxanneSoupOrderLines } from "./roxanneCricketPrograms.js";
-import { FRESH_FIVE_ITEMS, FRESH_FIVE_ORDER_VERSION, FRESH_FIVE_SERVICE_DAYS, freshFiveCycleForWeek, isFreshFiveEligibleCafe, usesDailyFreshFiveCadence } from "./freshFiveCatalog.js";
+import { FRESH_FIVE_ITEMS, FRESH_FIVE_ORDER_VERSION, FRESH_FIVE_SERVICE_DAYS, freshFiveCycleForWeek, freshFiveProgramForCafe, isFreshFiveEligibleCafe, usesDailyFreshFiveCadence } from "./freshFiveCatalog.js";
 import { EVEREST_COMPOSED_SALAD_ORDER_VERSION, everestComposedSaladCycleForWeek } from "./everestComposedSaladCatalog.js";
 import { COMPOSED_SALAD_ORDER_VERSION, composedSaladCycleForWeek, isComposedSaladEligibleCafe } from "./composedSaladCatalog.js";
 import { FLATBREAD_PREP_COMPONENTS } from "./flatbreadPrepCatalog.js";
@@ -1897,7 +1897,10 @@ function prepBoardOrderLinesForRecord(record, hub) {
     if (hub && !cafeRoutesToHub(record.cafe, stationKey, hub, record.weekStart)) return [];
     return lineBuilder(record)
       .filter((line) => station !== "Global" || !isUnitLevelGlobalAlaCarteItem(line))
-      .map((line) => ({ ...line, station: line.station || station, cafe: record.cafe }));
+      .map((line) => ({ ...line, station: line.station || station, cafe: record.cafe,
+        freshFiveFinished: stationKey === COMMISSARY_STATIONS.FRESH_FIVE
+          && freshFiveProgramForCafe(record.cafe, record.weekStart)?.prepHub === "Sonic",
+      }));
   });
 }
 
@@ -1932,7 +1935,7 @@ export function buildTabbedPrepBoard(records = [], options = {}) {
     const identity = prepBoardIdentity(line);
     const assemblyKey = `${line.station}|${identity}|${String(line.orderUnit || "").toLowerCase()}`;
     const dependencyIds = [...(dependencyIdsByDish.get(`${line.station}|${line.name}`) || [])];
-    if (dependencyIds.length >= 2) {
+    if (line.freshFiveFinished || dependencyIds.length >= 2) {
       const assembly = assemblyMap.get(assemblyKey) || {
         id: prepBoardCompletionId("assembly", assemblyKey),
         phase: "assembly",

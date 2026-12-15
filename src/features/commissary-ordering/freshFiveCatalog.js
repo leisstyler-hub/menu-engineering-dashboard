@@ -50,12 +50,15 @@ export const FRESH_FIVE_ITEMS = Object.freeze(rows.map(([mrn, name, portion, fam
 const itemByMrn = new Map(FRESH_FIVE_ITEMS.map((item) => [item.mrn, item]));
 const cycleWeek = (week, mrns) => Object.freeze({ week, items: Object.freeze(mrns.map((mrn) => itemByMrn.get(mrn)).filter(Boolean)) });
 
+const ORIGINAL_EASTSIDE_FRESH_FIVE_CAFES = Object.freeze(["Sonic", "Blueshift", "Bingo", "Grace", "Everest", "Gemini", "Astra", "Odyssey", "Eclipse"]);
+const EASTSIDE_FRESH_FIVE_EXPANSION_WEEK = "2026-12-14";
+
 export const EASTSIDE_FRESH_FIVE_PROGRAM = Object.freeze({
   key: "eastside",
   anchorWeekStart: "2026-12-07",
   effectiveWeek: "2026-12-07",
   cycleLengthWeeks: 4,
-  eligibleCafes: Object.freeze(["Sonic", "Blueshift", "Bingo", "Grace", "Everest", "Gemini", "Astra", "Odyssey", "Eclipse"]),
+  eligibleCafes: Object.freeze([...ORIGINAL_EASTSIDE_FRESH_FIVE_CAFES, "105", "Dynamo", "Doppler", "Day 1", "Nitro", "Re:Invent", "Arizona Coffee"]),
   prepHub: "Sonic",
   cycleWeeks: Object.freeze([
     cycleWeek(1, ["83821.10", "133954.1"]),
@@ -95,7 +98,11 @@ function weekIndex(weekStart, anchorWeekStart, cycleLengthWeeks) {
 }
 
 export function freshFiveProgramForCafe(cafe = "", weekStart = "") {
-  return FRESH_FIVE_PROGRAMS.find((program) => program.eligibleCafes.includes(cafe) && String(weekStart) >= program.effectiveWeek) || null;
+  return FRESH_FIVE_PROGRAMS.find((program) => {
+    const eligible = program.key === "eastside" && weekStart < EASTSIDE_FRESH_FIVE_EXPANSION_WEEK
+      ? ORIGINAL_EASTSIDE_FRESH_FIVE_CAFES : program.eligibleCafes;
+    return eligible.includes(cafe) && String(weekStart) >= program.effectiveWeek;
+  }) || null;
 }
 
 export function freshFiveCycleForWeek(cafe = "", weekStart = "") {

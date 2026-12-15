@@ -20,9 +20,9 @@ import { GLOBAL_ORDERING_ITEM_IDS, GLOBAL_ORDERING_PREP_ITEM_IDS, GLOBAL_ORDERIN
 import { BALTI_PRODUCTION_POLICIES } from "../src/features/commissary-ordering/baltiProductionPolicy.js";
 import { GLOBAL_PREP_DISPLAY_POLICY } from "../src/features/commissary-ordering/globalPrepDisplayPolicy.js";
 import { BREAKFAST_ORDERING_ITEM_IDS, BREAKFAST_ORDERING_PREP_ITEM_IDS, BREAKFAST_ORDERING_PROGRAM } from "../src/features/commissary-ordering/breakfastCatalog.js";
-import { FRESH_FIVE_ORDER_VERSION } from "../src/features/commissary-ordering/freshFiveCatalog.js";
+import { FRESH_FIVE_ORDER_VERSION, freshFiveCycleForWeek, freshFiveProgramForCafe } from "../src/features/commissary-ordering/freshFiveCatalog.js";
 import { COMMISSARY_SPANISH } from "../src/features/commissary-ordering/commissaryTranslations.js";
-import { COMMISSARY_STATIONS, cafeRoutesToHub, cafeRoutesToPackoutHub, commissaryHubFor, isCafeStationEnabled, isCommissaryHub } from "../src/features/commissary-ordering/commissaryRouting.js";
+import { COMMISSARY_HUB_ROUTING, COMMISSARY_STATIONS, cafeRoutesToHub, cafeRoutesToPackoutHub, commissaryHubFor, isCafeStationEnabled, isCommissaryHub } from "../src/features/commissary-ordering/commissaryRouting.js";
 import { OPERATIONAL_METADATA_VERSION } from "../src/shared/operationalMetadata.js";
 import { filterCommissaryComponents, isRawAnimalProteinComponent } from "../src/features/commissary-ordering/commissaryPrepPolicy.js";
 import { buildRoxanneDawsonProjection, normalizeRoxanneDawsonOrder, resolveRoxannePopUpLegacyFriday, roxanneDawsonDeliveryKeysForItem, roxanneDawsonOrderLines, roxannePopUpLegacyFridayQuantities } from "../src/features/commissary-ordering/roxanneDawsonProjection.js";
@@ -1314,3 +1314,45 @@ longItemPacket.pages[0].stations[0].lines[0] = {
 };
 const longItemPdf = new TextDecoder().decode(buildPackoutPdfBytes(longItemPacket));
 assert.ok(longItemPdf.includes("(MRN 987654.32)") && longItemPdf.includes("(0.0049 gallon)"));
+
+const freshEastWeek = "2026-12-14";
+const { Sonic: sonicRouting, Blueshift: blueshiftRouting } = COMMISSARY_HUB_ROUTING;
+const eastOwnedCafes = new Set([...Object.entries(sonicRouting), ...Object.entries(blueshiftRouting)].filter(([station]) => station !== COMMISSARY_STATIONS.FRESH_FIVE).flatMap(([, cafes]) => cafes));
+assert.equal(eastOwnedCafes.size, 16);
+for (const cafe of eastOwnedCafes) {
+  assert.equal(freshFiveProgramForCafe(cafe, freshEastWeek)?.prepHub, "Sonic");
+  assert.equal(commissaryHubFor(cafe, COMMISSARY_STATIONS.FRESH_FIVE, freshEastWeek), "Sonic");
+  assert.equal(cafeRoutesToPackoutHub(cafe, COMMISSARY_STATIONS.FRESH_FIVE, "Blueshift", freshEastWeek), false);
+}
+assert.equal(freshFiveProgramForCafe("Day 1", "2026-12-07"), null, "New ordering scope does not change prior weeks.");
+assert.equal(commissaryHubFor("Grace", COMMISSARY_STATIONS.FRESH_FIVE, "2026-12-07"), "Sonic", "Existing historical orders render on the same hub.");
+assert.equal(commissaryHubFor("Roxanne Coffee", COMMISSARY_STATIONS.FRESH_FIVE, freshEastWeek), "Cricket");
+assert.equal(commissaryHubFor("Atlas", COMMISSARY_STATIONS.FRESH_FIVE, freshEastWeek), null);
+const freshEastRecords = ["Grace", "Day 1"].map((cafe) => {
+  const program = emptyFreshFiveOrder(cafe, freshEastWeek);
+  const cycle = freshFiveCycleForWeek(cafe, freshEastWeek);
+  cycle.items.forEach(({id}, n) => {program.quantities[id] = {friday: n + 2, monday: n + 3, wednesday: n + 4};});
+  return buildOrderRecord({cafe, weekStart:freshEastWeek, freshFive:program, quantities:{[greenPeas.id]:{friday:1,monday:0,wednesday:0}}});
+});
+const eastFreshBoard = buildTabbedPrepBoard(freshEastRecords,{hub:"Sonic"});
+for(const [index, item] of freshFiveCycleForWeek("Grace",freshEastWeek).items.entries()){
+  assert.ok(eastFreshBoard.production.some(({uses})=>uses.includes(item.name)), item.name + " needs Production.");
+  const row=eastFreshBoard.assembly.find(({mrn})=>mrn===item.mrn);
+  assert.equal(row?.friday,2*(index+2), item.name + " needs finished Assembly.");
+  assert.equal(row?.orderUnit,"each");
+  assert.equal(eastFreshBoard.packout.filter(({mrn})=>mrn===item.mrn).length,2);
+  assert.ok(eastFreshBoard.packout.some(({cafe,mrn,monday,orderUnit})=>cafe==="Day 1"&&mrn===item.mrn&&monday===index+3&&orderUnit==="each"));
+}
+assert.equal(buildTabbedPrepBoard(freshEastRecords,{hub:"Blueshift"}).packout.some(({mrn})=>mrn==="217792.1"),false);
+const newEastSources=buildEastsideSourceTransfers(freshEastRecords[1]);
+assert.equal(newEastSources[0].sheetName,"SEA20 Cricket");
+assert.deepEqual(newEastSources[0].transfer.items,buildCommissaryTransfer(freshEastRecords[1]).items.filter(({menu})=>menu!=="AMZ: Fresh Five"));
+const newEastWorkbook = XLSX.read(await buildEastsideSourceWorkbook(templateBytes, freshEastRecords[1]), {type:"array"});
+assert.deepEqual(newEastWorkbook.SheetNames, ["SEA20 Cricket", "SEA112 Sonic"]);
+assert.equal(newEastSources.find(({sheetName})=>sheetName==="SEA112 Sonic")?.transfer.items.filter(({menu})=>menu==="AMZ: Fresh Five").length,3);
+assert.ok(newEastSources.every(({sheetName,transfer})=>transfer.items.every(({menu})=>(sheetName==="SEA112 Sonic")===(menu==="AMZ: Fresh Five"))));
+console.log("Eastside Fresh Five verified: routed cafés, all three prep phases, and SEA112 transfer isolation.");
+
+const sonicFreshPacket = buildPackoutPacket(freshEastRecords, freshEastWeek, DEFAULT_COMMISSARY_METADATA, {selectedCafe:"Sonic"});
+assert.ok(sonicFreshPacket.pages.some(({cafe})=>cafe==="Day 1"));
+assert.ok(buildPackoutPdfBytes(sonicFreshPacket).length > 3000, "Sonic hub packet must render Fresh Five delivery rows.");

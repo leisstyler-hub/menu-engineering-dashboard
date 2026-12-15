@@ -1,3 +1,7 @@
+## Eastside Fresh Five routing - December 15, 2026
+
+Candidate 2026.12.15.002-eastside-fresh-five routes eligible Sonic and Blueshift receiving cafes to Sonic for Fresh Five prep and packout. Existing eligible Dec. 7 orders are projected without rewriting saved quantities; additional routed cafes are eligible beginning Dec. 14. Finished Assembly includes Fresh Five items with one or zero production dependencies. Eastside Fresh Five costs remain on SEA112 Sonic, separate from unchanged accounting for other stations. No data or schema migration.
+
 ## Receiving café Pack Out PDFs - December 15, 2026
 
 Candidate 2026.12.15.001-receiving-packout adds a read-only PDF to Cafe Orders for the exact selected receiving cafe and service week. Delivery dates use actual drops; sections distinguish finished Deli, physical Grill and Salad mise, Global complete LEO plates and other operational Global shipments/mise, soups, finished flatbreads, and other routed items. The outbound hub packet and shared save path are unchanged. No data, posting, or release action is part of the candidate.

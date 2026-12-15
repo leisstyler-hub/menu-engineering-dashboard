@@ -1,5 +1,7 @@
 import { COMMISSARY_TEST_WEEK_CAFES, isCommissaryTestWeek } from "./commissaryTestWeek.js";
 
+import { EASTSIDE_FRESH_FIVE_PROGRAM, FRESH_FIVE_PROGRAMS, freshFiveProgramForCafe } from "./freshFiveCatalog.js";
+
 export const COMMISSARY_STATIONS = Object.freeze({
   SALAD_BAR: "saladBar",
   GRILL: "grill",
@@ -89,7 +91,7 @@ export const COMMISSARY_HUB_ROUTING = Object.freeze({
     breakfast: Object.freeze([]),
     soups: Object.freeze([]),
     flatbreads: Object.freeze([]),
-    freshFive: Object.freeze(["Sonic", "Blueshift", "Bingo", "Grace", "Everest", "Gemini", "Astra", "Odyssey", "Eclipse"]),
+    freshFive: EASTSIDE_FRESH_FIVE_PROGRAM.eligibleCafes,
     composedSalads: Object.freeze(["Blueshift", "Grace", "Astra"]),
     everestComposedSalads: Object.freeze([]),
     dailyGlobal: Object.freeze([]),
@@ -120,13 +122,22 @@ export const COMMISSARY_PACKOUT_HUB_ROUTING = Object.freeze({
   Blueshift: Object.freeze({ ...COMMISSARY_HUB_ROUTING.Blueshift, global: Object.freeze([]) }),
 });
 
+const routingFreshFiveProgram = (cafe, weekStart) => weekStart
+  ? freshFiveProgramForCafe(cafe, weekStart)
+  : FRESH_FIVE_PROGRAMS.find(({ eligibleCafes }) => eligibleCafes.includes(cafe));
+
 export function isCafeStationEnabled(cafe, station, weekStart = "") {
+  if (station === COMMISSARY_STATIONS.FRESH_FIVE) {
+    const program = routingFreshFiveProgram(cafe, weekStart);
+    return Boolean(program && COMMISSARY_HUB_ROUTING[program.prepHub]?.[station]?.includes(cafe));
+  }
   if (isCommissaryTestWeek(weekStart) && station === COMMISSARY_STATIONS.DAILY_GLOBAL && COMMISSARY_TEST_WEEK_CAFES.includes(cafe)) return true;
   return COMMISSARY_CAFE_STATION_ACCESS[cafe]?.includes(station) || false;
 }
 
 export function commissaryHubFor(cafe, station, weekStart = "") {
   if (!isCafeStationEnabled(cafe, station, weekStart)) return null;
+  if (station === COMMISSARY_STATIONS.FRESH_FIVE) return routingFreshFiveProgram(cafe, weekStart)?.prepHub || null;
   if (isCommissaryTestWeek(weekStart) && station === COMMISSARY_STATIONS.DAILY_GLOBAL && COMMISSARY_TEST_WEEK_CAFES.includes(cafe)) return "Blueshift";
   return COMMISSARY_HUBS.find(({ key }) => COMMISSARY_HUB_ROUTING[key]?.[station]?.includes(cafe))?.key || null;
 }
@@ -136,6 +147,7 @@ export function cafeRoutesToHub(cafe, station, hub, weekStart = "") {
 }
 
 export function cafeRoutesToPackoutHub(cafe, station, hub, weekStart = "") {
+  if (station === COMMISSARY_STATIONS.FRESH_FIVE) return commissaryHubFor(cafe, station, weekStart) === hub;
   if (isCommissaryTestWeek(weekStart) && station === COMMISSARY_STATIONS.DAILY_GLOBAL && COMMISSARY_TEST_WEEK_CAFES.includes(cafe)) return hub === "Blueshift";
   return COMMISSARY_PACKOUT_HUB_ROUTING[hub]?.[station]?.includes(cafe) || false;
 }

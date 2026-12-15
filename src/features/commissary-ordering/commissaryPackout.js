@@ -79,7 +79,7 @@ function packoutSourceLines(record, delivery, { receiving = false } = {}) {
     ...(receiving ? roxanneFlatbreadOrderLines(record).filter((line) => Number(line[delivery]) > 0).map((line) => ({
       ...line, station: "Flatbreads", quantity: Number(line[delivery]),
     })) : roxanneFlatbreadPrepLinesForCafe(record).filter((line) => line.delivery === delivery)),
-    ...freshFiveOrderLinesForCafe(record).filter((line) => Number(line[delivery]) > 0).map((line) => ({ ...line, quantity: Number(line[delivery]), orderUnit: receiving ? line.orderUnit : "each", ...(receiving ? { serviceDayBreakdown: line.serviceDayBreakdown?.[delivery] || [] } : {}), finishedDish: line.name })),
+    ...freshFiveOrderLinesForCafe(record).filter((line) => Number(line[delivery]) > 0).map((line) => ({ ...line, quantity: Number(line[delivery]), orderUnit: receiving ? line.orderUnit : "each", serviceDayBreakdown: line.serviceDayBreakdown?.[delivery] || [], finishedDish: line.name })),
     ...composedSaladOrderLinesForCafe(record).filter((line) => Number(line[delivery]) > 0).map((line) => ({ ...line, station: "Salad Bar", quantity: Number(line[delivery]), orderUnit: "each", finishedDish: line.name })),
     ...everestComposedSaladPrepLinesForCafe(record).filter((line) => line.delivery === delivery),
   ];

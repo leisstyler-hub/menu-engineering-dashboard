@@ -7,6 +7,7 @@ import { DEFAULT_COMMISSARY_METADATA } from "./commissaryMetadata.js";
 import { PREPARED_FOODS_RECIPES } from "./preparedFoodsRecipeCatalog.js";
 import { FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK, PRODUCTION_SECTION_ORDER, breakfastOrderLinesForCafe, breakfastPrepLinesForCafe, composedSaladOrderLinesForCafe, composedSaladTransferLinesForCafe, dailyGlobalPrepLinesForCafe, dailyGlobalTransferLinesForCafe, deliOrderLinesForCafe, deliTransferLinesForCafe, deliveryDateForWeek, everestComposedSaladOrderLinesForCafe, formatShortDate, freshFiveOrderLinesForCafe, freshFiveTransferLinesForCafe, globalPrepLinesForCafe, globalTransferLinesForCafe, grillPrepLinesForCafe, grillTransferLinesForCafe, leoFreshFruitLinesForCafe, orderLinesForCafe, prepDisplayQuantity, rolledUpPrepItems, roundedProductionEquivalentQuantity, roxanneFlatbreadPrepLinesForCafe, roxanneSoupPrepLinesForCafe, transferPeriod, weekLabel } from "./commissaryModel.js";
 import { COMMISSARY_STATIONS, cafeRoutesToHub } from "./commissaryRouting.js";
+import { freshFiveProgramForCafe } from "./freshFiveCatalog.js";
 import { roxanneDawsonOrderLines } from "./roxanneDawsonProjection.js";
 import { roxanneFlatbreadOrderLines, roxanneSoupOrderLines } from "./roxanneCricketPrograms.js";
 
@@ -492,9 +493,21 @@ export function buildCommissaryTransfer(record, metadata = DEFAULT_COMMISSARY_ME
   };
 }
 
-export function buildEastsideSourceTransfers(record, metadata = DEFAULT_COMMISSARY_METADATA) {
-  if (!EASTSIDE_DUAL_SOURCE_CAFES.has(record.cafe)) return [];
-  const combined = buildCommissaryTransfer(record, metadata);
+export function buildEastsideSourceTransfers(record, metadata = DEFAULT_COMMISSARY_METADATA, combined = null) {
+  const existingDualSource = EASTSIDE_DUAL_SOURCE_CAFES.has(record.cafe);
+  if (!existingDualSource && freshFiveProgramForCafe(record.cafe, record.weekStart)?.prepHub !== "Sonic") return [];
+  combined ||= buildCommissaryTransfer(record, metadata);
+  if (!existingDualSource) {
+    const freshFiveItems = combined.items.filter(({ menu }) => menu === "AMZ: Fresh Five");
+    if (!freshFiveItems.length) return [];
+    // Keep the pre-existing accounting source for everything except the new Sonic program.
+    const legacyItems = combined.items.filter(({ menu }) => menu !== "AMZ: Fresh Five");
+    const sonic = EASTSIDE_TRANSFER_SOURCES[0];
+    return [
+      ...(legacyItems.length ? [{ sheetName: COMMISSARY_DEPARTING_UNIT.siteLabel, transfer: { ...combined, items: legacyItems } }] : []),
+      { sheetName: sonic.sheetName, transfer: { ...combined, departingUnit: sonic.departingUnit, departingProfitCenter: sonic.departingProfitCenter, items: freshFiveItems } },
+    ];
+  }
   return EASTSIDE_TRANSFER_SOURCES.map((source) => ({
     sheetName: source.sheetName,
     transfer: {
@@ -571,15 +584,16 @@ export async function exportCommissaryTransfer(record, metadata = DEFAULT_COMMIS
   if (!response.ok) throw new Error("The required S4 transfer template is unavailable.");
   const transfer = buildCommissaryTransfer(record, metadata);
   const dawsonTransfer = buildRoxanneDawsonTransfer(record, metadata);
-  const reviewTransfers = EASTSIDE_DUAL_SOURCE_CAFES.has(record.cafe)
-    ? buildEastsideSourceTransfers(record, metadata).map(({ transfer: sourceTransfer }) => sourceTransfer)
+  const eastsideSources = buildEastsideSourceTransfers(record, metadata, transfer);
+  const reviewTransfers = eastsideSources.length
+    ? eastsideSources.map(({ transfer: sourceTransfer }) => sourceTransfer)
     : record.cafe === "Roxanne Coffee" && dawsonTransfer.items.length
       ? [transfer, dawsonTransfer]
       : [transfer];
   const reviewCount = reviewTransfers.reduce((sum, sourceTransfer) => sum + prepareTransferForExport(sourceTransfer).issues.length, 0);
   if (reviewCount && typeof window !== "undefined" && !window.confirm(`${reviewCount} transfer row${reviewCount === 1 ? "" : "s"} use a Prepared Foods fallback or contain cost/G/L information that needs verification. They will be highlighted in the workbook. Generate the transfer anyway?`)) return;
   const templateBytes = await response.arrayBuffer();
-  const bytes = EASTSIDE_DUAL_SOURCE_CAFES.has(record.cafe)
+  const bytes = eastsideSources.length
     ? await buildEastsideSourceWorkbook(templateBytes, record, metadata)
     : record.cafe === "Roxanne Coffee" && dawsonTransfer.items.length
     ? await buildSourceSeparatedRoxanneWorkbook(templateBytes, transfer, dawsonTransfer)

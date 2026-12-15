@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import XLSX from "xlsx";
 
-import { COMMISSARY_PREP_BOARD_PILOT_WEEK, buildOrderRecord, deliCycleForWeek, emptyDeliOrder, emptyGrillOrder, emptyQuantities, firstOpenWeek } from "../../src/features/commissary-ordering/commissaryModel.js";
+import { COMMISSARY_PREP_BOARD_PILOT_WEEK, buildOrderRecord, deliCycleForWeek, emptyDeliOrder, emptyFreshFiveOrder, emptyGrillOrder, emptyQuantities, firstOpenWeek } from "../../src/features/commissary-ordering/commissaryModel.js";
 import { COMMISSARY_ORDER_ITEMS, COMMISSARY_PREVIOUS_ORDER_ITEMS } from "../../src/features/commissary-ordering/commissaryCatalog.js";
 import { buildCommissaryMetadataRecord } from "../../src/features/commissary-ordering/commissaryMetadata.js";
 import { GRILL_LTO_PROGRAM } from "../../src/features/commissary-ordering/grillLtoCatalog.js";
@@ -1043,5 +1043,32 @@ test("receiving Pack Out downloads only the selected cafe and week without write
   await page.getByLabel("Your cafe").selectOption("Blueshift");
   await button.click();
   await expect(page.getByText("No saved order is available for Blueshift this week.")).toBeVisible();
+  expect(writes).toHaveLength(0);
+});
+
+test("Sonic sees Eastside Fresh Five through Production, Assembly and Pack Out", async ({ page }) => {
+  await page.clock.install({time:new Date("2026-12-15T18:00:00Z")});
+  const weekStart="2026-12-14";
+  const itemName="Chicken Quinoa Roasted Beet Salad";
+  const records=["Grace","Day 1"].map((cafe,index)=>{
+    const freshFive=emptyFreshFiveOrder(cafe,weekStart);
+    freshFive.quantities["fresh-five|217792.1"]={friday:8+index,monday:12+index,wednesday:0};
+    return buildOrderRecord({cafe,weekStart,freshFive});
+  });
+  const writes=await mockOrders(page,records);
+  await openTool(page,/open commissary ordering/i,/^Commissary Ordering Tool$/);
+  await page.getByLabel("Service week").selectOption(weekStart);
+  await page.getByLabel("Your cafe").selectOption("Sonic");
+  await page.getByRole("button",{name:"Prep Board",exact:true}).click();
+  const board=page.getByTestId("tabbed-prep-board");
+  const phases=board.getByRole("navigation",{name:"Prep board phases"});
+  await expect(board.getByText(/Used by:.*Chicken Quinoa Roasted Beet Salad/)).toBeVisible();
+  await phases.getByRole("button",{name:/^Assembly/}).click();
+  await expect(board.getByText(itemName,{exact:true})).toBeVisible();
+  await expect(board.getByText(/^17 each$/)).toBeVisible();
+  await phases.getByRole("button",{name:/^Pack Out/}).click();
+  await expect(board.getByText(itemName,{exact:true})).toHaveCount(2);
+  await expect(board.getByText(/^Grace.*Salad Bar$/).first()).toBeVisible();
+  await expect(board.getByText(/^Day 1.*Salad Bar$/).first()).toBeVisible();
   expect(writes).toHaveLength(0);
 });
