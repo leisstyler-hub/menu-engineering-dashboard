@@ -1260,7 +1260,11 @@ export function grillTransferLinesForCafe(record = {}) {
 
 export function globalTransferLinesForCafe(record = {}) {
   if (String(record.weekStart || "") >= FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK) {
-    return finishedItemTransferLines(globalOrderLinesForCafe(record), () => "Global");
+    const orderLines = globalOrderLinesForCafe(record);
+    // Use the station's prep route, not the legacy departing account: some
+    // Eastside cafes can still have an accounting tab labeled SEA20 Cricket.
+    const cricket = cafeRoutesToHub(record.cafe, COMMISSARY_STATIONS.GLOBAL, "Cricket", record.weekStart);
+    return finishedItemTransferLines(cricket ? orderLines.filter(({ category }) => category !== "entree") : orderLines, () => "Global");
   }
   return globalOrderLinesForCafe(record).filter((line) => !isUnitLevelGlobalAlaCarteItem(line)).flatMap((line) => prepareGlobalTransferComponents(GLOBAL_ORDERING_PROGRAM.itemTransferComponents?.[line.id] || [], record.weekStart, line.id)
     .map((component) => {
@@ -1461,7 +1465,9 @@ export function dailyGlobalPrepLinesForCafe(record = {}) {
 
 export function dailyGlobalTransferLinesForCafe(record = {}) {
   if (String(record.weekStart || "") >= FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK) {
-    return finishedItemTransferLines(dailyGlobalOrderLinesForCafe(record), () => "Daily Global");
+    const orderLines = dailyGlobalOrderLinesForCafe(record);
+    const cricket = cafeRoutesToHub(record.cafe, COMMISSARY_STATIONS.DAILY_GLOBAL, "Cricket", record.weekStart);
+    return finishedItemTransferLines(cricket ? orderLines.filter(({ proteinType, category }) => !proteinType && category !== "entrees") : orderLines, () => "Daily Global");
   }
   const rows = new Map();
   const dailyGlobal = normalizeDailyGlobalOrder(record.dailyGlobal, record.weekStart, record.cafe);

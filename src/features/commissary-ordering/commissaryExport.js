@@ -580,8 +580,6 @@ export async function buildEastsideSourceWorkbook(templateBytes, record, metadat
 }
 
 export async function exportCommissaryTransfer(record, metadata = DEFAULT_COMMISSARY_METADATA) {
-  const response = await fetch(S4_TEMPLATE_URL);
-  if (!response.ok) throw new Error("The required S4 transfer template is unavailable.");
   const transfer = buildCommissaryTransfer(record, metadata);
   const dawsonTransfer = buildRoxanneDawsonTransfer(record, metadata);
   const eastsideSources = buildEastsideSourceTransfers(record, metadata, transfer);
@@ -590,8 +588,11 @@ export async function exportCommissaryTransfer(record, metadata = DEFAULT_COMMIS
     : record.cafe === "Roxanne Coffee" && dawsonTransfer.items.length
       ? [transfer, dawsonTransfer]
       : [transfer];
+  if (!reviewTransfers.some(({ items }) => items.length)) throw new Error("No items on this order are eligible for an S4 transfer.");
   const reviewCount = reviewTransfers.reduce((sum, sourceTransfer) => sum + prepareTransferForExport(sourceTransfer).issues.length, 0);
   if (reviewCount && typeof window !== "undefined" && !window.confirm(`${reviewCount} transfer row${reviewCount === 1 ? "" : "s"} use a Prepared Foods fallback or contain cost/G/L information that needs verification. They will be highlighted in the workbook. Generate the transfer anyway?`)) return;
+  const response = await fetch(S4_TEMPLATE_URL);
+  if (!response.ok) throw new Error("The required S4 transfer template is unavailable.");
   const templateBytes = await response.arrayBuffer();
   const bytes = eastsideSources.length
     ? await buildEastsideSourceWorkbook(templateBytes, record, metadata)

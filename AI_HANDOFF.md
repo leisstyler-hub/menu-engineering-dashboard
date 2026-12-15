@@ -1,3 +1,7 @@
+## Cricket protein entree transfer exclusion - December 15, 2026
+
+Alex Neuse authorized excluding finished Global protein entrees on the Cricket station route from S4 transfers only, including current service week December 14. The existing finished-item export now skips entree selections (including plant proteins) for Cricket-routed Global; sides and sauces still use their existing transfer rule. The guard also covers Daily Global if routed to Cricket; no Daily Global site currently has that route. Use the station's hub, not the legacy S4 departing label. Sonic/Blueshift, LEO, other stations, earlier component-based exports, operational prep/assembly/pack out, and saved records are unchanged. No data migration, re-posting, or changes to recipe/ingredient sources. Base and rollback: 7ef6d7536ad2e7fb4e59d3862031f00fd640bb0c.
+
 ## Eastside Fresh Five routing - December 15, 2026
 
 Candidate 2026.12.15.002-eastside-fresh-five routes eligible Sonic and Blueshift receiving cafes to Sonic for Fresh Five prep and packout. Existing eligible Dec. 7 orders are projected without rewriting saved quantities; additional routed cafes are eligible beginning Dec. 14. Finished Assembly includes Fresh Five items with one or zero production dependencies. Eastside Fresh Five costs remain on SEA112 Sonic, separate from unchanged accounting for other stations. No data or schema migration.

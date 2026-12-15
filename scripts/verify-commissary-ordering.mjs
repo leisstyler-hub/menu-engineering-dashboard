@@ -9,7 +9,7 @@ import { commissaryWriteValidation } from "../api/storage/records.js";
 import { buildS4Rows, buildS4Workbook } from "../src/features/transfer-tool/transferExport.js";
 import { conciseS4Description } from "../src/features/transfer-tool/transferModel.js";
 import { COMMISSARY_LEGACY_ORDER_ITEMS, COMMISSARY_ORDER_ITEMS, COMMISSARY_PREVIOUS_ORDER_ITEMS, COMMISSARY_RETIRED_ORDER_ITEMS, SALAD_BAR_COST_SOURCE, commissaryItemMapForWeek, commissaryOrderItemsForWeek } from "../src/features/commissary-ordering/commissaryCatalog.js";
-import { buildCommissaryBomWorkbook, buildCommissaryTransfer, buildEastsideSourceTransfers, buildEastsideSourceWorkbook, buildRoxanneDawsonTransfer, commissaryTransferValue } from "../src/features/commissary-ordering/commissaryExport.js";
+import { buildCommissaryBomWorkbook, buildCommissaryTransfer, buildEastsideSourceTransfers, buildEastsideSourceWorkbook, buildRoxanneDawsonTransfer, commissaryTransferValue, exportCommissaryTransfer } from "../src/features/commissary-ordering/commissaryExport.js";
 import { buildCommissaryMetadataRecord, DEFAULT_COMMISSARY_METADATA, isApprovedCommissaryMetadataRecord, resolveCommissaryMetadata } from "../src/features/commissary-ordering/commissaryMetadata.js";
 import { COMMISSARY_BREAKFAST_ORDER_VERSION, COMMISSARY_DELI_ORDER_VERSION, COMMISSARY_FINISHED_PREP_ITEM_IDS, COMMISSARY_GLOBAL_ORDER_VERSION, COMMISSARY_GRILL_ORDER_VERSION, COMMISSARY_ORDER_UNIT_VERSION, COMMISSARY_PACKOUT_PACKET_VERSION, COMMISSARY_PREP_BOARD_PILOT_WEEK, DELI_FINISHED_PACKOUT_EFFECTIVE_WEEK, DELIVERY_KEYS, FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK, GLOBAL_UNIT_PREPARATION_NOTES, PRODUCTION_SECTION_ORDER, addDays, breakfastOrderLinesForCafe, breakfastPrepLinesForCafe, buildOrderRecord, buildPackoutPacketRecord, buildPrepProgressRecord, buildTabbedPrepBoard, dailyGlobalBuilderBlocksForWeek, dailyGlobalCycleForWeek, dailyGlobalOrderLinesForCafe, dailyGlobalPrepLinesForCafe, dailyGlobalTransferLinesForCafe, deliCycleForWeek, deliOrderLinesForCafe, deliPrepLinesForCafe, deliveriesForWeek, emptyBreakfastOrder, emptyDailyGlobalOrder, emptyDeliOrder, emptyEverestComposedSaladOrder, emptyFreshFiveOrder, emptyGlobalOrder, emptyGrillOrder, emptyQuantities, everestComposedSaladOrderLinesForCafe, firstOpenWeek, freshFiveOrderLinesForCafe, globalCycleForWeek, globalOrderLinesForCafe, globalPrepLinesForCafe, globalTransferLinesForCafe, grillCycleForWeek, grillOrderLinesForCafe, grillPrepLinesForCafe, grillTransferLinesForCafe, isGeneratedPrepCompletionId, isGrillCoreAvailable, isPrepBoardCompletionId, isTabbedPrepBoardForHub, isWeekLocked, latestPrepWeek, leoFreshFruitLinesForCafe, normalizeDailyGlobalOrder, normalizeDeliOrder, normalizeFreshFiveOrder, normalizePrepCompleted, normalizeQuantities, orderValue, packoutCheckerCompletionId, prepDisplayQuantity, prepProductionType, rolledUpFinishedPrepItems, rolledUpPrepItems, roundedProductionEquivalentQuantity, standingOrderReductions, togglePrepCompleted, transferPeriod } from "../src/features/commissary-ordering/commissaryModel.js";
 import { prepareGlobalCommissaryComponents, prepareGlobalTransferComponents } from "../src/features/commissary-ordering/commissaryPrepPolicy.js";
@@ -1356,3 +1356,44 @@ console.log("Eastside Fresh Five verified: routed cafés, all three prep phases,
 const sonicFreshPacket = buildPackoutPacket(freshEastRecords, freshEastWeek, DEFAULT_COMMISSARY_METADATA, {selectedCafe:"Sonic"});
 assert.ok(sonicFreshPacket.pages.some(({cafe})=>cafe==="Day 1"));
 assert.ok(buildPackoutPdfBytes(sonicFreshPacket).length > 3000, "Sonic hub packet must render Fresh Five delivery rows.");
+
+const cricketProteinWeek = FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK;
+const cricketProteinMenu = globalCycleForWeek(cricketProteinWeek).menus.find(({ menu }) => menu === "AMZ: Lotus");
+const cricketProteinEntree = cricketProteinMenu.items.find(({ mrn }) => mrn === "165520.3");
+const cricketProteinSide = cricketProteinMenu.items.find(({ category }) => category === "side");
+const cricketProteinSauce = cricketProteinMenu.items.find(({ category }) => category === "subRecipe");
+assert.ok(cricketProteinEntree && cricketProteinSide && cricketProteinSauce);
+function proteinTransferFixture(cafe) {
+  const global = emptyGlobalOrder(cricketProteinWeek);
+  global.menu = cricketProteinMenu.menu;
+  for (const [slot, option, cost] of [
+    ["entrees", cricketProteinEntree, 5.4], ["sides", cricketProteinSide, 1.2], ["sauces", cricketProteinSauce, 0.5],
+  ]) {
+    global.selections[slot][0] = option.id;
+    global.items[option.id] = { ...option, item: option.name, itemWasteCost: cost };
+    global.quantities[option.id] = { friday: 2, monday: 3, wednesday: 4 };
+  }
+  return buildOrderRecord({ cafe, weekStart: cricketProteinWeek, global });
+}
+for (const cafe of ["Cricket", "Nessie", "Dawson", "Frontier"]) {
+  const saved = proteinTransferFixture(cafe);
+  const transfer = buildCommissaryTransfer(saved);
+  assert.deepEqual(transfer.items.map(({ mrn }) => mrn).sort(), [cricketProteinSide.mrn, cricketProteinSauce.mrn].sort(), cafe);
+  assert.equal(commissaryTransferValue(transfer), 15.3);
+  assert.equal(globalOrderLinesForCafe(saved).find(({ mrn }) => mrn === cricketProteinEntree.mrn)?.total, 9);
+}
+const proteinOnly = proteinTransferFixture("Nessie");
+for (const option of [cricketProteinSide, cricketProteinSauce]) delete proteinOnly.global.quantities[option.id];
+await assert.rejects(exportCommissaryTransfer(proteinOnly), /No items on this order are eligible/);
+const cricketProteinBoard = buildTabbedPrepBoard([proteinTransferFixture("Nessie")], { hub: "Cricket" });
+assert.ok(cricketProteinBoard.production.some(({ uses }) => uses.includes(cricketProteinEntree.name)));
+assert.ok(cricketProteinBoard.assembly.some(({ mrn }) => mrn === cricketProteinEntree.mrn));
+assert.ok(cricketProteinBoard.packout.some(({ cafe, station }) => cafe === "Nessie" && station === "Global"));
+const eastProtein = proteinTransferFixture("Grace");
+assert.equal(buildEastsideSourceTransfers(eastProtein).find(({ sheetName }) => sheetName === "SEA106 Blueshift").transfer.items.find(({ mrn }) => mrn === cricketProteinEntree.mrn)?.quantity, 9);
+assert.equal(buildCommissaryTransfer(proteinTransferFixture("Day 1")).items.find(({ mrn }) => mrn === cricketProteinEntree.mrn)?.quantity, 9, "Legacy Cricket accounting label must not exclude a Blueshift-routed entree.");
+const cricketProteinWorkbook = XLSX.read(await buildS4Workbook(templateBytes, buildCommissaryTransfer(proteinTransferFixture("Nessie"))), { type: "array" });
+const cricketProteinWorkbookText = JSON.stringify(XLSX.utils.sheet_to_json(cricketProteinWorkbook.Sheets[cricketProteinWorkbook.SheetNames[0]], { header: 1 }));
+assert.ok(!cricketProteinWorkbookText.includes(cricketProteinEntree.mrn));
+assert.ok(cricketProteinWorkbookText.includes(cricketProteinSide.mrn) && cricketProteinWorkbookText.includes(cricketProteinSauce.mrn));
+console.log("Cricket finished protein entrees excluded from S4 only; sides, sauces and other routes preserved.");
