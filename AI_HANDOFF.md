@@ -1,3 +1,7 @@
+## Receiving café Pack Out PDFs - December 15, 2026
+
+Candidate 2026.12.15.001-receiving-packout adds a read-only PDF to Cafe Orders for the exact selected receiving cafe and service week. Delivery dates use actual drops; sections distinguish finished Deli, physical Grill and Salad mise, Global complete LEO plates and other operational Global shipments/mise, soups, finished flatbreads, and other routed items. The outbound hub packet and shared save path are unchanged. No data, posting, or release action is part of the candidate.
+
 ## Finished-item Commissary transfer contract - December 14, 2026
 
 Candidate `2026.12.14.012-commissary-finished-transfers` implements Alex's effective-dated transfer rule beginning with service week `2026-12-14`. Global, Daily Global, Grill and Deli generate one S4 allocation per ordered finished item at `ordered quantity × authoritative Item + Waste Cost`, defaulted to `4111011 — Prepared Foods`. The rule applies to every receiving cafe, including LEO; Fresh Five sandwiches follow Deli while Fresh Five salads and all other Salad Bar programs retain their existing component/catalog transfer behavior. LEO hand fruit also defaults to Prepared Foods in effective weeks. Missing or nonpositive finished-item cost remains a zero-dollar amber `NEEDS REVIEW` row through the existing export safeguard.

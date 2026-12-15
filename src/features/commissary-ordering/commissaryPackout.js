@@ -2,6 +2,10 @@ import {
   COMMISSARY_PACKOUT_PACKET_VERSION,
   COMMISSARY_STATION_ORDER,
   DELIVERY_KEYS,
+  LEO_SITE_CAFES,
+  addDays,
+  dailyGlobalOrderLinesForCafe,
+  leoFreshFruitLinesForCafe,
   deliOrderLinesForCafe,
   breakfastPrepLinesForCafe,
   deliveryDateForWeek,
@@ -21,6 +25,10 @@ import {
 import { DEFAULT_COMMISSARY_METADATA } from "./commissaryMetadata.js";
 import { COMMISSARY_HUBS, COMMISSARY_STATIONS, cafeRoutesToPackoutHub } from "./commissaryRouting.js";
 
+import { COMMISSARY_TEST_WEEK_DELIVERIES, isCommissaryTestWeek } from "./commissaryTestWeek.js";
+import { roxanneFlatbreadOrderLines } from "./roxanneCricketPrograms.js";
+import { roxanneDawsonDeliveryKeysForItem, roxanneDawsonOrderLines } from "./roxanneDawsonProjection.js";
+
 const PACKING_CHECKS = Object.freeze([
   "Labels and date dots",
   "Lidded food containers",
@@ -38,9 +46,9 @@ const ascii = (value = "") => String(value)
   .replace(/[“”]/g, '"')
   .replace(/[^\x20-\x7E]/g, "");
 
-const quantityText = (value) => Number(value).toLocaleString("en-US", { maximumFractionDigits: 2 });
+const quantityText = (value, precision = 2) => Number(value).toLocaleString("en-US", { maximumFractionDigits: precision });
 
-function packoutSourceLines(record, delivery) {
+function packoutSourceLines(record, delivery, { receiving = false } = {}) {
   const salad = orderLinesForCafe(record)
     .filter((line) => Number(line[delivery]) > 0)
     .map((line) => ({
@@ -68,8 +76,10 @@ function packoutSourceLines(record, delivery) {
     ...dailyGlobalPrepLinesForCafe(record).filter((line) => line.delivery === delivery),
     ...breakfastPrepLinesForCafe(record).filter((line) => line.delivery === delivery),
     ...roxanneSoupPrepLinesForCafe(record).filter((line) => line.delivery === delivery),
-    ...roxanneFlatbreadPrepLinesForCafe(record).filter((line) => line.delivery === delivery),
-    ...freshFiveOrderLinesForCafe(record).filter((line) => Number(line[delivery]) > 0).map((line) => ({ ...line, quantity: Number(line[delivery]), orderUnit: "each", finishedDish: line.name })),
+    ...(receiving ? roxanneFlatbreadOrderLines(record).filter((line) => Number(line[delivery]) > 0).map((line) => ({
+      ...line, station: "Flatbreads", quantity: Number(line[delivery]),
+    })) : roxanneFlatbreadPrepLinesForCafe(record).filter((line) => line.delivery === delivery)),
+    ...freshFiveOrderLinesForCafe(record).filter((line) => Number(line[delivery]) > 0).map((line) => ({ ...line, quantity: Number(line[delivery]), orderUnit: receiving ? line.orderUnit : "each", ...(receiving ? { serviceDayBreakdown: line.serviceDayBreakdown?.[delivery] || [] } : {}), finishedDish: line.name })),
     ...composedSaladOrderLinesForCafe(record).filter((line) => Number(line[delivery]) > 0).map((line) => ({ ...line, station: "Salad Bar", quantity: Number(line[delivery]), orderUnit: "each", finishedDish: line.name })),
     ...everestComposedSaladPrepLinesForCafe(record).filter((line) => line.delivery === delivery),
   ];
@@ -94,13 +104,14 @@ function scopePackoutLines(lines, cafe, selectedCafe, weekStart = "") {
   return lines.filter((line) => cafeRoutesToPackoutHub(cafe, String(line.id || "").includes("fresh-five") ? COMMISSARY_STATIONS.FRESH_FIVE : STATION_KEY_BY_LABEL[line.station], selectedCafe, weekStart));
 }
 
-function rollupPackoutLines(lines = [], delivery) {
+function rollupPackoutLines(lines = [], delivery, { receiving = false } = {}) {
   const map = new Map();
   lines.forEach((line) => {
     const mrn = String(line.mrn || "").trim();
     const identity = mrn ? `mrn:${mrn}` : `name:${String(line.name || "").trim().toLowerCase()}`;
-    const mealIdentity = line.station === "Daily Global" ? `${line.serviceDay || ""}|${line.meal || ""}` : "";
-    const key = `${line.station}|${identity}|${String(line.orderUnit || "").trim().toLowerCase()}|${mealIdentity}`;
+    const mealIdentity = (line.station === "Daily Global" || receiving) ? `${line.serviceDay || ""}|${line.meal || ""}` : "";
+    const baseKey = `${line.station}|${identity}|${String(line.orderUnit || "").trim().toLowerCase()}|${mealIdentity}`;
+    const key = receiving ? `${baseKey}|${line.sourceCafe || ""}|${line.kind || ""}` : baseKey;
     const current = map.get(key) || {
       id: line.id,
       station: line.station,
@@ -109,6 +120,8 @@ function rollupPackoutLines(lines = [], delivery) {
       orderUnit: line.orderUnit,
       finishedDishes: new Set(),
       quantity: 0,
+      sourceCafe: line.sourceCafe,
+      kind: line.kind,
       meal: line.meal || "",
       serviceDay: line.serviceDay || "",
       serviceDayBreakdown: line.serviceDayBreakdown || [],
@@ -133,6 +146,7 @@ function rollupPackoutLines(lines = [], delivery) {
       orderUnit: display.orderUnit,
       quantity: display[delivery],
       finishedDish: display.finishedDish,
+      ...(receiving ? { sourceCafe: line.sourceCafe, kind: line.kind } : {}),
       meal: line.meal,
       serviceDay: line.serviceDay,
       serviceDayBreakdown: line.serviceDayBreakdown,
@@ -177,6 +191,92 @@ export function buildPackoutPacket(records = [], weekStart, metadata = DEFAULT_C
   };
 }
 
+const RECEIVING_SECTIONS = [
+  "Deli items", "Grill mise", "Salad mise", "Global items + mise",
+  "Soups", "Flatbreads", "Breakfast", "Carvery",
+];
+
+function receivingSection(station) {
+  if (station === "Deli") return "Deli items";
+  if (station === "Grill") return "Grill mise";
+  if (["Salad Bar", "Composed Salads", "Everest Composed Salads"].includes(station)) return "Salad mise";
+  if (["Global", "Daily Global"].includes(station)) return "Global items + mise";
+  return station;
+}
+
+function receivingLines(record, delivery) {
+  const leo = LEO_SITE_CAFES.includes(record.cafe) && !isCommissaryTestWeek(record.weekStart);
+  const dailyOrders = dailyGlobalOrderLinesForCafe(record).filter((line) => Number(line[delivery]) > 0);
+  const finishedDaily = dailyOrders.filter((line) => leo || line.lineType === "component");
+  const finishedOrderIds = new Set(finishedDaily.map(({ id }) => id));
+  const finishedDailyLines = finishedDaily.map((line) => ({
+    ...line, station: "Daily Global", name: line.finishedDish || line.name, kind: "Item",
+    serviceDay: line.serviceDayLabel, quantity: Number(line[delivery]),
+  }));
+  const deliFruit = leoFreshFruitLinesForCafe(record).filter((line) => Number(line[delivery]) > 0).map((line) => ({
+    ...line, station: "Deli", quantity: Number(line[delivery]),
+  }));
+  const dawson = roxanneDawsonOrderLines(record)
+    .filter((line) => roxanneDawsonDeliveryKeysForItem(line).includes(delivery) && Number(line[delivery]) > 0)
+    .map((line) => ({
+      ...line, sourceCafe: "Dawson", quantity: Number(line[delivery]),
+      station: line.source === "composedSalad" ? "Salad Bar" : line.source === "global" ? "Global" : "Carvery",
+      kind: "Item",
+    }));
+  // LEO receives the complete plate; its recipe inputs are not extra deliveries.
+  // Standalone Everest Hot Toppers are finished orders, not an extra mise line.
+  const prep = packoutSourceLines(record, delivery, { receiving: true }).filter((line) =>
+    line.station !== "Daily Global" || (!leo && !finishedOrderIds.has(line.sourceOrderLineId)));
+  return [...prep, ...finishedDailyLines, ...deliFruit, ...dawson].map((line) => {
+    const stationKey = String(line.id || "").startsWith("fresh-five")
+      ? COMMISSARY_STATIONS.FRESH_FIVE : STATION_KEY_BY_LABEL[line.station];
+    const sourceCafe = line.sourceCafe || COMMISSARY_HUBS.find(({ key }) =>
+      cafeRoutesToPackoutHub(record.cafe, stationKey, key, record.weekStart))?.key;
+    return {
+      ...line, sourceCafe,
+      kind: line.kind || (["Global", "Daily Global"].includes(line.station) ? "Mise" : ""),
+    };
+  });
+}
+
+export function buildReceivingPackoutPacket(record, weekStart, cafe, metadata = DEFAULT_COMMISSARY_METADATA) {
+  const packet = {
+    version: COMMISSARY_PACKOUT_PACKET_VERSION,
+    weekStart, weekLabel: weekLabel(weekStart),
+    receivingCafe: cafe, packingChecks: [...PACKING_CHECKS], pages: [],
+  };
+  if (!cafe || record?.cafe !== cafe || record?.weekStart !== weekStart) return packet;
+  const testWeek = isCommissaryTestWeek(weekStart);
+  const baseDeliveries = testWeek ? COMMISSARY_TEST_WEEK_DELIVERIES : metadata.deliveries;
+  const deliveries = new Map(baseDeliveries.map((delivery) => [delivery.key, delivery]));
+  if (!testWeek) {
+    for (const [key, day] of [["tuesday", "Tuesday"], ["thursday", "Thursday"]]) {
+      if (!deliveries.has(key)) deliveries.set(key, { key, day });
+    }
+  }
+  packet.pages = [...deliveries.values()].flatMap((delivery) => {
+    const lines = rollupPackoutLines(receivingLines(record, delivery.key), delivery.key, { receiving: true });
+    if (!lines.length) return [];
+    const bySection = new Map();
+    for (const line of lines) {
+      const section = receivingSection(line.station);
+      if (!bySection.has(section)) bySection.set(section, []);
+      bySection.get(section).push(line);
+    }
+    bySection.get("Global items + mise")?.sort((a, b) => a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name));
+    const sectionOrder = [...new Set([...RECEIVING_SECTIONS, ...bySection.keys()])];
+    return [{
+      cafe, deliveryKey: delivery.key, deliveryDay: delivery.day,
+      deliveryDate: testWeek ? addDays(weekStart, delivery.deliveryOffset) : deliveryDateForWeek(weekStart, delivery.key),
+      deliveryDetail: delivery.detail || (testWeek ? `${delivery.serviceDay} service` : "Receiving checklist"),
+      stations: sectionOrder.filter((section) => bySection.has(section)).map((station) => ({
+        station, lines: bySection.get(station),
+      })),
+    }];
+  }).sort((a, b) => a.deliveryDate.localeCompare(b.deliveryDate));
+  return packet;
+}
+
 const PAGE_WIDTH = 612;
 const PAGE_HEIGHT = 792;
 const MARGIN = 28;
@@ -204,7 +304,7 @@ function wrap(value, maxChars) {
 function drawHeader(packet, part, pageNumber, pageCount) {
   let commands = fillRect(0, 0, PAGE_WIDTH, PAGE_HEIGHT, "1 1 1");
   commands += fillRect(0, 700, PAGE_WIDTH, 92, "0.09 0.21 0.36");
-  commands += text("COMMISSARY PACK-OUT CHECKLIST", MARGIN, 758, 17, true, "1 1 1");
+  commands += text(packet.receivingCafe ? "RECEIVING PACK OUT" : "COMMISSARY PACK-OUT CHECKLIST", MARGIN, 758, 17, true, "1 1 1");
   commands += text(part.cafe, MARGIN, 730, 25, true, "1 1 1");
   commands += text(`${part.deliveryDay} ${formatShortDate(part.deliveryDate)} delivery`, 364, 750, 12, true, "0.73 0.88 0.98");
   commands += text(`Service week ${packet.weekLabel}`, 364, 731, 10, false, "1 1 1");
@@ -221,7 +321,7 @@ function drawHeader(packet, part, pageNumber, pageCount) {
   });
   commands += fillRect(MARGIN, TABLE_TOP, PAGE_WIDTH - (MARGIN * 2), 25, "0.36 0.61 0.82");
   const columns = [MARGIN, MARGIN + 28, MARGIN + 100, MARGIN + 332, MARGIN + 472, PAGE_WIDTH - MARGIN];
-  ["", "Station", "Item / Recipe Number", "Used In", "Qty"].forEach((label, index) => {
+  ["", packet.receivingCafe ? "Source / Type" : "Station", "Item / Recipe Number", "Used In", "Qty"].forEach((label, index) => {
     commands += text(label, columns[index] + 5, TABLE_TOP + 8, 8, true, "1 1 1");
   });
   columns.forEach((column) => { commands += line(column, TABLE_BOTTOM, column, TABLE_TOP + 25, "0.78 0.84 0.89"); });
@@ -261,7 +361,7 @@ function paginate(page) {
   return chunks;
 }
 
-function drawRows(commands, rows) {
+function drawRows(commands, rows, receiving = false) {
   let y = TABLE_TOP;
   rows.forEach((row, index) => {
     if (row.type === "station") {
@@ -276,12 +376,17 @@ function drawRows(commands, rows) {
     else if (row.meal === "dinner") commands += fillRect(MARGIN, y, PAGE_WIDTH - (MARGIN * 2), ROW_HEIGHT, "0.88 0.95 1");
     else if (index % 2) commands += fillRect(MARGIN, y, PAGE_WIDTH - (MARGIN * 2), ROW_HEIGHT, "0.97 0.98 0.99");
     commands += strokeRect(MARGIN + 8, y + 9, 10, 10, "0.35 0.45 0.55");
-    const itemLines = wrap(`${row.name}${row.mrn ? ` - ${row.mrn}` : ""}`, 40).slice(0, 2);
+    if (receiving) {
+      commands += text(row.sourceCafe || "", MARGIN + 33, y + 17, 7, true);
+      commands += text(row.kind || "", MARGIN + 33, y + 7, 7);
+    }
+    const itemLines = receiving ? wrap(row.name, 41).slice(0, 2) : wrap(`${row.name}${row.mrn ? ` - ${row.mrn}` : ""}`, 40).slice(0, 2);
     const usedIn = wrap(row.finishedDish || row.name, 24).slice(0, 2);
-    itemLines.forEach((value, lineIndex) => { commands += text(value, MARGIN + 105, y + 17 - (lineIndex * 10), 7.5, lineIndex === 0, "0.12 0.18 0.27"); });
+    itemLines.forEach((value, lineIndex) => { commands += text(value, MARGIN + 105, y + (receiving ? 20 - (lineIndex * 8) : 17 - (lineIndex * 10)), 7.5, lineIndex === 0, "0.12 0.18 0.27"); });
+    if (receiving && row.mrn) commands += text(`MRN ${row.mrn}`, MARGIN + 105, y + 4, 6.5, false);
     usedIn.forEach((value, lineIndex) => { commands += text(value, MARGIN + 337, y + 17 - (lineIndex * 10), 7, false, "0.27 0.34 0.42"); });
     const serviceDayDetail = (row.serviceDayBreakdown || []).filter(({ quantity }) => Number(quantity) > 0).map(({ label, quantity }) => `${label} ${quantityText(quantity)}`).join(" / ");
-    commands += text(`${quantityText(row.quantity)} ${row.orderUnit}`, MARGIN + 477, y + (serviceDayDetail ? 16 : 11), 8, true, "0.03 0.40 0.30");
+    commands += text(`${quantityText(row.quantity, receiving ? 4 : 2)} ${row.orderUnit}`, MARGIN + 477, y + (serviceDayDetail ? 16 : 11), 8, true, "0.03 0.40 0.30");
     if (serviceDayDetail) commands += text(`(${serviceDayDetail})`, MARGIN + 477, y + 5, 5.5, false, "0.27 0.34 0.42");
     commands += line(MARGIN, y, PAGE_WIDTH - MARGIN, y, "0.82 0.86 0.90");
   });
@@ -321,16 +426,18 @@ export function buildPackoutPdfBytes(packet) {
   if (!packet?.pages?.length) throw new Error("No saved commissary quantities are available for this packout packet.");
   const streams = packet.pages.flatMap((page) => {
     const chunks = paginate(page);
-    return chunks.map((rows, index) => drawRows(drawHeader(packet, page, index + 1, chunks.length), rows));
+    return chunks.map((rows, index) => drawRows(drawHeader(packet, page, index + 1, chunks.length), rows, Boolean(packet.receivingCafe)));
   });
   return serializePdf(streams);
 }
 
-export function downloadPackoutPdf(bytes, weekStart) {
+export function downloadPackoutPdf(bytes, weekStart, receivingCafe = "") {
   const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
   const anchor = document.createElement("a");
   anchor.href = url;
-  anchor.download = `Commissary Packout Packet ${weekStart}.pdf`;
+  anchor.download = receivingCafe
+    ? `${receivingCafe.replace(/[^a-z0-9 -]/gi, "-")} Receiving Pack Out ${weekStart}.pdf`
+    : `Commissary Packout Packet ${weekStart}.pdf`;
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();

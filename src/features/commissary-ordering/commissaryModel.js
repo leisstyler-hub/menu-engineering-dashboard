@@ -1445,6 +1445,7 @@ export function dailyGlobalPrepLinesForCafe(record = {}) {
     return components.map((component) => ({
       ...component,
       id: component.id,
+      sourceOrderLineId: line.id,
       category: component.type === "subrecipe" ? "Daily Global sub-recipe" : component.type === "protein" ? "Daily Global protein" : "Daily Global ingredient",
       station: "Daily Global",
       orderUnit: component.unit,

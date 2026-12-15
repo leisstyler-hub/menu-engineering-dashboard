@@ -13,7 +13,7 @@ import { buildCommissaryBomWorkbook, buildCommissaryTransfer, buildEastsideSourc
 import { buildCommissaryMetadataRecord, DEFAULT_COMMISSARY_METADATA, isApprovedCommissaryMetadataRecord, resolveCommissaryMetadata } from "../src/features/commissary-ordering/commissaryMetadata.js";
 import { COMMISSARY_BREAKFAST_ORDER_VERSION, COMMISSARY_DELI_ORDER_VERSION, COMMISSARY_FINISHED_PREP_ITEM_IDS, COMMISSARY_GLOBAL_ORDER_VERSION, COMMISSARY_GRILL_ORDER_VERSION, COMMISSARY_ORDER_UNIT_VERSION, COMMISSARY_PACKOUT_PACKET_VERSION, COMMISSARY_PREP_BOARD_PILOT_WEEK, DELI_FINISHED_PACKOUT_EFFECTIVE_WEEK, DELIVERY_KEYS, FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK, GLOBAL_UNIT_PREPARATION_NOTES, PRODUCTION_SECTION_ORDER, addDays, breakfastOrderLinesForCafe, breakfastPrepLinesForCafe, buildOrderRecord, buildPackoutPacketRecord, buildPrepProgressRecord, buildTabbedPrepBoard, dailyGlobalBuilderBlocksForWeek, dailyGlobalCycleForWeek, dailyGlobalOrderLinesForCafe, dailyGlobalPrepLinesForCafe, dailyGlobalTransferLinesForCafe, deliCycleForWeek, deliOrderLinesForCafe, deliPrepLinesForCafe, deliveriesForWeek, emptyBreakfastOrder, emptyDailyGlobalOrder, emptyDeliOrder, emptyEverestComposedSaladOrder, emptyFreshFiveOrder, emptyGlobalOrder, emptyGrillOrder, emptyQuantities, everestComposedSaladOrderLinesForCafe, firstOpenWeek, freshFiveOrderLinesForCafe, globalCycleForWeek, globalOrderLinesForCafe, globalPrepLinesForCafe, globalTransferLinesForCafe, grillCycleForWeek, grillOrderLinesForCafe, grillPrepLinesForCafe, grillTransferLinesForCafe, isGeneratedPrepCompletionId, isGrillCoreAvailable, isPrepBoardCompletionId, isTabbedPrepBoardForHub, isWeekLocked, latestPrepWeek, leoFreshFruitLinesForCafe, normalizeDailyGlobalOrder, normalizeDeliOrder, normalizeFreshFiveOrder, normalizePrepCompleted, normalizeQuantities, orderValue, packoutCheckerCompletionId, prepDisplayQuantity, prepProductionType, rolledUpFinishedPrepItems, rolledUpPrepItems, roundedProductionEquivalentQuantity, standingOrderReductions, togglePrepCompleted, transferPeriod } from "../src/features/commissary-ordering/commissaryModel.js";
 import { prepareGlobalCommissaryComponents, prepareGlobalTransferComponents } from "../src/features/commissary-ordering/commissaryPrepPolicy.js";
-import { buildPackoutPacket, buildPackoutPdfBytes } from "../src/features/commissary-ordering/commissaryPackout.js";
+import { buildPackoutPacket, buildPackoutPdfBytes, buildReceivingPackoutPacket } from "../src/features/commissary-ordering/commissaryPackout.js";
 import { GRILL_LTO_ITEM_MRNS, GRILL_LTO_PREP_ITEM_IDS, GRILL_LTO_PROGRAM } from "../src/features/commissary-ordering/grillLtoCatalog.js";
 import { DELI_ORDERING_ITEM_MRNS, DELI_ORDERING_PREP_ITEM_IDS, DELI_ORDERING_PROGRAM } from "../src/features/commissary-ordering/deliCycleCatalog.js";
 import { GLOBAL_ORDERING_ITEM_IDS, GLOBAL_ORDERING_PREP_ITEM_IDS, GLOBAL_ORDERING_PROGRAM } from "../src/features/commissary-ordering/globalCycleCatalog.js";
@@ -1269,3 +1269,48 @@ assert.equal(reviewCricketDeliRows.length, 1, "An ordered item with unavailable 
 assert.ok(reviewCricketDeliRows[0].requiresVerification && reviewCricketDeliRows[0].transferAmount === 0 && reviewCricketDeliRows[0].fromGlAccount === "4111011" && /^NEEDS REVIEW/i.test(reviewCricketDeliRows[0].description), "Unavailable finished-item cost must export as a zero-dollar Prepared Foods NEEDS REVIEW row.");
 
 console.log("Commissary Ordering Tool verified: immutable saved orders, day-specific prep lists, exact-MRN rollups, whole-sandwich Deli delivery maps, station-grouped cost-free delivery maps, unified Grill ordering, and Friday-Thursday S4 consolidation.");
+
+const incoming = (record, cafe = record.cafe, week = record.weekStart) => buildReceivingPackoutPacket(record, week, cafe);
+const incomingRows = (record) => incoming(record).pages.flatMap((page) => page.stations.flatMap((group) => group.lines.map((line) => ({ ...line, section: group.station, date: page.deliveryDate }))));
+assert.deepEqual(incoming(effectiveDeliRecord, "Cricket").pages, [], "Hub selection must not include another receiver.");
+assert.deepEqual(incoming(effectiveDeliRecord, "Nessie", "2026-12-07").pages, [], "Wrong weeks never leak a saved order.");
+assert.ok(incomingRows(deliRecord).some((line) => line.section === "Deli items" && line.orderUnit === "sandwich"));
+assert.ok(incomingRows(grillRecord).some((line) => line.section === "Grill mise"));
+assert.ok(!incomingRows(grillRecord).some((line) => /burger bun/i.test(line.name)));
+assert.ok(incomingRows(baltiRecord).some((line) => line.section === "Global items + mise" && line.kind === "Mise" && /marinade|sauce/i.test(line.name)));
+assert.ok(!incomingRows(kielbasaRecord).some((line) => line.mrn === "5365.6"), "In-unit dishes are not shipments.");
+assert.equal(incomingRows(effectiveLeoRecord).filter((line) => line.section === "Global items + mise").length, 1, "A complete LEO plate is not shipped again as separate ingredients.");
+assert.ok(incomingRows(effectiveLeoRecord).some((line) => line.kind === "Item" && line.quantity === 2 && line.sourceCafe === "Blueshift"));
+assert.ok(incomingRows(leoDeliRecord).some((line) => line.mrn === "1638.1" && line.section === "Deli items" && line.sourceCafe === "Sonic"));
+const mixedReceiving = { ...roxanneCricketRecord, roxanneDawson: roxanneRecord.roxanneDawson };
+const mixedRows = incomingRows(mixedReceiving);
+assert.ok(mixedRows.some((line) => line.sourceCafe === "Dawson" && line.kind === "Item"));
+assert.ok(mixedRows.some((line) => line.section === "Soups" && line.sourceCafe === "Cricket" && line.quantity === 7 && line.orderUnit === "6 qt bain"));
+assert.ok(mixedRows.some((line) => line.section === "Flatbreads" && line.sourceCafe === "Cricket" && line.quantity === 5 && line.orderUnit === "flatbread"));
+const incomingPdf = new TextDecoder().decode(buildPackoutPdfBytes(incoming(mixedReceiving)));
+assert.ok(incomingPdf.startsWith("%PDF-1.4") && incomingPdf.includes("(RECEIVING PACK OUT)") && incomingPdf.includes("(Roxanne Coffee)") && !incomingPdf.includes("4111011"));
+assert.deepEqual(incoming(mixedReceiving).pages.map((page) => page.deliveryDate), [...incoming(mixedReceiving).pages.map((page) => page.deliveryDate)].sort());
+console.log("Receiving Pack Out PDF verified: receiver/week isolation, shipment quantities, stations, known sources and no pricing.");
+const testReceivingWeek = "2099-12-07";
+const testReceivingCafe = "Blueshift";
+const testReceivingGlobal = emptyDailyGlobalOrder(testReceivingWeek, testReceivingCafe);
+for (const block of dailyGlobalBuilderBlocksForWeek(testReceivingWeek, testReceivingCafe)) {
+  const opt = block.days[0].componentOptions.find(({ id }) => prepareGlobalCommissaryComponents(GLOBAL_ORDERING_PROGRAM.itemPrepComponents[id] || [], testReceivingWeek, id).length);
+  assert.ok(opt, "Each test block has a routed mise option.");
+  const category = opt.buildCategory || "sides";
+  const build = testReceivingGlobal.builds[block.key];
+  build.selections[category] = [opt.id];
+  build.items[opt.id] = { ...opt, menu: block.menu, item: opt.name, category, itemWasteCost: 1 };
+  build.quantities[opt.id] = Object.fromEntries(block.days.map(({ key }) => [key, 4]));
+}
+const testReceivingRecord = buildOrderRecord({ cafe: testReceivingCafe, weekStart: testReceivingWeek, dailyGlobal: testReceivingGlobal });
+assert.deepEqual(incoming(testReceivingRecord).pages.map(({ deliveryDate }) => deliveryDate),
+  ["2099-12-06", "2099-12-07", "2099-12-08", "2099-12-09", "2099-12-10", "2099-12-11", "2099-12-12"]);
+const longItemPacket = incoming(mixedReceiving);
+longItemPacket.pages[0].stations[0].lines[0] = {
+  ...longItemPacket.pages[0].stations[0].lines[0],
+  name: "Very Long Synthetic Item Name To Confirm Recipe Identity Remains Visible After The Label Wraps Over Multiple Lines",
+  mrn: "987654.32", quantity: 0.0049, orderUnit: "gallon",
+};
+const longItemPdf = new TextDecoder().decode(buildPackoutPdfBytes(longItemPacket));
+assert.ok(longItemPdf.includes("(MRN 987654.32)") && longItemPdf.includes("(0.0049 gallon)"));

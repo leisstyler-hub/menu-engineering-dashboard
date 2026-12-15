@@ -1016,3 +1016,32 @@ test('Lotus excludes the retired roll from saved selections and all side choices
  await expect(global.getByText('Vegetarian Egg Roll',{exact:true})).toHaveCount(0);
  await expect(global.locator('option').filter({hasText:'Vegetable Lo Mein'}).first()).toHaveCount(1);
 });
+
+test("receiving Pack Out downloads only the selected cafe and week without writes", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-11-24T20:00:00Z") });
+  const weekStart = "2026-11-16";
+  const deli = emptyDeliOrder(weekStart);
+  deli.items["190990"] = { mrn: "190990", item: "Mediterranean Turkey Wrap", portion: "1 wrap", itemWasteCost: 3.25 };
+  deli.quantities["190990"] = { friday: 5, monday: 10, wednesday: 0 };
+  const ownOrder = buildOrderRecord({ cafe: "Cricket", weekStart, deli });
+  const otherDeli = { ...deli, quantities: { ...deli.quantities, "190990": { friday: 80, monday: 0, wednesday: 0 } } };
+  const otherOrder = buildOrderRecord({ cafe: "Nessie", weekStart, deli: otherDeli });
+  const writes = await mockOrders(page, [ownOrder, otherOrder]);
+  await openTool(page, /open commissary ordering/i, /^Commissary Ordering Tool$/);
+  await page.getByLabel("Service week").selectOption(weekStart);
+  await page.getByLabel("Your cafe").selectOption("Cricket");
+  const button = page.getByRole("button", { name: "Pack Out PDF", exact: true });
+  const downloadPromise = page.waitForEvent("download");
+  await button.click();
+  const download = await downloadPromise;
+  expect(download.suggestedFilename()).toBe("Cricket Receiving Pack Out 2026-11-16.pdf");
+  const pdf = await readFile(await download.path(), "utf8");
+  expect(pdf).toMatch(/^%PDF-1.4/);
+  for (const field of ["(Deli items)", "(MRN 190990)", "(5 sandwich)", "(10 sandwich)", "(Friday 11/13 delivery)", "(Monday 11/16 delivery)"]) expect(pdf).toContain(field);
+  expect(pdf).not.toMatch(/Nessie|80 sandwich|4111011/);
+  await page.getByLabel("Service week").selectOption("2099-12-07");
+  await page.getByLabel("Your cafe").selectOption("Blueshift");
+  await button.click();
+  await expect(page.getByText("No saved order is available for Blueshift this week.")).toBeVisible();
+  expect(writes).toHaveLength(0);
+});

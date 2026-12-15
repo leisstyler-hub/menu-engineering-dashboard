@@ -1,3 +1,7 @@
+## 2026-12-15
+
+- [Dec 15, 9:39 AM] Add a Pack Out PDF for each receiving cafe, grouped by delivery date and station.
+
 ## 2026-12-14
 
 - [Dec 14, 5:43 PM] Value Global, Grill and Deli transfers as quantity × Item + Waste in Prepared Foods; keep Salad Bar unchanged.

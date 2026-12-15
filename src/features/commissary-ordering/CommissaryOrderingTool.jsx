@@ -73,7 +73,7 @@ import {
 } from "./commissaryModel.js";
 import { loadCommissaryRecords, loadCommissaryRevision, mergePendingPrepProgress, prepProgressKey, saveCommissaryOrder, saveCommissaryPackoutPacket, saveCommissaryPrepProgress } from "./commissaryStorage.js";
 import { COMMISSARY_HUBS, COMMISSARY_STATIONS, isCafeStationEnabled, isCommissaryHub } from "./commissaryRouting.js";
-import { buildPackoutPacket, buildPackoutPdfBytes, downloadPackoutPdf } from "./commissaryPackout.js";
+import { buildPackoutPacket, buildPackoutPdfBytes, buildReceivingPackoutPacket, downloadPackoutPdf } from "./commissaryPackout.js";
 import { BREAKFAST_ORDERING_PROGRAM } from "./breakfastCatalog.js";
 import { GRILL_LTO_PROGRAM } from "./grillLtoCatalog.js";
 import { buildRoxanneDawsonProjection, emptyRoxanneDawsonOrder, hasRoxanneDawsonProjection, normalizeRoxanneDawsonOrder, resolveRoxannePopUpLegacyFriday, roxanneDawsonDeliveryKeysForItem, roxannePopUpLegacyFridayQuantities } from "./roxanneDawsonProjection.js";
@@ -883,6 +883,20 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
     setNotice(`${cafe} Packout Packet for week ${weekLabel(weekStart)} was saved and downloaded.`);
   });
 
+  const generateReceivingPackout = () => runExport(() => {
+    if (!savedRecord) {
+      setNotice(`No saved order is available for ${cafe} this week.`);
+      return;
+    }
+    const packet = buildReceivingPackoutPacket(savedRecord, weekStart, cafe, metadata);
+    if (!packet.pages.length) {
+      setNotice(`No deliveries are on the saved order for ${cafe} this week.`);
+      return;
+    }
+    downloadPackoutPdf(buildPackoutPdfBytes(packet), weekStart, cafe);
+    setNotice(`Downloaded the ${cafe} Pack Out PDF for week ${weekLabel(weekStart)}.`);
+  });
+
   const openPrepView = () => {
     if (!hubSiteSelected) return setError("Select Cricket, Sonic, or Blueshift to open its routed Prep List.");
     setPrepHub(cafe);
@@ -999,6 +1013,14 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
             </div>
           </div>
         </section>
+
+        {activeView === "orders" && <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-violet-200 bg-white px-4 py-3" aria-label="Receiving Pack Out">
+          <p className="text-sm font-semibold text-slate-600">Print this cafe’s saved deliveries, grouped by date and station.</p>
+          <button type="button" onClick={generateReceivingPackout} disabled={loading || !cafe}
+            className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-violet-300 bg-violet-50 px-4 py-2 text-sm font-black text-violet-950 disabled:opacity-40">
+            <FileDown size={17} /> Pack Out PDF
+          </button>
+        </section>}
 
         <nav className={`grid ${hubSiteSelected ? "grid-cols-2" : "grid-cols-1"} gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm`} aria-label="Commissary tool views">
           <button type="button" aria-pressed={activeView === "orders"} onClick={() => setActiveView("orders")} className={`min-h-12 rounded-xl px-4 py-3 text-sm font-black ${activeView === "orders" ? "bg-slate-950 text-white" : "text-slate-600 hover:bg-slate-100"}`}>Cafe Orders</button>
