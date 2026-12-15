@@ -31,6 +31,7 @@ export const COMMISSARY_STATION_ORDER = Object.freeze(["Salad Bar", "Composed Sa
 export const COMMISSARY_PREP_BOARD_PILOT_WEEK = "2027-01-04";
 export const COMMISSARY_PREP_BOARD_START_WEEK = "2026-11-30";
 export const DELI_FINISHED_PACKOUT_EFFECTIVE_WEEK = "2026-12-14";
+export const FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK = "2026-12-14";
 export const COMMISSARY_PREP_BOARD_PHASES = Object.freeze(["production", "assembly", "packout"]);
 export const COMMISSARY_FINISHED_PREP_ITEM_IDS = Object.freeze([
   ...new Set(DELI_ORDERING_PROGRAM.cycleWeeks.flatMap(({ items }) => items.map(({ mrn }) => `prep-finished|deli|${mrn}`))
@@ -64,6 +65,7 @@ export const GLOBAL_UNIT_PREPARATION_NOTES = Object.freeze({
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/;
 const PREP_BOARD_COMPLETION_ID = /^prep-board\|(production|assembly|packout)\|[a-z0-9]{7}$/;
 const pad = (value) => String(value).padStart(2, "0");
+const reviewedItemWasteCost = (value) => Number.isFinite(Number(value)) && Number(value) > 0 ? Number(value) : 0;
 const GLOBAL_SOURCE_BY_MENU_MRN = new Map(GLOBAL_ORDERING_PROGRAM.cycleWeeks.flatMap(({ menus }) => menus.flatMap(({ items }) => items.map((item) => [`${item.menu}|${String(item.mrn)}`, item.id]))));
 
 function globalProductionSourceId(menu = "", mrn = "") {
@@ -425,9 +427,9 @@ export function normalizeDailyGlobalOrder(dailyGlobal = {}, weekStart, cafe = ""
       : dayDefinition[proteinType];
     if (!option) return [];
     const snapshot = dailyGlobal?.items?.[key];
-    return snapshot && String(snapshot.mrn) === option.mrn && Number(snapshot.itemWasteCost) > 0 ? [[key, {
+    return snapshot && String(snapshot.mrn) === option.mrn ? [[key, {
       id: key, menu: dayDefinition.menu, mrn: option.mrn, item: String(snapshot.item || option.name),
-      portion: option.portion, itemWasteCost: Number(snapshot.itemWasteCost), proteinType,
+      portion: option.portion, itemWasteCost: reviewedItemWasteCost(snapshot.itemWasteCost), proteinType,
     }]] : [];
   })));
   const componentSelections = Object.fromEntries(cycle.days.map((dayDefinition) => {
@@ -478,7 +480,7 @@ export function normalizeDailyGlobalOrder(dailyGlobal = {}, weekStart, cafe = ""
       const option = optionById.get(id);
       const snapshot = savedBuild?.items?.[id]
         || (migrateLegacy ? (legacyEntrees.includes(id) ? items[`${legacyDay.key}|${proteinSelections[legacyDay.key]?.animal === id ? "animal" : "vegetarian"}`] : componentItems[`${legacyDay.key}|${id}`]) : null);
-      return snapshot && option && String(snapshot.mrn) === String(option.mrn) && Number(snapshot.itemWasteCost) > 0 ? [[id, { id, menu: block.menu, mrn: option.mrn, item: String(snapshot.item || option.name), portion: option.portion, category: option.buildCategory, itemWasteCost: Number(snapshot.itemWasteCost) }]] : [];
+      return snapshot && option && String(snapshot.mrn) === String(option.mrn) ? [[id, { id, menu: block.menu, mrn: option.mrn, item: String(snapshot.item || option.name), portion: option.portion, category: option.buildCategory, itemWasteCost: reviewedItemWasteCost(snapshot.itemWasteCost) }]] : [];
     }));
     return [block.key, { menu: block.menu, selections, quantities: buildQuantities, items: buildItems }];
   }));
@@ -697,14 +699,14 @@ export function normalizeGlobalOrder(global = {}, weekStart, cafe = "") {
   const quantities = Object.fromEntries(options.map(({ id }) => [id, Object.fromEntries(DELIVERY_KEYS.map((delivery) => [delivery, selectedIds.has(id) || legacyReviewRequired ? wholeQuantity(global?.quantities?.[id]?.[delivery]) : 0]))]));
   const items = Object.fromEntries(options.flatMap((option) => {
     const snapshot = global?.items?.[option.id];
-    return snapshot && snapshot.id === option.id && Number(snapshot.itemWasteCost) > 0 ? [[option.id, {
+    return snapshot && snapshot.id === option.id ? [[option.id, {
       id: option.id,
       menu: option.menu,
       mrn: option.mrn,
       item: String(snapshot.item || option.name),
       portion: option.portion,
       category: option.category,
-      itemWasteCost: Number(snapshot.itemWasteCost),
+      itemWasteCost: reviewedItemWasteCost(snapshot.itemWasteCost),
     }]] : [];
   }));
   return { version: COMMISSARY_GLOBAL_ORDER_VERSION, cycleWeek: cycle.week, menu, selections, quantities, items, legacyReviewRequired };
@@ -737,11 +739,11 @@ export function normalizeDeliOrder(deli = {}, weekStart, cafe = "") {
   const quantities = Object.fromEntries(retainedMrns.map((mrn) => [mrn, Object.fromEntries(DELIVERY_KEYS.map((delivery) => [delivery, wholeQuantity(deli?.quantities?.[mrn]?.[delivery])]))]));
   const items = Object.fromEntries(retainedMrns.flatMap((mrn) => {
     const snapshot = deli?.items?.[mrn];
-    return snapshot && String(snapshot.mrn) === mrn && Number(snapshot.itemWasteCost) > 0 ? [[mrn, {
+    return snapshot && String(snapshot.mrn) === mrn ? [[mrn, {
       mrn,
       item: String(snapshot.item || ""),
       portion: String(snapshot.portion || ""),
-      itemWasteCost: Number(snapshot.itemWasteCost),
+      itemWasteCost: reviewedItemWasteCost(snapshot.itemWasteCost),
     }]] : [];
   }));
   return { version: COMMISSARY_DELI_ORDER_VERSION, cycleWeek: cycle.week, quantities, items, standingOrderMrns: standingMrns };
@@ -784,18 +786,18 @@ export function normalizeGrillOrder(grill = {}, weekStart, cafe = "") {
   const items = Object.fromEntries(["A", "B"].map((setKey) => {
     const snapshot = grill?.items?.[setKey];
     const selected = selections[setKey];
-    return [setKey, snapshot && String(snapshot.mrn) === selected && Number.isFinite(Number(snapshot.itemWasteCost)) ? {
+    return [setKey, snapshot && String(snapshot.mrn) === selected ? {
       mrn: selected,
       item: String(snapshot.item || ""),
       portion: String(snapshot.portion || ""),
-      itemWasteCost: Number(snapshot.itemWasteCost),
+      itemWasteCost: reviewedItemWasteCost(snapshot.itemWasteCost),
     } : null];
   }));
   const coreAvailable = isGrillCoreAvailable(cafe, weekStart);
   const coreQuantities = Object.fromEntries(GRILL_LTO_PROGRAM.coreItems.map(({ mrn }) => [mrn, Object.fromEntries(DELIVERY_KEYS.map((delivery) => [delivery, coreAvailable ? wholeQuantity(grill?.core?.quantities?.[mrn]?.[delivery]) : 0]))]));
   const coreItems = Object.fromEntries(GRILL_LTO_PROGRAM.coreItems.flatMap(({ mrn }) => {
     const snapshot = grill?.core?.items?.[mrn];
-    return snapshot && String(snapshot.mrn) === mrn && Number(snapshot.itemWasteCost) > 0 ? [[mrn, { mrn, item: String(snapshot.item || ""), portion: String(snapshot.portion || ""), itemWasteCost: Number(snapshot.itemWasteCost) }]] : [];
+    return snapshot && String(snapshot.mrn) === mrn ? [[mrn, { mrn, item: String(snapshot.item || ""), portion: String(snapshot.portion || ""), itemWasteCost: reviewedItemWasteCost(snapshot.itemWasteCost) }]] : [];
   }));
   return { version: COMMISSARY_GRILL_ORDER_VERSION, cycleWeek: cycle?.week || null, selections, quantities, items, core: { quantities: coreQuantities, items: coreItems } };
 }
@@ -1140,12 +1142,42 @@ function preparedFoodTransferLines(orderLines = [], stationForLine = () => "Deli
     })));
 }
 
+function finishedItemTransferLines(orderLines = [], stationForLine = () => "Deli") {
+  return orderLines.map((line) => ({
+    id: line.id,
+    menu: line.menu,
+    name: line.name,
+    finishedDish: line.name,
+    finishedMrn: line.mrn,
+    mrn: line.mrn,
+    quantity: Number(line.total || 0),
+    orderUnit: line.orderUnit,
+    itemWasteCost: Number(line.orderUnitCost || 0),
+    costStatus: Number(line.orderUnitCost) > 0 ? "Source backed" : "Unknown / Needs review",
+    costReview: Number(line.orderUnitCost) > 0 ? "" : "Finished item Item + Waste cost is unavailable.",
+    glCode: "4111011",
+    station: stationForLine(line),
+  }));
+}
+
 export function deliTransferLinesForCafe(record = {}) {
+  if (String(record.weekStart || "") >= FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK) {
+    return finishedItemTransferLines(deliOrderLinesForCafe(record), () => "Deli");
+  }
   return preparedFoodTransferLines(deliOrderLinesForCafe(record), () => "Deli");
 }
 
 export function freshFiveTransferLinesForCafe(record = {}) {
-  return preparedFoodTransferLines(freshFiveOrderLinesForCafe(record), (line) => line.station);
+  const lines = freshFiveOrderLinesForCafe(record);
+  if (String(record.weekStart || "") < FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK) {
+    return preparedFoodTransferLines(lines, (line) => line.station);
+  }
+  const deliLines = lines.filter(({ station }) => station === "Deli");
+  const saladBarLines = lines.filter(({ station }) => station !== "Deli");
+  return [
+    ...finishedItemTransferLines(deliLines, () => "Deli"),
+    ...preparedFoodTransferLines(saladBarLines, (line) => line.station),
+  ];
 }
 
 export function composedSaladTransferLinesForCafe(record = {}) {
@@ -1220,10 +1252,16 @@ function componentTransferLines(orderLines, componentMap, weekStart, station) {
 }
 
 export function grillTransferLinesForCafe(record = {}) {
+  if (String(record.weekStart || "") >= FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK) {
+    return finishedItemTransferLines(grillOrderLinesForCafe(record), () => "Grill");
+  }
   return componentTransferLines(grillOrderLinesForCafe(record), GRILL_LTO_PROGRAM.itemTransferComponents || {}, record.weekStart, "Grill").filter(({ name }) => !/\bbun\b/i.test(name));
 }
 
 export function globalTransferLinesForCafe(record = {}) {
+  if (String(record.weekStart || "") >= FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK) {
+    return finishedItemTransferLines(globalOrderLinesForCafe(record), () => "Global");
+  }
   return globalOrderLinesForCafe(record).filter((line) => !isUnitLevelGlobalAlaCarteItem(line)).flatMap((line) => prepareGlobalTransferComponents(GLOBAL_ORDERING_PROGRAM.itemTransferComponents?.[line.id] || [], record.weekStart, line.id)
     .map((component) => {
       const quantityPerPortion = Number(component.quantity || 0);
@@ -1421,6 +1459,9 @@ export function dailyGlobalPrepLinesForCafe(record = {}) {
 }
 
 export function dailyGlobalTransferLinesForCafe(record = {}) {
+  if (String(record.weekStart || "") >= FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK) {
+    return finishedItemTransferLines(dailyGlobalOrderLinesForCafe(record), () => "Daily Global");
+  }
   const rows = new Map();
   const dailyGlobal = normalizeDailyGlobalOrder(record.dailyGlobal, record.weekStart, record.cafe);
   const cycle = dailyGlobalCycleForWeek(record.weekStart, record.cafe);

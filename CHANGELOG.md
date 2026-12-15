@@ -1,5 +1,7 @@
 ## 2026-12-14
 
+- [Dec 14, 5:43 PM] Value Global, Grill and Deli transfers as quantity × Item + Waste in Prepared Foods; keep Salad Bar unchanged.
+
 - [Dec 14, 11:52 AM] Withdraw the 12.14 costing workbook and Recipe Trace v2. Restore the 9.19.26 costing source and preserve the original TEST WEEK and saved orders.
 
 - [Dec 14, 11:41 AM] Match Recipe Trace v2 TEST WEEK ingredients by exact workbook MRN; include explicit zero-dollar review lines, measured pack sizes, and a test transfer total without changing regular exports.

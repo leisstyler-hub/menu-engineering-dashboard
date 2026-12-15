@@ -5,7 +5,7 @@ import { balanceIngredientAllocations, conciseS4Description, prepareTransferForE
 import { COMMISSARY_DEPARTING_UNIT } from "./commissaryCatalog.js";
 import { DEFAULT_COMMISSARY_METADATA } from "./commissaryMetadata.js";
 import { PREPARED_FOODS_RECIPES } from "./preparedFoodsRecipeCatalog.js";
-import { PRODUCTION_SECTION_ORDER, breakfastOrderLinesForCafe, breakfastPrepLinesForCafe, composedSaladOrderLinesForCafe, composedSaladTransferLinesForCafe, dailyGlobalPrepLinesForCafe, dailyGlobalTransferLinesForCafe, deliOrderLinesForCafe, deliTransferLinesForCafe, deliveryDateForWeek, everestComposedSaladOrderLinesForCafe, formatShortDate, freshFiveOrderLinesForCafe, freshFiveTransferLinesForCafe, globalPrepLinesForCafe, globalTransferLinesForCafe, grillPrepLinesForCafe, grillTransferLinesForCafe, leoFreshFruitLinesForCafe, orderLinesForCafe, prepDisplayQuantity, rolledUpPrepItems, roundedProductionEquivalentQuantity, roxanneFlatbreadPrepLinesForCafe, roxanneSoupPrepLinesForCafe, transferPeriod, weekLabel } from "./commissaryModel.js";
+import { FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK, PRODUCTION_SECTION_ORDER, breakfastOrderLinesForCafe, breakfastPrepLinesForCafe, composedSaladOrderLinesForCafe, composedSaladTransferLinesForCafe, dailyGlobalPrepLinesForCafe, dailyGlobalTransferLinesForCafe, deliOrderLinesForCafe, deliTransferLinesForCafe, deliveryDateForWeek, everestComposedSaladOrderLinesForCafe, formatShortDate, freshFiveOrderLinesForCafe, freshFiveTransferLinesForCafe, globalPrepLinesForCafe, globalTransferLinesForCafe, grillPrepLinesForCafe, grillTransferLinesForCafe, leoFreshFruitLinesForCafe, orderLinesForCafe, prepDisplayQuantity, rolledUpPrepItems, roundedProductionEquivalentQuantity, roxanneFlatbreadPrepLinesForCafe, roxanneSoupPrepLinesForCafe, transferPeriod, weekLabel } from "./commissaryModel.js";
 import { COMMISSARY_STATIONS, cafeRoutesToHub } from "./commissaryRouting.js";
 import { roxanneDawsonOrderLines } from "./roxanneDawsonProjection.js";
 import { roxanneFlatbreadOrderLines, roxanneSoupOrderLines } from "./roxanneCricketPrograms.js";
@@ -325,6 +325,7 @@ function cricketDeliTransferItems(record) {
 export function buildCommissaryTransfer(record, metadata = DEFAULT_COMMISSARY_METADATA) {
   const receiver = metadata.receivingCafes.find(({ name }) => name === record.cafe);
   const period = transferPeriod(record.weekStart);
+  const usesFinishedItemTransfers = String(record.weekStart || "") >= FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK;
   return {
     title: `Commissary Order ${record.cafe} ${period.start} to ${period.end}`,
     departingUnit: COMMISSARY_DEPARTING_UNIT.name,
@@ -365,7 +366,7 @@ export function buildCommissaryTransfer(record, metadata = DEFAULT_COMMISSARY_ME
         description: conciseS4Description(line.name, line.finishedDish, line.finishedMrn),
         ingredientAllocations: [componentAllocation(line)],
       })),
-      ...(record.cafe === "Cricket" ? cricketDeliTransferItems(record) : deliTransferLinesForCafe(record).map((line) => ({
+      ...(record.cafe === "Cricket" && !usesFinishedItemTransfers ? cricketDeliTransferItems(record) : deliTransferLinesForCafe(record).map((line) => ({
         sourceGroup: "sonic",
         catalogId: line.id,
         menu: line.menu,
@@ -388,7 +389,7 @@ export function buildCommissaryTransfer(record, metadata = DEFAULT_COMMISSARY_ME
         ingredientAllocations: [{
           ingredientName: line.name,
           ingredientMrn: line.mrn,
-          glCode: line.glCode,
+          glCode: usesFinishedItemTransfers ? PREPARED_FOODS_GL : line.glCode,
           allocationPerPortion: line.orderUnitCost,
         }],
       })),

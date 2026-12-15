@@ -1,3 +1,7 @@
+## COMMISSARY-2026-12-14: Finished-item Prepared Foods transfers
+
+Beginning with service week `2026-12-14`, generated Commissary transfers for Global, Daily Global, Grill and Deli use one ordered finished-item row at `quantity × Item + Waste Cost`, defaulted to `4111011 — Prepared Foods`, for every cafe including LEO. Fresh Five sandwiches follow Deli; Fresh Five salads and all other Salad Bar output retain their prior transfer rules. Prep/Assembly/Pack Out responsibility and recipe identities remain unchanged. This effective-dated export rule supersedes earlier component-cost transfer language for effective weeks only; historical weeks keep their prior contract and saved/locked orders are not rewritten.
+
 ## COMMISSARY-2026-12-13: Identity-bound ingredient pricing and fail-closed transfers
 
 Ingredient price authority is valid only when a canonical `Ingredient:` recipe title matches the ingredient identity on its direct row. Food identity ranks before requested-unit convenience; compatible units are converted after identity selection. Equally ranked canonical sources that disagree are not resolved by row order or an arbitrary preferred unit. They remain `Unknown / Needs review` until reviewed. Every accepted price must retain its source recipe MRN/name, worksheet/row, source unit and conversion arithmetic in generated catalogs.

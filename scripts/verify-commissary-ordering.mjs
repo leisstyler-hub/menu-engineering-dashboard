@@ -11,7 +11,7 @@ import { conciseS4Description } from "../src/features/transfer-tool/transferMode
 import { COMMISSARY_LEGACY_ORDER_ITEMS, COMMISSARY_ORDER_ITEMS, COMMISSARY_PREVIOUS_ORDER_ITEMS, COMMISSARY_RETIRED_ORDER_ITEMS, SALAD_BAR_COST_SOURCE, commissaryItemMapForWeek, commissaryOrderItemsForWeek } from "../src/features/commissary-ordering/commissaryCatalog.js";
 import { buildCommissaryBomWorkbook, buildCommissaryTransfer, buildEastsideSourceTransfers, buildEastsideSourceWorkbook, buildRoxanneDawsonTransfer, commissaryTransferValue } from "../src/features/commissary-ordering/commissaryExport.js";
 import { buildCommissaryMetadataRecord, DEFAULT_COMMISSARY_METADATA, isApprovedCommissaryMetadataRecord, resolveCommissaryMetadata } from "../src/features/commissary-ordering/commissaryMetadata.js";
-import { COMMISSARY_BREAKFAST_ORDER_VERSION, COMMISSARY_DELI_ORDER_VERSION, COMMISSARY_FINISHED_PREP_ITEM_IDS, COMMISSARY_GLOBAL_ORDER_VERSION, COMMISSARY_GRILL_ORDER_VERSION, COMMISSARY_ORDER_UNIT_VERSION, COMMISSARY_PACKOUT_PACKET_VERSION, COMMISSARY_PREP_BOARD_PILOT_WEEK, DELI_FINISHED_PACKOUT_EFFECTIVE_WEEK, DELIVERY_KEYS, GLOBAL_UNIT_PREPARATION_NOTES, PRODUCTION_SECTION_ORDER, addDays, breakfastOrderLinesForCafe, breakfastPrepLinesForCafe, buildOrderRecord, buildPackoutPacketRecord, buildPrepProgressRecord, buildTabbedPrepBoard, dailyGlobalBuilderBlocksForWeek, dailyGlobalCycleForWeek, dailyGlobalOrderLinesForCafe, dailyGlobalPrepLinesForCafe, dailyGlobalTransferLinesForCafe, deliCycleForWeek, deliOrderLinesForCafe, deliPrepLinesForCafe, deliveriesForWeek, emptyBreakfastOrder, emptyDailyGlobalOrder, emptyDeliOrder, emptyEverestComposedSaladOrder, emptyFreshFiveOrder, emptyGlobalOrder, emptyGrillOrder, emptyQuantities, everestComposedSaladOrderLinesForCafe, firstOpenWeek, freshFiveOrderLinesForCafe, globalCycleForWeek, globalOrderLinesForCafe, globalPrepLinesForCafe, globalTransferLinesForCafe, grillCycleForWeek, grillOrderLinesForCafe, grillPrepLinesForCafe, grillTransferLinesForCafe, isGeneratedPrepCompletionId, isGrillCoreAvailable, isPrepBoardCompletionId, isTabbedPrepBoardForHub, isWeekLocked, latestPrepWeek, leoFreshFruitLinesForCafe, normalizeDailyGlobalOrder, normalizeDeliOrder, normalizeFreshFiveOrder, normalizePrepCompleted, normalizeQuantities, orderValue, packoutCheckerCompletionId, prepDisplayQuantity, prepProductionType, rolledUpFinishedPrepItems, rolledUpPrepItems, roundedProductionEquivalentQuantity, standingOrderReductions, togglePrepCompleted, transferPeriod } from "../src/features/commissary-ordering/commissaryModel.js";
+import { COMMISSARY_BREAKFAST_ORDER_VERSION, COMMISSARY_DELI_ORDER_VERSION, COMMISSARY_FINISHED_PREP_ITEM_IDS, COMMISSARY_GLOBAL_ORDER_VERSION, COMMISSARY_GRILL_ORDER_VERSION, COMMISSARY_ORDER_UNIT_VERSION, COMMISSARY_PACKOUT_PACKET_VERSION, COMMISSARY_PREP_BOARD_PILOT_WEEK, DELI_FINISHED_PACKOUT_EFFECTIVE_WEEK, DELIVERY_KEYS, FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK, GLOBAL_UNIT_PREPARATION_NOTES, PRODUCTION_SECTION_ORDER, addDays, breakfastOrderLinesForCafe, breakfastPrepLinesForCafe, buildOrderRecord, buildPackoutPacketRecord, buildPrepProgressRecord, buildTabbedPrepBoard, dailyGlobalBuilderBlocksForWeek, dailyGlobalCycleForWeek, dailyGlobalOrderLinesForCafe, dailyGlobalPrepLinesForCafe, dailyGlobalTransferLinesForCafe, deliCycleForWeek, deliOrderLinesForCafe, deliPrepLinesForCafe, deliveriesForWeek, emptyBreakfastOrder, emptyDailyGlobalOrder, emptyDeliOrder, emptyEverestComposedSaladOrder, emptyFreshFiveOrder, emptyGlobalOrder, emptyGrillOrder, emptyQuantities, everestComposedSaladOrderLinesForCafe, firstOpenWeek, freshFiveOrderLinesForCafe, globalCycleForWeek, globalOrderLinesForCafe, globalPrepLinesForCafe, globalTransferLinesForCafe, grillCycleForWeek, grillOrderLinesForCafe, grillPrepLinesForCafe, grillTransferLinesForCafe, isGeneratedPrepCompletionId, isGrillCoreAvailable, isPrepBoardCompletionId, isTabbedPrepBoardForHub, isWeekLocked, latestPrepWeek, leoFreshFruitLinesForCafe, normalizeDailyGlobalOrder, normalizeDeliOrder, normalizeFreshFiveOrder, normalizePrepCompleted, normalizeQuantities, orderValue, packoutCheckerCompletionId, prepDisplayQuantity, prepProductionType, rolledUpFinishedPrepItems, rolledUpPrepItems, roundedProductionEquivalentQuantity, standingOrderReductions, togglePrepCompleted, transferPeriod } from "../src/features/commissary-ordering/commissaryModel.js";
 import { prepareGlobalCommissaryComponents, prepareGlobalTransferComponents } from "../src/features/commissary-ordering/commissaryPrepPolicy.js";
 import { buildPackoutPacket, buildPackoutPdfBytes } from "../src/features/commissary-ordering/commissaryPackout.js";
 import { GRILL_LTO_ITEM_MRNS, GRILL_LTO_PREP_ITEM_IDS, GRILL_LTO_PROGRAM } from "../src/features/commissary-ordering/grillLtoCatalog.js";
@@ -379,6 +379,16 @@ assert.deepEqual(nashvilleLines.map(({ mrn }) => mrn).sort(), ["108406", "120180
 assert.equal(nashvilleLines.some(({ name }) => /chicken|bun|canola/i.test(name) && !/sauce for chicken/i.test(name)), false);
 assert.equal(GRILL_LTO_PROGRAM.itemPrepComponents["107374.35"].find(({ mrn }) => mrn === "120180.3")?.quantity, 1.5, "Nashville sauce must be 1.5 tbsp per sandwich in prep and packout.");
 assert.equal(nashvilleLines.find(({ mrn }) => mrn === "120180.3")?.quantity, 1, "One ordered sandwich must remain one transfer allocation row.");
+const effectiveGrill = emptyGrillOrder(FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK);
+const effectiveGrillOption = grillCycleForWeek(FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK).setA[0];
+effectiveGrill.selections.A = effectiveGrillOption.mrn;
+effectiveGrill.items.A = { mrn: effectiveGrillOption.mrn, item: effectiveGrillOption.name, portion: "1 sandwich", itemWasteCost: 4.2 };
+effectiveGrill.quantities.A = { friday: 1, monday: 2, wednesday: 3 };
+const effectiveGrillRecord = buildOrderRecord({ cafe: "Nessie", weekStart: FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK, grill: effectiveGrill, now: new Date("2026-12-08T12:00:00Z") });
+const effectiveGrillTransfer = buildCommissaryTransfer(effectiveGrillRecord);
+assert.equal(effectiveGrillTransfer.items.filter(({ menu }) => menu === GRILL_LTO_PROGRAM.menu).length, 1, "Current-week Grill must transfer one row per ordered item.");
+assert.ok(effectiveGrillTransfer.items.some(({ mrn, quantity, itemWasteCost, ingredientAllocations }) => String(mrn) === effectiveGrillOption.mrn && quantity === 6 && itemWasteCost === 4.2 && ingredientAllocations[0].glCode === "4111011"), "Current-week Grill must use ordered quantity × Item + Waste cost in Prepared Foods.");
+assert.equal(commissaryTransferValue(effectiveGrillTransfer), 25.2);
 assert.equal(nashvilleLines.find(({ mrn }) => mrn === "120180.3")?.itemWasteCost, 0.165, "The transfer allocation must price the approved 1.5 tbsp Nashville sauce portion.");
 assert.equal(Number(nashvilleLines.reduce((sum, line) => sum + line.quantity * line.itemWasteCost, 0).toFixed(2)), 0.66);
 const grillBom = buildCommissaryBomWorkbook([grillRecord], "2026-11-16");
@@ -492,9 +502,11 @@ const effectiveFinishedMrns = new Set(deliOrderLinesForCafe(effectiveDeliRecord)
 for (const mrn of effectiveDeliComponentMrns) {
   assert.ok(effectiveDeliBoard.production.some((row) => String(row.mrn) === mrn), `Effective Deli component ${mrn} must remain in Production.`);
   assert.ok(effectiveDeliBoard.assembly.some((row) => String(row.mrn) === mrn), `Effective Deli component ${mrn} must remain in Assembly.`);
-  assert.ok(effectiveDeliTransfer.items.some((row) => String(row.mrn) === mrn), `Effective Deli component ${mrn} must remain in transfer output.`);
+  if (!effectiveFinishedMrns.has(mrn)) assert.equal(effectiveDeliTransfer.items.some((row) => String(row.mrn) === mrn), false, `Effective Deli component ${mrn} must not replace the ordered item in transfer output.`);
   if (!effectiveFinishedMrns.has(mrn)) assert.equal(effectiveDeliBoard.packout.some((row) => row.station === "Deli" && String(row.mrn) === mrn), false, `Deli component ${mrn} must not replace finished-sandwich counts in Pack Out.`);
 }
+assert.deepEqual(new Set(effectiveDeliTransfer.items.filter(({ menu }) => menu === "AMZ: Deli Core").map(({ mrn }) => String(mrn))), effectiveFinishedMrns, "Effective Deli transfers must contain the ordered finished identities only.");
+assert.ok(effectiveDeliTransfer.items.filter(({ menu }) => menu === "AMZ: Deli Core").every(({ ingredientAllocations, quantity, itemWasteCost }) => ingredientAllocations.length === 1 && ingredientAllocations[0].glCode === "4111011" && quantity > 0 && itemWasteCost > 0), "Effective Deli transfers must default full Item + Waste valuation to Prepared Foods.");
 const effectiveDeliPackout = effectiveDeliBoard.packout.filter(({ station }) => station === "Deli");
 assert.deepEqual(new Set(effectiveDeliPackout.map(({ mrn }) => String(mrn))), effectiveFinishedMrns, "Effective Deli Pack Out must contain only ordered finished sandwich identities.");
 assert.ok(effectiveDeliPackout.every(({ orderUnit, cafe }) => orderUnit === "each" && cafe === "Nessie"), "Effective Deli Pack Out must show finished-sandwich each-counts by receiving cafe.");
@@ -555,6 +567,17 @@ assert.ok(orderValue(globalRecord.quantities, globalRecord.grill, globalRecord.d
 const globalTransfer = buildCommissaryTransfer(globalRecord);
 assert.equal(globalTransfer.items.length, globalTransferLinesForCafe(globalRecord).length);
 assert.ok(globalTransfer.items.every((item) => item.itemWasteCost > 0 || /Needs review/i.test(String(item.costStatus))), "Every Global transfer component must retain either a positive component cost or an explicit Needs review state.");
+const effectiveGlobal = emptyGlobalOrder(FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK);
+const effectiveGlobalOption = globalCycleForWeek(FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK).menus[0].items[0];
+effectiveGlobal.menu = effectiveGlobalOption.menu;
+effectiveGlobal.selections.entrees[0] = effectiveGlobalOption.id;
+effectiveGlobal.items[effectiveGlobalOption.id] = { ...effectiveGlobalOption, item: effectiveGlobalOption.name, itemWasteCost: 5.4 };
+effectiveGlobal.quantities[effectiveGlobalOption.id] = { friday: 2, monday: 3, wednesday: 4 };
+const effectiveGlobalRecord = buildOrderRecord({ cafe: "Grace", weekStart: FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK, global: effectiveGlobal, now: new Date("2026-12-08T12:00:00Z") });
+const effectiveGlobalTransfer = buildCommissaryTransfer(effectiveGlobalRecord);
+assert.equal(effectiveGlobalTransfer.items.length, 1, "Current-week Global must transfer one row per ordered item.");
+assert.ok(effectiveGlobalTransfer.items.some(({ mrn, quantity, itemWasteCost, ingredientAllocations }) => String(mrn) === String(effectiveGlobalOption.mrn) && quantity === 9 && itemWasteCost === 5.4 && ingredientAllocations[0].glCode === "4111011"), "Current-week Global must use ordered quantity × Item + Waste cost in Prepared Foods.");
+assert.equal(commissaryTransferValue(effectiveGlobalTransfer), 48.6);
 const cypressWeek = "2026-11-30";
 const souvlakiOption = globalCycleForWeek(cypressWeek).menus.flatMap(({ items }) => items).find(({ mrn }) => mrn === "213388.3");
 const souvlaki = emptyGlobalOrder(cypressWeek);
@@ -701,7 +724,7 @@ smokehouse.items[kielbasa.id] = { ...kielbasa, item: kielbasa.name, itemWasteCos
 smokehouse.quantities[kielbasa.id] = { friday: 6, monday: 0, wednesday: 0 };
 const kielbasaRecord = buildOrderRecord({ cafe: "Day 1", weekStart: "2026-12-21", global: smokehouse, now: new Date("2026-12-15T12:00:00Z") });
 assert.equal(globalPrepLinesForCafe(kielbasaRecord).length, 0, "Kielbasa is wholly in-unit.");
-assert.equal(globalTransferLinesForCafe(kielbasaRecord).length, 0, "Kielbasa must not reach Commissary transfers.");
+assert.ok(globalTransferLinesForCafe(kielbasaRecord).some(({ mrn, quantity, itemWasteCost, glCode }) => String(mrn) === "5365.6" && quantity === 6 && itemWasteCost === 2 && glCode === "4111011"), "Effective transfers must value the ordered finished Global item even when its prep responsibility remains wholly in-unit.");
 const plantKoftaPrep = prepareGlobalCommissaryComponents([
   { name: "Plant-Based Beef Crumble", quantity: 4, unit: "ounce" },
   { name: "Kofta Sauce", quantity: 2, unit: "fluid ounce" },
@@ -936,6 +959,15 @@ assert.equal(validateBeforeCutoff([dailyGlobalRecord]), "");
 assert.ok(rolledUpPrepItems([dailyGlobalRecord], { hub: "Blueshift" }).some(({ station }) => station === "Daily Global"));
 assert.equal(rolledUpPrepItems([dailyGlobalRecord], { hub: "Sonic" }).some(({ station }) => station === "Daily Global"), false);
 
+const effectiveLeoGlobal = emptyDailyGlobalOrder(FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK, "Gemini");
+const effectiveLeoDay = dailyGlobalCycleForWeek(FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK, "Gemini").days[0];
+effectiveLeoGlobal.quantities[effectiveLeoDay.key].lunch.animal = 2;
+effectiveLeoGlobal.items[`${effectiveLeoDay.key}|animal`] = { id: `${effectiveLeoDay.key}|animal`, menu: effectiveLeoDay.menu, mrn: effectiveLeoDay.animal.mrn, item: effectiveLeoDay.animal.name, portion: effectiveLeoDay.animal.portion, proteinType: "animal", itemWasteCost: 3.25 };
+const effectiveLeoRecord = buildOrderRecord({ cafe: "Gemini", weekStart: FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK, dailyGlobal: effectiveLeoGlobal, now: new Date("2026-12-08T12:00:00Z") });
+const effectiveLeoLines = dailyGlobalTransferLinesForCafe(effectiveLeoRecord);
+assert.equal(effectiveLeoLines.length, 1, "Current-week LEO Global must transfer one finished row per ordered item.");
+assert.ok(effectiveLeoLines.some(({ mrn, quantity, itemWasteCost, glCode }) => String(mrn) === String(effectiveLeoDay.animal.mrn) && quantity === 2 && itemWasteCost === 3.25 && glCode === "4111011"), "LEO must use the same Prepared Foods Item + Waste transfer contract.");
+
 const bibimbowlSourceId = "daily-bibimbowl|145714.1|1-bowl";
 const bibimbowlPrep = prepareGlobalCommissaryComponents([], "2026-12-07", bibimbowlSourceId);
 const bibimbowlTransfer = prepareGlobalTransferComponents([], "2026-12-07", bibimbowlSourceId);
@@ -1120,6 +1152,18 @@ assert.equal([...freshFiveBoard.production, ...freshFiveBoard.assembly, ...fresh
 assert.ok(freshFiveBoard.packout.some(({ station }) => station === "Deli"));
 assert.ok(freshFiveBoard.packout.some(({ station }) => station === "Salad Bar"));
 
+const effectiveFreshFive = emptyFreshFiveOrder("Roxanne Coffee", FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK);
+const effectiveFreshFiveSandwich = Object.values(effectiveFreshFive.items).find(({ family }) => family === "sandwich");
+const effectiveFreshFiveSalad = Object.values(effectiveFreshFive.items).find(({ family }) => family === "salad");
+effectiveFreshFive.serviceDayQuantities[effectiveFreshFiveSandwich.id].monday = 4;
+effectiveFreshFive.serviceDayQuantities[effectiveFreshFiveSalad.id].tuesday = 3;
+const effectiveFreshFiveRecord = buildOrderRecord({ cafe: "Roxanne Coffee", weekStart: FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK, freshFive: effectiveFreshFive, now: new Date("2026-12-08T12:00:00Z") });
+const effectiveFreshFiveTransfer = buildCommissaryTransfer(effectiveFreshFiveRecord).items.filter(({ menu }) => menu === "AMZ: Fresh Five");
+const effectiveFreshFiveDeliRows = effectiveFreshFiveTransfer.filter(({ mrn }) => String(mrn) === String(effectiveFreshFiveSandwich.mrn));
+assert.equal(effectiveFreshFiveDeliRows.length, 1, "Current-week Fresh Five Deli must transfer the finished sandwich once.");
+assert.ok(effectiveFreshFiveDeliRows.every(({ quantity, itemWasteCost, ingredientAllocations }) => quantity === 4 && itemWasteCost === effectiveFreshFiveSandwich.itemWasteCost && ingredientAllocations[0].glCode === "4111011"));
+assert.ok(effectiveFreshFiveTransfer.some(({ mrn }) => String(mrn) !== String(effectiveFreshFiveSandwich.mrn)), "Fresh Five Salad Bar must retain its existing component transfer behavior.");
+
 const nessieFreshFive = emptyFreshFiveOrder("Nessie", "2026-12-07");
 assert.deepEqual(Object.values(nessieFreshFive.items).map(({ mrn }) => mrn), ["133954.1", "64175.3", "217792", "198522"]);
 const nessieSandwich = Object.values(nessieFreshFive.items).find(({ family }) => family === "sandwich");
@@ -1164,11 +1208,11 @@ assert.match(s4Description, /MRN 213388\.2/);
 // The finished Cricket Deli MRN stays intact through allocation and S4 rounding.
 // Make the parent cost synthetic: known ingredient amounts do not track it.
 const exactCricketDeliMrn = "37311.43";
-const cricketDeliServiceWeek = "2026-12-14";
+const cricketDeliServiceWeek = "2026-11-16";
 function cricketDeliTransferFixture(cafe, itemWasteCost, mrn = exactCricketDeliMrn) {
   const deli = emptyDeliOrder(cricketDeliServiceWeek);
   const option = deliCycleForWeek(cricketDeliServiceWeek).items.find((item) => item.mrn === mrn);
-  deli.items[mrn] = { mrn, item: option.name, portion: "1 serving", itemWasteCost };
+  deli.items[mrn] = { mrn, item: option?.name || "Historical Deli Item", portion: "1 serving", itemWasteCost };
   deli.quantities[mrn] = { friday: 2, monday: 3, wednesday: 5 };
   return buildOrderRecord({ cafe, weekStart: cricketDeliServiceWeek, quantities: emptyQuantities(cricketDeliServiceWeek), deli });
 }
@@ -1201,5 +1245,27 @@ assert.deepEqual(cricketDeliOrder, unchangedCricketDeliOrder, "Exports must not 
 const untouchedNessieDeli = buildCommissaryTransfer(cricketDeliTransferFixture("Nessie", 3.1234));
 assert.equal(untouchedNessieDeli.items.length, 4);
 assert.equal(sumS4Cents(buildS4Rows(untouchedNessieDeli)), 810, "Other cafes must retain component-based Deli valuation with the restored source.");
+
+const effectiveCricketDeliOrder = (() => {
+  const deli = emptyDeliOrder(FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK);
+  const option = deliCycleForWeek(FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK).items.find((item) => item.mrn === exactCricketDeliMrn);
+  deli.items[exactCricketDeliMrn] = { mrn: exactCricketDeliMrn, item: option.name, portion: "1 serving", itemWasteCost: 3.1234 };
+  deli.quantities[exactCricketDeliMrn] = { friday: 2, monday: 3, wednesday: 5 };
+  return buildOrderRecord({ cafe: "Cricket", weekStart: FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK, quantities: emptyQuantities(FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK), deli });
+})();
+const effectiveCricketDeliTransfer = buildCommissaryTransfer(effectiveCricketDeliOrder);
+assert.equal(effectiveCricketDeliTransfer.items.length, 1, "Current-week Cricket Deli must transfer one finished ordered item.");
+assert.equal(effectiveCricketDeliTransfer.items[0].ingredientAllocations[0].glCode, "4111011");
+assert.equal(sumS4Cents(buildS4Rows(effectiveCricketDeliTransfer)), 3123, "Current-week Cricket Deli must transfer quantity × Item + Waste cost.");
+const reviewCricketDeliOrder = (() => {
+  const deli = emptyDeliOrder(FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK);
+  const option = deliCycleForWeek(FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK).items.find((item) => item.mrn === exactCricketDeliMrn);
+  deli.items[exactCricketDeliMrn] = { mrn: exactCricketDeliMrn, item: option.name, portion: "1 serving", itemWasteCost: 0 };
+  deli.quantities[exactCricketDeliMrn] = { friday: 1, monday: 0, wednesday: 0 };
+  return buildOrderRecord({ cafe: "Cricket", weekStart: FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK, quantities: emptyQuantities(FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK), deli });
+})();
+const reviewCricketDeliRows = buildS4Rows(buildCommissaryTransfer(reviewCricketDeliOrder));
+assert.equal(reviewCricketDeliRows.length, 1, "An ordered item with unavailable Item + Waste cost must remain in the transfer.");
+assert.ok(reviewCricketDeliRows[0].requiresVerification && reviewCricketDeliRows[0].transferAmount === 0 && reviewCricketDeliRows[0].fromGlAccount === "4111011" && /^NEEDS REVIEW/i.test(reviewCricketDeliRows[0].description), "Unavailable finished-item cost must export as a zero-dollar Prepared Foods NEEDS REVIEW row.");
 
 console.log("Commissary Ordering Tool verified: immutable saved orders, day-specific prep lists, exact-MRN rollups, whole-sandwich Deli delivery maps, station-grouped cost-free delivery maps, unified Grill ordering, and Friday-Thursday S4 consolidation.");

@@ -28,6 +28,7 @@ Saved-history cards use an explicit `Include in batch export` checkbox. Selected
 
 ## S4 export
 
+- Commissary Ordering exports use an effective-dated finished-item contract beginning service week `2026-12-14`: Global, Daily Global, Grill and Deli emit one `4111011 — Prepared Foods` row per ordered item at quantity × Item + Waste Cost for all cafes including LEO. Fresh Five sandwiches follow Deli; Salad Bar remains on its existing catalog/component contract. Ingredient-costing resources remain available for historical exports, prep identity evidence and future mapping improvements, but do not replace the effective finished-item amount.
 - `public/templates/ExpenseTransfer_Between_PC_Template.xlsx` is the exact S4 source template. `scripts/verify-transfer-tool.mjs` guards its SHA-256 hash.
 - The export code patches only `xl/worksheets/sheet1.xml` with JSZip. It retains the Template and Guidelines tabs and all other workbook package parts.
 - One selected item normally expands into one S4 row per ingredient: its mapped G/L code in both S4 G/L columns, receiving profit center, an automatic item-and-ingredient description capped at 50 characters, item count × ingredient allocation per portion rounded to two decimals, and the transfer Event ID (18 characters). An approved Prepared Foods fallback exports exactly one `4111011` row instead. Per-row cent rounding is reconciled within the item so the exported row sum equals item count × Item + Waste Cost exactly and can never exceed it.
