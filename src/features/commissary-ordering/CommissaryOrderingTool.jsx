@@ -868,7 +868,7 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
     const records = [
       ...weekRecords.filter((record) => record.cafe !== cafe),
       current,
-    ].filter((record) => orderValue(record.quantities, record.grill, record.deli, record.global, record.cafe, record.breakfast, record.weekStart, record.dailyGlobal, record.roxanneDawson, record.roxanneSoup, record.roxanneFlatbreads, record.freshFive, record.composedSalads, record.everestComposedSalads) > 0);
+    ].filter(hasCommissaryOrder);
     return runExport(() => exportCommissaryBom(records, weekStart, metadata, { hub: cafe }));
   };
 

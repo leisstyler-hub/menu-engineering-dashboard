@@ -1072,3 +1072,24 @@ test("Sonic sees Eastside Fresh Five through Production, Assembly and Pack Out",
   await expect(board.getByText(/^Day 1.*Salad Bar$/).first()).toBeVisible();
   expect(writes).toHaveLength(0);
 });
+
+test("Cricket Prep List retains cafes with Global protein orders and no S4 charge", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-12-07T20:00:00Z") });
+  const weekStart = "2026-12-14";
+  const cycle = GLOBAL_ORDERING_PROGRAM.cycleWeeks.find(({ week }) => week === 5);
+  const menu = cycle.menus.find(({ menu }) => menu === "AMZ: Lotus");
+  const entree = menu.items.find(({ mrn }) => mrn === "165520.3");
+  const greenPeas = COMMISSARY_ORDER_ITEMS.find(({ name }) => /green peas/i.test(name));
+  const cricket = buildOrderRecord({ cafe: "Cricket", weekStart, quantities: { [greenPeas.id]: { friday: 1 } } });
+  const nessie = buildOrderRecord({ cafe: "Nessie", weekStart, global: { menu: menu.menu, selections: { entrees: [entree.id] }, items: { [entree.id]: { ...entree, item: entree.name, itemWasteCost: 5 } }, quantities: { [entree.id]: { friday: 9 } } } });
+  const writes = await mockOrders(page, [cricket, nessie]);
+  await openTool(page, /open commissary ordering/i, /^Commissary Ordering Tool$/);
+  await page.getByLabel("Service week").selectOption(weekStart);
+  await page.getByLabel("Your cafe").selectOption("Cricket");
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Prep List", exact: true }).click();
+  const xlsx = XLSX.read(await readFile(await (await download).path()));
+  const rows = XLSX.utils.sheet_to_json(xlsx.Sheets["Friday Delivery Map"], { header: 1 });
+  expect(rows.some((row) => row[0] === "Nessie" && /beef and broccoli/i.test(row.join(" ")))).toBe(true);
+  expect(writes).toHaveLength(0);
+});

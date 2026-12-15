@@ -1,3 +1,7 @@
+## Prep List XLSX with zero-dollar S4 - December 15, 2026
+
+The Cafe Orders Prep List button previously filtered out whole orders by estimated transfer dollars. Gate on positive ordered quantities instead; hub-routing and recipe prep logic still decide the workbook rows. The locked combined download, tabbed boards, Pack Out PDFs, S4 exports and totals remain unchanged. The browser regression reproduces the omission with a Nessie Global protein-only order, then verifies Friday delivery rows are retained. Read-only comparison found no affected order among 49 saved records from December 14 forward. Rollback base: 6abba976f7413237abef25b0180ea19f69d536ed.
+
 ## Cricket protein entree transfer exclusion - December 15, 2026
 
 Alex Neuse authorized excluding finished Global protein entrees on the Cricket station route from S4 transfers only, including current service week December 14. The existing finished-item export now skips entree selections (including plant proteins) for Cricket-routed Global; sides and sauces still use their existing transfer rule. The guard also covers Daily Global if routed to Cricket; no Daily Global site currently has that route. Use the station's hub, not the legacy S4 departing label. Sonic/Blueshift, LEO, other stations, earlier component-based exports, operational prep/assembly/pack out, and saved records are unchanged. No data migration, re-posting, or changes to recipe/ingredient sources. Base and rollback: 7ef6d7536ad2e7fb4e59d3862031f00fd640bb0c.

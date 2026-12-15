@@ -1,5 +1,7 @@
 ## 2026-12-15
 
+- [Dec 15, 3:43 PM] Keep ordered items on the Cafe Orders Prep List spreadsheet even when no S4 charge is due.
+
 - [Dec 15, 3:21 PM] Exclude Global protein entrees from Cricket-routed transfers only; keep Production, Assembly, and Pack Out unchanged.
 
 - [Dec 15, 10:26 AM] Restore Eastside Fresh Five orders to Sonic Production, Assembly and Pack Out.
