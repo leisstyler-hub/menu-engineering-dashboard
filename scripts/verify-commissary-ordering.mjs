@@ -959,14 +959,27 @@ assert.equal(validateBeforeCutoff([dailyGlobalRecord]), "");
 assert.ok(rolledUpPrepItems([dailyGlobalRecord], { hub: "Blueshift" }).some(({ station }) => station === "Daily Global"));
 assert.equal(rolledUpPrepItems([dailyGlobalRecord], { hub: "Sonic" }).some(({ station }) => station === "Daily Global"), false);
 
-const effectiveLeoGlobal = emptyDailyGlobalOrder(FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK, "Gemini");
-const effectiveLeoDay = dailyGlobalCycleForWeek(FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK, "Gemini").days[0];
-effectiveLeoGlobal.quantities[effectiveLeoDay.key].lunch.animal = 2;
-effectiveLeoGlobal.items[`${effectiveLeoDay.key}|animal`] = { id: `${effectiveLeoDay.key}|animal`, menu: effectiveLeoDay.menu, mrn: effectiveLeoDay.animal.mrn, item: effectiveLeoDay.animal.name, portion: effectiveLeoDay.animal.portion, proteinType: "animal", itemWasteCost: 3.25 };
-const effectiveLeoRecord = buildOrderRecord({ cafe: "Gemini", weekStart: FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK, dailyGlobal: effectiveLeoGlobal, now: new Date("2026-12-08T12:00:00Z") });
-const effectiveLeoLines = dailyGlobalTransferLinesForCafe(effectiveLeoRecord);
-assert.equal(effectiveLeoLines.length, 1, "Current-week LEO Global must transfer one finished row per ordered item.");
-assert.ok(effectiveLeoLines.some(({ mrn, quantity, itemWasteCost, glCode }) => String(mrn) === String(effectiveLeoDay.animal.mrn) && quantity === 2 && itemWasteCost === 3.25 && glCode === "4111011"), "LEO must use the same Prepared Foods Item + Waste transfer contract.");
+let effectiveLeoRecord;
+for (const cafe of ["Gemini", "Eclipse", "Odyssey"]) {
+  const order = emptyDailyGlobalOrder(FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK, cafe);
+  const day = dailyGlobalCycleForWeek(FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK, cafe).days[0];
+  order.quantities[day.key].lunch.animal = 2;
+  order.items[day.key + "|animal"] = { id: day.key + "|animal", menu: day.menu, mrn: day.animal.mrn, item: day.animal.name, portion: day.animal.portion, proteinType: "animal", itemWasteCost: 3.25 };
+  const record = buildOrderRecord({ cafe, weekStart: FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK, dailyGlobal: order, now: new Date("2026-12-08T12:00:00Z") });
+  if (cafe === "Gemini") effectiveLeoRecord = record;
+  const snapshot = JSON.stringify(record);
+  const lines = dailyGlobalTransferLinesForCafe(record);
+  if (cafe === "Odyssey") {
+    assert.equal(lines.length, 1, "Odyssey is outside this Gemini/Eclipse correction.");
+    assert.ok(lines.some(({ mrn, quantity, itemWasteCost }) => String(mrn) === String(day.animal.mrn) && quantity === 2 && itemWasteCost === 3.25));
+  } else {
+    assert.ok(lines.some(({ mrn, quantity, itemWasteCost }) => String(mrn) === "1744" && quantity > 0 && itemWasteCost > 0), cafe + " must transfer the costed chicken protein.");
+    assert.ok(lines.some(({ name }) => /jasmine.*rice|rice.*jasmine/i.test(name)), cafe + " must keep the rice in its whole-plate transfer.");
+    assert.ok(lines.some(({ mrn }) => String(mrn) === "7203"), cafe + " must keep teriyaki sauce.");
+    assert.ok(!lines.some(({ mrn }) => String(mrn) === String(day.animal.mrn)), "Do not add a duplicate finished entrée charge.");
+  }
+  assert.equal(JSON.stringify(record), snapshot, "Transfers must not modify saved orders.");
+}
 
 const bibimbowlSourceId = "daily-bibimbowl|145714.1|1-bowl";
 const bibimbowlPrep = prepareGlobalCommissaryComponents([], "2026-12-07", bibimbowlSourceId);

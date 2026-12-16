@@ -1,3 +1,7 @@
+## Gemini and Eclipse LEO protein transfers - December 16, 2026
+
+From the December 14 service week, Gemini and Eclipse Daily Global export their complete LEO plate components to SEA106 Blueshift instead of charging a single finished-item row at the saved cost. Component rows are keyed by unit to avoid combining unlike measurements. Do not add a duplicate finished entrée charge. Earlier weeks, Odyssey, Cricket exclusions, production, and saved orders are unchanged. Rollback base fc705b80b523003658ae1378f7ea4387e6f8c043.
+
 ## Protect the Plate repeat practice - December 16, 2026
 
 A completed Player Preview can start another challenge without depending on the one-time deletion. Each next attempt uses a deterministic private record key based on its predecessor (duplicate clicks converge) and a separate attempt UUID. The Champion Queue and leaderboard continue to include earlier attempts; scoring targets the exact private submission ID. Starting a new attempt never deletes or overwrites an older submission. The existing exact Alex test 1 reset remains narrow. No Cafe Tasting or delivery-recipient change. Rollback base 27561b6a95b210bb893a014f58d54d86e6578257.

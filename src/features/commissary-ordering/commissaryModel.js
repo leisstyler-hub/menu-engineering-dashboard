@@ -1521,7 +1521,10 @@ export function dailyGlobalPrepLinesForCafe(record = {}) {
 }
 
 export function dailyGlobalTransferLinesForCafe(record = {}) {
-  if (String(record.weekStart || "") >= FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK) {
+  const currentFinishedItemWeek = String(record.weekStart || "") >= FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK;
+  // The saved entrée prices at these LEO sites do not cover their complete plates.
+  const useFullPlateTransfer = currentFinishedItemWeek && (record.cafe === "Gemini" || record.cafe === "Eclipse");
+  if (currentFinishedItemWeek && !useFullPlateTransfer) {
     const orderLines = dailyGlobalOrderLinesForCafe(record);
     const cricket = cafeRoutesToHub(record.cafe, COMMISSARY_STATIONS.DAILY_GLOBAL, "Cricket", record.weekStart);
     return finishedItemTransferLines(cricket ? orderLines.filter(({ proteinType, category }) => !proteinType && category !== "entrees") : orderLines, () => "Daily Global");
@@ -1557,7 +1560,8 @@ export function dailyGlobalTransferLinesForCafe(record = {}) {
         reviewedTransfers.forEach((component) => {
           const quantityPerPortion = Number(component.quantity || 0);
           if (!(quantityPerPortion > 0)) return;
-          const componentKey = `${dayKey}|${sourceId}|${component.id}|${component.costPerPortion || 0}`;
+          const unitKey = useFullPlateTransfer ? "|" + String(component.unit || "").trim().toLowerCase() : "";
+          const componentKey = `${dayKey}|${sourceId}|${component.id}|${component.costPerPortion || 0}${unitKey}`;
           const componentRow = rows.get(componentKey) || { id: `daily-global|${componentKey}`, menu: line.menu, name: component.name, finishedDish: line.finishedDish, finishedMrn: line.mrn, mrn: component.mrn, quantity: 0, orderUnit: component.unit, itemWasteCost: Number(component.costPerPortion) > 0 ? Number((Number(component.costPerPortion) / quantityPerPortion).toFixed(8)) : 0, costStatus: component.costStatus || (Number(component.costPerPortion) > 0 ? "Source backed" : "Unknown / Needs review"), costReview: component.costReview || "", costBasis: component.costBasis || "", costComponents: component.costComponents || [], glCode: component.glCode || "4111011", station: "Daily Global" };
           componentRow.quantity = Number((componentRow.quantity + (quantityPerPortion * Number(line.total || 0))).toFixed(4));
           rows.set(componentKey, componentRow);
