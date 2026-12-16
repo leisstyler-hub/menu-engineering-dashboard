@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import XLSX from "xlsx";
 
-import { COMMISSARY_PREP_BOARD_PILOT_WEEK, buildOrderRecord, deliCycleForWeek, emptyDeliOrder, emptyFreshFiveOrder, emptyGrillOrder, emptyQuantities, firstOpenWeek } from "../../src/features/commissary-ordering/commissaryModel.js";
+import { COMMISSARY_PREP_BOARD_PILOT_WEEK, buildOrderRecord, dailyGlobalCycleForWeek, emptyDailyGlobalOrder, deliCycleForWeek, emptyDeliOrder, emptyFreshFiveOrder, emptyGrillOrder, emptyQuantities, firstOpenWeek } from "../../src/features/commissary-ordering/commissaryModel.js";
 import { COMMISSARY_ORDER_ITEMS, COMMISSARY_PREVIOUS_ORDER_ITEMS } from "../../src/features/commissary-ordering/commissaryCatalog.js";
 import { buildCommissaryMetadataRecord } from "../../src/features/commissary-ordering/commissaryMetadata.js";
 import { GRILL_LTO_PROGRAM } from "../../src/features/commissary-ordering/grillLtoCatalog.js";
@@ -1212,4 +1212,37 @@ test("Intentional Skip is above every Global order form on mobile and desktop", 
     }
   }
   expect(writes).toHaveLength(0);
+});
+
+test("Everest Friday Global is same-day in ordering and all three Blueshift phases", async ({page})=>{
+  const week = "2026-12-21";
+  const dailyGlobal = emptyDailyGlobalOrder(week, "Everest");
+  const day = dailyGlobalCycleForWeek(week, "Everest").days.find(({key})=>key==="friday");
+  const protein = day.proteinOptions[0];
+  const side = day.componentOptions[0];
+  dailyGlobal.proteinSelections.friday.animal = protein.id;
+  dailyGlobal.items["friday|animal"] = { ...protein, item: protein.name, itemWasteCost: 3, proteinType: "animal" };
+  dailyGlobal.quantities.friday.lunch.animal = 9;
+  dailyGlobal.componentSelections.friday = [side.id];
+  dailyGlobal.componentQuantities.friday[side.id] = 12;
+  dailyGlobal.componentItems["friday|"+side.id] = { ...side, item: side.name };
+  const record = buildOrderRecord({cafe:"Everest", weekStart:week, dailyGlobal});
+  await page.clock.install({time:new Date("2026-12-16T20:00:00.000Z")});
+  await mockOrders(page,[record]);
+  await openTool(page,/open commissary ordering/i,/^Commissary Ordering Tool$/);
+  await page.getByLabel("Your cafe").selectOption("Everest");
+  await page.getByLabel("Service week").selectOption(week);
+  const order=page.getByTestId("commissary-daily-global-order");
+  await expect(order.getByRole("heading",{name:"Delivery Friday 12/25",exact:true})).toBeVisible();
+  await page.getByLabel("Your cafe").selectOption("Blueshift");
+  await page.getByRole("button",{name:"Prep Board"}).click();
+  const board=page.getByTestId("tabbed-prep-board");
+  await expect(board.getByRole("button",{name:/Delivery Friday 12\/18/})).toBeVisible();
+  await board.getByRole("button",{name:/Delivery Friday 12\/25/}).click();
+  for (const phase of ["Production","Assembly","Pack Out"]) {
+    await board.getByRole("navigation",{name:"Prep board phases"}).getByRole("button",{name:new RegExp("^"+phase)}).click();
+    await expect(board.getByRole("article").filter({hasText:protein.name}).first()).toBeVisible();
+    await expect(board.getByRole("article").filter({hasText:side.name}).first()).toBeVisible();
+    if (phase!=="Production") await expect(board.getByText("Include sauce as specified by the recipe.").first()).toBeVisible();
+  }
 });

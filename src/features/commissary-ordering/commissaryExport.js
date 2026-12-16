@@ -5,7 +5,7 @@ import { balanceIngredientAllocations, conciseS4Description, prepareTransferForE
 import { COMMISSARY_DEPARTING_UNIT } from "./commissaryCatalog.js";
 import { DEFAULT_COMMISSARY_METADATA } from "./commissaryMetadata.js";
 import { PREPARED_FOODS_RECIPES } from "./preparedFoodsRecipeCatalog.js";
-import { FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK, PRODUCTION_SECTION_ORDER, breakfastOrderLinesForCafe, breakfastPrepLinesForCafe, composedSaladOrderLinesForCafe, composedSaladTransferLinesForCafe, dailyGlobalPrepLinesForCafe, dailyGlobalTransferLinesForCafe, deliOrderLinesForCafe, deliTransferLinesForCafe, physicalDeliveryForHub, everestComposedSaladOrderLinesForCafe, formatShortDate, freshFiveOrderLinesForCafe, freshFiveTransferLinesForCafe, globalPrepLinesForCafe, globalTransferLinesForCafe, grillPrepLinesForCafe, grillTransferLinesForCafe, leoFreshFruitLinesForCafe, orderLinesForCafe, prepDisplayQuantity, rolledUpPrepItems, roundedProductionEquivalentQuantity, roxanneFlatbreadPrepLinesForCafe, roxanneSoupPrepLinesForCafe, transferPeriod, weekLabel } from "./commissaryModel.js";
+import { EVEREST_FRIDAY_SERVICE_DELIVERY, FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK, PRODUCTION_SECTION_ORDER, breakfastOrderLinesForCafe, breakfastPrepLinesForCafe, composedSaladOrderLinesForCafe, composedSaladTransferLinesForCafe, dailyGlobalPrepLinesForCafe, dailyGlobalTransferLinesForCafe, deliOrderLinesForCafe, deliTransferLinesForCafe, physicalDeliveryForHub, everestComposedSaladOrderLinesForCafe, formatShortDate, freshFiveOrderLinesForCafe, freshFiveTransferLinesForCafe, globalPrepLinesForCafe, globalTransferLinesForCafe, grillPrepLinesForCafe, grillTransferLinesForCafe, leoFreshFruitLinesForCafe, orderLinesForCafe, prepDisplayQuantity, rolledUpPrepItems, roundedProductionEquivalentQuantity, roxanneFlatbreadPrepLinesForCafe, roxanneSoupPrepLinesForCafe, transferPeriod, weekLabel } from "./commissaryModel.js";
 import { COMMISSARY_STATIONS, cafeRoutesToHub } from "./commissaryRouting.js";
 import { freshFiveProgramForCafe } from "./freshFiveCatalog.js";
 import { roxanneDawsonOrderLines } from "./roxanneDawsonProjection.js";
@@ -159,7 +159,7 @@ function buildDeliveryMapWorksheet(records, delivery, weekStart, options = {}) {
 function buildPrepListWorksheet(rows, delivery, weekStart) {
   const dayRows = rows.filter((row) => Number(row[delivery.key]) > 0);
   const worksheetRows = [
-    [`${delivery.day} Prep List`, "", "", "", ""],
+    [`${delivery.key === EVEREST_FRIDAY_SERVICE_DELIVERY.key ? "Service Friday" : delivery.day} Prep List`, "", "", "", ""],
     [`${delivery.detail} · ${delivery.day} ${formatShortDate(delivery.date)}`, "", "", "", ""],
     ["Ingredient / item", "Total quantity", "Order unit", "Production section", "Finished dish"],
   ];
@@ -251,10 +251,11 @@ export function buildCommissaryBomWorkbook(records, weekStart, metadata = DEFAUL
     ...metadata.deliveries,
     ...(rows.some((row) => Number(row.tuesday) > 0) ? [{ key: "tuesday", day: "Tuesday", detail: "Wednesday service" }] : []),
     ...(rows.some((row) => Number(row.thursday) > 0) ? [{ key: "thursday", day: "Thursday", detail: "Friday service" }] : []),
+    ...(rows.some((row) => Number(row[EVEREST_FRIDAY_SERVICE_DELIVERY.key]) > 0) ? [EVEREST_FRIDAY_SERVICE_DELIVERY] : []),
   ];
   const scheduledDeliveries = prepDeliveries.map((delivery) => physicalDeliveryForHub(delivery, weekStart, options.hub));
-  scheduledDeliveries.forEach((delivery) => XLSX.utils.book_append_sheet(workbook, buildPrepListWorksheet(rows, delivery, weekStart), `${delivery.day} Prep List`));
-  scheduledDeliveries.forEach((delivery) => XLSX.utils.book_append_sheet(workbook, buildDeliveryMapWorksheet(records, delivery, weekStart, options), `${delivery.day} Delivery Map`));
+  scheduledDeliveries.forEach((delivery) => XLSX.utils.book_append_sheet(workbook, buildPrepListWorksheet(rows, delivery, weekStart), `${delivery.key === EVEREST_FRIDAY_SERVICE_DELIVERY.key ? "Service Friday" : delivery.day} Prep List`));
+  scheduledDeliveries.forEach((delivery) => XLSX.utils.book_append_sheet(workbook, buildDeliveryMapWorksheet(records, delivery, weekStart, options), `${delivery.key === EVEREST_FRIDAY_SERVICE_DELIVERY.key ? "Service Friday" : delivery.day} Delivery Map`));
   XLSX.utils.book_append_sheet(workbook, automationWorksheet, "Power Automate");
   workbook.Workbook ||= {};
   workbook.Workbook.Sheets = workbook.SheetNames.map((name) => ({ name, Hidden: name === "Power Automate" ? 1 : 0 }));

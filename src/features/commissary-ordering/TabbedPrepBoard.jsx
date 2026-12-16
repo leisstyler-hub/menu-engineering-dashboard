@@ -51,6 +51,7 @@ function BoardRow({ row, delivery, checked, disabled, onToggle, productionById, 
           {row.phase === "production" && row.productionVolumeRounded && <span className="rounded-full bg-violet-100 px-2 py-1 text-[10px] font-black uppercase tracking-[0.1em] text-violet-900">Rounded prep volume</span>}
         </div>
         <p className={`mt-1 break-words text-lg font-black leading-tight sm:text-xl ${checked ? "text-emerald-900 line-through decoration-2" : "text-slate-950"}`}>{row.name}</p>
+        {row.includesRecipeSauce && <p className="mt-1 text-xs font-bold text-slate-600">Include sauce as specified by the recipe.</p>}
         {uses.length > 0 && <p className="mt-1 text-xs font-bold text-slate-500">Used by: {uses.join(" · ")}</p>}
         {dependencyIds.length > 0 && <div className="mt-2 flex flex-wrap gap-1.5">{dependencyIds.map((id) => {
           const dependency = productionById.get(id);

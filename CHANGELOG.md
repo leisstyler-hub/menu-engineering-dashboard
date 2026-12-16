@@ -1,5 +1,7 @@
 ## 2026-12-16
 
+- [Dec 16, 2:43 PM] Deliver Everest Daily Global proteins with recipe sauce and sides on the service day, starting the Dec. 21 week.
+
 - [Dec 16, 2:19 PM] Show the Roxanne Pop-Up section on empty Dawson weeks with instructions for making submitted items available.
 
 - [Dec 16, 1:57 PM] Give Dawson per-item Roxanne availability for submitted Global, Carvery and Composed Salad, locked at the Wednesday commissary cutoff.

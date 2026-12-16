@@ -1,7 +1,10 @@
 import {
   COMMISSARY_PACKOUT_PACKET_VERSION,
   COMMISSARY_STATION_ORDER,
-  DELIVERY_KEYS,
+  PREP_DELIVERY_KEYS,
+  EVEREST_FRIDAY_SERVICE_DELIVERY,
+  EVEREST_SAME_DAY_PACKET_DELIVERIES,
+  usesEverestSameDayDelivery,
   LEO_SITE_CAFES,
   addDays,
   dailyGlobalOrderLinesForCafe,
@@ -189,12 +192,14 @@ export function buildPackoutPacket(records = [], weekStart, metadata = DEFAULT_C
     ...metadata.deliveries,
     ...(records.some((record) => packoutSourceLines(record, "tuesday").length) ? [{ key: "tuesday", day: "Tuesday", detail: "Wednesday service" }] : []),
     ...(records.some((record) => packoutSourceLines(record, "thursday").length) ? [{ key: "thursday", day: "Thursday", detail: "Friday service" }] : []),
+    ...(records.some((record) => packoutSourceLines(record, EVEREST_FRIDAY_SERVICE_DELIVERY.key).length) ? [EVEREST_FRIDAY_SERVICE_DELIVERY] : []),
   ];
   const pages = cafes.flatMap((cafe) => {
     const record = records.find((candidate) => candidate.cafe === cafe && candidate.weekStart === weekStart);
     if (!record) return [];
     const cafePages = deliveries.flatMap((slot) => {
-      const delivery = physicalDeliveryForHub(slot, weekStart, selectedCafe);
+      const everestSlot = usesEverestSameDayDelivery(cafe, weekStart) && EVEREST_SAME_DAY_PACKET_DELIVERIES.find(({ key }) => key === slot.key);
+      const delivery = physicalDeliveryForHub(everestSlot || slot, weekStart, selectedCafe);
       const lines = rollupPackoutLines(scopePackoutLines(packoutSourceLines(record, delivery.key), cafe, selectedCafe, record.weekStart), delivery.key);
       if (!lines.length) return [];
       return [{
@@ -238,10 +243,11 @@ function receivingSection(station) {
 function receivingLines(record, delivery) {
   const leo = LEO_SITE_CAFES.includes(record.cafe) && !isCommissaryTestWeek(record.weekStart);
   const dailyOrders = dailyGlobalOrderLinesForCafe(record).filter((line) => Number(line[delivery]) > 0);
-  const finishedDaily = dailyOrders.filter((line) => leo || line.lineType === "component");
+  const everestSameDay = usesEverestSameDayDelivery(record.cafe, record.weekStart);
+  const finishedDaily = dailyOrders.filter((line) => leo || line.lineType === "component" || everestSameDay);
   const finishedOrderIds = new Set(finishedDaily.map(({ id }) => id));
   const finishedDailyLines = finishedDaily.map((line) => ({
-    ...line, station: "Daily Global", name: line.finishedDish || line.name, kind: "Item",
+    ...line, station: "Daily Global", name: (line.finishedDish || line.name) + (everestSameDay && line.proteinType ? " (with recipe sauce)" : ""), kind: "Item",
     serviceDay: line.serviceDayLabel, quantity: Number(line[delivery]),
   }));
   const deliFruit = leoFreshFruitLinesForCafe(record).filter((line) => Number(line[delivery]) > 0).map((line) => ({
@@ -257,7 +263,8 @@ function receivingLines(record, delivery) {
   // LEO receives the complete plate; its recipe inputs are not extra deliveries.
   // Standalone Everest Hot Toppers are finished orders, not an extra mise line.
   const prep = packoutSourceLines(record, delivery, { receiving: true }).filter((line) =>
-    line.station !== "Daily Global" || (!leo && !finishedOrderIds.has(line.sourceOrderLineId)));
+    line.station !== "Daily Global" || (!leo && !line.everestFinishedProtein
+      && (!finishedOrderIds.has(line.sourceOrderLineId) || (everestSameDay && line.meal))));
   return [...prep, ...finishedDailyLines, ...deliFruit, ...dawson].map((line) => {
     const sourceCafe = line.sourceCafe || packoutLineHub(record.cafe, line, record.weekStart);
     return {
@@ -281,6 +288,9 @@ export function buildReceivingPackoutPacket(record, weekStart, cafe, metadata = 
     for (const [key, day] of [["tuesday", "Tuesday"], ["thursday", "Thursday"]]) {
       if (!deliveries.has(key)) deliveries.set(key, { key, day });
     }
+  }
+  if (usesEverestSameDayDelivery(cafe, weekStart)) {
+    EVEREST_SAME_DAY_PACKET_DELIVERIES.forEach((slot) => deliveries.set(slot.key, slot));
   }
   packet.pages = [...deliveries.values()].flatMap((slot) => {
     const byDate = new Map();
@@ -495,4 +505,4 @@ export function downloadPackoutPdf(bytes, weekStart, receivingCafe = "") {
   setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
-export const PACKOUT_DELIVERY_KEYS = Object.freeze(["sunday", ...DELIVERY_KEYS, "tuesday", "thursday", "saturday"]);
+export const PACKOUT_DELIVERY_KEYS = PREP_DELIVERY_KEYS;

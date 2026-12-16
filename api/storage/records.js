@@ -7,7 +7,7 @@ import {
   normalizeBackboneRows,
 } from "../../src/integrations/storage/backboneRecords.js";
 import { isApprovedCommissaryMetadataRecord } from "../../src/features/commissary-ordering/commissaryMetadata.js";
-import { COMMISSARY_BREAKFAST_ORDER_VERSION, COMMISSARY_DELI_ORDER_VERSION, COMMISSARY_FINISHED_PREP_ITEM_IDS, COMMISSARY_GLOBAL_ORDER_VERSION, COMMISSARY_GRILL_ORDER_VERSION, COMMISSARY_ORDER_UNIT_VERSION, COMMISSARY_PACKOUT_PACKET_VERSION, COMMISSARY_STATION_ORDER, DELIVERY_KEYS, PREP_DELIVERY_KEYS, buildOrderRecord, commissaryServiceWeeks, dailyGlobalCycleForWeek, deliCycleForWeek, physicalDeliveryForHub, freshFiveDeliveryQuantities, globalCycleForWeek, globalWeekOptOutLine, globalWeekOptOutRoute, hasGlobalWeekQuantities, grillCycleForWeek, invalidWholeUnitSaladQuantities, isBreakfastEligibleCafe, isDailyGlobalEligibleCafe, isDeliEligibleCafe, isGeneratedPrepCompletionId, isGlobalEligibleCafe, isGrillCoreAvailable, isGrillEligibleCafe, isPrepBoardCompletionId, isTabbedPrepBoardWeek, isTwoDayGlobalBuilderCafe, isWeekLocked, standingOrderReductions } from "../../src/features/commissary-ordering/commissaryModel.js";
+import { COMMISSARY_BREAKFAST_ORDER_VERSION, COMMISSARY_DELI_ORDER_VERSION, COMMISSARY_FINISHED_PREP_ITEM_IDS, COMMISSARY_GLOBAL_ORDER_VERSION, COMMISSARY_GRILL_ORDER_VERSION, COMMISSARY_ORDER_UNIT_VERSION, COMMISSARY_PACKOUT_PACKET_VERSION, COMMISSARY_STATION_ORDER, DELIVERY_KEYS, PREP_DELIVERY_KEYS, EVEREST_FRIDAY_SERVICE_DELIVERY, EVEREST_SAME_DAY_PACKET_DELIVERIES, usesEverestSameDayDelivery, buildOrderRecord, commissaryServiceWeeks, dailyGlobalCycleForWeek, deliCycleForWeek, physicalDeliveryForHub, freshFiveDeliveryQuantities, globalCycleForWeek, globalWeekOptOutLine, globalWeekOptOutRoute, hasGlobalWeekQuantities, grillCycleForWeek, invalidWholeUnitSaladQuantities, isBreakfastEligibleCafe, isDailyGlobalEligibleCafe, isDeliEligibleCafe, isGeneratedPrepCompletionId, isGlobalEligibleCafe, isGrillCoreAvailable, isGrillEligibleCafe, isPrepBoardCompletionId, isTabbedPrepBoardWeek, isTwoDayGlobalBuilderCafe, isWeekLocked, standingOrderReductions } from "../../src/features/commissary-ordering/commissaryModel.js";
 import { GRILL_LTO_PREP_ITEM_IDS, GRILL_LTO_PROGRAM } from "../../src/features/commissary-ordering/grillLtoCatalog.js";
 import { DELI_ORDERING_PREP_ITEM_IDS, DELI_ORDERING_PROGRAM } from "../../src/features/commissary-ordering/deliCycleCatalog.js";
 import { GLOBAL_ORDERING_PREP_ITEM_IDS } from "../../src/features/commissary-ordering/globalCycleCatalog.js";
@@ -116,7 +116,8 @@ export function commissaryWriteValidation(records = [], context = {}) {
     const prepBoardPilot = isTabbedPrepBoardWeek(record.weekStart);
     if (!isWeekLocked(record.weekStart, new Date()) && !prepBoardPilot) return "Prep progress is available after the commissary order cutoff.";
     if (!record.completed || typeof record.completed !== "object" || Array.isArray(record.completed)) return "Commissary prep completion data is required.";
-    const prepDeliveryKeys = PREP_DELIVERY_KEYS;
+    const prepDeliveryKeys = PREP_DELIVERY_KEYS.filter((key) => key !== EVEREST_FRIDAY_SERVICE_DELIVERY.key
+      || (record.hub === "Blueshift" && usesEverestSameDayDelivery("Everest", record.weekStart)));
     if (Object.keys(record.completed).some((delivery) => !prepDeliveryKeys.includes(delivery))) return "The commissary prep delivery is invalid.";
     for (const delivery of prepDeliveryKeys) {
       const itemIds = record.completed[delivery] || [];
@@ -139,7 +140,11 @@ export function commissaryWriteValidation(records = [], context = {}) {
     const expectedOrderIds = new Set([...pageCafes].map((cafe) => `commissaryOrder|${cafe.toLowerCase()}|${record.weekStart}`));
     if (new Set(pageKeys).size !== pageKeys.length || pageCafes.size !== Number(record.cafeCount) || expectedOrderIds.size !== record.orderRecordIds.length || record.orderRecordIds.some((id) => !expectedOrderIds.has(id))) return "The Packout Packet cafe and order-reference scope is inconsistent.";
     if (record.packet.pages.some((page) => {
-      const slot = DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.deliveries.find(({ key }) => key === page.deliveryKey);
+      const existingSlot = DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.deliveries.find(({ key }) => key === page.deliveryKey);
+      const everestSlot = usesEverestSameDayDelivery(page.cafe, record.weekStart) && Array.isArray(page.stations) && page.stations.every((group) => group?.station === "Daily Global")
+        ? EVEREST_SAME_DAY_PACKET_DELIVERIES.find(({ key }) => key === page.deliveryKey)
+        : null;
+      const slot = existingSlot || everestSlot;
       if (!COMMISSARY_CAFES.has(page.cafe) || !slot || !Array.isArray(page.stations) || !page.stations.length) return true;
       const pageLines = page.stations.flatMap((group) => Array.isArray(group.lines) ? group.lines : []);
       const shipmentLines = pageLines.filter((line) => !line.weekOptOut);

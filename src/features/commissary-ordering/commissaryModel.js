@@ -199,8 +199,8 @@ export function weekLabel(weekStart) {
   return `${formatShortDate(weekStart)}–${formatShortDate(addDays(weekStart, 4))}`;
 }
 
-const DELIVERY_DAY_OFFSETS = Object.freeze({ sunday: -1, friday: -3, monday: 0, tuesday: 1, wednesday: 2, thursday: 3, saturday: 5 });
-export const PREP_DELIVERY_KEYS = Object.freeze(["sunday", ...DELIVERY_KEYS, "tuesday", "thursday", "saturday"]);
+const DELIVERY_DAY_OFFSETS = Object.freeze({ sunday: -1, friday: -3, monday: 0, tuesday: 1, wednesday: 2, thursday: 3, "friday-service": 4, saturday: 5 });
+export const PREP_DELIVERY_KEYS = Object.freeze(["sunday", ...DELIVERY_KEYS, "tuesday", "thursday", "friday-service", "saturday"]);
 export const DATED_DELIVERY_LABEL_EFFECTIVE_WEEK = "2026-12-07";
 
 const WEEKDAY_LABELS = Object.freeze(["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"]);
@@ -231,7 +231,22 @@ export function deliveryScheduleForServiceDay(weekStart, dayIndex) {
   };
 }
 
+export const EVEREST_SAME_DAY_EFFECTIVE_WEEK = "2026-12-21";
+export const EVEREST_FRIDAY_SERVICE_DELIVERY = Object.freeze({ key: "friday-service", day: "Friday", detail: "Everest Friday service (same day)" });
+export const EVEREST_SAME_DAY_PACKET_DELIVERIES = Object.freeze([
+  { key: "tuesday", day: "Tuesday", detail: "Everest Tuesday service (same day)" },
+  { key: "thursday", day: "Thursday", detail: "Everest Thursday service (same day)" },
+  EVEREST_FRIDAY_SERVICE_DELIVERY,
+]);
+export const usesEverestSameDayDelivery = (cafe, weekStart) => cafe === "Everest"
+  && String(weekStart || "") >= EVEREST_SAME_DAY_EFFECTIVE_WEEK && !isCommissaryTestWeek(weekStart);
+const EVEREST_SAME_DAY_KEYS = Object.freeze(["monday", "tuesday", "wednesday", "thursday", EVEREST_FRIDAY_SERVICE_DELIVERY.key]);
+
 export function dailyGlobalDeliveryScheduleForServiceDay(weekStart, dayIndex, cafe = "") {
+  if (usesEverestSameDayDelivery(cafe, weekStart) && EVEREST_SAME_DAY_KEYS[dayIndex]) {
+    const serviceDate = addDays(weekStart, dayIndex);
+    return { deliveryDate: serviceDate, deliveryLabel: formatDayDate(serviceDate), serviceDate, serviceLabel: serviceDateLabel(weekStart, [dayIndex]) };
+  }
   if (isCommissaryTestWeek(weekStart)) {
     const schedule = COMMISSARY_TEST_WEEK_DELIVERIES[dayIndex];
     if (!schedule) return deliveryScheduleForServiceDay(weekStart, dayIndex);
@@ -966,7 +981,7 @@ export function buildOrderRecord({ cafe, weekStart, quantities, grill, deli, glo
 
 export function normalizePrepCompleted(completed = {}) {
   const allowedPrepIds = new Set([...COMMISSARY_ITEM_BY_ID.keys(), ...GRILL_LTO_PREP_ITEM_IDS, ...DELI_ORDERING_PREP_ITEM_IDS, ...GLOBAL_ORDERING_PREP_ITEM_IDS, ...BREAKFAST_ORDERING_PREP_ITEM_IDS, ...DAILY_GLOBAL_PREP_ITEM_IDS, ...COMMISSARY_FINISHED_PREP_ITEM_IDS]);
-  return Object.fromEntries(PREP_DELIVERY_KEYS.map((delivery) => [
+  return Object.fromEntries(PREP_DELIVERY_KEYS.filter((delivery) => delivery !== EVEREST_FRIDAY_SERVICE_DELIVERY.key || Array.isArray(completed?.[delivery])).map((delivery) => [
     delivery,
     [...new Set(Array.isArray(completed?.[delivery]) ? completed[delivery] : [])]
       .filter((itemId) => allowedPrepIds.has(itemId) || isPrepBoardCompletionId(itemId) || isGeneratedPrepCompletionId(itemId)),
@@ -1358,6 +1373,7 @@ const TEST_WEEK_DAILY_GLOBAL_DELIVERY_BY_DAY = Object.freeze({ monday: "sunday",
 const deliveryQuantitiesForKey = (delivery, quantity) => Object.fromEntries(PREP_DELIVERY_KEYS.map((key) => [key, delivery === key ? quantity : 0]));
 
 export function dailyGlobalDeliveryKeyForDay(cafe = "", dayKey = "", weekStart = "") {
+  if (usesEverestSameDayDelivery(cafe, weekStart)) return dayKey === "friday" ? EVEREST_FRIDAY_SERVICE_DELIVERY.key : EVEREST_SAME_DAY_KEYS.includes(dayKey) ? dayKey : "";
   if (isCommissaryTestWeek(weekStart)) return TEST_WEEK_DAILY_GLOBAL_DELIVERY_BY_DAY[dayKey] || "";
   return (PRESCRIBED_DAILY_GLOBAL_CAFES.includes(cafe) ? LEO_DAILY_GLOBAL_DELIVERY_BY_DAY : DAILY_GLOBAL_DELIVERY_BY_DAY)[dayKey] || "";
 }
@@ -1503,10 +1519,16 @@ export function dailyGlobalPrepLinesForCafe(record = {}) {
         ...dayDefinition.components.filter(({ id }) => selectedComponents.has(id)),
         ...(selectedComponents.has(dayDefinition.garnish.id) ? [dayDefinition.garnish] : []),
       ].filter((component) => !isGlobalInUnitRiceComponent(component));
-    return components.map((component) => ({
+    // The standard prep policy omits unit-sourced proteins. Everest receives a finished protein with its recipe sauce.
+    const everestProtein = usesEverestSameDayDelivery(record.cafe, record.weekStart) && line.proteinType
+      && !components.some((component) => String(component.mrn) === String(line.mrn))
+      ? [{ id: line.id + "|finished-protein", name: line.finishedDish, mrn: line.mrn, quantity: 1, unit: "plate portion", type: "protein", everestFinishedProtein: true }]
+      : [];
+    return [...everestProtein, ...components].map((component) => ({
       ...component,
       id: component.id,
       sourceOrderLineId: line.id,
+      everestFinishedPortions: Boolean(usesEverestSameDayDelivery(record.cafe, record.weekStart) && (component.everestFinishedProtein || componentOnlyOption)),
       category: component.type === "subrecipe" ? "Daily Global sub-recipe" : component.type === "protein" ? "Daily Global protein" : "Daily Global ingredient",
       station: "Daily Global",
       orderUnit: component.unit,
@@ -1791,7 +1813,7 @@ export function rolledUpPrepItems(records = [], options = {}) {
   ]).forEach((line) => {
     const mrn = String(line.mrn || "").trim();
     const identity = mrn ? `mrn:${mrn}` : `name:${String(line.name || "").trim().toLowerCase()}`;
-    const key = `${line.station}|${identity}|${String(line.orderUnit || "").trim().toLowerCase()}`;
+    const key = `${line.station}|${identity}|${String(line.orderUnit || "").trim().toLowerCase()}${everestPrepPortionKey(line)}`;
     const current = grillMap.get(key) || {
       id: line.id,
       name: line.name,
@@ -1800,6 +1822,7 @@ export function rolledUpPrepItems(records = [], options = {}) {
       station: line.station,
       orderUnit: line.orderUnit,
       carryThroughPhases: Boolean(line.carryThroughPhases),
+      everestFinishedPortions: Boolean(line.everestFinishedPortions),
       packoutMode: line.packoutMode || "component",
       productionPhase: line.productionPhase || "",
       packageCoverageOrders: line.packageCoverageOrders,
@@ -1827,7 +1850,7 @@ export function rolledUpPrepItems(records = [], options = {}) {
   prepRows.forEach((row) => {
     const mrn = String(row.mrn || "").trim();
     const identity = mrn ? `mrn:${mrn}` : `name:${String(row.name || "").trim().toLowerCase()}`;
-    const key = `${identity}|${String(row.orderUnit || "").trim().toLowerCase()}`;
+    const key = `${identity}|${String(row.orderUnit || "").trim().toLowerCase()}${everestPrepPortionKey(row)}`;
     const current = consolidated.get(key) || { ...row, finishedDishes: new Set(), stations: new Set(), cafes: {}, ...Object.fromEntries(PREP_DELIVERY_KEYS.map((delivery) => [delivery, 0])), total: 0 };
     current.finishedDishes.add(row.finishedDish || row.name);
     current.stations.add(row.station);
@@ -1846,7 +1869,7 @@ export function rolledUpPrepItems(records = [], options = {}) {
   displayed.forEach((row) => {
     const mrn = String(row.mrn || "").trim();
     const identity = mrn ? `mrn:${mrn}` : `name:${String(row.name || "").trim().toLowerCase()}`;
-    const key = `${identity}|${String(row.orderUnit || "").trim().toLowerCase()}`;
+    const key = `${identity}|${String(row.orderUnit || "").trim().toLowerCase()}${everestPrepPortionKey(row)}`;
     const current = displayConsolidated.get(key) || { ...row, stations: new Set(), finishedDishes: new Set(), cafes: {}, ...Object.fromEntries(PREP_DELIVERY_KEYS.map((delivery) => [delivery, 0])), total: 0 };
     String(row.station || "").split(";").map((value) => value.trim()).filter(Boolean).forEach((station) => current.stations.add(station));
     String(row.finishedDish || row.name || "").split(";").map((value) => value.trim()).filter(Boolean).forEach((dish) => current.finishedDishes.add(dish));
@@ -1866,6 +1889,8 @@ export function rolledUpPrepItems(records = [], options = {}) {
       || a.name.localeCompare(b.name)
       || a.orderUnit.localeCompare(b.orderUnit));
 }
+
+const everestPrepPortionKey = (row) => row.everestFinishedPortions ? "|everest-portions" : "";
 
 function prepBoardIdentity(row = {}) {
   const mrn = String(row.mrn || "").trim();
@@ -1924,6 +1949,7 @@ function prepBoardCupsPerUnit(row = {}) {
 
 function standardizePrepBoardMeasurement(row = {}, phase = "") {
   const native = { orderUnit: row.orderUnit, ...Object.fromEntries(PREP_DELIVERY_KEYS.map((delivery) => [delivery, Number(row[delivery] || 0)])) };
+  if (row.everestFinishedPortions) return { ...row, orderUnit: "portion", nativeMeasurement: native };
   if (prepBoardFinishedEach(row, phase)) return { ...row, orderUnit: "each", nativeMeasurement: native };
   if (row.productionVolumeRounded || row.productionPackageRounded) return row;
   if (/\b(?:bag|container|pack)\b/i.test(String(row.orderUnit || ""))) return { ...row, nativeMeasurement: native };
@@ -1965,6 +1991,7 @@ function prepBoardOrderLinesForRecord(record, hub) {
     return lineBuilder(record)
       .filter((line) => station !== "Global" || !isUnitLevelGlobalAlaCarteItem(line))
       .map((line) => ({ ...line, station: line.station || station, cafe: record.cafe,
+        everestSameDay: stationKey === COMMISSARY_STATIONS.DAILY_GLOBAL && usesEverestSameDayDelivery(record.cafe, record.weekStart),
         freshFiveFinished: stationKey === COMMISSARY_STATIONS.FRESH_FIVE
           && freshFiveProgramForCafe(record.cafe, record.weekStart)?.prepHub === "Sonic",
       }));
@@ -1975,7 +2002,7 @@ const PREP_BOARD_NUISANCE = /\b(?:pan (?:grilling|coating) spray|grill(?:ing)? s
 
 export function buildTabbedPrepBoard(records = [], options = {}) {
   const production = rolledUpPrepItems(records, { hub: options.hub, consolidateAcrossStations: true, productionBoard: true }).filter((row) => !PREP_BOARD_NUISANCE.test(String(row.name || ""))).map((row) => {
-    const productionKey = `${prepBoardIdentity(row)}|${String(row.orderUnit || "").toLowerCase()}`;
+    const productionKey = `${prepBoardIdentity(row)}|${String(row.orderUnit || "").toLowerCase()}${everestPrepPortionKey(row)}`;
     return standardizePrepBoardMeasurement({
       ...row,
       id: prepBoardCompletionId("production", productionKey),
@@ -1987,7 +2014,7 @@ export function buildTabbedPrepBoard(records = [], options = {}) {
   const productionIdByKey = new Map(production.map((row) => [row.productionKey, row.id]));
   const dependencyIdsByDish = new Map();
   rolledUpPrepItems(records, { hub: options.hub, productionBoard: true }).forEach((row) => {
-    const productionId = productionIdByKey.get(`${prepBoardIdentity(row)}|${String(row.orderUnit || "").toLowerCase()}`);
+    const productionId = productionIdByKey.get(`${prepBoardIdentity(row)}|${String(row.orderUnit || "").toLowerCase()}${everestPrepPortionKey(row)}`);
     if (!productionId) return;
     String(row.finishedDish || row.name || "").split(";").map((value) => value.trim()).filter(Boolean).forEach((dish) => {
       const key = `${row.station}|${dish}`;
@@ -2000,9 +2027,9 @@ export function buildTabbedPrepBoard(records = [], options = {}) {
   const packoutMap = new Map();
   records.flatMap((record) => prepBoardOrderLinesForRecord(record, options.hub)).filter((line) => line.station !== "Grill").forEach((line) => {
     const identity = prepBoardIdentity(line);
-    const assemblyKey = `${line.station}|${identity}|${String(line.orderUnit || "").toLowerCase()}`;
+    const assemblyKey = `${line.station}|${identity}|${String(line.orderUnit || "").toLowerCase()}${line.everestSameDay ? "|everest" : ""}`;
     const dependencyIds = [...(dependencyIdsByDish.get(`${line.station}|${line.name}`) || [])];
-    if (line.freshFiveFinished || dependencyIds.length >= 2) {
+    if (line.everestSameDay || line.freshFiveFinished || dependencyIds.length >= 2) {
       const assembly = assemblyMap.get(assemblyKey) || {
         id: prepBoardCompletionId("assembly", assemblyKey),
         phase: "assembly",
@@ -2013,6 +2040,8 @@ export function buildTabbedPrepBoard(records = [], options = {}) {
         portion: line.portion,
         category: line.category,
         sourceItemId: line.optionId || line.id,
+        everestFinishedPortions: Boolean(line.everestSameDay),
+        includesRecipeSauce: Boolean(line.everestSameDay && line.proteinType),
         cafes: {},
         dependencyIds,
         ...Object.fromEntries(PREP_DELIVERY_KEYS.map((delivery) => [delivery, 0])),
@@ -2038,6 +2067,8 @@ export function buildTabbedPrepBoard(records = [], options = {}) {
       portion: line.portion,
       category: line.category,
       sourceItemId: line.optionId || line.id,
+      everestFinishedPortions: Boolean(line.everestSameDay),
+      includesRecipeSauce: Boolean(line.everestSameDay && line.proteinType),
       assemblyKey,
       directProductionDependencyIds: dependencyIds,
       serviceDayBreakdown: line.serviceDayBreakdown || {},

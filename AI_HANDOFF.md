@@ -1,3 +1,7 @@
+## Everest Daily Global service-day deliveries - December 16, 2026
+
+Starting with Dec. 21, Everest Daily Global proteins (with recipe sauce) and separately ordered sides route to Blueshift on the day served. Production, Assembly, Pack Out, order form, prep spreadsheet and Pack Out PDFs use the revised dates. Friday service uses a separate key so the existing prior-Friday column continues to support Monday service elsewhere. The TEST WEEK, older weeks, other stations, LEO, saved forecasts and S4 calculation are unchanged. A new service-day completion is distinct from any earlier delivery completion. Rollback base a1d42ecb8a6a6f31b63d96be32e46263ca5070a8.
+
 ## Dawson Roxanne Pop-Up empty week - December 16, 2026
 
 Show the Roxanne Pop-Up section directly below the Dawson planner header even before the rotation is populated. The empty state explains that the rotation must be submitted before item checkboxes appear; the same cutoff, item availability, and order-preservation behavior apply. UI-only change. Rollback base 268983197eb84ac6e4185705eeade10d81245199.
