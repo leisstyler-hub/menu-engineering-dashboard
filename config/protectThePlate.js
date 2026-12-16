@@ -21,7 +21,16 @@ export function protectThePlateServerAvailable(env = process.env) {
   return PROTECT_THE_PLATE_ENABLED || env.PROTECT_THE_PLATE_PREVIEW_ENABLED === "true";
 }
 
+// These are Alex's known company account aliases, not additional mail recipients.
+// Callers pass the verified SSMT member, never participant form fields.
+const PREVIEW_TESTER_EMAILS = new Set(["alex.neuse@compass-usa.com", "alexander.neuse@compass-usa.com"]);
+
+export function isProtectThePlatePreviewTester(member) {
+  return member?.active === true && PREVIEW_TESTER_EMAILS.has(String(member.email || "").trim().toLowerCase());
+}
+
 export function isDraftAppReviewer(member) {
+  if (isProtectThePlatePreviewTester(member)) return true;
   const displayName = String(member?.display_name || member?.name || "").trim().toLowerCase().split(/\s+/)[0];
   return DRAFT_APP_REVIEWER_NAMES.includes(displayName);
 }

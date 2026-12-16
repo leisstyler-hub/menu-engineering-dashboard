@@ -4,9 +4,10 @@ import { CHICKEN_SANDWICH_CHALLENGE } from "../src/features/protect-the-plate/pr
 import { createProtectThePlateEmailPreview, previewAttachments, previewScores } from "../lib/protectThePlateEmailPreview.js";
 import { createProtectThePlateSmartsheet } from "../lib/protectThePlateSmartsheet.js";
 import legacyUpload from "../api/protect-the-plate-upload.js";
+import previewHandler from "../api/protect-the-plate.js";
 import sharedRecords from "../api/storage/records.js";
 
-const actor = { user_id: "alex", email: "alexander.neuse@compass-usa.com" };
+const actor = { user_id: "alex", email: "alexander.neuse@compass-usa.com", active: true };
 const files = CHICKEN_SANDWICH_CHALLENGE.requiredDocuments.map(({ type }, index) => ({
   slot: type, name: "sample-" + index + ".pdf", type: "application/pdf",
   base64: Buffer.from([37, 80, 68, 70, 0, 255, index]).toString("base64"),
@@ -139,4 +140,46 @@ test("legacy open-only drafts require explicit start; submitted attempts keep th
   row = { id: "submitted-legacy", revision: "submitted-rev", started_at: "2026-12-16T14:00:00.000Z", submitted_at: "2026-12-16T14:05:00.000Z", elapsed_seconds: 300, reviewAccepted: true };
   assert.equal((await preview.start(actor, { playerName: "Sample", unitName: "Test Kitchen" })).elapsed_seconds, 300);
   assert.equal(row.revision, "submitted-rev");
+});
+
+test("both verified Alex sign-in aliases enable preview, without trusting display names or form inputs", async () => {
+  const fetchBefore = globalThis.fetch;
+  const env = { SUPABASE_URL: "https://membership.example.test", SUPABASE_SERVICE_ROLE_KEY: "test-service", SMARTSHEET_ACCESS_TOKEN: "test-token", SSMT_APP_ORIGIN: "https://app.example.test" };
+  const previous = Object.fromEntries(Object.keys(env).map(key => [key, process.env[key]]));
+  Object.assign(process.env, env);
+  const cookie = "__Host-ssmt=verified-test-session";
+  let member, writes = 0;
+  globalThis.fetch = async (url, options = {}) => {
+    assert.ok(url.startsWith(env.SUPABASE_URL), "no actual Smartsheet call");
+    if (url.includes("/auth/v1/user")) return Response.json({ id: "member" });
+    if (url.includes("/rest/v1/ssmt_members")) return Response.json([member]);
+    assert.ok(url.includes("/rest/v1/app_records"));
+    if (options.method === "POST") writes++;
+    return Response.json([]);
+  };
+  try {
+    for (const [email, display_name, active, status, ready] of [
+      ["Alex.Neuse@compass-usa.com", "Alexander Neuse", true, 200, true],
+      ["Alexander.Neuse@compass-usa.com", "Alex Neuse", true, 200, true],
+      ["alex.neuse@other.example.test", "Alex Neuse", true, 200, false],
+      ["reviewer@example.test", "Tyler", true, 200, false],
+      ["alex.neuse@compass-usa.com", "Alex Neuse", false, 404, false],
+    ]) {
+      member = { user_id: "member", email, display_name, active };
+      const bootstrap = fakeResponse();
+      await previewHandler({ method: "GET", headers: { cookie }, query: { action: "bootstrap" } }, bootstrap);
+      assert.equal(bootstrap.statusCode, status);
+      if (status === 200) assert.equal(bootstrap.body.ready, ready);
+      const mutation = fakeResponse();
+      await previewHandler({ method: "POST", headers: { cookie, origin: env.SSMT_APP_ORIGIN },
+        body: { action: "start", playerName: "Alex", unitName: "", email: "alex.neuse@compass-usa.com" } }, mutation);
+      assert.equal(mutation.statusCode, ready ? 400 : 404);
+    }
+    assert.equal(writes, 0);
+  } finally {
+    globalThis.fetch = fetchBefore;
+    for (const [key, value] of Object.entries(previous)) {
+      if (value === undefined) delete process.env[key]; else process.env[key] = value;
+    }
+  }
 });

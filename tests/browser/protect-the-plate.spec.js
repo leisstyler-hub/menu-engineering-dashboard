@@ -38,7 +38,7 @@ test("Draft Apps Protect The Plate requires an explicit timed start at " + viewp
   await expect(page.getByText("Protect The Plate", { exact: true })).toHaveCount(0);
   await page.getByRole("button", { name: /Open Draft Apps$/ }).click();
   await expect(page.getByRole("heading", { name: "Sign in to Draft Apps" })).toBeVisible();
-  await page.getByLabel("Email").fill("alexander.neuse@compass-usa.com");
+  await page.getByLabel("Email").fill(viewport.width === 390 ? "alex.neuse@compass-usa.com" : "alexander.neuse@compass-usa.com");
   await page.getByLabel("Password").fill("example-password");
   await page.getByRole("button", { name: "Sign in", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Protect The Plate" })).toBeVisible();

@@ -234,7 +234,7 @@ function ChallengeStart({ challenge, ready, tester, playerName, setPlayerName, u
         <label htmlFor="ptp-player-name">Your name<input id="ptp-player-name" name="playerName" autoComplete="name" maxLength={80} required disabled={!ready || busy} value={playerName} onChange={(event) => setPlayerName(event.target.value)} /></label>
         <label htmlFor="ptp-unit-name">Unit name<input id="ptp-unit-name" name="unitName" autoComplete="organization" maxLength={80} required disabled={!ready || busy} value={unitName} onChange={(event) => setUnitName(event.target.value)} /></label>
       </div>
-      <p id="ptp-start-conditions">{ready ? "The hidden timer starts when you press Start Challenge and stops when you submit." : tester ? "The Smartsheet connection is unavailable. No challenge can start." : "Read-only demo. Starting, sending and scoring are disabled for this account."}</p>
+      <p id="ptp-start-conditions">{ready ? "The hidden timer starts when you press Start Challenge and stops when you submit." : tester ? "The Smartsheet connection is unavailable. No challenge can start." : "Read-only demo. Starting, sending and scoring require the designated tester’s SSMT account."}</p>
       <button aria-describedby="ptp-start-conditions" type="submit" className="ptp-submit ptp-start" disabled={!ready || busy || !playerName.trim() || !unitName.trim()}>{busy ? "Starting..." : "Start Challenge"}</button>
     </form>
   </section>;

@@ -1,3 +1,7 @@
+## Protect the Plate preview account access - December 16, 2026
+
+The live preview had compared the verified SSMT member address with the fixed delivery inbox. Alex's documented shorter Compass sign-in alias now grants the same preview permission as the long alias. Both require an active authenticated SSMT member. A name entered in the game or a reviewer display name grants no start, submit or grade access. The fixed delivery address, origin check, preview data, Smartsheet setup and Cafe Tasting are unchanged. Rollback base 9251487eef74ee60cd6911238e7c50011f79d248.
+
 ## Protect the Plate arcade start - December 16, 2026
 
 The protected Draft Apps preview opens to an arcade mission briefing. Bootstrap is read-only. Both player name and unit are required before an explicit Start Challenge stores the server timestamp; reloading resumes without restarting. Unsubmitted legacy auto-open drafts are upgraded only when explicitly started, while submitted attempts remain intact. Timer stays hidden; submission and Smartsheet routing are unchanged. Identity is private preview metadata and appears in the Alex-only review email. No schema or Cafe Tasting change. Rollback base bb1d7103abc05e8a29287ec222ba7847d89a3f5b.
