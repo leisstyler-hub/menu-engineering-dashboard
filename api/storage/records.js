@@ -1,3 +1,4 @@
+import { packoutLineHub } from "../../src/features/commissary-ordering/commissaryPackout.js";
 import { enabled as ssmtAccountsEnabled, guardLegacySsmtWrite, identity as ssmtIdentity } from "../../lib/ssmtServer.js";
 import {
   buildBackboneRows,
@@ -6,7 +7,7 @@ import {
   normalizeBackboneRows,
 } from "../../src/integrations/storage/backboneRecords.js";
 import { isApprovedCommissaryMetadataRecord } from "../../src/features/commissary-ordering/commissaryMetadata.js";
-import { COMMISSARY_BREAKFAST_ORDER_VERSION, COMMISSARY_DELI_ORDER_VERSION, COMMISSARY_FINISHED_PREP_ITEM_IDS, COMMISSARY_GLOBAL_ORDER_VERSION, COMMISSARY_GRILL_ORDER_VERSION, COMMISSARY_ORDER_UNIT_VERSION, COMMISSARY_PACKOUT_PACKET_VERSION, COMMISSARY_STATION_ORDER, DELIVERY_KEYS, PREP_DELIVERY_KEYS, buildOrderRecord, commissaryServiceWeeks, dailyGlobalCycleForWeek, deliCycleForWeek, deliveryDateForWeek, freshFiveDeliveryQuantities, globalCycleForWeek, globalWeekOptOutLine, globalWeekOptOutRoute, hasGlobalWeekQuantities, grillCycleForWeek, invalidWholeUnitSaladQuantities, isBreakfastEligibleCafe, isDailyGlobalEligibleCafe, isDeliEligibleCafe, isGeneratedPrepCompletionId, isGlobalEligibleCafe, isGrillCoreAvailable, isGrillEligibleCafe, isPrepBoardCompletionId, isTabbedPrepBoardWeek, isTwoDayGlobalBuilderCafe, isWeekLocked, standingOrderReductions } from "../../src/features/commissary-ordering/commissaryModel.js";
+import { COMMISSARY_BREAKFAST_ORDER_VERSION, COMMISSARY_DELI_ORDER_VERSION, COMMISSARY_FINISHED_PREP_ITEM_IDS, COMMISSARY_GLOBAL_ORDER_VERSION, COMMISSARY_GRILL_ORDER_VERSION, COMMISSARY_ORDER_UNIT_VERSION, COMMISSARY_PACKOUT_PACKET_VERSION, COMMISSARY_STATION_ORDER, DELIVERY_KEYS, PREP_DELIVERY_KEYS, buildOrderRecord, commissaryServiceWeeks, dailyGlobalCycleForWeek, deliCycleForWeek, physicalDeliveryForHub, freshFiveDeliveryQuantities, globalCycleForWeek, globalWeekOptOutLine, globalWeekOptOutRoute, hasGlobalWeekQuantities, grillCycleForWeek, invalidWholeUnitSaladQuantities, isBreakfastEligibleCafe, isDailyGlobalEligibleCafe, isDeliEligibleCafe, isGeneratedPrepCompletionId, isGlobalEligibleCafe, isGrillCoreAvailable, isGrillEligibleCafe, isPrepBoardCompletionId, isTabbedPrepBoardWeek, isTwoDayGlobalBuilderCafe, isWeekLocked, standingOrderReductions } from "../../src/features/commissary-ordering/commissaryModel.js";
 import { GRILL_LTO_PREP_ITEM_IDS, GRILL_LTO_PROGRAM } from "../../src/features/commissary-ordering/grillLtoCatalog.js";
 import { DELI_ORDERING_PREP_ITEM_IDS, DELI_ORDERING_PROGRAM } from "../../src/features/commissary-ordering/deliCycleCatalog.js";
 import { GLOBAL_ORDERING_PREP_ITEM_IDS } from "../../src/features/commissary-ordering/globalCycleCatalog.js";
@@ -138,8 +139,14 @@ export function commissaryWriteValidation(records = [], context = {}) {
     const expectedOrderIds = new Set([...pageCafes].map((cafe) => `commissaryOrder|${cafe.toLowerCase()}|${record.weekStart}`));
     if (new Set(pageKeys).size !== pageKeys.length || pageCafes.size !== Number(record.cafeCount) || expectedOrderIds.size !== record.orderRecordIds.length || record.orderRecordIds.some((id) => !expectedOrderIds.has(id))) return "The Packout Packet cafe and order-reference scope is inconsistent.";
     if (record.packet.pages.some((page) => {
-      const delivery = DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.deliveries.find(({ key }) => key === page.deliveryKey);
-      if (!COMMISSARY_CAFES.has(page.cafe) || !delivery || page.deliveryDate !== deliveryDateForWeek(record.weekStart, page.deliveryKey) || page.deliveryDay !== delivery.day || page.deliveryDetail !== delivery.detail || !Array.isArray(page.stations) || !page.stations.length) return true;
+      const slot = DEFAULT_OPERATIONAL_METADATA.commissaryOrdering.deliveries.find(({ key }) => key === page.deliveryKey);
+      if (!COMMISSARY_CAFES.has(page.cafe) || !slot || !Array.isArray(page.stations) || !page.stations.length) return true;
+      const pageLines = page.stations.flatMap((group) => Array.isArray(group.lines) ? group.lines : []);
+      const shipmentLines = pageLines.filter((line) => !line.weekOptOut);
+      const routeLines = shipmentLines.length ? shipmentLines : pageLines;
+      const hub = routeLines.length && routeLines.every((line) => packoutLineHub(page.cafe, line, record.weekStart) === "Cricket") ? "Cricket" : "";
+      const delivery = physicalDeliveryForHub(slot, record.weekStart, hub);
+      if (page.deliveryDate !== delivery.date || page.deliveryDay !== delivery.day || page.deliveryDetail !== delivery.detail) return true;
       if (new Set(page.stations.map(({ station }) => station)).size !== page.stations.length) return true;
       const stationIndexes = page.stations.map(({ station }) => COMMISSARY_STATION_ORDER.indexOf(station));
       if (stationIndexes.some((index, position) => index < 0 || (position > 0 && index <= stationIndexes[position - 1]))) return true;

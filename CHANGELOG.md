@@ -1,5 +1,7 @@
 ## 2026-12-15
 
+- [Dec 15, 4:41 PM] Move Cricket Monday-service deliveries to Sunday starting with the December 21 service week. Keep saved orders, prep completion, and S4 accounting intact.
+
 - [Dec 15, 4:22 PM] Add Intentional Skip to Global and Daily Global so Pack Out shows Week Opt Out for the cafe and service week.
 
 - [Dec 15, 3:43 PM] Keep ordered items on the Cafe Orders Prep List spreadsheet even when no S4 charge is due.

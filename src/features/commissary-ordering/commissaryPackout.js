@@ -8,7 +8,8 @@ import {
   leoFreshFruitLinesForCafe,
   deliOrderLinesForCafe,
   breakfastPrepLinesForCafe,
-  deliveryDateForWeek,
+  isCricketSundayDelivery,
+  physicalDeliveryForHub,
   formatShortDate,
   globalPrepLinesForCafe,
   globalWeekOptOutLine,
@@ -97,6 +98,11 @@ const STATION_KEY_BY_LABEL = Object.freeze({
   Flatbreads: COMMISSARY_STATIONS.FLATBREADS,
   "Everest Composed Salads": COMMISSARY_STATIONS.EVEREST_COMPOSED_SALADS,
 });
+
+export function packoutLineHub(cafe, line, weekStart) {
+  const station = String(line.id || "").includes("fresh-five") ? COMMISSARY_STATIONS.FRESH_FIVE : STATION_KEY_BY_LABEL[line.station];
+  return COMMISSARY_HUBS.find(({ key }) => cafeRoutesToPackoutHub(cafe, station, key, weekStart))?.key;
+}
 
 function scopePackoutLines(lines, cafe, selectedCafe, weekStart = "") {
   if (!selectedCafe || selectedCafe === cafe && !COMMISSARY_HUBS.some(({ key }) => key === selectedCafe)) return selectedCafe && selectedCafe !== cafe ? [] : lines;
@@ -187,14 +193,15 @@ export function buildPackoutPacket(records = [], weekStart, metadata = DEFAULT_C
   const pages = cafes.flatMap((cafe) => {
     const record = records.find((candidate) => candidate.cafe === cafe && candidate.weekStart === weekStart);
     if (!record) return [];
-    const cafePages = deliveries.flatMap((delivery) => {
+    const cafePages = deliveries.flatMap((slot) => {
+      const delivery = physicalDeliveryForHub(slot, weekStart, selectedCafe);
       const lines = rollupPackoutLines(scopePackoutLines(packoutSourceLines(record, delivery.key), cafe, selectedCafe, record.weekStart), delivery.key);
       if (!lines.length) return [];
       return [{
         cafe,
         deliveryKey: delivery.key,
         deliveryDay: delivery.day,
-        deliveryDate: deliveryDateForWeek(weekStart, delivery.key),
+        deliveryDate: delivery.date,
         deliveryDetail: delivery.detail,
         stations: COMMISSARY_STATION_ORDER.flatMap((station) => {
           const stationLines = lines.filter((line) => line.station === station);
@@ -203,8 +210,8 @@ export function buildPackoutPacket(records = [], weekStart, metadata = DEFAULT_C
       }];
     });
     const notice = globalWeekOptOutLine(record, COMMISSARY_HUBS.some(({ key }) => key === selectedCafe) ? selectedCafe : undefined);
-    const first = deliveries[0];
-    return addWeekOptOut(cafePages, !selectedCafe || selectedCafe === cafe || COMMISSARY_HUBS.some(({ key }) => key === selectedCafe) ? notice : null, { cafe, deliveryKey: first.key, deliveryDay: first.day, deliveryDate: deliveryDateForWeek(weekStart, first.key), deliveryDetail: first.detail });
+    const first = physicalDeliveryForHub(deliveries[0], weekStart, selectedCafe || notice?.sourceCafe);
+    return addWeekOptOut(cafePages, !selectedCafe || selectedCafe === cafe || COMMISSARY_HUBS.some(({ key }) => key === selectedCafe) ? notice : null, { cafe, deliveryKey: first.key, deliveryDay: first.day, deliveryDate: first.date, deliveryDetail: first.detail });
   });
   return {
     version: COMMISSARY_PACKOUT_PACKET_VERSION,
@@ -252,10 +259,7 @@ function receivingLines(record, delivery) {
   const prep = packoutSourceLines(record, delivery, { receiving: true }).filter((line) =>
     line.station !== "Daily Global" || (!leo && !finishedOrderIds.has(line.sourceOrderLineId)));
   return [...prep, ...finishedDailyLines, ...deliFruit, ...dawson].map((line) => {
-    const stationKey = String(line.id || "").startsWith("fresh-five")
-      ? COMMISSARY_STATIONS.FRESH_FIVE : STATION_KEY_BY_LABEL[line.station];
-    const sourceCafe = line.sourceCafe || COMMISSARY_HUBS.find(({ key }) =>
-      cafeRoutesToPackoutHub(record.cafe, stationKey, key, record.weekStart))?.key;
+    const sourceCafe = line.sourceCafe || packoutLineHub(record.cafe, line, record.weekStart);
     return {
       ...line, sourceCafe,
       kind: line.kind || (["Global", "Daily Global"].includes(line.station) ? "Mise" : ""),
@@ -278,30 +282,41 @@ export function buildReceivingPackoutPacket(record, weekStart, cafe, metadata = 
       if (!deliveries.has(key)) deliveries.set(key, { key, day });
     }
   }
-  packet.pages = [...deliveries.values()].flatMap((delivery) => {
-    const lines = rollupPackoutLines(receivingLines(record, delivery.key), delivery.key, { receiving: true });
-    if (!lines.length) return [];
-    const bySection = new Map();
-    for (const line of lines) {
-      const section = receivingSection(line.station);
-      if (!bySection.has(section)) bySection.set(section, []);
-      bySection.get(section).push(line);
+  packet.pages = [...deliveries.values()].flatMap((slot) => {
+    const byDate = new Map();
+    for (const line of receivingLines(record, slot.key)) {
+      const sunday = isCricketSundayDelivery(weekStart, slot.key, line.sourceCafe);
+      const group = byDate.get(sunday) || [];
+      group.push(line);
+      byDate.set(sunday, group);
     }
-    bySection.get("Global items + mise")?.sort((a, b) => a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name));
-    const sectionOrder = [...new Set([...RECEIVING_SECTIONS, ...bySection.keys()])];
-    return [{
-      cafe, deliveryKey: delivery.key, deliveryDay: delivery.day,
-      deliveryDate: testWeek ? addDays(weekStart, delivery.deliveryOffset) : deliveryDateForWeek(weekStart, delivery.key),
-      deliveryDetail: delivery.detail || (testWeek ? `${delivery.serviceDay} service` : "Receiving checklist"),
-      stations: sectionOrder.filter((section) => bySection.has(section)).map((station) => ({
-        station, lines: bySection.get(station),
-      })),
-    }];
+    return [...byDate].flatMap(([sunday, rawLines]) => {
+      const delivery = physicalDeliveryForHub(slot, weekStart, sunday ? "Cricket" : "");
+      const lines = rollupPackoutLines(rawLines, delivery.key, { receiving: true });
+      if (!lines.length) return [];
+      const bySection = new Map();
+      for (const line of lines) {
+        const section = receivingSection(line.station);
+        if (!bySection.has(section)) bySection.set(section, []);
+        bySection.get(section).push(line);
+      }
+      bySection.get("Global items + mise")?.sort((a, b) => a.kind.localeCompare(b.kind) || a.name.localeCompare(b.name));
+      const sectionOrder = [...new Set([...RECEIVING_SECTIONS, ...bySection.keys()])];
+      return [{
+        cafe, deliveryKey: delivery.key, deliveryDay: delivery.day,
+        deliveryDate: testWeek ? addDays(weekStart, delivery.deliveryOffset) : delivery.date,
+        deliveryDetail: delivery.detail || (testWeek ? `${delivery.serviceDay} service` : "Receiving checklist"),
+        stations: sectionOrder.filter((section) => bySection.has(section)).map((station) => ({
+          station, lines: bySection.get(station),
+        })),
+      }];
+    });
   }).sort((a, b) => a.deliveryDate.localeCompare(b.deliveryDate));
-  const first = baseDeliveries[0];
-  packet.pages = addWeekOptOut(packet.pages, globalWeekOptOutLine(record), {
+  const notice = globalWeekOptOutLine(record);
+  const first = physicalDeliveryForHub(baseDeliveries[0], weekStart, notice?.sourceCafe);
+  packet.pages = addWeekOptOut(packet.pages, notice, {
     cafe, deliveryKey: first.key, deliveryDay: first.day,
-    deliveryDate: testWeek ? addDays(weekStart, first.deliveryOffset) : deliveryDateForWeek(weekStart, first.key),
+    deliveryDate: testWeek ? addDays(weekStart, first.deliveryOffset) : first.date,
     deliveryDetail: first.detail || "Weekly Global notice",
   }, "Global items + mise");
   return packet;

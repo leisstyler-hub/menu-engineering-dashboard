@@ -1143,3 +1143,43 @@ test("Global Intentional Skip survives reload and appears only in the routed Pac
   await expect(page.getByRole("button", { name: "Intentional Skip", exact: true })).toBeVisible();
   expect(writes.at(-1)).toEqual({ action: "setCommissaryGlobalWeekOptOut", cafe: "Nessie", weekStart, optedOut: false });
 });
+
+test("Cricket Sunday delivery keeps saved quantities and every board phase", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-12-15T23:00:00Z") });
+  const weekStart = "2026-12-21";
+  const choice = deliCycleForWeek(weekStart).items[0];
+  const deli = emptyDeliOrder(weekStart);
+  deli.items[choice.mrn] = { ...choice, item: choice.name, portion: "1 sandwich", itemWasteCost: 3 };
+  deli.quantities[choice.mrn] = { friday: 7, monday: 11, wednesday: 13 };
+  const nessie = buildOrderRecord({ cafe: "Nessie", weekStart, deli });
+  const sonic = buildOrderRecord({ cafe: "Sonic", weekStart, deli });
+  const writes = await mockOrders(page, [nessie, sonic]);
+  await openTool(page, /open commissary ordering/i, /^Commissary Ordering Tool$/);
+  await page.getByLabel("Service week").selectOption(weekStart);
+  await page.getByLabel("Your cafe").selectOption("Sonic");
+  const deliForm = page.getByTestId("commissary-deli-order");
+  await expect(deliForm.getByLabel(/Delivery Friday 12\/18.*quantity/).first()).toHaveValue("7");
+  await page.getByLabel("Your cafe").selectOption("Nessie");
+  await expect(deliForm.getByLabel(/Delivery Sunday 12\/20.*quantity/).first()).toHaveValue("7");
+  const receiving = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Pack Out PDF", exact: true }).click();
+  const pdf = await readFile(await (await receiving).path(), "latin1");
+  expect(pdf).toContain("(Sunday 12/20 delivery)");
+  expect(pdf).not.toContain("(Friday 12/18 delivery)");
+  await page.getByLabel("Your cafe").selectOption("Cricket");
+  const hubDownload = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Packout Packet", exact: true }).click();
+  expect(await readFile(await (await hubDownload).path(), "latin1")).toContain("(Sunday 12/20 delivery)");
+  expect(writes).toHaveLength(1);
+  expect(writes[0].records[0]["Record Type"]).toBe("Commissary Packout Packet");
+  expect(writes[0].records[0].packet.pages[0]).toMatchObject({ cafe: "Nessie", deliveryKey: "friday", deliveryDay: "Sunday", deliveryDate: "2026-12-20" });
+  await page.getByRole("button", { name: "Prep Board", exact: true }).click();
+  const board = page.getByTestId("tabbed-prep-board");
+  await expect(board.getByRole("button", { name: /Delivery Sunday 12\/20.*Monday 12\/21 service/ })).toHaveAttribute("aria-pressed", "true");
+  const phases = board.getByRole("navigation", { name: "Prep board phases" });
+  for (const [label, phase] of [["Production","production"], ["Assembly","assembly"], ["Pack Out","packout"]]) {
+    await phases.getByRole("button", { name: new RegExp("^" + label) }).click();
+    await expect(board.locator("[data-testid^=\"prep-board-row-prep-board|" + phase + "|\"]").first()).toBeVisible();
+  }
+  expect(writes).toHaveLength(1);
+});

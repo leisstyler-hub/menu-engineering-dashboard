@@ -7,7 +7,7 @@ import { GLOBAL_ORDERING_PREP_ITEM_IDS, GLOBAL_ORDERING_PROGRAM } from "./global
 import { BREAKFAST_ORDERING_ITEM_IDS, BREAKFAST_ORDERING_PREP_ITEM_IDS, BREAKFAST_ORDERING_PROGRAM } from "./breakfastCatalog.js";
 import { DAILY_GLOBAL_ORDER_VERSION, DAILY_GLOBAL_PREP_ITEM_IDS, DAILY_GLOBAL_PROGRAM, GEMINI_DAILY_GLOBAL_PROGRAM, LEGACY_TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM, PRESCRIBED_DAILY_GLOBAL_CAFES, SELECTABLE_DAILY_GLOBAL_CAFES, TWO_DAY_GLOBAL_BUILDER_CAFES, TWO_DAY_GLOBAL_BUILD_SLOTS, dailyGlobalProgramForCafe } from "./dailyGlobalCatalog.js";
 import { globalPrepCupsPerUnit, globalPrepPackageRule } from "./globalPrepDisplayPolicy.js";
-import { COMMISSARY_HUBS, COMMISSARY_STATIONS, cafeRoutesToHub, cafeRoutesToPackoutHub, isCafeStationEnabled } from "./commissaryRouting.js";
+import { COMMISSARY_HUBS, COMMISSARY_STATIONS, commissaryHubFor, cafeRoutesToHub, cafeRoutesToPackoutHub, isCafeStationEnabled } from "./commissaryRouting.js";
 import { filterCommissaryComponents, filterGrillCommissaryComponents, isExcludedLoosePrepItem, isGlobalInUnitRiceComponent, prepareCommissaryComponents, prepareGlobalCommissaryComponents, prepareGlobalTransferComponents, prepareLeoGlobalCommissaryComponents, prepareLeoGlobalTransferComponents } from "./commissaryPrepPolicy.js";
 import { normalizeRoxanneDawsonOrder, roxanneDawsonOrderLines } from "./roxanneDawsonProjection.js";
 import { normalizeRoxanneFlatbreadOrder, normalizeRoxanneSoupOrder, roxanneFlatbreadOrderLines, roxanneSoupOrderLines } from "./roxanneCricketPrograms.js";
@@ -252,20 +252,43 @@ export function dailyGlobalDeliveryScheduleForServiceDay(weekStart, dayIndex, ca
   };
 }
 
-export function deliveryDateForWeek(weekStart, deliveryKey) {
-  return addDays(weekStart, DELIVERY_DAY_OFFSETS[deliveryKey] ?? 0);
+export const CRICKET_SUNDAY_DELIVERY_EFFECTIVE_WEEK = "2026-12-21";
+
+// "friday" remains the persisted Monday-service bucket (orders and task completion).
+// Only the physical delivery calendar changes, never the service day or S4 period.
+export function isCricketSundayDelivery(weekStart, deliveryKey, hub) {
+  return deliveryKey === "friday" && hub === "Cricket"
+    && weekStart >= CRICKET_SUNDAY_DELIVERY_EFFECTIVE_WEEK && !isCommissaryTestWeek(weekStart);
 }
 
-export function deliveriesForWeek(deliveries, weekStart) {
-  return deliveries.map((delivery) => {
-    const date = formatShortDate(deliveryDateForWeek(weekStart, delivery.key));
+export function deliveryDateForWeek(weekStart, deliveryKey, hub = "") {
+  return addDays(weekStart, isCricketSundayDelivery(weekStart, deliveryKey, hub)
+    ? -1 : DELIVERY_DAY_OFFSETS[deliveryKey] ?? 0);
+}
+
+export function physicalDeliveryForHub(delivery, weekStart, hub = "") {
+  return {
+    ...delivery,
+    day: isCricketSundayDelivery(weekStart, delivery.key, hub) ? "Sunday" : delivery.day,
+    date: deliveryDateForWeek(weekStart, delivery.key, hub),
+  };
+}
+
+export function cafeStationDeliveriesForWeek(deliveries, weekStart, cafe, station) {
+  return deliveriesForWeek(deliveries, weekStart, commissaryHubFor(cafe, station, weekStart));
+}
+
+export function deliveriesForWeek(deliveries, weekStart, hub = "") {
+  return deliveries.map((slot) => {
+    const delivery = physicalDeliveryForHub(slot, weekStart, hub);
+    const date = formatShortDate(delivery.date);
     if (!isDatedDeliveryLabelWeek(weekStart)) return { ...delivery, title: `${delivery.day} ${date}`, titleEs: `${delivery.day === "Friday" ? "Viernes" : delivery.day === "Monday" ? "Lunes" : "Miércoles"} ${date}` };
     const serviceOffsets = delivery.key === "friday" ? [0] : delivery.key === "monday" ? [1, 2] : [3, 4];
     return {
       ...delivery,
       title: `Delivery ${delivery.day} ${date}`,
       detail: serviceDateLabel(weekStart, serviceOffsets),
-      titleEs: `Entrega ${delivery.day === "Friday" ? "viernes" : delivery.day === "Monday" ? "lunes" : "miércoles"} ${date}`,
+      titleEs: `Entrega ${delivery.day === "Sunday" ? "domingo" : delivery.day === "Friday" ? "viernes" : delivery.day === "Monday" ? "lunes" : "miércoles"} ${date}`,
       detailEs: serviceDateLabel(weekStart, serviceOffsets),
       usesDatedLabel: true,
     };

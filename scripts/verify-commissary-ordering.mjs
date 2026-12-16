@@ -1476,3 +1476,56 @@ try {
   if (previousApiKey === undefined) delete process.env.SUPABASE_SERVICE_ROLE_KEY; else process.env.SUPABASE_SERVICE_ROLE_KEY = previousApiKey;
 }
 console.log("Global Intentional Skip verified: locked-week notice-only writes, exact hub routing, no transfers, and both PDFs.");
+
+const sundayWeek = "2026-12-21";
+assert.equal(deliveriesForWeek(DEFAULT_COMMISSARY_METADATA.deliveries, sundayWeek, "Cricket")[0].title, "Delivery Sunday 12/20");
+assert.equal(deliveriesForWeek(DEFAULT_COMMISSARY_METADATA.deliveries, sundayWeek, "Cricket")[0].key, "friday");
+assert.match(deliveriesForWeek(DEFAULT_COMMISSARY_METADATA.deliveries, "2026-12-28", "Cricket")[0].title, /Sunday 12\/27/);
+assert.match(deliveriesForWeek(DEFAULT_COMMISSARY_METADATA.deliveries, "2099-12-07", "Cricket")[0].title, /Friday/);
+assert.deepEqual(transferPeriod(sundayWeek), { start: "2026-12-18", end: "2026-12-24" });
+for (const [week, cafe, hub, day, date] of [
+  ["2026-12-14", "Nessie", "Cricket", "Friday", "2026-12-11"],
+  [sundayWeek, "Nessie", "Cricket", "Sunday", "2026-12-20"],
+  [sundayWeek, "Sonic", "Sonic", "Friday", "2026-12-18"],
+  [sundayWeek, "Day 1", "Blueshift", "Friday", "2026-12-18"],
+]) {
+  const deli = emptyDeliOrder(week);
+  const choice = deliCycleForWeek(week).items[0];
+  deli.items[choice.mrn] = { ...choice, item: choice.name, portion: "1 sandwich", itemWasteCost: 3 };
+  deli.quantities[choice.mrn] = { friday: 7, monday: 11, wednesday: 13 };
+  const record = buildOrderRecord({ cafe, weekStart: week, deli });
+  const before = structuredClone(record);
+  const prepProgress = buildPrepProgressRecord({ weekStart: week, hub, completed: { friday: [greenPeas.id] } });
+  assert.deepEqual(prepProgress.completed.friday, [greenPeas.id]);
+  assert.deepEqual(prepProgress.completed.sunday, []);
+  if (hub !== "Blueshift") {
+    const board = buildTabbedPrepBoard([record], { hub });
+    assert.ok(board.production.some((line) => Number(line.friday) > 0));
+    assert.ok(board.assembly.some((line) => Number(line.friday) > 0));
+    assert.ok(board.packout.some((line) => line.friday === 7));
+  }
+  const packet = buildPackoutPacket([record], week, DEFAULT_COMMISSARY_METADATA, { selectedCafe: hub });
+  assert.deepEqual(packet.pages.map((p) => [p.deliveryKey, p.deliveryDay, p.stations[0].lines[0].quantity]), [["friday", day, 7], ["monday", "Monday", 11], ["wednesday", "Wednesday", 13]]);
+  assert.equal(packet.pages[0].deliveryDate, date);
+  assert.equal(buildReceivingPackoutPacket(record, week, cafe).pages[0].deliveryDate, date);
+  const saved = { ...buildPackoutPacketRecord({ weekStart: week, records: [record], packet, metadataVersion: OPERATIONAL_METADATA_VERSION }), packet };
+  assert.equal(commissaryWriteValidation([saved], { tool: "commissaryOrders" }), "");
+  const stale = structuredClone(saved);
+  stale.packet.pages[0].deliveryDay = day === "Sunday" ? "Friday" : "Sunday";
+  assert.match(commissaryWriteValidation([stale], { tool: "commissaryOrders" }), /invalid cafe, delivery/);
+  const book = buildCommissaryBomWorkbook([record], week, DEFAULT_COMMISSARY_METADATA, { hub });
+  assert.ok(book.SheetNames.includes(day + " Delivery Map"));
+  assert.match(book.Sheets[day + " Delivery Map"].A1.v, new RegExp(day + " 12/" + Number(date.slice(-2))));
+  assert.deepEqual(record, before);
+}
+const sundayNoticeRecord = { ...buildOrderRecord({ cafe: "Nessie", weekStart: sundayWeek }), globalWeekOptOut: true };
+const sundayNotice = buildPackoutPacket([sundayNoticeRecord], sundayWeek, DEFAULT_COMMISSARY_METADATA, { selectedCafe: "Cricket" });
+assert.deepEqual(sundayNotice.pages.map((p) => [p.deliveryDate, p.weekNotice]), [["2026-12-20", true]]);
+assert.equal(commissaryWriteValidation([{ ...buildPackoutPacketRecord({ weekStart: sundayWeek, records: [sundayNoticeRecord], packet: sundayNotice, metadataVersion: OPERATIONAL_METADATA_VERSION }), packet: sundayNotice }], { tool: "commissaryOrders" }), "");
+const sundayMixed = structuredClone({ ...mixedReceiving, weekStart: sundayWeek });
+const dawsonSalad = Object.values(sundayMixed.roxanneDawson.items).find(({ source }) => source === "composedSalad");
+sundayMixed.roxanneDawson.quantities[dawsonSalad.id].friday = 3;
+assert.ok(incomingRows(sundayMixed).some((line) => line.sourceCafe === "Dawson" && line.date === "2026-12-18"));
+assert.ok(incomingRows(sundayMixed).some((line) => line.sourceCafe === "Cricket" && line.date === "2026-12-20"));
+assert.ok(!incomingRows(sundayMixed).some((line) => line.sourceCafe === "Cricket" && line.date === "2026-12-18"));
+console.log("Cricket Sunday delivery verified across cutoff, previous and future weeks, unchanged order buckets, hub packet validation and mixed-source receiving.");

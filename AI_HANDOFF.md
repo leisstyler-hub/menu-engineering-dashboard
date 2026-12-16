@@ -1,3 +1,7 @@
+## Cricket Sunday deliveries - December 15, 2026
+
+Starting with service week 2026-12-21, Cricket stations deliver the Monday-service run on the preceding Sunday (December 20 for the first week). The internal friday slot remains stable for existing orders and task completion. Apply the shared physical calendar by station route on Cafe Orders, by hub on the Prep Board and Prep List workbook, and by shipping source on Pack Out PDFs. Hub packet validation uses the same calendar. The Dawson Pop-Up, Sonic/Blueshift, prior weeks, TEST WEEK, cutoff, and S4 accounting are unchanged. No saved data migration. Rollback base: b1f39dc3b57b695e619653ffc455b60c21edb5ab.
+
 ## Global Intentional Skip - December 15, 2026
 
 Global/Daily Global cafes can save or undo a Week Opt Out for any selectable week. The notice-only action leaves cutoff and existing quantities intact, refuses to coexist with Global quantities, and uses the existing shared order record and hub Pack Out route. Pack Out Board and receiving/hub PDFs show a non-quantity, non-checkable notice; no prep tasks, charges, transfers, changes to other stations or schema migration. The full-week marker is visible on every delivery tab, but appears once per cafe in a PDF; a marker-only page is labeled as a notice, not a delivery. A concurrent save is rejected and retried by the ordinary autosave flow rather than replacing newer state. Rollback base: 7d4b34bfb8090b37c2b85d40f3ea60d2eb1446b0.
