@@ -1,3 +1,7 @@
+## Intentional Skip at top of Global ordering - December 15, 2026
+
+Render the weekly Global status directly beneath the cafe and week selectors and ahead of both Global order layouts, including the two-day Daily Global builder. Use DOM order for mobile, desktop, and keyboard access. Existing eligibility, saved opt-outs, Pack Out, and ordering behavior are unchanged. Rollback base: 9a9f47e60bfa518043394c2a4ca1e4f73a168b09.
+
 ## Cricket Sunday deliveries - December 15, 2026
 
 Starting with service week 2026-12-21, Cricket stations deliver the Monday-service run on the preceding Sunday (December 20 for the first week). The internal friday slot remains stable for existing orders and task completion. Apply the shared physical calendar by station route on Cafe Orders, by hub on the Prep Board and Prep List workbook, and by shipping source on Pack Out PDFs. Hub packet validation uses the same calendar. The Dawson Pop-Up, Sonic/Blueshift, prior weeks, TEST WEEK, cutoff, and S4 accounting are unchanged. No saved data migration. Rollback base: b1f39dc3b57b695e619653ffc455b60c21edb5ab.

@@ -1183,3 +1183,25 @@ test("Cricket Sunday delivery keeps saved quantities and every board phase", asy
   }
   expect(writes).toHaveLength(1);
 });
+
+test("Intentional Skip is above every Global order form on mobile and desktop", async ({ page }) => {
+  await page.clock.install({ time: new Date("2026-12-15T23:00:00Z") });
+  const writes = await mockOrders(page, []);
+  await openTool(page, /open commissary ordering/i, /^Commissary Ordering Tool$/);
+  await page.getByLabel("Service week").selectOption("2026-12-21");
+  for (const viewport of [{ width: 390, height: 844 }, { width: 1366, height: 900 }]) {
+    await page.setViewportSize(viewport);
+    for (const cafe of ["Nessie", "Gemini", "Grace"]) {
+      await page.getByLabel("Your cafe").selectOption(cafe);
+      await page.evaluate(() => window.scrollTo(0, 0));
+      const skip = page.getByRole("button", { name: "Intentional Skip", exact: true });
+      await expect(skip).toBeInViewport({ ratio: 1 });
+      const form = page.locator("[data-testid=\"commissary-global-order\"], [data-testid=\"commissary-daily-global-order\"], [data-testid=\"commissary-two-day-global-builder\"]").first();
+      await expect(form).toBeVisible();
+      const skipBox = await skip.boundingBox();
+      const formBox = await form.boundingBox();
+      expect(skipBox.y + skipBox.height, cafe + " skip is above the form").toBeLessThan(formBox.y);
+    }
+  }
+  expect(writes).toHaveLength(0);
+});

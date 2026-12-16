@@ -1,5 +1,7 @@
 ## 2026-12-15
 
+- [Dec 15, 4:49 PM] Move Intentional Skip above the Global and Daily Global ordering fields at every eligible cafe.
+
 - [Dec 15, 4:41 PM] Move Cricket Monday-service deliveries to Sunday starting with the December 21 service week. Keep saved orders, prep completion, and S4 accounting intact.
 
 - [Dec 15, 4:22 PM] Add Intentional Skip to Global and Daily Global so Pack Out shows Week Opt Out for the cafe and service week.
