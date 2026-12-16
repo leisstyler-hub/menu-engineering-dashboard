@@ -1,3 +1,7 @@
+## Protect the Plate email preview - December 16, 2026
+
+Draft Apps only; sender disabled by default. Both emails hard-route to Alexander.Neuse@compass-usa.com and only that verified SSMT member can send or grade. Submit forwards intact attached files (3 MiB combined) without writing upload bytes, names or paths to platform storage. Old upload route returns 410; previously retained files are not read, sent, or deleted by this change. Metadata only: elapsed time, two percentages, their average, and delivery acceptance. The private Alex-only preview leaderboard stays separate from fictional demo rows. Results retry does not change finalized scores. Configure an approved sending domain and dedicated PTP_RESEND_API_KEY / PTP_EMAIL_FROM, then explicitly set PTP_EMAIL_PREVIEW_ENABLED=true. No external sender was configured or contacted during implementation. Verify mail provider retention with the business before enabling for real forms. Cafe Tasting files, config, and cron are untouched. Rollback base 9816e8b126d6fbe25d8813bc8ea8d26a44027552.
+
 ## Intentional Skip at top of Global ordering - December 15, 2026
 
 Render the weekly Global status directly beneath the cafe and week selectors and ahead of both Global order layouts, including the two-day Daily Global builder. Use DOM order for mobile, desktop, and keyboard access. Existing eligibility, saved opt-outs, Pack Out, and ordering behavior are unchanged. Rollback base: 9a9f47e60bfa518043394c2a4ca1e4f73a168b09.

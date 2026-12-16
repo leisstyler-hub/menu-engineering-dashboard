@@ -1,79 +1,29 @@
 import { failure } from "../lib/ssmtServer.js";
-import {
-  CHICKEN_SANDWICH_CHALLENGE,
-  deleteStoredObject,
-  findOwnedSubmission,
-  protectThePlateHeaders,
-  requireProtectThePlateAccess,
-  sendProtectThePlateError,
-} from "../lib/protectThePlateServer.js";
+import { CHICKEN_SANDWICH_CHALLENGE, protectThePlateHeaders, requireProtectThePlateAccess, sendProtectThePlateError } from "../lib/protectThePlateServer.js";
 import { PREVIEW_LEADERBOARD } from "../src/features/protect-the-plate/protectThePlateChallenge.js";
-import { queueProtectThePlateGrading } from "../lib/protectThePlateGrading.js";
-import {
-  findOwnedProtectThePlateAttempt,
-  loadProtectThePlateAttempt,
-  publicProtectThePlateDocuments,
-  saveProtectThePlateAttempt,
-  startProtectThePlateAttempt,
-} from "../lib/protectThePlateRecords.js";
-
-async function loadCurrentAttempt(actor) {
-  const submission = await loadProtectThePlateAttempt(actor);
-  return submission ? { submission, documents: publicProtectThePlateDocuments(submission) } : { submission: null, documents: [] };
-}
-
-async function startAttempt(actor) {
-  const submission = await startProtectThePlateAttempt(actor);
-  return { submission, documents: publicProtectThePlateDocuments(submission) };
-}
-
-async function removeDocument(actor, body) {
-  const submission = await findOwnedSubmission(actor, body.submissionId);
-  const document = submission.documents.find((entry) => entry.id === body.documentId);
-  if (!document) throw failure("Uploaded document not found.", 404);
-  await deleteStoredObject(document.storage_path);
-  submission.documents = submission.documents.filter((entry) => entry.id !== document.id);
-  await saveProtectThePlateAttempt(submission);
-  return { ok: true, documents: publicProtectThePlateDocuments(submission) };
-}
-
-async function submitAttempt(actor, body) {
-  const submission = await findOwnedProtectThePlateAttempt(actor, body.submissionId);
-  const documents = publicProtectThePlateDocuments(submission);
-  const uploadedTypes = new Set(documents.map((document) => document.document_type));
-  const missing = CHICKEN_SANDWICH_CHALLENGE.requiredDocuments.filter((document) => !uploadedTypes.has(document.type));
-  if (missing.length) throw failure(`Required QA logs are missing: ${missing.map((document) => document.name).join(", ")}.`, 400);
-  const submittedAt = new Date().toISOString();
-  const elapsedSeconds = Math.max(0, Math.round((Date.parse(submittedAt) - Date.parse(submission.started_at)) / 1000));
-  const grading = await queueProtectThePlateGrading({ submissionId: submission.id });
-  const next = { ...submission, submitted_at: submittedAt, elapsed_seconds: elapsedSeconds, grading_status: grading.gradingStatus, grading_provider: grading.provider };
-  await saveProtectThePlateAttempt(next);
-  return { ok: true, submission: next, documents, grading };
-}
+import { canRunProtectThePlateEmailPreview, previewEmailReady, protectThePlateEmailPreview as preview, publicEmailPreviewAttempt } from "../lib/protectThePlateEmailPreview.js";
 
 export default async function handler(req, res) {
   protectThePlateHeaders(res);
-  const action = req.method === "GET" ? req.query?.action : req.body?.action;
   try {
-    if (!(["GET", "POST"].includes(req.method))) throw failure("Method not allowed.", 405);
+    if (!["GET", "POST"].includes(req.method)) throw failure("Method not allowed.", 405);
     const actor = await requireProtectThePlateAccess(req, { mutation: req.method === "POST" });
+    const tester = canRunProtectThePlateEmailPreview(actor);
+    const ready = tester && previewEmailReady();
+    const action = req.method === "GET" ? req.query?.action : req.body?.action;
     if (req.method === "GET" && action === "bootstrap") {
-      const attempt = await loadCurrentAttempt(actor);
-      return res.status(200).json({
-        ok: true,
-        preview: true,
-        member: { name: actor.display_name, role: actor.work_role },
-        challenge: CHICKEN_SANDWICH_CHALLENGE,
-        attempt,
-        leaderboard: { entries: PREVIEW_LEADERBOARD, isPlaceholder: true, formula: CHICKEN_SANDWICH_CHALLENGE.scoringRules },
-      });
+      const row = tester ? await preview.read(actor) : null;
+      const entries = tester ? (row?.grading_status === "graded" ? [{ id: row.id, callsign: "ALEX · TEST", speedScore: row.speed_score, accuracyScore: row.accuracy_score, overallScore: row.overall_score }] : []) : PREVIEW_LEADERBOARD;
+      return res.status(200).json({ ok: true, preview: true, tester, ready, challenge: CHICKEN_SANDWICH_CHALLENGE,
+        attempt: { submission: publicEmailPreviewAttempt(row), documents: [] }, leaderboard: { entries, isPlaceholder: !tester } });
     }
-    if (req.method === "POST" && action === "start") return res.status(200).json({ ok: true, ...(await startAttempt(actor)) });
-    if (req.method === "POST" && action === "remove-document") return res.status(200).json(await removeDocument(actor, req.body));
-    if (req.method === "POST" && action === "submit") return res.status(200).json(await submitAttempt(actor, req.body));
-    throw failure("Not found.", 404);
+    if (!tester || req.method !== "POST") throw failure("Not found.", 404);
+    if (!ready) throw failure("Preview sender is not configured. No email was sent.", 503);
+    const commands = { start: () => preview.start(actor), submit: () => preview.submit(actor, req.body), grade: () => preview.grade(actor, req.body) };
+    if (!Object.hasOwn(commands, action)) throw failure("Not found.", 404);
+    return res.status(200).json({ ok: true, submission: publicEmailPreviewAttempt(await commands[action]()), documents: [] });
   } catch (error) {
+    if (!error.statusCode || error.statusCode >= 500 && error.statusCode !== 503) return sendProtectThePlateError(res, failure("The preview could not complete the request. No evidence files were saved in the platform.", 503));
     return sendProtectThePlateError(res, error);
   }
 }
-

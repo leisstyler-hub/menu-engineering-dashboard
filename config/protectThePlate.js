@@ -26,3 +26,5 @@ export function isDraftAppReviewer(member) {
   return DRAFT_APP_REVIEWER_NAMES.includes(displayName);
 }
 
+
+export const PROTECT_THE_PLATE_EMAIL_TOTAL_BYTES = 3 * 1024 * 1024;

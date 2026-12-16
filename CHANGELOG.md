@@ -1,3 +1,7 @@
+## 2026-12-16
+
+- [Dec 16, 6:31 AM] Prepare the Alex-only Protect the Plate email preview with original attachments, no file storage, and an average of Speed and Accuracy.
+
 ## 2026-12-15
 
 - [Dec 15, 4:49 PM] Move Intentional Skip above the Global and Daily Global ordering fields at every eligible cafe.

@@ -1,12 +1,24 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Check, Clock3, FileText, Gauge, Medal, RotateCcw, ShieldAlert, Sparkles, Trophy, Upload, X } from "lucide-react";
 import { acceptedFileInput, validateProtectThePlateFile } from "./protectThePlateValidation.js";
+import { PROTECT_THE_PLATE_EMAIL_TOTAL_BYTES } from "../../../config/protectThePlate.js";
 import "./protectThePlate.css";
 
 async function json(response) {
   const payload = await response.json().catch(() => ({}));
   if (!response.ok || payload.ok !== true) throw Object.assign(new Error(payload.message || "Protect The Plate could not complete the request."), { status: response.status });
   return payload;
+}
+
+async function attachmentPayload(slot, file) {
+  const bytes = new Uint8Array(await file.arrayBuffer());
+  let binary = "";
+  for (let index = 0; index < bytes.length; index += 8192) binary += String.fromCharCode(...bytes.subarray(index, index + 8192));
+  return { slot, name: file.name, type: file.type, base64: btoa(binary) };
+}
+
+function post(body) {
+  return fetch("/api/protect-the-plate", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(json);
 }
 
 function elapsedLabel(seconds) {
@@ -23,6 +35,9 @@ export default function ProtectThePlate({ onBackToDraftApps }) {
   const [now, setNow] = useState(Date.now());
   const [submitted, setSubmitted] = useState(null);
   const previewUrls = useRef(new Map());
+  const pendingFiles = useRef(new Map());
+  const [speed, setSpeed] = useState("");
+  const [accuracy, setAccuracy] = useState("");
 
   useEffect(() => {
     let cancelled = false;
@@ -31,19 +46,20 @@ export default function ProtectThePlate({ onBackToDraftApps }) {
         const bootstrap = await json(await fetch("/api/protect-the-plate?action=bootstrap", { credentials: "same-origin" }));
         if (cancelled) return;
         let attempt = bootstrap.attempt;
-        if (!attempt?.submission) {
+        if (bootstrap.ready && !attempt?.submission) {
           attempt = await json(await fetch("/api/protect-the-plate", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "start" }) }));
         }
         if (!cancelled) {
           setData({ ...bootstrap, attempt });
           setDocuments(attempt.documents || []);
-          if (attempt.submission?.submitted_at) setSubmitted({ submission: attempt.submission, grading: { gradingStatus: attempt.submission.grading_status } });
+          if (attempt.submission?.reviewAccepted) setSubmitted({ submission: attempt.submission, grading: { gradingStatus: attempt.submission.grading_status } });
         }
       } catch (caught) { if (!cancelled) setError(caught.message); }
     })();
     return () => {
       cancelled = true;
       previewUrls.current.forEach((url) => URL.revokeObjectURL(url));
+      pendingFiles.current.clear();
     };
   }, []);
 
@@ -59,54 +75,64 @@ export default function ProtectThePlate({ onBackToDraftApps }) {
   const elapsedSeconds = data?.attempt?.submission?.started_at ? Math.max(0, Math.floor((now - Date.parse(data.attempt.submission.started_at)) / 1000)) : 0;
   const leaderboard = useMemo(() => [...(data?.leaderboard?.entries || [])].sort((a, b) => Number(b[sortBy]) - Number(a[sortBy])), [data, sortBy]);
 
-  const uploadFile = async (documentType, file) => {
+  const uploadFile = (slot, file) => {
+    if (!data?.ready || busyType || submitted) return;
     const validation = validateProtectThePlateFile(file);
     if (!validation.ok) { setError(validation.message); return; }
+    const total = [...pendingFiles.current].filter(([key]) => key !== slot).reduce((sum, [, item]) => sum + item.size, file.size);
+    if (total > PROTECT_THE_PLATE_EMAIL_TOTAL_BYTES) { setError("Keep all forms under 3 MiB combined in this preview."); return; }
     setError("");
-    setBusyType(documentType);
-    try {
-      const response = await fetch("/api/protect-the-plate-upload", {
-        method: "POST",
-        credentials: "same-origin",
-        headers: {
-          "Content-Type": validation.contentType,
-          "X-File-Name": encodeURIComponent(file.name),
-          "X-File-Size": String(file.size),
-          "X-Submission-Id": data.attempt.submission.id,
-          "X-Document-Type": documentType,
-        },
-        body: file,
-      });
-      const payload = await json(response);
-      const old = previewUrls.current.get(documentType);
-      if (old) URL.revokeObjectURL(old);
-      previewUrls.current.set(documentType, URL.createObjectURL(file));
-      setDocuments(payload.documents || []);
-    } catch (caught) { setError(caught.message); }
-    finally { setBusyType(""); }
+    const old = previewUrls.current.get(slot);
+    if (old) URL.revokeObjectURL(old);
+    previewUrls.current.set(slot, URL.createObjectURL(file));
+    pendingFiles.current.set(slot, file);
+    setDocuments((current) => current.filter((item) => item.document_type !== slot).concat({ document_type: slot, original_filename: file.name, size_bytes: file.size }));
   };
 
-  const removeDocument = async (documentType) => {
-    const document = uploaded.get(documentType);
-    if (!document) return;
-    setBusyType(documentType);
-    try {
-      const payload = await json(await fetch("/api/protect-the-plate", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "remove-document", submissionId: data.attempt.submission.id, documentId: document.id }) }));
-      setDocuments(payload.documents || []);
-      const url = previewUrls.current.get(documentType);
-      if (url) URL.revokeObjectURL(url);
-      previewUrls.current.delete(documentType);
-    } catch (caught) { setError(caught.message); }
-    finally { setBusyType(""); }
+  const removeDocument = (slot) => {
+    if (busyType || submitted) return;
+    const url = previewUrls.current.get(slot);
+    if (url) URL.revokeObjectURL(url);
+    previewUrls.current.delete(slot);
+    pendingFiles.current.delete(slot);
+    setDocuments((current) => current.filter((item) => item.document_type !== slot));
+  };
+
+  const refreshPreview = async () => {
+    const current = await fetch("/api/protect-the-plate?action=bootstrap", { credentials: "same-origin" }).then(json);
+    setData(current);
+    if (current.attempt.submission?.reviewAccepted) setSubmitted({ submission: current.attempt.submission });
   };
 
   const submit = async () => {
+    if (!data?.ready || busyType || submitted) return;
     setBusyType("submit"); setError("");
     try {
-      const payload = await json(await fetch("/api/protect-the-plate", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "submit", submissionId: data.attempt.submission.id }) }));
+      const files = await Promise.all([...pendingFiles.current].map(([slot, file]) => attachmentPayload(slot, file)));
+      const payload = await post({ action: "submit", submissionId: data.attempt.submission.id, files });
       setSubmitted(payload);
+      pendingFiles.current.clear();
+      previewUrls.current.forEach((url) => URL.revokeObjectURL(url));
+      previewUrls.current.clear();
+      setDocuments([]);
     } catch (caught) { setError(caught.message); }
     finally { setBusyType(""); }
+  };
+
+  const result = submitted?.submission;
+  const grade = async (event) => {
+    event.preventDefault();
+    if (busyType || !result?.reviewAccepted || result.resultsAccepted) return;
+    setBusyType("grade"); setError("");
+    try {
+      const payload = await post({ action: "grade", submissionId: result.id, speed: Number(speed), accuracy: Number(accuracy) });
+      setSubmitted(payload);
+      const row = payload.submission;
+      setData((current) => ({ ...current, leaderboard: { isPlaceholder: false, entries: [{ id: row.id, callsign: "ALEX · TEST", speedScore: row.speed_score, accuracyScore: row.accuracy_score, overallScore: row.overall_score }] } }));
+    } catch (caught) {
+      setError(caught.message);
+      try { await refreshPreview(); } catch { /* Keep the visible send error. */ }
+    } finally { setBusyType(""); }
   };
 
   if (error && !data) return <AccessFailure onBack={onBackToDraftApps} message={error} />;
@@ -118,8 +144,8 @@ export default function ProtectThePlate({ onBackToDraftApps }) {
         <div className="ptp-topline"><button type="button" onClick={onBackToDraftApps} className="ptp-back"><ArrowLeft size={17} /> Draft Apps</button><span className="ptp-preview-badge">Authorized preview · feature disabled for operators</span></div>
         <section className="ptp-leaderboard" aria-labelledby="ptp-high-scores">
           <div className="ptp-board-heading"><div><p>TRAINING PREVIEW</p><h1 id="ptp-high-scores"><Trophy aria-hidden="true" /> HIGH SCORES</h1></div><div className="ptp-sort" aria-label="Sort leaderboard"><button className={sortBy === "overallScore" ? "active" : ""} onClick={() => setSortBy("overallScore")}>Overall</button><button className={sortBy === "speedScore" ? "active" : ""} onClick={() => setSortBy("speedScore")}>Speed</button><button className={sortBy === "accuracyScore" ? "active" : ""} onClick={() => setSortBy("accuracyScore")}>Accuracy</button></div></div>
-          <p className="ptp-fictional">Fictional callsigns and placeholder scores — no operator data</p>
-          <div className="ptp-score-grid">{leaderboard.map((entry, index) => <div key={entry.id} className={`ptp-score-row ${index === 0 ? "ptp-score-row--first" : ""}`}><span className="ptp-rank">{String(index + 1).padStart(2, "0")}</span><span className="ptp-callsign">{index === 0 && <span className="ptp-champion-star" aria-hidden="true">★</span>}{entry.callsign}{index === 0 && <span className="ptp-champion-star" aria-hidden="true">★</span>}</span><span><small>SPEED</small>{entry.speedTime}</span><span><small>ACCURACY</small>{entry.accuracyScore}%</span><span><small>OVERALL</small>{entry.overallScore}</span></div>)}</div>
+          <p className="ptp-fictional">{data.leaderboard.isPlaceholder ? "Fictional callsigns and placeholder scores - no operator data" : "Private test leaderboard. Overall is the average of Speed and Accuracy."}</p>
+          <div className="ptp-score-grid">{leaderboard.map((entry, index) => <div key={entry.id} className={`ptp-score-row ${index === 0 ? "ptp-score-row--first" : ""}`}><span className="ptp-rank">{String(index + 1).padStart(2, "0")}</span><span className="ptp-callsign">{index === 0 && <span className="ptp-champion-star" aria-hidden="true">★</span>}{entry.callsign}{index === 0 && <span className="ptp-champion-star" aria-hidden="true">★</span>}</span><span><small>SPEED</small>{data.leaderboard.isPlaceholder ? entry.speedTime : entry.speedScore + "%"}</span><span><small>ACCURACY</small>{entry.accuracyScore}%</span><span><small>OVERALL</small>{entry.overallScore}{data.leaderboard.isPlaceholder ? "" : "%"}</span></div>)}</div>
         </section>
 
         <section className="ptp-mission">
@@ -130,15 +156,31 @@ export default function ProtectThePlate({ onBackToDraftApps }) {
           <p className="ptp-evidence-note">Evaluate what the records support. Missing, incomplete, or contradictory records are not proof that handling was safe.</p>
         </section>
 
-        <DocumentSection documents={challenge.requiredDocuments} requirement="required" uploaded={uploaded} busyType={busyType} disabled={Boolean(submitted)} onUpload={uploadFile} onRemove={removeDocument} previewUrls={previewUrls.current} />
-        <DocumentSection documents={challenge.suggestedDocuments} requirement="suggested" uploaded={uploaded} busyType={busyType} disabled={Boolean(submitted)} onUpload={uploadFile} onRemove={removeDocument} previewUrls={previewUrls.current} />
+        <DocumentSection documents={challenge.requiredDocuments} requirement="required" uploaded={uploaded} busyType={busyType} disabled={!data.ready || Boolean(submitted) || Boolean(busyType)} onUpload={uploadFile} onRemove={removeDocument} previewUrls={previewUrls.current} />
+        <DocumentSection documents={challenge.suggestedDocuments} requirement="suggested" uploaded={uploaded} busyType={busyType} disabled={!data.ready || Boolean(submitted) || Boolean(busyType)} onUpload={uploadFile} onRemove={removeDocument} previewUrls={previewUrls.current} />
 
         <section className="ptp-submit-panel">
+          {!data.ready && <p>{data.tester ? "Preview email sender is not configured. No forms can be sent or stored." : "Sending and scoring are disabled for this demo account."}</p>}
+          {data.ready && !submitted && <p>Forms are emailed intact to the test recipient. They are not saved here. 3 MiB total; use sample forms for testing.</p>}
           <div className="ptp-progress-copy"><p>REQUIRED LOGS: <strong>{requiredComplete} / {challenge.requiredDocuments.length} COMPLETE</strong></p><div className="ptp-progress"><span style={{ width: `${requiredComplete / challenge.requiredDocuments.length * 100}%` }} /></div>{requiredComplete < challenge.requiredDocuments.length && <p className="ptp-missing">Incomplete evidence slots remain.</p>}</div>
-          <button type="button" disabled={requiredComplete !== challenge.requiredDocuments.length || Boolean(submitted) || busyType === "submit"} onClick={submit} className="ptp-submit">{busyType === "submit" ? "SUBMITTING…" : submitted ? "CHALLENGE SUBMITTED" : "SUBMIT CHALLENGE"}</button>
+          <button type="button" disabled={!data.ready || requiredComplete !== challenge.requiredDocuments.length || Boolean(submitted) || busyType === "submit"} onClick={submit} className="ptp-submit">{busyType === "submit" ? "SUBMITTING…" : submitted ? "CHALLENGE SUBMITTED" : "SUBMIT CHALLENGE"}</button>
         </section>
 
-        <section className="ptp-results" aria-live="polite"><div><p className="ptp-kicker">QA CHAMPION REVIEW</p><h2>{submitted ? "Documentation secured" : "Awaiting submission"}</h2></div><div className="ptp-pending"><Sparkles size={21} /><div><strong>{submitted ? "Review pending" : "Ready for review after submission"}</strong><p>{submitted ? "The evidence package is secured and ready for the QA Champion. Their decision will return through the Culinary Platform." : "Submit the evidence package to place it in the QA Champion review workflow."}</p></div></div></section>
+        <section className="ptp-results" aria-live="polite">
+          <div><p className="ptp-kicker">SAFETY CHAMPION REVIEW</p><h2>{result?.grading_status === "graded" ? "Preview scores" : submitted ? "Forms accepted for email" : "Awaiting submission"}</h2></div>
+          <div className="ptp-pending"><Sparkles size={21} /><div>
+            {result?.grading_status === "graded" ? <p>Speed {result.speed_score}% · Accuracy {result.accuracy_score}% · Overall {result.overall_score}%.</p> : <p>{submitted ? "Review pending. The platform did not retain the attachments." : "Send the evidence to start review."}</p>}
+            {result?.resultsAccepted && <p>The results email was accepted for delivery.</p>}
+            {data.ready && result?.reviewAccepted && !result.resultsAccepted && <form onSubmit={grade} className="mt-3 grid gap-2">
+              {result.grading_status !== "graded" && <>
+                <p>Elapsed time: {elapsedLabel(result.elapsed_seconds)}</p>
+                <label>Speed % <input required min="0" max="100" step="any" type="number" value={speed} onChange={(event) => setSpeed(event.target.value)} /></label>
+                <label>Accuracy % <input required min="0" max="100" step="any" type="number" value={accuracy} onChange={(event) => setAccuracy(event.target.value)} /></label>
+              </>}
+              <button type="submit" disabled={Boolean(busyType)} className="ptp-submit">{result.grading_status === "graded" ? "Retry results email" : "Enter preview scores and email results"}</button>
+            </form>}
+          </div></div>
+        </section>
       </div>
     </main>
   );
@@ -152,7 +194,7 @@ function UploadTile({ document, slotNumber, requirement, uploaded, busy, disable
   const input = useRef(null); const [dragging, setDragging] = useState(false); const [localError, setLocalError] = useState("");
   const pick = (file) => { const result = validateProtectThePlateFile(file); if (!result.ok) { setLocalError(result.message); return; } setLocalError(""); onUpload(document.type, file); };
   const slotLabel = `${requirement === "required" ? "Required Log" : "Supplementary Log"} #${slotNumber}`;
-  return <article className={`ptp-upload-tile ${requirement} ${dragging ? "dragging" : ""} ${uploaded ? "complete" : ""}`} aria-label={slotLabel} onDragOver={(event) => { event.preventDefault(); if (!disabled) setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={(event) => { event.preventDefault(); setDragging(false); if (!disabled) pick(event.dataTransfer.files?.[0]); }}><input ref={input} type="file" className="sr-only" aria-label={`Upload ${slotLabel.toLowerCase()}`} accept={acceptedFileInput()} disabled={disabled || busy} onChange={(event) => { pick(event.target.files?.[0]); event.target.value = ""; }} /><div className="ptp-tile-top"><span className="ptp-doc-icon">{uploaded ? <Check size={27} /> : <FileText size={27} />}</span><span className="rounded-full bg-white/70 px-3 py-1 text-xs font-black uppercase tracking-widest text-slate-700">{slotLabel}</span></div>{uploaded ? <div className="ptp-uploaded"><strong>{uploaded.original_filename}</strong><span>{Math.ceil(uploaded.size_bytes / 1024)} KB · Upload complete</span><div>{previewUrl && <button type="button" onClick={() => window.open(previewUrl, "_blank", "noopener,noreferrer")}>Preview</button>}<button type="button" disabled={disabled || busy} onClick={() => input.current?.click()}><RotateCcw size={14} /> Replace</button><button type="button" disabled={disabled || busy} onClick={() => onRemove(document.type)}><X size={14} /> Remove</button></div></div> : <button type="button" disabled={disabled || busy} className="ptp-drop-action" aria-label={`Choose file for ${slotLabel.toLowerCase()}`} onClick={() => input.current?.click()}><Upload size={19} /> {busy ? "Uploading securely…" : "Drop file or browse"}</button>}{localError && <p className="ptp-local-error" role="alert">{localError}</p>}</article>;
+  return <article className={`ptp-upload-tile ${requirement} ${dragging ? "dragging" : ""} ${uploaded ? "complete" : ""}`} aria-label={slotLabel} onDragOver={(event) => { event.preventDefault(); if (!disabled) setDragging(true); }} onDragLeave={() => setDragging(false)} onDrop={(event) => { event.preventDefault(); setDragging(false); if (!disabled) pick(event.dataTransfer.files?.[0]); }}><input ref={input} type="file" className="sr-only" aria-label={`Upload ${slotLabel.toLowerCase()}`} accept={acceptedFileInput()} disabled={disabled || busy} onChange={(event) => { pick(event.target.files?.[0]); event.target.value = ""; }} /><div className="ptp-tile-top"><span className="ptp-doc-icon">{uploaded ? <Check size={27} /> : <FileText size={27} />}</span><span className="rounded-full bg-white/70 px-3 py-1 text-xs font-black uppercase tracking-widest text-slate-700">{slotLabel}</span></div>{uploaded ? <div className="ptp-uploaded"><strong>{uploaded.original_filename}</strong><span>{Math.ceil(uploaded.size_bytes / 1024)} KB · Selected</span><div>{previewUrl && <button type="button" onClick={() => window.open(previewUrl, "_blank", "noopener,noreferrer")}>Preview</button>}<button type="button" disabled={disabled || busy} onClick={() => input.current?.click()}><RotateCcw size={14} /> Replace</button><button type="button" disabled={disabled || busy} onClick={() => onRemove(document.type)}><X size={14} /> Remove</button></div></div> : <button type="button" disabled={disabled || busy} className="ptp-drop-action" aria-label={`Choose file for ${slotLabel.toLowerCase()}`} onClick={() => input.current?.click()}><Upload size={19} /> {busy ? "Uploading securely…" : "Drop file or browse"}</button>}{localError && <p className="ptp-local-error" role="alert">{localError}</p>}</article>;
 }
 
 function AccessFailure({ onBack, message }) { return <main className="ptp-shell"><div className="ptp-access-failure"><Medal size={38} /><h1>Preview unavailable</h1><p>{message}</p><button onClick={onBack}><ArrowLeft size={17} /> Return to Draft Apps</button></div></main>; }

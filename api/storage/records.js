@@ -643,7 +643,7 @@ async function findRecordFamilyRows(recordId = "") {
 
 async function findRecordFamilyIds(recordIds = []) {
   const ids = [];
-  for (const recordId of recordIds.map(String).filter(Boolean)) {
+  for (const recordId of recordIds.map(String).filter((id) => id && !isPrivatePlateRecord(id))) {
     const rows = await findRecordFamilyRows(recordId);
     rows.forEach((row) => {
       if (row.record_id) ids.push(String(row.record_id));
@@ -700,6 +700,8 @@ async function loadAllSupabaseRows(basePath, params = {}, { pageSize = 1000, max
   return rows;
 }
 
+const isPrivatePlateRecord = (id) => String(id || "").trim().startsWith("protectPlate|");
+
 async function loadRecords(req, res) {
   const tool = getBackboneToolFromContext({ tool: req.query?.tool || "" });
   const databaseTool = getBackboneDatabaseToolFromContext({ tool });
@@ -714,6 +716,7 @@ async function loadRecords(req, res) {
     tool: `eq.${databaseTool}`,
     record_id: tool === "ssmt" ? `eq.${SSMT_WORKSPACE_RECORD_ID}` : tool === "transfers" ? "like.transfer|*" : tool === "commissaryOrders" ? "like.commissaryOrder|*" : tool === "operationalMetadata" ? `eq.${OPERATIONAL_METADATA_RECORD_ID}` : scopedRecordId,
     visible_in_dashboard: includeHidden ? undefined : "eq.true",
+    and: "(record_id.not.like.protectPlate|*)",
     order: "updated_at.desc",
   };
   const rows = healthOnly || revisionOnly
@@ -728,7 +731,7 @@ async function loadRecords(req, res) {
       message: "Latest shared revision loaded.",
     });
   }
-  const records = normalizeBackboneRows(rows || []).map(expandSsmtWorkspaceRecord).filter((record) => {
+  const records = normalizeBackboneRows((rows || []).filter(row => !isPrivatePlateRecord(row.record_id))).map(expandSsmtWorkspaceRecord).filter((record) => {
     if (tool === "menuProjects") {
       return String(record["Record Type"] || "") === "Menu Project" || String(record["Record ID"] || "").startsWith("menuProject|");
     }
@@ -1051,6 +1054,10 @@ async function cleanupExpiredRecords(res) {
 
 export default async function handler(req, res) {
   try {
+    const body = req.body || {};
+    if (req.method === "POST" && [body.recordId, ...(Array.isArray(body.context?.replaceParentRecordIds) ? body.context.replaceParentRecordIds : []), ...(Array.isArray(body.recordIds) ? body.recordIds : []), ...(Array.isArray(body.records) ? body.records.flatMap(row => [row?.["Record ID"], row?.["Parent Record ID"]]) : [])].some(isPrivatePlateRecord)) {
+      return res.status(403).json({ ok: false, message: "Protect the Plate records require the private preview endpoint." });
+    }
     if (ssmtAccountsEnabled()) {
       if (req.method === "POST" && (guardLegacySsmtWrite(req.body) || req.body?.action === "cleanupExpiredRecords")) return res.status(403).json({ ok: false, message: "SSMT changes require the authenticated SSMT endpoint. Bulk cleanup is disabled while SSMT protection is active." });
       if (req.method === "GET" && getBackboneToolFromContext({tool:req.query?.tool}) === "ssmt") await ssmtIdentity(req);
