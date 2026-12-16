@@ -347,6 +347,7 @@ test("tool-wide autosave retries a failed Supabase write until the order is ackn
 });
 
 test("Roxanne receives submitted Dawson Pop-Up and Salad items and exports separate source sheets", async ({ page }) => {
+  test.setTimeout(75000);
   const pageErrors = collectUnexpectedPageErrors(page);
   await page.clock.install({ time: new Date("2026-11-24T20:00:00Z") });
   const parent = "rotation|2026-11-30|North|Dawson";
@@ -389,6 +390,13 @@ test("Roxanne receives submitted Dawson Pop-Up and Salad items and exports separ
   const download = await downloadPromise;
   const workbook = XLSX.read(await readFile(await download.path()), { type: "buffer", cellStyles: true });
   expect(workbook.SheetNames).toEqual(["SEA20 Cricket", "SEA27 Dawson"]);
+  rotationRecords.push({ "Record ID": parent + "-roxanne-items", excludedItemIds: ["roxanne-dawson|global|121026"] });
+  const refresh = page.waitForResponse((response) => response.url().includes("tool=rotation") && response.url().includes("weekStart=2026-11-30") && response.ok());
+  await page.evaluate(() => window.dispatchEvent(new Event("focus")));
+  await refresh;
+  await expect(page.getByLabel(/Piri Piri Chicken Monday .* Roxanne quantity/)).toHaveCount(0);
+  await expect(page.getByTestId("roxanne-dawson-order")).toContainText("Herb Roasted Turkey");
+  expect(writes.find((write) => write.records?.[0]?.["Record Type"] === "Commissary Order").records[0].roxanneDawson.quantities["roxanne-dawson|global|121026"].monday).toBe(4);
   await expect(page.getByRole("button", { name: "Prep List View" })).toHaveCount(0);
   await expectNoAppProtection(page);
   expectNoUnexpectedPageErrors(pageErrors);

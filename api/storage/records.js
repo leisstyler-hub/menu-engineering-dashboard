@@ -14,7 +14,7 @@ import { GLOBAL_ORDERING_PREP_ITEM_IDS } from "../../src/features/commissary-ord
 import { BREAKFAST_ORDERING_ITEM_IDS, BREAKFAST_ORDERING_PREP_ITEM_IDS, BREAKFAST_ORDERING_PROGRAM } from "../../src/features/commissary-ordering/breakfastCatalog.js";
 import { DAILY_GLOBAL_ORDER_VERSION, DAILY_GLOBAL_PREP_ITEM_IDS, SELECTABLE_DAILY_GLOBAL_CAFES, TWO_DAY_GLOBAL_BUILDER_CAFES, TWO_DAY_GLOBAL_BUILD_SLOTS } from "../../src/features/commissary-ordering/dailyGlobalCatalog.js";
 import { COMMISSARY_HUBS, COMMISSARY_STATIONS, isCafeStationEnabled } from "../../src/features/commissary-ordering/commissaryRouting.js";
-import { ROXANNE_DAWSON_EFFECTIVE_WEEK, ROXANNE_DAWSON_ORDER_VERSION } from "../../src/features/commissary-ordering/roxanneDawsonProjection.js";
+import { ROXANNE_DAWSON_EFFECTIVE_WEEK, ROXANNE_DAWSON_ORDER_VERSION, buildRoxanneDawsonProjection, isRoxanneDawsonAvailabilityId, roxanneDawsonAvailabilityId } from "../../src/features/commissary-ordering/roxanneDawsonProjection.js";
 import { ROXANNE_CRICKET_EFFECTIVE_WEEK, ROXANNE_CRICKET_ORDER_VERSION, roxanneFlatbreadCycleForWeek } from "../../src/features/commissary-ordering/roxanneCricketPrograms.js";
 import { FRESH_FIVE_ITEMS, FRESH_FIVE_ORDER_VERSION, FRESH_FIVE_SERVICE_DAYS, freshFiveCycleForWeek, isFreshFiveEligibleCafe, usesDailyFreshFiveCadence } from "../../src/features/commissary-ordering/freshFiveCatalog.js";
 import { EVEREST_COMPOSED_SALAD_ORDER_VERSION, everestComposedSaladCycleForWeek } from "../../src/features/commissary-ordering/everestComposedSaladCatalog.js";
@@ -618,19 +618,19 @@ async function findStaleRowIds(parentRecordIds = [], nextRecordIds = []) {
   return Array.from(new Set(staleIds));
 }
 
-async function findRecordFamilyRows(recordId = "") {
+async function findRecordFamilyRows(recordId = "", select = "record_id") {
   const trimmedRecordId = String(recordId || "").trim();
   if (!trimmedRecordId) return [];
   const directParams = queryString({
-    select: "record_id",
+    select,
     record_id: `eq.${trimmedRecordId}`,
   });
   const childParams = queryString({
-    select: "record_id",
+    select,
     parent_record_id: `eq.${trimmedRecordId}`,
   });
   const prefixParams = queryString({
-    select: "record_id",
+    select,
     record_id: `like.${trimmedRecordId}|*`,
   });
   const rows = [
@@ -787,6 +787,18 @@ async function loadRecords(req, res) {
   });
 }
 
+async function increasesUnavailableDawsonItems(existing, next) {
+  if (next.cafe !== "Roxanne Coffee" || next.weekStart < ROXANNE_DAWSON_EFFECTIVE_WEEK) return false;
+  const quantities = next.roxanneDawson?.quantities || {};
+  const increased = Object.keys(quantities).filter((id) => DELIVERY_KEYS.some((key) =>
+    Number(quantities[id]?.[key] || 0) > Number(existing?.roxanneDawson?.quantities?.[id]?.[key] || 0),
+  ));
+  if (!increased.length) return false;
+  const row = await loadCommissaryOrderRow(roxanneDawsonAvailabilityId(next.weekStart));
+  const saved = row?.record_payload?.excludedItemIds;
+  return Array.isArray(saved) && increased.some((id) => saved.includes(id));
+}
+
 async function upsertRecords(req, res) {
   const { records = [], context = {} } = req.body || {};
   if (!Array.isArray(records) || records.length === 0) {
@@ -805,6 +817,9 @@ async function upsertRecords(req, res) {
     for (const record of records.filter((candidate) => candidate?.["Record Type"] === "Commissary Order")) {
       const existingRows = await supabaseFetch(`app_records?${queryString({ select: "record_payload", record_id: `eq.${record["Record ID"]}`, limit: "1" })}`);
       const existing = existingRows?.[0]?.record_payload;
+      if (await increasesUnavailableDawsonItems(existing, record)) {
+        return res.status(409).json({ ok: false, message: "Dawson removed an item from Roxanne ordering. Refresh before adding quantities." });
+      }
       const existingOptOut = existing?.globalWeekOptOut === true;
       if (existingOptOut && hasGlobalWeekQuantities(record)) return res.status(409).json({ ok: false, message: "Undo Intentional Skip before entering Global quantities." });
       if (existingOptOut) record.globalWeekOptOut = true;
@@ -912,6 +927,10 @@ async function patchCommissaryOrder(req, res) {
   };
   const validationError = commissaryWriteValidation([merged], context);
   if (validationError) return res.status(400).json({ ok: false, message: validationError });
+  if (await increasesUnavailableDawsonItems(existing, merged)) {
+    return res.status(409).json({ ok: false, message: "Dawson removed an item from Roxanne ordering. Refresh before adding quantities." });
+  }
+
 
   const fractionalWholeUnitKeys = invalidWholeUnitSaladQuantities(merged.quantities, merged.weekStart);
   const changedFractionalKeys = fractionalWholeUnitKeys.filter((key) => {
@@ -944,6 +963,32 @@ async function patchCommissaryOrder(req, res) {
     globalWeekOptOut: merged.globalWeekOptOut,
     message: "Saved Commissary order changes to Supabase.",
   });
+}
+
+async function setRoxanneDawsonItemAvailability(req, res) {
+  const { weekStart, itemId, available } = req.body || {};
+  if (typeof weekStart !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(weekStart)
+    || weekStart < ROXANNE_DAWSON_EFFECTIVE_WEEK || typeof itemId !== "string"
+    || !itemId.startsWith("roxanne-dawson|") || itemId.length > 300 || typeof available !== "boolean") {
+    return res.status(400).json({ ok: false, message: "Select a valid Dawson item and service week." });
+  }
+  if (isWeekLocked(weekStart)) return res.status(409).json({ ok: false, message: "Roxanne ordering is locked for this service week." });
+  const recordId = roxanneDawsonAvailabilityId(weekStart);
+  const row = await loadCommissaryOrderRow(recordId);
+  const family = await findRecordFamilyRows(`rotation|${weekStart}|North|Dawson`, "record_id,record_payload");
+  const projection = buildRoxanneDawsonProjection(family.map(({ record_payload }) => record_payload), weekStart, { includeUnavailable: true });
+  if (!projection?.items.some(({ id }) => id === itemId)) {
+    return res.status(409).json({ ok: false, message: "This item is not on the submitted Dawson menu. Refresh the rotation." });
+  }
+  const excluded = new Set(row?.record_payload?.excludedItemIds || []);
+  if (available) excluded.delete(itemId);
+  else excluded.add(itemId);
+  const record = { "Record ID": recordId, "Record Type": "Roxanne Dawson Item Availability", "Service Week": weekStart, "Visible In Dashboard": true, excludedItemIds: [...excluded], updatedAt: new Date().toISOString() };
+  if (isWeekLocked(weekStart)) return res.status(409).json({ ok: false, message: "Roxanne ordering is locked for this service week." });
+  if (!await writeCommissaryOrderRow(recordId, row, record, { tool: "rotation", weekStart })) {
+    return res.status(409).json({ ok: false, message: "Availability changed while saving. Refresh and try again." });
+  }
+  return res.status(200).json({ ok: true, record });
 }
 
 async function setCommissaryGlobalWeekOptOut(req, res) {
@@ -1055,8 +1100,12 @@ async function cleanupExpiredRecords(res) {
 export default async function handler(req, res) {
   try {
     const body = req.body || {};
-    if (req.method === "POST" && [body.recordId, ...(Array.isArray(body.context?.replaceParentRecordIds) ? body.context.replaceParentRecordIds : []), ...(Array.isArray(body.recordIds) ? body.recordIds : []), ...(Array.isArray(body.records) ? body.records.flatMap(row => [row?.["Record ID"], row?.["Parent Record ID"]]) : [])].some(isPrivatePlateRecord)) {
+    const writeIds = [body.recordId, ...(Array.isArray(body.context?.replaceParentRecordIds) ? body.context.replaceParentRecordIds : []), ...(Array.isArray(body.recordIds) ? body.recordIds : []), ...(Array.isArray(body.records) ? body.records.flatMap(row => [row?.["Record ID"], row?.["Parent Record ID"]]) : [])];
+    if (req.method === "POST" && writeIds.some(isPrivatePlateRecord)) {
       return res.status(403).json({ ok: false, message: "Protect the Plate records require the private preview endpoint." });
+    }
+    if (req.method === "POST" && writeIds.some(isRoxanneDawsonAvailabilityId)) {
+      return res.status(403).json({ ok: false, message: "Use the Dawson item availability action to update this roster." });
     }
     if (ssmtAccountsEnabled()) {
       if (req.method === "POST" && (guardLegacySsmtWrite(req.body) || req.body?.action === "cleanupExpiredRecords")) return res.status(403).json({ ok: false, message: "SSMT changes require the authenticated SSMT endpoint. Bulk cleanup is disabled while SSMT protection is active." });
@@ -1070,6 +1119,7 @@ export default async function handler(req, res) {
 
     if (req.body?.action === "cleanupExpiredRecords") return await cleanupExpiredRecords(res);
     if (req.body?.action === "setCommissaryGlobalWeekOptOut") return await setCommissaryGlobalWeekOptOut(req, res);
+    if (req.body?.action === "setRoxanneDawsonItemAvailability") return await setRoxanneDawsonItemAvailability(req, res);
     if (req.body?.action === "patchCommissaryOrder") return await patchCommissaryOrder(req, res);
     if (req.body?.action === "deleteTransfer") return await deleteTransfer(req, res);
     if (req.body?.action === "deleteRecords") return await deleteRecords(req, res);

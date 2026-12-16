@@ -9,10 +9,6 @@ const DAWSON_PARENT_PREFIX = "rotation|";
 const value = (record, keys) => keys.map((key) => record?.[key]).find((entry) => entry !== undefined && entry !== null && entry !== "") ?? "";
 const text = (record, keys) => String(value(record, keys) || "").trim();
 const number = (record, keys) => Number(value(record, keys) || 0);
-const truthy = (record, keys) => {
-  const raw = value(record, keys);
-  return raw === true || String(raw || "").toLowerCase() === "true";
-};
 const slug = (input) => String(input || "").trim().toLowerCase().replace(/[^a-z0-9.]+/g, "-").replace(/^-|-$/g, "");
 const emptyDeliveryQuantities = () => Object.fromEntries(DELIVERY_KEYS.map((delivery) => [delivery, 0]));
 
@@ -52,32 +48,37 @@ function projectionItem(record, source) {
   };
 }
 
-export function buildRoxanneDawsonProjection(rotationRecords = [], weekStart = "") {
+export const roxanneDawsonAvailabilityId = (weekStart) => `rotation|${weekStart}|North|Dawson-roxanne-items`;
+export const isRoxanneDawsonAvailabilityId = (id) => /^rotation\|\d{4}-\d{2}-\d{2}\|North\|Dawson-roxanne-items$/.test(String(id || ""));
+
+export function buildRoxanneDawsonProjection(rotationRecords = [], weekStart = "", { includeUnavailable = false } = {}) {
   if (weekStart < ROXANNE_DAWSON_EFFECTIVE_WEEK) return null;
   const parentId = `${DAWSON_PARENT_PREFIX}${weekStart}|North|Dawson`;
   const records = newestByRecordId(rotationRecords);
   const header = records.find((record) => recordId(record) === parentId && text(record, ["Record Type", "recordType"]) === "Rotation Header");
   if (!header || text(header, ["Status", "status"]).toLowerCase() !== "submitted") return null;
 
-  const includeGlobal = truthy(header, ["Roxanne Pop-Up Global", "roxannePopUpGlobal"]);
-  const includeCarvery = truthy(header, ["Roxanne Pop-Up Carvery", "roxannePopUpCarvery"]);
+  const availability = records.find((record) => recordId(record) === roxanneDawsonAvailabilityId(weekStart));
+  const excluded = new Set(Array.isArray(availability?.excludedItemIds) ? availability.excludedItemIds : []);
   const childRecords = records.filter((record) => parentRecordId(record) === parentId && text(record, ["Status", "status"]).toLowerCase() === "submitted");
   const selected = childRecords.flatMap((record) => {
     const stationKey = text(record, ["Station Key", "stationKey"]);
     if (stationKey === "salad") return [projectionItem(record, "composedSalad")].filter(Boolean);
-    if (includeGlobal && ["global", "promotion"].includes(stationKey)) return [projectionItem(record, "global")].filter(Boolean);
-    if (includeCarvery && ["carvery", "carveryPromotion"].includes(stationKey)) return [projectionItem(record, "carvery")].filter(Boolean);
+    if (["global", "promotion"].includes(stationKey)) return [projectionItem(record, "global")].filter(Boolean);
+    if (["carvery", "carveryPromotion"].includes(stationKey)) return [projectionItem(record, "carvery")].filter(Boolean);
     return [];
   });
-  const items = [...new Map(selected.map((item) => [item.id, item])).values()];
+  const roster = [...new Map(selected.map((item) => [item.id, item])).values()];
+  const items = roster.filter((item) => includeUnavailable || !excluded.has(item.id));
   return {
     version: ROXANNE_DAWSON_ORDER_VERSION,
     sourceCafe: "Dawson",
     receivingCafe: ROXANNE_CAFE,
     weekStart,
     submittedAt: text(header, ["Submitted At", "submittedAt"]),
-    includeGlobal,
-    includeCarvery,
+    includeGlobal: items.some((item) => item.source === "global"),
+    includeCarvery: items.some((item) => item.source === "carvery"),
+    ...(includeUnavailable ? { excludedItemIds: [...excluded] } : {}),
     items,
   };
 }
@@ -88,7 +89,11 @@ export function emptyRoxanneDawsonOrder() {
 
 export function normalizeRoxanneDawsonOrder(source = {}, projection = null) {
   const existing = source && typeof source === "object" ? source : {};
-  const projectedItems = projection?.items || Object.values(existing.items || {});
+  // Availability changes never erase quantities that Roxanne already saved.
+  const projectedItems = projection ? [...new Map([
+    ...Object.values(existing.items || {}).filter(({ id }) => DELIVERY_KEYS.some((key) => Number(existing.quantities?.[id]?.[key]) > 0)),
+    ...projection.items,
+  ].map((item) => [item.id, item])).values()] : Object.values(existing.items || {});
   const items = Object.fromEntries(projectedItems.map((item) => [item.id, { ...item, itemWasteCost: Number(item.itemWasteCost || 0) }]));
   const quantities = Object.fromEntries(projectedItems.map((item) => [item.id, {
     ...emptyDeliveryQuantities(),

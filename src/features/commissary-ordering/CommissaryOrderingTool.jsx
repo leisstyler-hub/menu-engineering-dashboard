@@ -78,7 +78,7 @@ import { COMMISSARY_HUBS, COMMISSARY_STATIONS, isCafeStationEnabled, isCommissar
 import { buildPackoutPacket, buildPackoutPdfBytes, buildReceivingPackoutPacket, downloadPackoutPdf } from "./commissaryPackout.js";
 import { BREAKFAST_ORDERING_PROGRAM } from "./breakfastCatalog.js";
 import { GRILL_LTO_PROGRAM } from "./grillLtoCatalog.js";
-import { buildRoxanneDawsonProjection, emptyRoxanneDawsonOrder, hasRoxanneDawsonProjection, normalizeRoxanneDawsonOrder, resolveRoxannePopUpLegacyFriday, roxanneDawsonDeliveryKeysForItem, roxannePopUpLegacyFridayQuantities } from "./roxanneDawsonProjection.js";
+import { roxanneDawsonAvailabilityId, buildRoxanneDawsonProjection, emptyRoxanneDawsonOrder, hasRoxanneDawsonProjection, normalizeRoxanneDawsonOrder, resolveRoxannePopUpLegacyFriday, roxanneDawsonDeliveryKeysForItem, roxannePopUpLegacyFridayQuantities } from "./roxanneDawsonProjection.js";
 import { ROXANNE_CRICKET_EFFECTIVE_WEEK, buildRoxanneCricketSoupProjection, emptyRoxanneFlatbreadOrder, emptyRoxanneSoupOrder, normalizeRoxanneFlatbreadOrder, normalizeRoxanneSoupOrder, roxanneFlatbreadCycleForWeek } from "./roxanneCricketPrograms.js";
 import { FRESH_FIVE_SERVICE_DAYS, freshFiveCycleForWeek, freshFiveProgramForCafe, isFreshFiveEligibleCafe, usesDailyFreshFiveCadence } from "./freshFiveCatalog.js";
 import { composedSaladCycleForWeek, isComposedSaladEligibleCafe } from "./composedSaladCatalog.js";
@@ -202,13 +202,13 @@ function DailyGlobalOrderingSection({ cafe, cycle, order, weekStart, disabled, o
 function RoxanneDawsonOrderingSection({ projection, order, weekStart, deliveries, disabled, onQuantity, onResolveLegacyFriday }) {
   const groups = [
     { key: "popUp", title: "Pop-Up", description: "Submitted Dawson Global and Carvery selections marked Roxanne Pop-Up." },
-    { key: "composedSalad", title: "Composed Salad", description: "Submitted Dawson Salad LTO selections flow here automatically." },
+    { key: "composedSalad", title: "Composed Salad", description: "Submitted Dawson Salad LTO selections marked available for Roxanne." },
   ];
   const legacyFriday = roxannePopUpLegacyFridayQuantities(order);
   return <div className="border-b-4 border-emerald-500 bg-emerald-50/40 p-3 md:p-4" data-testid="roxanne-dawson-order">
     <div className="mb-4"><p className="text-[11px] font-black uppercase tracking-[0.16em] text-emerald-800">Dawson → Roxanne · submitted rotation</p><h3 className="text-xl font-black">Roxanne Pop-Up and Composed Salad</h3><p className="mt-1 text-xs font-semibold text-slate-600">Dawson controls the item roster. Roxanne enters whole-item delivery quantities under the normal commissary cutoff. These items transfer from SEA27 Dawson and never create a Dawson Prep List.</p></div>
     {!projection ? <p className="rounded-xl border border-dashed border-emerald-300 bg-white p-5 text-center text-sm font-bold text-slate-600">Dawson has not submitted this service week yet. Items will appear here after submission.</p> : <div className="space-y-4">{legacyFriday.length > 0 && <div role="alert" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950"><p className="font-black">Standing Pop-Up Friday quantities need one schedule decision</p><p className="mt-1 font-semibold">Pop-Up now runs Tuesday–Thursday, using Monday delivery for Tuesday/Wednesday and Wednesday delivery for Thursday. The saved Friday quantities are still preserved and remain in prep and transfers until you choose what to do.</p><ul className="mt-2 list-disc pl-5 text-xs font-bold">{legacyFriday.map(({ item, quantity }) => <li key={item.id}>{item.name}: {quantity}</li>)}</ul><div className="mt-3 flex flex-wrap gap-2"><button type="button" disabled={disabled} onClick={() => onResolveLegacyFriday("move-to-monday")} className="rounded-lg bg-amber-900 px-3 py-2 text-xs font-black text-white disabled:bg-slate-400">Move saved Friday amounts to Monday delivery</button><button type="button" disabled={disabled} onClick={() => onResolveLegacyFriday("clear")} className="rounded-lg border border-amber-500 bg-white px-3 py-2 text-xs font-black disabled:text-slate-400">Clear saved Friday amounts</button></div></div>}{groups.map((group) => {
-      const items = Object.values(order.items || {}).filter((item) => group.key === "composedSalad" ? item.source === "composedSalad" : item.source !== "composedSalad");
+      const items = (projection.items || []).filter((item) => group.key === "composedSalad" ? item.source === "composedSalad" : item.source !== "composedSalad");
       return <section key={group.key} className="overflow-hidden rounded-xl border border-emerald-200 bg-white shadow-sm"><div className="border-b border-emerald-200 bg-emerald-50 px-3 py-2"><h4 className="font-black">{group.title}</h4><p className="text-xs font-semibold text-slate-600">{group.description}</p>{group.key === "popUp" && <p className="mt-1 text-xs font-black text-emerald-800">Tuesday–Thursday · Monday delivery serves Tuesday/Wednesday · Wednesday delivery serves Thursday</p>}</div>{items.length ? <div className="divide-y divide-slate-200">{items.map((item) => { const itemDeliveries = deliveries.filter(({ key }) => roxanneDawsonDeliveryKeysForItem(item).includes(key)); return <article key={item.id} className="p-3"><div className="flex flex-wrap items-start justify-between gap-2"><div><p className="font-black">{item.name}</p><p className="text-[11px] font-semibold text-slate-500">{item.menu || item.station} · MRN {item.mrn || "Needs review"} · {item.portion || "portion not recorded"}</p></div><p className={`text-sm font-black ${item.itemWasteCost > 0 ? "text-emerald-700" : "text-amber-700"}`}>{item.itemWasteCost > 0 ? `Item + Waste ${money(item.itemWasteCost)}` : "Cost unavailable"}</p></div><div className={`mt-2 grid gap-2 ${itemDeliveries.length === 2 ? "sm:grid-cols-2" : "sm:grid-cols-3"}`}>{itemDeliveries.map((delivery) => { const detail = item.source === "composedSalad" ? delivery.detail : isDatedDeliveryLabelWeek(weekStart) ? serviceDateLabel(weekStart, delivery.key === "monday" ? [1, 2] : [3]) : delivery.key === "monday" ? "Tuesday–Wednesday service" : "Thursday service"; return <label key={delivery.key} className="rounded-lg border border-slate-200 bg-slate-50 p-2 text-xs font-black"><span className="block">{delivery.title}</span><span className="block min-h-7 text-[11px] font-semibold text-slate-500">{detail}</span><input aria-label={`${item.name} ${delivery.title} Roxanne quantity`} type="number" min="0" step="1" disabled={disabled || !(item.itemWasteCost > 0)} value={order.quantities?.[item.id]?.[delivery.key] ?? 0} onChange={(event) => onQuantity(item.id, delivery.key, event.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-center text-base font-black disabled:bg-slate-200" /></label>; })}</div></article>; })}</div> : <p className="p-4 text-sm font-bold text-slate-500">No submitted {group.title.toLowerCase()} items for this week.</p>}</section>;
     })}</div>}
   </div>;
@@ -262,6 +262,7 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
   const [roxanneSoup, setRoxanneSoup] = useState(() => emptyRoxanneSoupOrder());
   const [roxanneFlatbreads, setRoxanneFlatbreads] = useState(() => emptyRoxanneFlatbreadOrder(firstOpenWeek()));
   const [rotationRecords, setRotationRecords] = useState([]);
+  const [roxanneAvailability, setRoxanneAvailability] = useState(null);
   const [prepReloadedAt, setPrepReloadedAt] = useState("");
   const [breakfastAddId, setBreakfastAddId] = useState("");
   const [grillCatalog, setGrillCatalog] = useState([]);
@@ -326,7 +327,13 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
   const prepProgressRecord = useMemo(() => prepProgressRecords.find((row) => row.weekStart === weekStart && row.hub === prepHub)
     || (prepHub === "Cricket" ? prepProgressRecords.find((row) => row.weekStart === weekStart && !row.hub) : null), [prepHub, prepProgressRecords, weekStart]);
   const prepCompleted = useMemo(() => normalizePrepCompleted(prepProgressRecord?.completed), [prepProgressRecord]);
-  const roxanneProjection = useMemo(() => buildRoxanneDawsonProjection(rotationRecords, weekStart), [rotationRecords, weekStart]);
+  const roxanneRoster = useMemo(() => buildRoxanneDawsonProjection(rotationRecords, weekStart, { includeUnavailable: true }), [rotationRecords, weekStart]);
+  const roxanneProjection = useMemo(() => {
+    if (!roxanneRoster) return null;
+    const excluded = new Set(roxanneAvailability?.["Record ID"] === roxanneDawsonAvailabilityId(weekStart)
+      ? roxanneAvailability.excludedItemIds : roxanneRoster.excludedItemIds);
+    return { ...roxanneRoster, items: roxanneRoster.items.filter(({ id }) => !excluded.has(id)) };
+  }, [roxanneRoster, roxanneAvailability, weekStart]);
   const roxanneSoupProjection = useMemo(() => buildRoxanneCricketSoupProjection(rotationRecords, weekStart, cafe), [cafe, rotationRecords, weekStart]);
   const roxanneFlatbreadCycle = useMemo(() => roxanneFlatbreadCycleForWeek(weekStart), [weekStart]);
   const saladBarItems = useMemo(() => [...commissaryItemMapForCafeWeek(cafe, weekStart, currentRecord?.quantities).values()]
@@ -410,12 +417,37 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
   useEffect(() => {
     let cancelled = false;
     loadRecordsFromBackbone({ tool: "rotation", weekStart, fallbackOnEmpty: false }).then((rotationPayload) => {
-      if (!cancelled) setRotationRecords(rotationPayload.records || []);
+      if (!cancelled) {
+        setRotationRecords(rotationPayload.records || []);
+        setRoxanneAvailability(null);
+      }
     }).catch((rotationError) => {
       if (!cancelled) setError(`Neighborhood Rotation projections need attention: ${rotationError.message}`);
     });
     return () => { cancelled = true; };
   }, [weekStart]);
+
+  useEffect(() => {
+    if (cafe !== "Roxanne Coffee" || locked) return;
+    let cancelled = false;
+    const id = roxanneDawsonAvailabilityId(weekStart);
+    const refreshAvailability = async () => {
+      try {
+        const payload = await loadRecordsFromBackbone({ tool: "rotation", weekStart, fallbackOnEmpty: false });
+        const availability = payload.records?.find((record) => record["Record ID"] === id) || null;
+        if (!cancelled && payload.source !== "smartsheet-fallback") setRoxanneAvailability(availability);
+      } catch {
+        // Keep the most recently confirmed roster if a background read fails.
+      }
+    };
+    const timer = window.setInterval(refreshAvailability, 20000);
+    window.addEventListener("focus", refreshAvailability);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+      window.removeEventListener("focus", refreshAvailability);
+    };
+  }, [weekStart, cafe, locked]);
 
   useEffect(() => {
     const hydrationSkip = skipLocalSaveHydrationRef.current;
@@ -506,11 +538,11 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
     setFreshFive(normalizeFreshFiveOrder(currentRecord?.freshFive, cafe, weekStart));
     setComposedSalads(normalizeComposedSaladOrder(currentRecord?.composedSalads, cafe, weekStart));
     setEverestComposedSalads(normalizeEverestComposedSaladOrder(currentRecord?.everestComposedSalads, weekStart, cafe));
-    setRoxanneDawson(normalizeRoxanneDawsonOrder(currentRecord?.roxanneDawson, roxanneDawsonAvailable ? roxanneProjection : null));
+    setRoxanneDawson(normalizeRoxanneDawsonOrder(currentRecord?.roxanneDawson, roxanneDawsonAvailable ? roxanneRoster : null));
     setRoxanneSoup(normalizeRoxanneSoupOrder(currentRecord?.roxanneSoup, roxanneCricketAvailable ? roxanneSoupProjection : null));
     setRoxanneFlatbreads(normalizeRoxanneFlatbreadOrder(currentRecord?.roxanneFlatbreads, weekStart));
     setBreakfastAddId("");
-  }, [breakfastCatalogByKey, cafe, currentRecord, dailyGlobalCycle, deliCatalogByMrn, globalCatalogByKey, globalCatalogByMenuMrn, globalCycle, grillCatalogByMrn, hydrationRevision, roxanneCricketAvailable, roxanneDawsonAvailable, roxanneProjection, roxanneSoupProjection, saladBarAvailable, weekStart]);
+  }, [breakfastCatalogByKey, cafe, currentRecord, dailyGlobalCycle, deliCatalogByMrn, globalCatalogByKey, globalCatalogByMenuMrn, globalCycle, grillCatalogByMrn, hydrationRevision, roxanneCricketAvailable, roxanneDawsonAvailable, roxanneRoster, roxanneSoupProjection, saladBarAvailable, weekStart]);
 
   useEffect(() => {
     if (activeView === "prep" && !hubSiteSelected) setActiveView("orders");

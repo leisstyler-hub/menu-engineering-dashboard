@@ -1078,6 +1078,17 @@ roxanneOrder.quantities[roxanneProjection.items[1].id].monday = 3;
 roxanneOrder.quantities[roxanneProjection.items[2].id].wednesday = 2;
 const roxanneRecord = buildOrderRecord({ cafe: "Roxanne Coffee", weekStart: "2026-11-30", roxanneDawson: roxanneOrder, now: new Date("2026-11-20T12:00:00Z") });
 assert.equal(roxanneDawsonOrderLines(roxanneRecord).length, 3);
+const hiddenRoxanneId = roxanneProjection.items[0].id;
+const availabilityRecord = { "Record ID": dawsonParent + "-roxanne-items", excludedItemIds: [hiddenRoxanneId] };
+const defaultAll = buildRoxanneDawsonProjection([{ ...dawsonRotationRecords[0], "Roxanne Pop-Up Global": false, "Roxanne Pop-Up Carvery": false }, ...dawsonRotationRecords.slice(1)], "2026-11-30");
+assert.equal(defaultAll.items.length, 3, "Existing submitted/populated items default to available without station switches.");
+const filteredRoxanne = buildRoxanneDawsonProjection([...dawsonRotationRecords, availabilityRecord], "2026-11-30");
+assert.equal(filteredRoxanne.items.length, 2);
+assert.ok(!filteredRoxanne.items.some(({ id }) => id === hiddenRoxanneId));
+assert.equal(buildRoxanneDawsonProjection([...dawsonRotationRecords, availabilityRecord], "2026-11-30", { includeUnavailable: true }).items.length, 3);
+assert.equal(normalizeRoxanneDawsonOrder(roxanneOrder, filteredRoxanne).quantities[hiddenRoxanneId].friday, 4, "Hiding an item must not lose its already ordered quantity.");
+assert.equal(buildRoxanneDawsonProjection([...dawsonRotationRecords, { ...availabilityRecord, excludedItemIds: [] }], "2026-11-30").items.length, 3);
+
 assert.deepEqual(roxanneDawsonDeliveryKeysForItem(roxanneProjection.items.find(({ source }) => source === "global")), ["monday", "wednesday"]);
 assert.deepEqual(roxanneDawsonDeliveryKeysForItem(roxanneProjection.items.find(({ source }) => source === "composedSalad")), ["friday", "monday", "wednesday"]);
 assert.equal(roxannePopUpLegacyFridayQuantities(roxanneOrder).reduce((sum, row) => sum + row.quantity, 0), 4, "Saved Pop-Up Friday quantities must remain visible for operator resolution.");
@@ -1489,6 +1500,55 @@ try {
   if (previousApiKey === undefined) delete process.env.SUPABASE_SERVICE_ROLE_KEY; else process.env.SUPABASE_SERVICE_ROLE_KEY = previousApiKey;
 }
 console.log("Global Intentional Skip verified: locked-week notice-only writes, exact hub routing, no transfers, and both PDFs.");
+
+{
+  mock.timers.enable({ apis: ["Date"], now: new Date("2026-11-26T00:59:59Z") });
+  process.env.SUPABASE_URL = "https://commissary-test.invalid";
+  process.env.SUPABASE_SERVICE_ROLE_KEY = "synthetic-test-key";
+  let availability = null;
+  let calls = 0;
+  const mockDawson = mock.method(globalThis, "fetch", async (url, init) => {
+    calls++;
+    const req = new URL(url);
+    assert.equal(req.hostname, "commissary-test.invalid");
+    const selection = req.searchParams.get("record_id");
+    if (init.method === "POST" || init.method === "PATCH") {
+      const body = JSON.parse(init.body);
+      const row = Array.isArray(body) ? body[0] : body;
+      assert.equal(row.record_id, availabilityRecord["Record ID"]);
+      if (init.method === "PATCH") assert.equal(req.searchParams.get("updated_at"), "eq.2026-11-26T00:59:59Z");
+      availability = { updated_at: "2026-11-26T00:59:59Z", record_payload: row.record_payload };
+      return Response.json([{ record_id: row.record_id }]);
+    }
+    if (selection === "eq." + availabilityRecord["Record ID"]) return Response.json(availability ? [availability] : []);
+    const familyRows = dawsonRotationRecords.map((record_payload) => ({ record_id: record_payload["Record ID"], record_payload }));
+    return Response.json(selection === "eq." + dawsonParent ? familyRows.slice(0, 1) : familyRows.slice(1));
+  });
+  const sendBody = (body) => storageHandler({ method: "POST", body }, {
+    status(code) { this.code = code; return this; },
+    json(value) { return { status: this.code, ...value }; },
+  });
+  const payload = { action: "setRoxanneDawsonItemAvailability", weekStart: "2026-11-30", itemId: hiddenRoxanneId, available: false };
+  try {
+    const saved = await sendBody(payload);
+    assert.equal(saved.status, 200, saved.message);
+    assert.deepEqual(saved.record.excludedItemIds, [hiddenRoxanneId]);
+    const restored = await sendBody({ ...payload, available: true });
+    assert.equal(restored.status, 200, restored.message);
+    assert.deepEqual(restored.record.excludedItemIds, []);
+    assert.equal((await sendBody({ ...payload, itemId: "roxanne-dawson|global|invented" })).status, 409);
+    const beforeCutoff = calls;
+    mock.timers.setTime(new Date("2026-11-26T01:00:00Z").valueOf());
+    assert.equal((await sendBody(payload)).status, 409);
+    assert.equal((await sendBody({ action: "upsertRecords", records: [availabilityRecord] })).status, 403);
+    assert.equal(calls, beforeCutoff, "The cutoff and direct-write guard must not touch storage.");
+  } finally {
+    mockDawson.mock.restore();
+    mock.timers.reset();
+    if (previousApiUrl === undefined) delete process.env.SUPABASE_URL; else process.env.SUPABASE_URL = previousApiUrl;
+    if (previousApiKey === undefined) delete process.env.SUPABASE_SERVICE_ROLE_KEY; else process.env.SUPABASE_SERVICE_ROLE_KEY = previousApiKey;
+  }
+}
 
 const sundayWeek = "2026-12-21";
 assert.equal(deliveriesForWeek(DEFAULT_COMMISSARY_METADATA.deliveries, sundayWeek, "Cricket")[0].title, "Delivery Sunday 12/20");

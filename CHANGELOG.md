@@ -1,5 +1,7 @@
 ## 2026-12-16
 
+- [Dec 16, 1:57 PM] Give Dawson per-item Roxanne availability for submitted Global, Carvery and Composed Salad, locked at the Wednesday commissary cutoff.
+
 - [Dec 16, 12:41 PM] Restore separately itemized proteins, rice, and other full-plate components to Gemini and Eclipse Daily Global transfers from the December 14 service week.
 
 - [Dec 16, 11:09 AM] Let the Protect the Plate preview player start another practice challenge without overwriting prior submissions or scores.

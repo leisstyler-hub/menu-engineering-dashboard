@@ -1,4 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
+import { isWeekLocked } from "../commissary-ordering/commissaryModel.js";
+import { buildRoxanneDawsonProjection, roxanneDawsonAvailabilityId } from "../commissary-ordering/roxanneDawsonProjection.js";
 import * as XLSX from "xlsx";
 import { ArrowLeft, AlertTriangle, CalendarDays, CheckCircle2, ChevronDown, ChevronUp, Clipboard, FileText, Printer, Save, Send, Upload, X } from "lucide-react";
 
@@ -3588,7 +3590,7 @@ export default function NeighborhoodRotations({ onBackToPlatform, onOpenSmartshe
             </section>
             <section className="grid grid-cols-1 xl:grid-cols-3 gap-6">
               <div className="xl:col-span-2 space-y-6">
-                {district && selectedCafe ? <RotationPlannerCard cafe={selectedCafe} district={district} menuOptions={menus} rotation={currentRotation} presentationRotation={rowForDisplay(week, district, selectedCafe)} previousRotation={previousRotation} previousWeek={carryoverWeek} updateRotation={updateRotation} week={week} printRows={allRows} persistRotationToDatabase={persistRotationToDatabase} databaseLoadStatus={databaseLoadStatus} databaseSyncStatus={databaseSyncStatus} onRefreshDatabase={refreshFromDatabase} isRefreshCoolingDown={smartsheetReadCooldown} menuConflictCount={menuConflictCountForCandidate(district, districtWeekRows, selectedCafe, rotationMenuLabel(currentRotation, selectedCafe, week) || currentRotation.menu)} /> : <SelectPlannerPrompt />}
+                {district && selectedCafe ? <RotationPlannerCard cafe={selectedCafe} district={district} menuOptions={menus} rotation={currentRotation} presentationRotation={rowForDisplay(week, district, selectedCafe)} previousRotation={previousRotation} previousWeek={carryoverWeek} updateRotation={updateRotation} week={week} printRows={allRows} persistRotationToDatabase={persistRotationToDatabase} databaseLoadStatus={databaseLoadStatus} databaseSyncStatus={databaseSyncStatus} databaseRecords={databaseRecords} onAvailabilitySaved={(record) => setDatabaseRecords((prev) => upsertDatabaseRecords(prev, [record]))} onRefreshDatabase={refreshFromDatabase} isRefreshCoolingDown={smartsheetReadCooldown} menuConflictCount={menuConflictCountForCandidate(district, districtWeekRows, selectedCafe, rotationMenuLabel(currentRotation, selectedCafe, week) || currentRotation.menu)} /> : <SelectPlannerPrompt />}
               </div>
               <LeadershipOverview district={district} week={week} rows={leadershipRows} conflictMenus={conflictMenus} onOpenPlanner={handleOpenPlannerFromSummary} />
             </section>
@@ -3800,7 +3802,52 @@ function SmartsheetDatabaseStatusPanel({ loadStatus, syncStatus, onRefreshDataba
   );
 }
 
-function RotationPlannerCard({ cafe, district, menuOptions, rotation, presentationRotation = rotation, previousRotation, previousWeek, updateRotation, week, printRows, persistRotationToDatabase, databaseLoadStatus, databaseSyncStatus, onRefreshDatabase, isRefreshCoolingDown = false, menuConflictCount = 0 }) {
+function RoxanneItemAvailability({ weekStart, records, onSaved }) {
+  const [now, setNow] = useState(() => new Date());
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(new Date()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const projection = useMemo(() => buildRoxanneDawsonProjection(records, weekStart, { includeUnavailable: true }), [records, weekStart]);
+  if (!projection?.items.length) return null;
+  const locked = isWeekLocked(weekStart, now);
+  const excluded = new Set(projection.excludedItemIds);
+  const save = async (itemId, available) => {
+    if (busy || isWeekLocked(weekStart)) return;
+    setBusy(true);
+    setError("");
+    try {
+      const response = await fetch("/api/storage/records", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "setRoxanneDawsonItemAvailability", weekStart, itemId, available }),
+      });
+      const result = await response.json();
+      if (!response.ok || !result.ok || result.record?.["Record ID"] !== roxanneDawsonAvailabilityId(weekStart)) {
+        throw new Error(result.message || "Roxanne availability could not be saved.");
+      }
+      onSaved(result.record);
+    } catch (e) {
+      setError(e.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+  return <section className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4" aria-label="Roxanne item availability">
+    <h3 className="font-black text-emerald-950">Roxanne item availability</h3>
+    <p className="text-sm text-slate-700">{locked ? "Locked for this service week." : "Checked items from this submitted menu copy to Roxanne. Changes save immediately until Wednesday at 5 p.m. Pacific. Already-saved quantities are preserved."}</p>
+    {error && <p role="alert" className="font-semibold text-red-800">{error}</p>}
+    <div className="mt-3 grid gap-2 sm:grid-cols-2">
+      {projection.items.map((item) => <label key={item.id} className="flex items-center gap-2 rounded-lg bg-white p-2 text-sm">
+        <input type="checkbox" aria-label={`Offer ${item.name} to Roxanne (${item.source})`} checked={!excluded.has(item.id)} disabled={locked || busy} onChange={(event) => save(item.id, event.target.checked)} />
+        <span>{item.name} <span className="text-xs text-slate-500">· {item.source === "composedSalad" ? "Composed Salad" : item.source === "global" ? "Global" : "Carvery"}</span></span>
+      </label>)}
+    </div>
+  </section>;
+}
+
+function RotationPlannerCard({ cafe, district, menuOptions, rotation, presentationRotation = rotation, previousRotation, previousWeek, updateRotation, week, printRows, persistRotationToDatabase, databaseLoadStatus, databaseSyncStatus, databaseRecords, onAvailabilitySaved, onRefreshDatabase, isRefreshCoolingDown = false, menuConflictCount = 0 }) {
   const [preview, setPreview] = useState(null);
   const [copiedRotation, setCopiedRotation] = useState(null);
   const [submitWarningOpen, setSubmitWarningOpen] = useState(false);
@@ -3972,6 +4019,7 @@ function RotationPlannerCard({ cafe, district, menuOptions, rotation, presentati
         </span>
       </div>
 
+      {district === "North" && cafe === "Dawson" && <RoxanneItemAvailability key={week} weekStart={parseWeekStart(week)} records={databaseRecords} onSaved={onAvailabilitySaved} />}
       {lockedForEditing ? (
         <SubmittedRotationRecap cafe={cafe} week={week} rotation={presentationRotation} previousRotation={previousRotation} rows={submittedStationCostOverview} onEdit={() => setEditSubmitted(true)} />
       ) : (
@@ -5742,13 +5790,6 @@ function GlobalSection({ district, cafe, week, rotation, previousRotation, previ
   const cycle = globalCycleConfig(cafe, week);
   const promo = normalizePromotionOverride(rotation.promotionOverride || EMPTY_ROTATION.promotionOverride);
   const updatePromo = (patch) => updateRotation({ promotionOverride: normalizePromotionOverride({ ...promo, ...patch }) });
-  const roxanneEffective = cafe === "Dawson" && String(parseWeekStart(week) || "") >= "2026-11-30";
-  const updateRoxannePopUp = (enabled) => updateRotation({
-    roxannePopUp: { ...(rotation.roxannePopUp || EMPTY_ROTATION.roxannePopUp), global: enabled },
-    status: "Draft",
-    submittedAt: "",
-    updatedAt: nowStamp(),
-  });
   const referencePilotScope = isNessieGlobalPlateCostPilot(district, cafe, week);
   const referencePilot = usesNessieReferencePicker(district, cafe, week, rotation.menu);
   const referenceAnalytics = usesReferenceGlobalPlanner(week, rotation.menu);
@@ -5854,10 +5895,6 @@ function GlobalSection({ district, cafe, week, rotation, previousRotation, previ
               />
               Promotion Override
             </label>
-            {roxanneEffective && <label className="inline-flex items-center gap-3 rounded-2xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-950 cursor-pointer">
-              <input type="checkbox" checked={Boolean(rotation.roxannePopUp?.global)} onChange={(event) => updateRoxannePopUp(event.target.checked)} />
-              Roxanne Pop-Up
-            </label>}
           </div>
         </div>
       </div>
@@ -7087,7 +7124,6 @@ function CarverySection({ cafe, week, rotation, updateCarvery, updateRotation })
     ["coldSide2", "Cold Side 2", carveryColdSides()]
   ];
   const promo = normalizeCarveryPromotionOverride(rotation.carveryPromotionOverride || EMPTY_ROTATION.carveryPromotionOverride);
-  const roxanneEffective = cafe === "Dawson" && String(parseWeekStart(week) || "") >= "2026-11-30";
   const updatePromo = (patch) => updateRotation({
     carveryPromotionOverride: normalizeCarveryPromotionOverride({ ...promo, ...patch })
   });
@@ -7110,10 +7146,6 @@ function CarverySection({ cafe, week, rotation, updateCarvery, updateRotation })
             <input type="checkbox" checked={promo.enabled} onChange={(event) => updatePromo({ enabled: event.target.checked })} />
             Promotion Override
           </label>
-          {roxanneEffective && <label className="inline-flex cursor-pointer items-center gap-3 rounded-2xl border border-emerald-300 bg-emerald-50 px-4 py-3 text-sm font-bold text-emerald-950">
-            <input type="checkbox" checked={Boolean(rotation.roxannePopUp?.carvery)} onChange={(event) => updateRotation({ roxannePopUp: { ...(rotation.roxannePopUp || EMPTY_ROTATION.roxannePopUp), carvery: event.target.checked }, status: "Draft", submittedAt: "", updatedAt: nowStamp() })} />
-            Roxanne Pop-Up
-          </label>}
         </div>}
       </div>
 

@@ -1636,31 +1636,48 @@ test("East 108th tower cafes still block the same non-Balti Global Menu", async 
   await expectNoAppProtection(page);
   expectNoUnexpectedPageErrors(pageErrors);
 });
-test("Dawson retires Moby Pop-Up while preserving separate Roxanne Pop-Up controls", async ({ page }) => {
+test("Dawson publishes per-item Roxanne availability until the Wednesday cutoff", async ({ page }) => {
   const pageErrors = collectUnexpectedPageErrors(page);
-  await page.clock.setFixedTime(new Date("2026-11-19T20:00:00Z"));
-  const storageWrites = [];
-  await stubEmptyRotationBackbone(page, { onStorageWrite: (payload) => storageWrites.push(payload) });
-
+  const week = "Nov 30, 2026 - Dec 4, 2026";
+  const weekStart = "2026-11-30";
+  const parent = `rotation|${weekStart}|North|Dawson`;
+  const records = submittedProjectionRecords({ week, includeMobyRecords: false });
+  records.push(
+    rotationRecord({ id: parent + "|entree", parent, cafe: "Dawson", week, type: "Global Selection", stationKey: "global", selectionType: "Entrée", item: "Huli Huli Chicken", menu: "AMZ: Ohana" }),
+    rotationRecord({ id: parent + "|carvery", parent, cafe: "Dawson", week, type: "Station Selection", stationKey: "carvery", selectionType: "Rotating Protein", item: "Herb Roasted Turkey", menu: "AMZ: Carvery" }),
+  );
+  await page.clock.install({ time: new Date("2026-11-26T00:59:00Z") });
+  await stubEmptyRotationBackbone(page, { getStorageRecords: () => records });
+  const writes = [];
+  await page.route("**/api/storage/records", async (route) => {
+    if (route.request().method() !== "POST") return route.fallback();
+    const body = route.request().postDataJSON();
+    if (body.action !== "setRoxanneDawsonItemAvailability") return route.fallback();
+    writes.push(body);
+    const record = { "Record ID": parent + "-roxanne-items", excludedItemIds: body.available ? [] : [body.itemId] };
+    const index = records.findIndex((x) => x["Record ID"] === record["Record ID"]);
+    if (index < 0) records.push(record);
+    else records[index] = record;
+    await route.fulfill({ json: { ok: true, record } });
+  });
   await openTool(page, /open rotations/i, /^Neighborhood Rotations$/);
-  await page.locator("select").first().selectOption({ label: "Nov 30, 2026 - Dec 4, 2026" });
+  await page.locator("select").first().selectOption({ label: week });
   await page.getByRole("button", { name: exactName("North") }).click();
   await page.getByRole("button", { name: exactName("Dawson") }).click();
-
+  const group = page.getByRole("region", { name: "Roxanne item availability" });
+  const chicken = group.getByRole("checkbox", { name: /Huli Huli Chicken/ });
+  const turkey = group.getByRole("checkbox", { name: /Herb Roasted Turkey/ });
+  await expect(chicken).toBeChecked();
+  await expect(turkey).toBeChecked();
+  await chicken.uncheck();
+  await expect(chicken).not.toBeChecked();
+  await expect(turkey).toBeChecked();
+  expect(writes).toEqual([expect.objectContaining({ weekStart, available: false, itemId: expect.stringMatching(/^roxanne-dawson\|global\|/) })]);
+  await page.clock.fastForward(61000);
+  await expect(chicken).toBeDisabled();
+  await expect(turkey).toBeDisabled();
+  await expect(group.getByText("Locked for this service week.")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Moby Pop-Up", exact: true })).toHaveCount(0);
-  await expect(page.getByLabel("Planner Remote Control").getByRole("button", { name: "Submit", exact: true })).not.toHaveAttribute("title", /Moby Pop-Up/);
-
-  const globalStation = page.getByRole("heading", { name: "Global Station" }).locator("xpath=ancestor::div[contains(@class,'rounded-lg')][1]");
-  const carveryStation = page.getByRole("heading", { name: "Carvery Rotations" }).locator("xpath=ancestor::div[contains(@class,'rounded-lg')][1]");
-  await expect(globalStation.getByText("Roxanne Pop-Up", { exact: true })).toBeVisible();
-  await expect(carveryStation.getByText("Roxanne Pop-Up", { exact: true })).toBeVisible();
-  await globalStation.getByText("Roxanne Pop-Up", { exact: true }).click();
-  await carveryStation.getByText("Roxanne Pop-Up", { exact: true }).click();
-  await page.getByRole("button", { name: "Save Draft", exact: true }).click();
-
-  await expect.poll(() => storageWrites.length).toBeGreaterThan(0);
-  const header = storageWrites.at(-1).records.find((record) => record["Record Type"] === "Rotation Header" && record["Café / Unit"] === "Dawson");
-  expect(header).toMatchObject({ "Roxanne Pop-Up Global": true, "Roxanne Pop-Up Carvery": true, Status: "Draft" });
   await expectNoAppProtection(page);
   expectNoUnexpectedPageErrors(pageErrors);
 });
