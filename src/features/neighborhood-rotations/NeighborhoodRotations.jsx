@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { isWeekLocked } from "../commissary-ordering/commissaryModel.js";
-import { buildRoxanneDawsonProjection, roxanneDawsonAvailabilityId } from "../commissary-ordering/roxanneDawsonProjection.js";
+import { buildRoxanneDawsonProjection, roxanneDawsonAvailabilityId, ROXANNE_DAWSON_EFFECTIVE_WEEK } from "../commissary-ordering/roxanneDawsonProjection.js";
 import * as XLSX from "xlsx";
 import { ArrowLeft, AlertTriangle, CalendarDays, CheckCircle2, ChevronDown, ChevronUp, Clipboard, FileText, Printer, Save, Send, Upload, X } from "lucide-react";
 
@@ -3811,9 +3811,9 @@ function RoxanneItemAvailability({ weekStart, records, onSaved }) {
     return () => window.clearInterval(timer);
   }, []);
   const projection = useMemo(() => buildRoxanneDawsonProjection(records, weekStart, { includeUnavailable: true }), [records, weekStart]);
-  if (!projection?.items.length) return null;
+  if (!weekStart || weekStart < ROXANNE_DAWSON_EFFECTIVE_WEEK) return null;
   const locked = isWeekLocked(weekStart, now);
-  const excluded = new Set(projection.excludedItemIds);
+  const excluded = new Set(projection?.excludedItemIds);
   const save = async (itemId, available) => {
     if (busy || isWeekLocked(weekStart)) return;
     setBusy(true);
@@ -3835,11 +3835,17 @@ function RoxanneItemAvailability({ weekStart, records, onSaved }) {
     }
   };
   return <section className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 p-4" aria-label="Roxanne item availability">
-    <h3 className="font-black text-emerald-950">Roxanne item availability</h3>
-    <p className="text-sm text-slate-700">{locked ? "Locked for this service week." : "Checked items from this submitted menu copy to Roxanne. Changes save immediately until Wednesday at 5 p.m. Pacific. Already-saved quantities are preserved."}</p>
+    <h3 className="font-black text-emerald-950">Roxanne Pop-Up</h3>
+    <p className="text-sm text-slate-700">
+      {locked ? "Locked for this service week." : !projection
+        ? "Add menu items and submit the Dawson rotation to show item checkboxes here. Draft items stay private."
+        : !projection.items.length
+          ? "There are no Global, Carvery, or Composed Salad items on this submitted menu to offer Roxanne."
+          : "Checked items from this submitted menu copy to Roxanne. Changes save immediately until Wednesday at 5 p.m. Pacific. Already-saved quantities are preserved."}
+    </p>
     {error && <p role="alert" className="font-semibold text-red-800">{error}</p>}
     <div className="mt-3 grid gap-2 sm:grid-cols-2">
-      {projection.items.map((item) => <label key={item.id} className="flex items-center gap-2 rounded-lg bg-white p-2 text-sm">
+      {projection?.items.map((item) => <label key={item.id} className="flex items-center gap-2 rounded-lg bg-white p-2 text-sm">
         <input type="checkbox" aria-label={`Offer ${item.name} to Roxanne (${item.source})`} checked={!excluded.has(item.id)} disabled={locked || busy} onChange={(event) => save(item.id, event.target.checked)} />
         <span>{item.name} <span className="text-xs text-slate-500">· {item.source === "composedSalad" ? "Composed Salad" : item.source === "global" ? "Global" : "Carvery"}</span></span>
       </label>)}

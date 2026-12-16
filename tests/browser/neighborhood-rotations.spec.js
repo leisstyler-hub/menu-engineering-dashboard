@@ -1636,6 +1636,29 @@ test("East 108th tower cafes still block the same non-Balti Global Menu", async 
   await expectNoAppProtection(page);
   expectNoUnexpectedPageErrors(pageErrors);
 });
+test("Dawson shows Roxanne Pop-Up on an open empty week", async ({ page }) => {
+  const pageErrors = collectUnexpectedPageErrors(page);
+  const week = "Dec 28, 2026 - Jan 1, 2027";
+  await page.clock.install({ time: new Date("2026-12-16T22:17:00Z") });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await stubEmptyRotationBackbone(page, { getStorageRecords: () => [] });
+
+  await openTool(page, /open rotations/i, /^Neighborhood Rotations$/);
+  await page.locator("select").first().selectOption({ label: week });
+  await page.getByRole("button", { name: exactName("North") }).click();
+  await page.getByRole("button", { name: exactName("Dawson") }).click();
+  const group = page.getByRole("region", { name: "Roxanne item availability" });
+  await expect(group.getByRole("heading", { name: "Roxanne Pop-Up" })).toBeVisible();
+  await expect(group.getByText(/submit the Dawson rotation to show item checkboxes here/)).toBeVisible();
+  await expect(group.getByRole("checkbox")).toHaveCount(0);
+
+  await page.clock.setSystemTime(new Date("2026-12-24T01:00:00Z"));
+  await page.clock.fastForward(1100);
+  await expect(group.getByText("Locked for this service week.")).toBeVisible();
+  await expectNoAppProtection(page);
+  expectNoUnexpectedPageErrors(pageErrors);
+});
+
 test("Dawson publishes per-item Roxanne availability until the Wednesday cutoff", async ({ page }) => {
   const pageErrors = collectUnexpectedPageErrors(page);
   const week = "Nov 30, 2026 - Dec 4, 2026";
@@ -1669,7 +1692,7 @@ test("Dawson publishes per-item Roxanne availability until the Wednesday cutoff"
   const turkey = group.getByRole("checkbox", { name: /Herb Roasted Turkey/ });
   await expect(chicken).toBeChecked();
   await expect(turkey).toBeChecked();
-  await chicken.uncheck();
+  await chicken.click();
   await expect(chicken).not.toBeChecked();
   await expect(turkey).toBeChecked();
   expect(writes).toEqual([expect.objectContaining({ weekStart, available: false, itemId: expect.stringMatching(/^roxanne-dawson\|global\|/) })]);

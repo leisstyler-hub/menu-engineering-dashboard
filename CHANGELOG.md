@@ -1,5 +1,7 @@
 ## 2026-12-16
 
+- [Dec 16, 2:19 PM] Show the Roxanne Pop-Up section on empty Dawson weeks with instructions for making submitted items available.
+
 - [Dec 16, 1:57 PM] Give Dawson per-item Roxanne availability for submitted Global, Carvery and Composed Salad, locked at the Wednesday commissary cutoff.
 
 - [Dec 16, 12:41 PM] Restore separately itemized proteins, rice, and other full-plate components to Gemini and Eclipse Daily Global transfers from the December 14 service week.

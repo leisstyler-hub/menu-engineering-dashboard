@@ -1,3 +1,7 @@
+## Dawson Roxanne Pop-Up empty week - December 16, 2026
+
+Show the Roxanne Pop-Up section directly below the Dawson planner header even before the rotation is populated. The empty state explains that the rotation must be submitted before item checkboxes appear; the same cutoff, item availability, and order-preservation behavior apply. UI-only change. Rollback base 268983197eb84ac6e4185705eeade10d81245199.
+
 ## Dawson to Roxanne per-item availability - December 16, 2026
 
 Submitted Dawson Global, Carvery and Composed Salad items eligible for the existing Roxanne handoff are checked by default for every populated service week in scope. A separate week-specific availability record stores only exceptions and survives ordinary rotation copy, save, or replacement. The planner can change flags without reopening or resubmitting the menu; the write rejects at the existing Wednesday 5 p.m. Pacific cutoff. Roxanne's open order form refreshes the flags and hides unavailable choices without deleting saved quantities. Locked S4, production, delivery schedules and existing orders are unchanged. Rollback base 11b21210172398fb1ba0ca32c26bc6cc518b7c4e.
