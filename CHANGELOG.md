@@ -1,5 +1,7 @@
 ## 2026-12-16
 
+- [Dec 16, 3:55 PM] Include Grace’s confirmed additional Ssamjang and Yuzu Mayo on the Dec. 14 Global transfer without changing orders.
+
 - [Dec 16, 3:24 PM] Exclude Global protein charges for Sonic and Grace and price the retained commissary prep, sides, and sauces.
 
 - [Dec 16, 2:43 PM] Deliver Everest Daily Global proteins with recipe sauce and sides on the service day, starting the Dec. 21 week.

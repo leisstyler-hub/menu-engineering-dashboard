@@ -35,7 +35,15 @@ const separate = (line) => /^(?:side|sides|sauce|sauces|subrecipe|extension|exte
 const serviceMrn = (line, id) => [line.serviceDay || "", mrn(id)].join("|");
 const sourceKey = (line) => line.optionId || line.id;
 
-export function sonicGraceNonProteinLines(orderLines, weekStart, station) {
+// Confirmed separately ordered quantities were additional for this receipt only.
+const graceDec14AdditiveSauces = new Set(["142259", "147394"]);
+const graceAdditiveSauce = (cafe, weekStart, station, line, component) =>
+  cafe === "Grace" && weekStart === "2026-12-14" && station === "Daily Global"
+  && (line.serviceDay === "tuesday" || line.serviceDay === "wednesday")
+  && String(line.optionId || "").startsWith("daily-bibimbowl|")
+  && graceDec14AdditiveSauces.has(mrn(component.mrn));
+
+export function sonicGraceNonProteinLines(orderLines, weekStart, station, cafe) {
   const byOrder = orderLines.map((line) => {
     const id = sourceKey(line);
     return { line, id, hasRule: Boolean(GLOBAL_COMMISSARY_PRODUCTION.rules[id]),
@@ -56,9 +64,10 @@ export function sonicGraceNonProteinLines(orderLines, weekStart, station) {
         itemWasteCost: cost, glCode: "4111011", costStatus: cost ? "Saved item cost" : "Needs review",
         costReview: cost ? "" : "No verified price for this separately ordered side or sauce." }];
     }
-    // A separately counted same-day item is used instead of charging it again inside an entree.
+    // A separately counted same-day item normally replaces the combined charge unless fulfillment confirmed it was extra.
     const components = prep.filter((component) => Number(component.quantity) > 0 && !isProteinish(component)
-      && !(line.serviceDay && mrn(component.mrn) && explicit.has(serviceMrn(line, component.mrn))));
+      && !(line.serviceDay && mrn(component.mrn) && explicit.has(serviceMrn(line, component.mrn))
+        && !graceAdditiveSauce(cafe, weekStart, station, line, component)));
     if (!components.length && (prep.length || hasRule)) return [];
     if (!components.length) return [{ ...common, id: line.id + "|unmapped", name: "Non-protein prep", mrn: "", quantity: line.total,
       orderUnit: line.orderUnit, itemWasteCost: 0, glCode: "4111011", costStatus: "Needs review", costReview: "No verified commissary component mapping; full protein-containing entree was not billed." }];

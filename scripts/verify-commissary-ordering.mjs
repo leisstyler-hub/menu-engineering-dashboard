@@ -1,3 +1,4 @@
+import { sonicGraceNonProteinLines } from "../src/features/commissary-ordering/sonicGraceNonProteinTransfer.js";
 import assert from "node:assert/strict";
 import { mock } from "node:test";
 import { readFile } from "node:fs/promises";
@@ -1455,7 +1456,15 @@ for (const cafe of ["Sonic", "Grace"]) {
   assert.ok(lines.length > 2);
   assert.equal(lines.some(({ mrn }) => ["145714.3","48575.1","182611","2264"].includes(mrn)), false, "Exclude standalone and embedded egg and the full beef entree");
   assert.ok(lines.some(({ mrn, itemWasteCost, quantity }) => mrn === "229329.1" && itemWasteCost > 0 && quantity === 20), "Keep the non-protein marinade");
-  assert.equal(lines.filter(({ mrn }) => mrn === "142259").length, 1, "Do not double-charge explicit sauce inside the plate");
+  const confirmedExtra = cafe === "Grace" && ["tuesday", "wednesday"].includes(block.days[0].key);
+  assert.equal(lines.filter(({ mrn }) => mrn === "142259").length, confirmedExtra ? 2 : 1,
+    "Keep both amounts only for Grace's confirmed Dec. 14 sauce quantities");
+  if (confirmedExtra) {
+    assert.ok(lines.some(({ mrn, itemWasteCost, quantity }) => mrn === "142259" && itemWasteCost === 0.28 && quantity === 10),
+      "Keep the recipe quantity at its native sauce price as well as the separately ordered portions");
+    const future = sonicGraceNonProteinLines(dailyGlobalOrderLinesForCafe(record), "2026-12-21", "Daily Global", "Grace");
+    assert.equal(future.filter(({ mrn }) => mrn === "142259").length, 1, "Do not infer other weeks are additive");
+  }
   assert.ok(lines.some(({ mrn, itemWasteCost, quantity }) => mrn === "142259" && itemWasteCost === 0.3 && quantity === 8));
   assert.ok(lines.some(({ mrn, itemWasteCost, costStatus }) => mrn === "177813" && itemWasteCost === 0 && /review/i.test(costStatus)), "Flag disputed kimchi cost");
   assert.ok(lines.some(({ mrn, itemWasteCost, quantity }) => mrn === "7414" && itemWasteCost === 0.02 && quantity === 10), "Use the 1-tsp prep amount, not the transfer recipe's 2 tsp");

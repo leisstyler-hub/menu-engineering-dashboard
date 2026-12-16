@@ -1,3 +1,7 @@
+## Grace Dec. 14 confirmed sauce quantities - December 16, 2026
+
+Grace confirmed independently ordered portions were extra. For the Dec. 14 service week only, include the bowl recipe quantities as well as the separately ordered Ssamjang (142259) and Yuzu Mayo (147394) for Tuesday/Wednesday Bibimbap. Preserve other cafes, other dates, saved orders, zero-dollar review lines and the protein exclusion. Gross correction: $358.05. Rollback base a66e517f97ab090c2becb9bc74269d0405b28b19.
+
 ## Sonic and Grace Global non-protein transfers - December 16, 2026
 
 Starting with Dec. 14 service, Global and Daily Global transfers to receiving Sonic and Grace omit protein items, including standalone eggs and vegetarian center-of-plate proteins. No change to the Sonic hub generally, LEO full plates, other stations, saved orders, preparation, assembly or pack out. Use the recipe-native commissary prep quantity and exact MRN/unit price for retained components; missing and review-only prices stay at zero. Keep separately ordered non-protein sides and sauces at the saved cost, and do not charge the same Daily Global MRN twice on the same service day. Already-downloaded or posted transfers are not changed. Rollback base 28f2e48e065b5613a4ee0a34cd0a3734513f6618.

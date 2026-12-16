@@ -1545,7 +1545,7 @@ export function dailyGlobalPrepLinesForCafe(record = {}) {
 }
 
 export function dailyGlobalTransferLinesForCafe(record = {}) {
-  if (usesSonicGraceNonProteinTransfer(record.cafe, record.weekStart)) return sonicGraceNonProteinLines(dailyGlobalOrderLinesForCafe(record), record.weekStart, "Daily Global");
+  if (usesSonicGraceNonProteinTransfer(record.cafe, record.weekStart)) return sonicGraceNonProteinLines(dailyGlobalOrderLinesForCafe(record), record.weekStart, "Daily Global", record.cafe);
   const currentFinishedItemWeek = String(record.weekStart || "") >= FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK;
   // The saved entrée prices at these LEO sites do not cover their complete plates.
   const useFullPlateTransfer = currentFinishedItemWeek && (record.cafe === "Gemini" || record.cafe === "Eclipse");
