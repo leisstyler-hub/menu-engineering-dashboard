@@ -1,7 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { CHICKEN_SANDWICH_CHALLENGE } from "../src/features/protect-the-plate/protectThePlateChallenge.js";
-import { createProtectThePlateEmailPreview, previewAttachments, previewScores, sendProtectThePlatePreviewEmail } from "../lib/protectThePlateEmailPreview.js";
+import { createProtectThePlateEmailPreview, previewAttachments, previewScores } from "../lib/protectThePlateEmailPreview.js";
+import { createProtectThePlateSmartsheet } from "../lib/protectThePlateSmartsheet.js";
 import legacyUpload from "../api/protect-the-plate-upload.js";
 import sharedRecords from "../api/storage/records.js";
 
@@ -24,23 +25,37 @@ test("attachments are byte-for-byte identical; rejects missing, duplicate, inval
   assert.throws(() => previewScores(null, 100));
 });
 
-test("mail adapter pins both recipients and does not attach files to results", async () => {
-  const requests = [];
-  const fetcher = async (url, opt) => { requests.push([url, opt]); return new Response(JSON.stringify({ id: "mock-id" })); };
-  const env = { PTP_EMAIL_PREVIEW_ENABLED: "true", PTP_RESEND_API_KEY: "mock", PTP_EMAIL_FROM: "sender@example.test" };
-  for (const kind of ["review", "results"]) await sendProtectThePlatePreviewEmail({ kind, id: "id", text: "mock", attachments: previewAttachments(files), to: "wrong@example.test" }, { env, fetcher });
-  assert.deepEqual(requests.map(([, opt]) => JSON.parse(opt.body).to), [["Alexander.Neuse@compass-usa.com"], ["Alexander.Neuse@compass-usa.com"]]);
-  assert.notEqual(requests[0][1].headers["Idempotency-Key"], requests[1][1].headers["Idempotency-Key"]);
-  assert.deepEqual(JSON.parse(requests[0][1].body).attachments, previewAttachments(files));
-  assert.equal(JSON.parse(requests[1][1].body).attachments, undefined);
-  await assert.rejects(sendProtectThePlatePreviewEmail({ kind: "review" }, { env: {}, fetcher }), { statusCode: 503 });
-  assert.equal(requests.length, 2);
+test("Smartsheet stores original bytes then sends exclusively to Alex without CC", async () => {
+  const calls = [];
+  const base = "https://api.smartsheet.com/2.0";
+  const fake = async (url, options) => {
+    const { method, body } = options;
+    calls.push({ url, method, body, headers: options.headers });
+    const result = url === base + "/workspaces" ? { id: 12 }
+      : url === base + "/workspaces/12/sheets" ? { id: 34, columns: ["Review ID", "Elapsed time", "Speed %", "Accuracy %", "Overall %"].map((title, i) => ({ title, id: 50 + i })) }
+      : url === base + "/sheets/34/rows" && method === "POST" ? [{ id: 67 }] : {};
+    return new Response(JSON.stringify({ resultCode: 0, result }));
+  };
+  const api = createProtectThePlateSmartsheet({ env: { SMARTSHEET_ACCESS_TOKEN: "mock" }, fetcher: fake });
+  const setup = await api.createSheet(await api.workspace());
+  const rowId = await api.createRow(setup, "test-id", "5 min 12 sec");
+  const attachment = previewAttachments(files)[0];
+  await api.upload(setup, rowId, attachment);
+  assert.deepEqual(calls.at(-1).body, Buffer.from(attachment.content, "base64"));
+  assert.equal(calls.at(-1).url, base + "/sheets/34/rows/67/attachments");
+  await api.send({ kind: "review", setup, rowId, text: "review", to: "other@example.test" });
+  await api.send({ kind: "results", setup, rowId, text: "results", scores: previewScores(80, 91) });
+  const emails = calls.filter(c => c.url.endsWith("/emails")).map(c => JSON.parse(c.body));
+  assert.equal(emails.length, 2);
+  assert.deepEqual(emails.map(e => e.includeAttachments), [true, false]);
+  assert.ok(emails.every(e => e.ccMe === false && e.sendTo.length === 1 && e.sendTo[0].email === "Alexander.Neuse@compass-usa.com"));
+  assert.ok(calls.every(c => c.url.startsWith(base)));
 });
 
 test("private preview persists metadata only, deduplicates review, and retries results without changing grades", async () => {
   let stored;
   let clock = new Date("2026-12-16T14:00:00Z");
-  const writes = [], mail = [];
+  const writes = [], mail = [], uploaded = [];
   const preview = createProtectThePlateEmailPreview({
     ready: () => true, now: () => clock,
     db: async (_path, options) => {
@@ -50,10 +65,13 @@ test("private preview persists metadata only, deduplicates review, and retries r
       stored = Array.isArray(payload) ? payload[0].record_payload : payload.record_payload;
       return [{ record_payload: stored }];
     },
-    mail: async (message) => {
-      mail.push(message);
-      if (message.kind === "results" && mail.filter(x => x.kind === "results").length === 1) throw new Error("simulated timeout");
-      return "mock-acceptance";
+    smartsheet: {
+      ready: () => true, workspace: async () => 12, createSheet: async () => ({ sheet: 34 }), createRow: async () => 67,
+      upload: async (_setup, _row, file) => uploaded.push(file),
+      send: async (message) => {
+        mail.push(message);
+        if (message.kind === "results" && mail.filter(x => x.kind === "results").length === 1) throw Object.assign(new Error("simulated rejection"), { mayHaveSent: false });
+      },
     },
   });
   await assert.rejects(preview.start({ ...actor, email: "other@example.test" }), { statusCode: 404 });
@@ -62,10 +80,10 @@ test("private preview persists metadata only, deduplicates review, and retries r
   const sent = await preview.submit(actor, { submissionId: attempt.id, files });
   assert.equal(sent.elapsed_seconds, 312);
   assert.match(mail[0].text, /5 min 12 sec/);
-  assert.deepEqual(mail[0].attachments, previewAttachments(files));
+  assert.deepEqual(uploaded, previewAttachments(files));
   await preview.submit(actor, { submissionId: attempt.id, files });
   assert.equal(mail.length, 1);
-  await assert.rejects(preview.grade(actor, { submissionId: attempt.id, speed: 80, accuracy: 91 }), /simulated timeout/);
+  await assert.rejects(preview.grade(actor, { submissionId: attempt.id, speed: 80, accuracy: 91 }), /simulated rejection/);
   assert.equal((await preview.read(actor)).overall_score, 85.5);
   const graded = await preview.grade(actor, { submissionId: attempt.id, speed: 100, accuracy: 100 });
   assert.equal(graded.overall_score, 85.5);

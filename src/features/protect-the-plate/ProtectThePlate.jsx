@@ -160,8 +160,8 @@ export default function ProtectThePlate({ onBackToDraftApps }) {
         <DocumentSection documents={challenge.suggestedDocuments} requirement="suggested" uploaded={uploaded} busyType={busyType} disabled={!data.ready || Boolean(submitted) || Boolean(busyType)} onUpload={uploadFile} onRemove={removeDocument} previewUrls={previewUrls.current} />
 
         <section className="ptp-submit-panel">
-          {!data.ready && <p>{data.tester ? "Preview email sender is not configured. No forms can be sent or stored." : "Sending and scoring are disabled for this demo account."}</p>}
-          {data.ready && !submitted && <p>Forms are emailed intact to the test recipient. They are not saved here. 3 MiB total; use sample forms for testing.</p>}
+          {!data.ready && <p>{data.tester ? "The Smartsheet connection is unavailable. No forms can be sent or stored." : "Sending and scoring are disabled for this demo account."}</p>}
+          {data.ready && !submitted && <p>Original forms are saved only on the separate Smartsheet preview sheet and included in the review email. 3 MiB total; use sample forms for testing.</p>}
           <div className="ptp-progress-copy"><p>REQUIRED LOGS: <strong>{requiredComplete} / {challenge.requiredDocuments.length} COMPLETE</strong></p><div className="ptp-progress"><span style={{ width: `${requiredComplete / challenge.requiredDocuments.length * 100}%` }} /></div>{requiredComplete < challenge.requiredDocuments.length && <p className="ptp-missing">Incomplete evidence slots remain.</p>}</div>
           <button type="button" disabled={!data.ready || requiredComplete !== challenge.requiredDocuments.length || Boolean(submitted) || busyType === "submit"} onClick={submit} className="ptp-submit">{busyType === "submit" ? "SUBMITTING…" : submitted ? "CHALLENGE SUBMITTED" : "SUBMIT CHALLENGE"}</button>
         </section>
@@ -169,7 +169,7 @@ export default function ProtectThePlate({ onBackToDraftApps }) {
         <section className="ptp-results" aria-live="polite">
           <div><p className="ptp-kicker">SAFETY CHAMPION REVIEW</p><h2>{result?.grading_status === "graded" ? "Preview scores" : submitted ? "Forms accepted for email" : "Awaiting submission"}</h2></div>
           <div className="ptp-pending"><Sparkles size={21} /><div>
-            {result?.grading_status === "graded" ? <p>Speed {result.speed_score}% · Accuracy {result.accuracy_score}% · Overall {result.overall_score}%.</p> : <p>{submitted ? "Review pending. The platform did not retain the attachments." : "Send the evidence to start review."}</p>}
+            {result?.grading_status === "graded" ? <p>Speed {result.speed_score}% · Accuracy {result.accuracy_score}% · Overall {result.overall_score}%.</p> : <p>{submitted ? "Review pending. Smartsheet holds the originals. The Culinary Platform does not store the files." : "Send the evidence to start review."}</p>}
             {result?.resultsAccepted && <p>The results email was accepted for delivery.</p>}
             {data.ready && result?.reviewAccepted && !result.resultsAccepted && <form onSubmit={grade} className="mt-3 grid gap-2">
               {result.grading_status !== "graded" && <>

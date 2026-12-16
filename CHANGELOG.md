@@ -1,6 +1,6 @@
 ## 2026-12-16
 
-- [Dec 16, 6:31 AM] Prepare the Alex-only Protect the Plate email preview with original attachments, no file storage, and an average of Speed and Accuracy.
+- [Dec 16, 6:31 AM] Prepare the Alex-only Protect the Plate email preview through a private Smartsheet sheet, with original attachments and an average of Speed and Accuracy.
 
 ## 2026-12-15
 
