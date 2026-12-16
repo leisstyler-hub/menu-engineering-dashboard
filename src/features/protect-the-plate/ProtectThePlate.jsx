@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Check, Clock3, FileText, Gauge, Medal, RotateCcw, ShieldAlert, Sparkles, Trophy, Upload, X } from "lucide-react";
 import { acceptedFileInput, validateProtectThePlateFile } from "./protectThePlateValidation.js";
 import { PROTECT_THE_PLATE_EMAIL_TOTAL_BYTES } from "../../../config/protectThePlate.js";
+import SafetyChampionQueue from "./SafetyChampionQueue.jsx";
 import "./protectThePlate.css";
 
 async function json(response) {
@@ -36,8 +37,6 @@ export default function ProtectThePlate({ onBackToDraftApps }) {
   const [submitted, setSubmitted] = useState(null);
   const previewUrls = useRef(new Map());
   const pendingFiles = useRef(new Map());
-  const [speed, setSpeed] = useState("");
-  const [accuracy, setAccuracy] = useState("");
   const [playerName, setPlayerName] = useState("");
   const [unitName, setUnitName] = useState("");
   const focusMission = useRef(false);
@@ -122,6 +121,12 @@ export default function ProtectThePlate({ onBackToDraftApps }) {
     setDocuments((current) => current.filter((item) => item.document_type !== slot));
   };
 
+  const applyOutcome = (payload) => {
+    setData((current) => ({ ...current, attempt: { submission: payload.submission, documents: [] },
+      champion: payload.champion, leaderboard: payload.leaderboard }));
+    if (payload.submission?.reviewAccepted) setSubmitted(payload);
+  };
+
   const refreshPreview = async () => {
     const current = await fetch("/api/protect-the-plate?action=bootstrap", { credentials: "same-origin" }).then(json);
     setData(current);
@@ -134,7 +139,7 @@ export default function ProtectThePlate({ onBackToDraftApps }) {
     try {
       const files = await Promise.all([...pendingFiles.current].map(([slot, file]) => attachmentPayload(slot, file)));
       const payload = await post({ action: "submit", submissionId: data.attempt.submission.id, files });
-      setSubmitted(payload);
+      applyOutcome(payload);
       pendingFiles.current.clear();
       previewUrls.current.forEach((url) => URL.revokeObjectURL(url));
       previewUrls.current.clear();
@@ -144,15 +149,12 @@ export default function ProtectThePlate({ onBackToDraftApps }) {
   };
 
   const result = submitted?.submission;
-  const grade = async (event) => {
-    event.preventDefault();
-    if (busyType || !result?.reviewAccepted || result.resultsAccepted) return;
+  const grade = async (entry, scores) => {
+    if (!data?.ready || busyType || !entry.reviewAccepted || entry.resultsAccepted) return;
     setBusyType("grade"); setError("");
     try {
-      const payload = await post({ action: "grade", submissionId: result.id, speed: Number(speed), accuracy: Number(accuracy) });
-      setSubmitted(payload);
-      const row = payload.submission;
-      setData((current) => ({ ...current, leaderboard: { isPlaceholder: false, entries: [{ id: row.id, callsign: "ALEX · TEST", speedScore: row.speed_score, accuracyScore: row.accuracy_score, overallScore: row.overall_score }] } }));
+      const payload = await post({ action: "grade", submissionId: entry.id, ...scores });
+      applyOutcome(payload);
     } catch (caught) {
       setError(caught.message);
       try { await refreshPreview(); } catch { /* Keep the visible send error. */ }
@@ -166,11 +168,12 @@ export default function ProtectThePlate({ onBackToDraftApps }) {
     <main className="ptp-shell">
       <div className="ptp-wrap">
         <div className="ptp-topline"><button type="button" onClick={onBackToDraftApps} className="ptp-back"><ArrowLeft size={17} /> Draft Apps</button><span className="ptp-preview-badge">Authorized preview · feature disabled for operators</span></div>
+        {error && <p className="ptp-alert" role="alert">{error}</p>}
+        {data.champion && <SafetyChampionQueue champion={data.champion} ready={data.ready} busy={Boolean(busyType)} onGrade={grade} />}
         {!started && <ChallengeStart challenge={challenge} ready={data.ready} tester={data.tester}
           playerName={playerName} setPlayerName={setPlayerName} unitName={unitName} setUnitName={setUnitName}
           busy={busyType === "start"} onStart={startChallenge} />}
-        {error && <p className="ptp-alert" role="alert">{error}</p>}
-        {started && <>
+        {started && !submitted && <>
         <section className="ptp-mission">
           <div><p className="ptp-kicker">MISSION 01 · {challenge.difficulty}</p><h2 ref={missionTitle} tabIndex={-1}>{challenge.title}</h2><p className="ptp-objective"><ShieldAlert size={20} /> <strong>Objective:</strong> {challenge.objective}</p></div>
           <div className="ptp-timer" hidden aria-hidden="true" style={{ display: "none" }} data-elapsed-seconds={submitted?.submission?.elapsed_seconds ?? elapsedSeconds}><Clock3 size={20} /><span><small>ELAPSED</small>{elapsedLabel(submitted?.submission?.elapsed_seconds ?? elapsedSeconds)}</span></div>
@@ -189,22 +192,14 @@ export default function ProtectThePlate({ onBackToDraftApps }) {
           <button type="button" disabled={!data.ready || requiredComplete !== challenge.requiredDocuments.length || Boolean(submitted) || busyType === "submit"} onClick={submit} className="ptp-submit">{busyType === "submit" ? "SUBMITTING…" : submitted ? "CHALLENGE SUBMITTED" : "SUBMIT CHALLENGE"}</button>
         </section>
 
-        <section className="ptp-results" aria-live="polite">
+        </>}
+        {submitted && <section className="ptp-results" aria-live="polite">
           <div><p className="ptp-kicker">SAFETY CHAMPION REVIEW</p><h2>{result?.grading_status === "graded" ? "Preview scores" : submitted ? "Forms accepted for email" : "Awaiting submission"}</h2></div>
           <div className="ptp-pending"><Sparkles size={21} /><div>
             {result?.grading_status === "graded" ? <p>Speed {result.speed_score}% · Accuracy {result.accuracy_score}% · Overall {result.overall_score}%.</p> : <p>{submitted ? "Review pending. Smartsheet holds the originals. The Culinary Platform does not store the files." : "Send the evidence to start review."}</p>}
             {result?.resultsAccepted && <p>The results email was accepted for delivery.</p>}
-            {data.ready && result?.reviewAccepted && !result.resultsAccepted && <form onSubmit={grade} className="mt-3 grid gap-2">
-              {result.grading_status !== "graded" && <>
-                <p>Elapsed time: {elapsedLabel(result.elapsed_seconds)}</p>
-                <label>Speed % <input required min="0" max="100" step="any" type="number" value={speed} onChange={(event) => setSpeed(event.target.value)} /></label>
-                <label>Accuracy % <input required min="0" max="100" step="any" type="number" value={accuracy} onChange={(event) => setAccuracy(event.target.value)} /></label>
-              </>}
-              <button type="submit" disabled={Boolean(busyType)} className="ptp-submit">{result.grading_status === "graded" ? "Retry results email" : "Enter preview scores and email results"}</button>
-            </form>}
           </div></div>
-        </section>
-        </>}
+        </section>}
         <section className="ptp-leaderboard" aria-labelledby="ptp-high-scores">
           <div className="ptp-board-heading"><div><p>TRAINING PREVIEW</p><h1 id="ptp-high-scores"><Trophy aria-hidden="true" /> HIGH SCORES</h1></div><div className="ptp-sort" aria-label="Sort leaderboard"><button className={sortBy === "overallScore" ? "active" : ""} onClick={() => setSortBy("overallScore")}>Overall</button><button className={sortBy === "speedScore" ? "active" : ""} onClick={() => setSortBy("speedScore")}>Speed</button><button className={sortBy === "accuracyScore" ? "active" : ""} onClick={() => setSortBy("accuracyScore")}>Accuracy</button></div></div>
           <p className="ptp-fictional">{data.leaderboard.isPlaceholder ? "Fictional callsigns and placeholder scores - no operator data" : "Private test leaderboard. Overall is the average of Speed and Accuracy."}</p>
@@ -232,7 +227,7 @@ function ChallengeStart({ challenge, ready, tester, playerName, setPlayerName, u
     <form className="ptp-player" onSubmit={onStart}>
       <div className="ptp-player-fields">
         <label htmlFor="ptp-player-name">Your name<input id="ptp-player-name" name="playerName" autoComplete="name" maxLength={80} required disabled={!ready || busy} value={playerName} onChange={(event) => setPlayerName(event.target.value)} /></label>
-        <label htmlFor="ptp-unit-name">Unit name<input id="ptp-unit-name" name="unitName" autoComplete="organization" maxLength={80} required disabled={!ready || busy} value={unitName} onChange={(event) => setUnitName(event.target.value)} /></label>
+        <label htmlFor="ptp-unit-name">Unit number<input id="ptp-unit-name" name="unitName" autoComplete="organization" maxLength={80} required disabled={!ready || busy} value={unitName} onChange={(event) => setUnitName(event.target.value)} /></label>
       </div>
       <p id="ptp-start-conditions">{ready ? "The hidden timer starts when you press Start Challenge and stops when you submit." : tester ? "The Smartsheet connection is unavailable. No challenge can start." : "Read-only demo. Starting, sending and scoring require the designated tester’s SSMT account."}</p>
       <button aria-describedby="ptp-start-conditions" type="submit" className="ptp-submit ptp-start" disabled={!ready || busy || !playerName.trim() || !unitName.trim()}>{busy ? "Starting..." : "Start Challenge"}</button>

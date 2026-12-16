@@ -53,6 +53,7 @@ export default function CulinaryToolsPlatformApp() {
       if (query.get("ssmt") === "setup") return "ssmtTool";
       const requestedTool = query.get("tool");
       if (requestedTool === "cafeTasting") return "cafeTasting";
+      if (requestedTool === "protectThePlate") return "protectThePlateSignIn";
     }
     return "home";
   });
@@ -173,10 +174,10 @@ function PlatformContent({ activeTool, setActiveTool, openSmartsheetHealth }) {
     );
   }
 
-  if (activeTool === "draftApps") {
+  if (activeTool === "draftApps" || activeTool === "protectThePlateSignIn") {
     return (
       <Suspense fallback={<ToolLoading title="Opening Draft Apps" />}>
-        <DraftApps onBackToPlatform={() => setActiveTool("home")} onOpenProtectThePlate={() => setActiveTool("protectThePlate")} />
+        <DraftApps openProtectThePlateAfterSignIn={activeTool === "protectThePlateSignIn"} onBackToPlatform={() => setActiveTool("home")} onOpenProtectThePlate={() => setActiveTool("protectThePlate")} />
       </Suspense>
     );
   }

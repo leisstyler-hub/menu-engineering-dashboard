@@ -92,6 +92,7 @@ test("private preview persists metadata only, deduplicates review, and retries r
   assert.equal(sent.elapsed_seconds, 312);
   assert.match(mail[0].text, /Participant: Chef Sample\nUnit: Test Kitchen/);
   assert.match(mail[0].text, /5 min 12 sec/);
+  assert.match(mail[0].text, /\?tool=protectThePlate/);
   assert.deepEqual(uploaded, previewAttachments(files));
   await preview.submit(actor, { submissionId: attempt.id, files });
   assert.equal(mail.length, 1);
@@ -149,13 +150,15 @@ test("both verified Alex sign-in aliases enable preview, without trusting displa
   Object.assign(process.env, env);
   const cookie = "__Host-ssmt=verified-test-session";
   let member, writes = 0;
+  const pending = { id: "own-submission", playerName: "Sample Champion Entry", unitName: "SEA112", reviewAccepted: true, grading_status: "in_review", started_at: "2026-12-16T17:10:00.000Z", submitted_at: "2026-12-16T17:12:00.000Z", elapsed_seconds: 120, sheetRow: 53001 };
   globalThis.fetch = async (url, options = {}) => {
     assert.ok(url.startsWith(env.SUPABASE_URL), "no actual Smartsheet call");
     if (url.includes("/auth/v1/user")) return Response.json({ id: "member" });
     if (url.includes("/rest/v1/ssmt_members")) return Response.json([member]);
     assert.ok(url.includes("/rest/v1/app_records"));
-    if (options.method === "POST") writes++;
-    return Response.json([]);
+    assert.match(url, /record_id=eq\.protectPlate%7Cemail-preview%7Cmember%7C1/);
+    if (options.method) writes++;
+    return Response.json([{ record_payload: pending }]);
   };
   try {
     for (const [email, display_name, active, status, ready] of [
@@ -169,13 +172,28 @@ test("both verified Alex sign-in aliases enable preview, without trusting displa
       const bootstrap = fakeResponse();
       await previewHandler({ method: "GET", headers: { cookie }, query: { action: "bootstrap" } }, bootstrap);
       assert.equal(bootstrap.statusCode, status);
-      if (status === 200) assert.equal(bootstrap.body.ready, ready);
+      if (status === 200) {
+        assert.equal(bootstrap.body.ready, ready);
+        assert.equal(bootstrap.body.champion?.pending.length || 0, ready ? 1 : 0);
+        assert.equal(bootstrap.body.champion?.pending[0]?.unitName, ready ? "SEA112" : undefined);
+        assert.equal(bootstrap.body.champion?.pending[0]?.sheetRow, undefined);
+        if (!ready) assert.doesNotMatch(JSON.stringify(bootstrap.body), /Sample Champion Entry|SEA112/);
+      }
       const mutation = fakeResponse();
       await previewHandler({ method: "POST", headers: { cookie, origin: env.SSMT_APP_ORIGIN },
         body: { action: "start", playerName: "Alex", unitName: "", email: "alex.neuse@compass-usa.com" } }, mutation);
       assert.equal(mutation.statusCode, ready ? 400 : 404);
     }
     assert.equal(writes, 0);
+    member = { user_id: "member", email: "alex.neuse@compass-usa.com", display_name: "Alex Neuse", active: true };
+    pending.grading_status = "graded";
+    Object.assign(pending, previewScores(80, 91));
+    const scored = fakeResponse();
+    await previewHandler({ method: "GET", headers: { cookie }, query: { action: "bootstrap" } }, scored);
+    assert.deepEqual(scored.body.champion.pending, []);
+    assert.equal(scored.body.champion.resultsPending.length, 1);
+    assert.equal(scored.body.leaderboard.entries[0].overallScore, 85.5);
+    assert.equal(scored.body.leaderboard.entries[0].callsign, "Sample Champion Entry");
   } finally {
     globalThis.fetch = fetchBefore;
     for (const [key, value] of Object.entries(previous)) {

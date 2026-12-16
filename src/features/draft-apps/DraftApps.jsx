@@ -7,7 +7,7 @@ async function readJson(response) {
   return payload;
 }
 
-export default function DraftApps({ onBackToPlatform, onOpenProtectThePlate }) {
+export default function DraftApps({ onBackToPlatform, onOpenProtectThePlate, openProtectThePlateAfterSignIn = false }) {
   const [state, setState] = useState({ loading: true, member: null, apps: [], error: "" });
   const [credentials, setCredentials] = useState({ email: "", password: "" });
   const [signingIn, setSigningIn] = useState(false);
@@ -23,6 +23,11 @@ export default function DraftApps({ onBackToPlatform, onOpenProtectThePlate }) {
   }, []);
 
   useEffect(() => { loadSession(); }, [loadSession]);
+  useEffect(() => {
+    if (openProtectThePlateAfterSignIn && state.member && state.apps.some((app) => app.id === "protectThePlate")) {
+      onOpenProtectThePlate();
+    }
+  }, [openProtectThePlateAfterSignIn, state.member, state.apps, onOpenProtectThePlate]);
 
   const signIn = async (event) => {
     event.preventDefault();

@@ -1,3 +1,7 @@
+## Protect the Plate Champion Queue - December 16, 2026
+
+Designated Safety Champion opens the in-app arcade queue before gameplay. Existing delivered, ungraded submissions appear with participant, unit number (existing unit field, no data migration), Pacific date/time and elapsed time. The protected API projects only the current Alex-only preview record; other reviewers have no queue or score form. A fixed email URL opens Draft Apps sign-in and then Protect the Plate. Review attachments and results mail remain on the existing private Smartsheet provider and Alex-only delivery inbox. Both percentages are required; the server still independently validates and averages them. Previous results remain visible even if email fails; delivery retry never edits saved scores. No Cafe Tasting changes. Rollback base 49e34133947876d60216dd18a2f49360241e5712.
+
 ## Protect the Plate preview account access - December 16, 2026
 
 The live preview had compared the verified SSMT member address with the fixed delivery inbox. Alex's documented shorter Compass sign-in alias now grants the same preview permission as the long alias. Both require an active authenticated SSMT member. A name entered in the game or a reviewer display name grants no start, submit or grade access. The fixed delivery address, origin check, preview data, Smartsheet setup and Cafe Tasting are unchanged. Rollback base 9251487eef74ee60cd6911238e7c50011f79d248.

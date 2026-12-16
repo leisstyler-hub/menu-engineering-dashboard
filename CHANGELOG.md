@@ -1,5 +1,7 @@
 ## 2026-12-16
 
+- [Dec 16, 9:33 AM] Open Protect the Plate to an arcade Champion Queue with unit, submitted time and elapsed time, and update the private leaderboard when scores are saved.
+
 - [Dec 16, 8:54 AM] Enable Protect the Plate testing for both of Alex's verified Compass sign-in aliases without changing the email recipient or opening the demo to other users.
 
 - [Dec 16, 8:48 AM] Add an arcade briefing and require a name and unit before Start Challenge begins the Protect the Plate timer.
