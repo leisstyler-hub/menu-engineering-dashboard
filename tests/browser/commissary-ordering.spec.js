@@ -46,6 +46,17 @@ async function mockOrders(page, records = [], rotationRecords = [], options = {}
       return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, records: requestedRecords }) });
     }
     const body = route.request().postDataJSON();
+    if (body.action === "setCommissaryGlobalWeekOptOut") {
+      const key = `commissaryOrder|${body.cafe.toLowerCase()}|${body.weekStart}`;
+      const previous = storedRecords.get(key) || buildOrderRecord(body);
+      const record = { ...previous, globalWeekOptOut: body.optedOut };
+      storedRecords.set(key, record);
+      const index = records.findIndex((row) => row["Record ID"] === key);
+      if (index < 0) records.push(record);
+      else records[index] = record;
+      writes.push(body);
+      return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, record }) });
+    }
     const patchedRecord = body.action === "patchCommissaryOrder"
       ? { ...(storedRecords.get(body.recordId) || {}), ...(body.patch || {}), "Record ID": body.recordId }
       : null;
@@ -1092,4 +1103,43 @@ test("Cricket Prep List retains cafes with Global protein orders and no S4 charg
   const rows = XLSX.utils.sheet_to_json(xlsx.Sheets["Friday Delivery Map"], { header: 1 });
   expect(rows.some((row) => row[0] === "Nessie" && /beef and broccoli/i.test(row.join(" ")))).toBe(true);
   expect(writes).toHaveLength(0);
+});
+
+test("Global Intentional Skip survives reload and appears only in the routed Pack Out", async ({ page }) => {
+  const weekStart = "2026-12-14";
+  await page.clock.install({ time: new Date("2026-12-15T23:00:00Z") });
+  const writes = await mockOrders(page, []);
+  await openTool(page, /open commissary ordering/i, /^Commissary Ordering Tool$/);
+  await page.getByLabel("Your cafe").selectOption("Nessie");
+  await page.getByLabel("Service week").selectOption(weekStart);
+  await expect(page.getByText("Ordering closed")).toBeVisible();
+  await expect(page.getByLabel("Global menu")).toBeDisabled();
+  await page.getByRole("button", { name: "Intentional Skip", exact: true }).click();
+  await expect(page.getByRole("button", { name: "Undo Intentional Skip" })).toBeVisible();
+  expect(writes).toEqual([{ action: "setCommissaryGlobalWeekOptOut", cafe: "Nessie", weekStart, optedOut: true }]);
+  const pdf = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Pack Out PDF", exact: true }).click();
+  const text = await readFile(await (await pdf).path(), "latin1");
+  expect(text).toContain("(Week Opt Out)");
+  expect(text).toContain("(Weekly Global notice)");
+  await openTool(page, /open commissary ordering/i, /^Commissary Ordering Tool$/);
+  await page.getByLabel("Service week").selectOption(weekStart);
+  await page.getByLabel("Your cafe").selectOption("Nessie");
+  await expect(page.getByRole("button", { name: "Undo Intentional Skip" })).toBeVisible();
+  await page.getByLabel("Service week").selectOption("2026-12-21");
+  await expect(page.getByRole("button", { name: "Intentional Skip", exact: true })).toBeVisible();
+  await page.getByLabel("Service week").selectOption(weekStart);
+  await page.getByLabel("Your cafe").selectOption("Cricket");
+  await page.getByRole("button", { name: "Prep Board", exact: true }).click();
+  const board = page.getByTestId("tabbed-prep-board");
+  await expect(board.getByText("Week Opt Out", { exact: false })).toHaveCount(0);
+  await board.getByRole("button", { name: /^Pack Out/ }).click();
+  await expect(board.getByText(/Nessie.*Global/)).toBeVisible();
+  await expect(board.getByText("Week Opt Out", { exact: false })).toBeVisible();
+  await expect(board.getByText("0 / 0 complete")).toBeVisible();
+  await page.getByRole("button", { name: "Cafe Orders", exact: true }).click();
+  await page.getByLabel("Your cafe").selectOption("Nessie");
+  await page.getByRole("button", { name: "Undo Intentional Skip" }).click();
+  await expect(page.getByRole("button", { name: "Intentional Skip", exact: true })).toBeVisible();
+  expect(writes.at(-1)).toEqual({ action: "setCommissaryGlobalWeekOptOut", cafe: "Nessie", weekStart, optedOut: false });
 });

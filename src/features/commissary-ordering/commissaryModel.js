@@ -7,7 +7,7 @@ import { GLOBAL_ORDERING_PREP_ITEM_IDS, GLOBAL_ORDERING_PROGRAM } from "./global
 import { BREAKFAST_ORDERING_ITEM_IDS, BREAKFAST_ORDERING_PREP_ITEM_IDS, BREAKFAST_ORDERING_PROGRAM } from "./breakfastCatalog.js";
 import { DAILY_GLOBAL_ORDER_VERSION, DAILY_GLOBAL_PREP_ITEM_IDS, DAILY_GLOBAL_PROGRAM, GEMINI_DAILY_GLOBAL_PROGRAM, LEGACY_TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM, PRESCRIBED_DAILY_GLOBAL_CAFES, SELECTABLE_DAILY_GLOBAL_CAFES, TWO_DAY_GLOBAL_BUILDER_CAFES, TWO_DAY_GLOBAL_BUILD_SLOTS, dailyGlobalProgramForCafe } from "./dailyGlobalCatalog.js";
 import { globalPrepCupsPerUnit, globalPrepPackageRule } from "./globalPrepDisplayPolicy.js";
-import { COMMISSARY_STATIONS, cafeRoutesToHub, isCafeStationEnabled } from "./commissaryRouting.js";
+import { COMMISSARY_HUBS, COMMISSARY_STATIONS, cafeRoutesToHub, cafeRoutesToPackoutHub, isCafeStationEnabled } from "./commissaryRouting.js";
 import { filterCommissaryComponents, filterGrillCommissaryComponents, isExcludedLoosePrepItem, isGlobalInUnitRiceComponent, prepareCommissaryComponents, prepareGlobalCommissaryComponents, prepareGlobalTransferComponents, prepareLeoGlobalCommissaryComponents, prepareLeoGlobalTransferComponents } from "./commissaryPrepPolicy.js";
 import { normalizeRoxanneDawsonOrder, roxanneDawsonOrderLines } from "./roxanneDawsonProjection.js";
 import { normalizeRoxanneFlatbreadOrder, normalizeRoxanneSoupOrder, roxanneFlatbreadOrderLines, roxanneSoupOrderLines } from "./roxanneCricketPrograms.js";
@@ -186,6 +186,11 @@ export function selectableWeeks(now = new Date(), count = 12) {
   return Array.from({ length: count }, (_, index) => addDays(first, index * 7));
 }
 
+export function commissaryServiceWeeks(now = new Date()) {
+  const open = firstOpenWeek(now);
+  return [COMMISSARY_TEST_WEEK_START, ...Array.from({ length: 8 }, (_, index) => addDays(open, -(8 - index) * 7)), ...selectableWeeks(now, 16)];
+}
+
 export function formatShortDate(iso) {
   return new Intl.DateTimeFormat("en-US", { month: "numeric", day: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T00:00:00Z`));
 }
@@ -341,6 +346,35 @@ export function dailyGlobalCycleForWeek(weekStart, cafe = "") {
 export function isDailyGlobalEligibleCafe(cafe, weekStart = "") {
   return (dailyGlobalProgramForCafe(cafe, weekStart).eligibleCafes.includes(cafe) || (!isCommissaryTestWeek(weekStart) && LEGACY_TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM.eligibleCafes.includes(cafe)))
     && isCafeStationEnabled(cafe, COMMISSARY_STATIONS.DAILY_GLOBAL, weekStart);
+}
+
+export function globalWeekOptOutRoute(cafe, weekStart) {
+  const daily = isDailyGlobalEligibleCafe(cafe, weekStart) && dailyGlobalCycleForWeek(weekStart, cafe);
+  const weekly = isGlobalEligibleCafe(cafe, weekStart);
+  const stationKey = daily || (!weekly && isDailyGlobalEligibleCafe(cafe, weekStart)) ? COMMISSARY_STATIONS.DAILY_GLOBAL
+    : weekly ? COMMISSARY_STATIONS.GLOBAL : null;
+  if (!stationKey) return null;
+  const hub = COMMISSARY_HUBS.find(({ key }) => cafeRoutesToPackoutHub(cafe, stationKey, key, weekStart))?.key;
+  return hub ? { station: stationKey === COMMISSARY_STATIONS.DAILY_GLOBAL ? "Daily Global" : "Global", hub } : null;
+}
+
+export function hasGlobalWeekQuantities(record = {}) {
+  const positive = (value) => value && typeof value === "object"
+    ? Object.values(value).some(positive) : Number(value) > 0;
+  return positive(record.global?.quantities) || positive(record.dailyGlobal?.quantities)
+    || positive(record.dailyGlobal?.componentQuantities)
+    || Object.values(record.dailyGlobal?.builds || {}).some((build) => positive(build?.quantities));
+}
+
+export function globalWeekOptOutLine(record = {}, hub) {
+  if (record.globalWeekOptOut !== true || hasGlobalWeekQuantities(record)) return null;
+  const route = globalWeekOptOutRoute(record.cafe, record.weekStart);
+  if (!route || (hub && hub !== route.hub)) return null;
+  return {
+    id: `week-opt-out|${record.cafe}|${record.weekStart}`,
+    cafe: record.cafe, station: route.station, sourceCafe: route.hub,
+    name: "Week Opt Out", weekOptOut: true, quantity: 0, orderUnit: "",
+  };
 }
 
 export function isSelectableDailyGlobalCafe(cafe = "", weekStart = "") {
@@ -2070,10 +2104,12 @@ export function buildTabbedPrepBoard(records = [], options = {}) {
   return {
     production: production.map(withTotal),
     assembly: [...assemblyMap.values()].map(withTotal).filter(({ total }) => total > 0).map((row) => standardizePrepBoardMeasurement(row, "assembly")).filter(({ total }) => total > 0).sort((a, b) => stationIndex(a.station) - stationIndex(b.station) || a.name.localeCompare(b.name)),
-    packout: [...packoutMap.values()].map((row) => {
+    packout: [...[...packoutMap.values()].map((row) => {
       const assembly = assemblyMap.get(row.assemblyKey);
       return { ...row, dependencyIds: assembly ? [assembly.id] : row.directProductionDependencyIds || row.dependencyIds || [], assemblyKey: undefined, directProductionDependencyIds: undefined };
-    }).map(withTotal).filter(({ total }) => total > 0).map((row) => standardizePrepBoardMeasurement(row, "packout")).filter(({ total }) => total > 0).sort((a, b) => a.cafe.localeCompare(b.cafe) || stationIndex(a.station) - stationIndex(b.station) || a.name.localeCompare(b.name)),
+    }).map(withTotal).filter(({ total }) => total > 0).map((row) => standardizePrepBoardMeasurement(row, "packout")).filter(({ total }) => total > 0),
+      ...records.map((record) => globalWeekOptOutLine(record, options.hub)).filter(Boolean),
+    ].sort((a, b) => a.cafe.localeCompare(b.cafe) || stationIndex(a.station) - stationIndex(b.station) || a.name.localeCompare(b.name)),
   };
 }
 

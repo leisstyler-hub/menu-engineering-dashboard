@@ -5,13 +5,13 @@ import JSZip from "jszip";
 import * as XLSX from "xlsx";
 import BOM_XLSX from "xlsx-js-style";
 
-import { commissaryWriteValidation } from "../api/storage/records.js";
+import storageHandler, { commissaryWriteValidation } from "../api/storage/records.js";
 import { buildS4Rows, buildS4Workbook } from "../src/features/transfer-tool/transferExport.js";
 import { conciseS4Description } from "../src/features/transfer-tool/transferModel.js";
 import { COMMISSARY_LEGACY_ORDER_ITEMS, COMMISSARY_ORDER_ITEMS, COMMISSARY_PREVIOUS_ORDER_ITEMS, COMMISSARY_RETIRED_ORDER_ITEMS, SALAD_BAR_COST_SOURCE, commissaryItemMapForWeek, commissaryOrderItemsForWeek } from "../src/features/commissary-ordering/commissaryCatalog.js";
 import { buildCommissaryBomWorkbook, buildCommissaryTransfer, buildEastsideSourceTransfers, buildEastsideSourceWorkbook, buildRoxanneDawsonTransfer, commissaryTransferValue, exportCommissaryTransfer } from "../src/features/commissary-ordering/commissaryExport.js";
 import { buildCommissaryMetadataRecord, DEFAULT_COMMISSARY_METADATA, isApprovedCommissaryMetadataRecord, resolveCommissaryMetadata } from "../src/features/commissary-ordering/commissaryMetadata.js";
-import { COMMISSARY_BREAKFAST_ORDER_VERSION, COMMISSARY_DELI_ORDER_VERSION, COMMISSARY_FINISHED_PREP_ITEM_IDS, COMMISSARY_GLOBAL_ORDER_VERSION, COMMISSARY_GRILL_ORDER_VERSION, COMMISSARY_ORDER_UNIT_VERSION, COMMISSARY_PACKOUT_PACKET_VERSION, COMMISSARY_PREP_BOARD_PILOT_WEEK, DELI_FINISHED_PACKOUT_EFFECTIVE_WEEK, DELIVERY_KEYS, FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK, GLOBAL_UNIT_PREPARATION_NOTES, PRODUCTION_SECTION_ORDER, addDays, breakfastOrderLinesForCafe, breakfastPrepLinesForCafe, buildOrderRecord, buildPackoutPacketRecord, buildPrepProgressRecord, buildTabbedPrepBoard, dailyGlobalBuilderBlocksForWeek, dailyGlobalCycleForWeek, dailyGlobalOrderLinesForCafe, dailyGlobalPrepLinesForCafe, dailyGlobalTransferLinesForCafe, deliCycleForWeek, deliOrderLinesForCafe, deliPrepLinesForCafe, deliveriesForWeek, emptyBreakfastOrder, emptyDailyGlobalOrder, emptyDeliOrder, emptyEverestComposedSaladOrder, emptyFreshFiveOrder, emptyGlobalOrder, emptyGrillOrder, emptyQuantities, everestComposedSaladOrderLinesForCafe, firstOpenWeek, freshFiveOrderLinesForCafe, globalCycleForWeek, globalOrderLinesForCafe, globalPrepLinesForCafe, globalTransferLinesForCafe, grillCycleForWeek, grillOrderLinesForCafe, grillPrepLinesForCafe, grillTransferLinesForCafe, isGeneratedPrepCompletionId, isGrillCoreAvailable, isPrepBoardCompletionId, isTabbedPrepBoardForHub, isWeekLocked, latestPrepWeek, leoFreshFruitLinesForCafe, normalizeDailyGlobalOrder, normalizeDeliOrder, normalizeFreshFiveOrder, normalizePrepCompleted, normalizeQuantities, orderValue, packoutCheckerCompletionId, prepDisplayQuantity, prepProductionType, rolledUpFinishedPrepItems, rolledUpPrepItems, roundedProductionEquivalentQuantity, standingOrderReductions, togglePrepCompleted, transferPeriod } from "../src/features/commissary-ordering/commissaryModel.js";
+import { COMMISSARY_BREAKFAST_ORDER_VERSION, COMMISSARY_DELI_ORDER_VERSION, COMMISSARY_FINISHED_PREP_ITEM_IDS, COMMISSARY_GLOBAL_ORDER_VERSION, COMMISSARY_GRILL_ORDER_VERSION, COMMISSARY_ORDER_UNIT_VERSION, COMMISSARY_PACKOUT_PACKET_VERSION, COMMISSARY_PREP_BOARD_PILOT_WEEK, DELI_FINISHED_PACKOUT_EFFECTIVE_WEEK, DELIVERY_KEYS, FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK, GLOBAL_UNIT_PREPARATION_NOTES, PRODUCTION_SECTION_ORDER, addDays, breakfastOrderLinesForCafe, breakfastPrepLinesForCafe, buildOrderRecord, buildPackoutPacketRecord, buildPrepProgressRecord, buildTabbedPrepBoard, dailyGlobalBuilderBlocksForWeek, dailyGlobalCycleForWeek, dailyGlobalOrderLinesForCafe, dailyGlobalPrepLinesForCafe, dailyGlobalTransferLinesForCafe, deliCycleForWeek, deliOrderLinesForCafe, deliPrepLinesForCafe, deliveriesForWeek, emptyBreakfastOrder, emptyDailyGlobalOrder, emptyDeliOrder, emptyEverestComposedSaladOrder, emptyFreshFiveOrder, emptyGlobalOrder, emptyGrillOrder, emptyQuantities, everestComposedSaladOrderLinesForCafe, firstOpenWeek, freshFiveOrderLinesForCafe, globalCycleForWeek, globalWeekOptOutRoute, globalOrderLinesForCafe, globalPrepLinesForCafe, globalTransferLinesForCafe, grillCycleForWeek, grillOrderLinesForCafe, grillPrepLinesForCafe, grillTransferLinesForCafe, isGeneratedPrepCompletionId, isGrillCoreAvailable, isPrepBoardCompletionId, isTabbedPrepBoardForHub, isWeekLocked, latestPrepWeek, leoFreshFruitLinesForCafe, normalizeDailyGlobalOrder, normalizeDeliOrder, normalizeFreshFiveOrder, normalizePrepCompleted, normalizeQuantities, orderValue, packoutCheckerCompletionId, prepDisplayQuantity, prepProductionType, rolledUpFinishedPrepItems, rolledUpPrepItems, roundedProductionEquivalentQuantity, standingOrderReductions, togglePrepCompleted, transferPeriod } from "../src/features/commissary-ordering/commissaryModel.js";
 import { prepareGlobalCommissaryComponents, prepareGlobalTransferComponents } from "../src/features/commissary-ordering/commissaryPrepPolicy.js";
 import { buildPackoutPacket, buildPackoutPdfBytes, buildReceivingPackoutPacket } from "../src/features/commissary-ordering/commissaryPackout.js";
 import { GRILL_LTO_ITEM_MRNS, GRILL_LTO_PREP_ITEM_IDS, GRILL_LTO_PROGRAM } from "../src/features/commissary-ordering/grillLtoCatalog.js";
@@ -1397,3 +1397,82 @@ const cricketProteinWorkbookText = JSON.stringify(XLSX.utils.sheet_to_json(crick
 assert.ok(!cricketProteinWorkbookText.includes(cricketProteinEntree.mrn));
 assert.ok(cricketProteinWorkbookText.includes(cricketProteinSide.mrn) && cricketProteinWorkbookText.includes(cricketProteinSauce.mrn));
 console.log("Cricket finished protein entrees excluded from S4 only; sides, sauces and other routes preserved.");
+
+const optWeek = "2026-12-14";
+const skipNessie = { ...buildOrderRecord({ cafe: "Nessie", weekStart: optWeek }), globalWeekOptOut: true };
+const skipGemini = { ...buildOrderRecord({ cafe: "Gemini", weekStart: optWeek }), globalWeekOptOut: true };
+const skipGrace = { ...buildOrderRecord({ cafe: "Grace", weekStart: optWeek }), globalWeekOptOut: true };
+assert.deepEqual(globalWeekOptOutRoute("Nessie", optWeek), { hub: "Cricket", station: "Global" });
+assert.deepEqual(globalWeekOptOutRoute("Gemini", optWeek), { hub: "Blueshift", station: "Daily Global" });
+assert.deepEqual(globalWeekOptOutRoute("Day 1", optWeek), { hub: "Sonic", station: "Global" });
+assert.equal(globalWeekOptOutRoute("Brazil Coffee", optWeek), null);
+for (const [record, hub] of [[skipNessie, "Cricket"], [skipGemini, "Blueshift"], [skipGrace, "Blueshift"]]) {
+  const board = buildTabbedPrepBoard([record], { hub });
+  assert.deepEqual(board.production, []);
+  assert.deepEqual(board.assembly, []);
+  assert.equal(board.packout[0]?.name, "Week Opt Out");
+  assert.equal(board.packout[0]?.quantity, 0);
+  assert.equal(buildTabbedPrepBoard([record], { hub: hub === "Cricket" ? "Blueshift" : "Cricket" }).packout.length, 0);
+  assert.equal(buildCommissaryTransfer(record).items.length, 0);
+  const packet = buildPackoutPacket([record], optWeek, DEFAULT_COMMISSARY_METADATA, { selectedCafe: hub });
+  assert.equal(packet.pages.length, 1);
+  assert.equal(packet.pages[0].weekNotice, true);
+  assert.equal(packet.pages[0].stations[0].lines[0].name, "Week Opt Out");
+  assert.equal(commissaryWriteValidation([{ ...buildPackoutPacketRecord({ weekStart: optWeek, records: [record], packet, metadataVersion: OPERATIONAL_METADATA_VERSION }), packet }], { tool: "commissaryOrders" }), "");
+  const incoming = buildReceivingPackoutPacket(record, optWeek, record.cafe);
+  const text = Buffer.from(buildPackoutPdfBytes(incoming)).toString("latin1");
+  assert.match(text, /(Week Opt Out)/);
+  assert.match(text, /(Weekly Global notice)/);
+}
+assert.equal(buildTabbedPrepBoard([{ ...proteinTransferFixture("Nessie"), globalWeekOptOut: true }], { hub: "Cricket" }).packout.some((line) => line.weekOptOut), false);
+
+mock.timers.enable({ apis: ["Date"], now: new Date("2026-12-15T23:00:00Z") });
+const previousApiUrl = process.env.SUPABASE_URL;
+const previousApiKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+process.env.SUPABASE_URL = "https://commissary-test.invalid";
+process.env.SUPABASE_SERVICE_ROLE_KEY = "synthetic-test-key";
+let dbRow = { updated_at: "2026-12-15T22:00:00Z", record_payload: { ...skipNessie, globalWeekOptOut: false, unrelated: 47 } };
+const dbCalls = [];
+const dbMock = mock.method(globalThis, "fetch", async (url, init) => {
+  assert.equal(new URL(url).hostname, "commissary-test.invalid");
+  const method = init.method || "GET";
+  dbCalls.push({ method, url: new URL(url), body: init.body ? JSON.parse(init.body) : null });
+  if (method === "GET") return Response.json(dbRow ? [dbRow] : []);
+  if (method === "PATCH") {
+    dbRow = { ...dbRow, record_payload: JSON.parse(init.body).record_payload };
+    return Response.json([{ record_id: dbRow.record_payload["Record ID"] }]);
+  }
+  if (method === "POST") return Response.json([{ record_id: skipNessie["Record ID"] }]);
+  throw Error("Unexpected mocked method: " + method);
+});
+try {
+  const send = async (fields) => {
+    const response = { status(code) { this.statusCode = code; return this; }, json(value) { return { status: this.statusCode, ...value }; } };
+    return storageHandler({ method: "POST", body: { action: "setCommissaryGlobalWeekOptOut", cafe: "Nessie", weekStart: optWeek, optedOut: true, ...fields } }, response);
+  };
+  assert.equal((await send({ cafe: "Brazil Coffee" })).status, 400);
+  assert.equal(dbCalls.length, 0);
+  const originalQuantities = dbRow.record_payload.quantities;
+  const saved = await send({ quantities: { injected: { friday: 80 } } });
+  assert.equal(saved.status, 200, saved.message);
+  assert.equal(saved.record.globalWeekOptOut, true);
+  assert.equal(saved.record.unrelated, 47);
+  assert.deepEqual(saved.record.quantities, originalQuantities);
+  assert.equal(dbCalls.at(-1).method, "PATCH");
+  assert.equal(dbCalls.at(-1).url.searchParams.get("updated_at"), "eq.2026-12-15T22:00:00Z");
+  assert.equal((await send({ optedOut: false })).record.globalWeekOptOut, false);
+  dbRow.record_payload = proteinTransferFixture("Nessie");
+  assert.equal((await send({})).status, 409, "A marker must never hide already ordered Global items.");
+  dbRow = null;
+  const newRecord = await send({});
+  assert.equal(newRecord.status, 200, newRecord.message);
+  assert.equal(newRecord.record.Status, "Locked");
+  assert.equal(newRecord.record.globalWeekOptOut, true);
+  assert.equal(dbCalls.at(-1).method, "POST");
+} finally {
+  dbMock.mock.restore();
+  mock.timers.reset();
+  if (previousApiUrl === undefined) delete process.env.SUPABASE_URL; else process.env.SUPABASE_URL = previousApiUrl;
+  if (previousApiKey === undefined) delete process.env.SUPABASE_SERVICE_ROLE_KEY; else process.env.SUPABASE_SERVICE_ROLE_KEY = previousApiKey;
+}
+console.log("Global Intentional Skip verified: locked-week notice-only writes, exact hub routing, no transfers, and both PDFs.");

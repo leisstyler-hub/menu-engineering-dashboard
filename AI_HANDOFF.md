@@ -1,3 +1,7 @@
+## Global Intentional Skip - December 15, 2026
+
+Global/Daily Global cafes can save or undo a Week Opt Out for any selectable week. The notice-only action leaves cutoff and existing quantities intact, refuses to coexist with Global quantities, and uses the existing shared order record and hub Pack Out route. Pack Out Board and receiving/hub PDFs show a non-quantity, non-checkable notice; no prep tasks, charges, transfers, changes to other stations or schema migration. The full-week marker is visible on every delivery tab, but appears once per cafe in a PDF; a marker-only page is labeled as a notice, not a delivery. A concurrent save is rejected and retried by the ordinary autosave flow rather than replacing newer state. Rollback base: 7d4b34bfb8090b37c2b85d40f3ea60d2eb1446b0.
+
 ## Prep List XLSX with zero-dollar S4 - December 15, 2026
 
 The Cafe Orders Prep List button previously filtered out whole orders by estimated transfer dollars. Gate on positive ordered quantities instead; hub-routing and recipe prep logic still decide the workbook rows. The locked combined download, tabbed boards, Pack Out PDFs, S4 exports and totals remain unchanged. The browser regression reproduces the omission with a Nessie Global protein-only order, then verifies Friday delivery rows are retained. Read-only comparison found no affected order among 49 saved records from December 14 forward. Rollback base: 6abba976f7413237abef25b0180ea19f69d536ed.

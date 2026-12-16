@@ -11,6 +11,7 @@ import {
   deliveryDateForWeek,
   formatShortDate,
   globalPrepLinesForCafe,
+  globalWeekOptOutLine,
   dailyGlobalPrepLinesForCafe,
   grillPrepLinesForCafe,
   roxanneSoupPrepLinesForCafe,
@@ -155,6 +156,26 @@ function rollupPackoutLines(lines = [], delivery, { receiving = false } = {}) {
     || a.name.localeCompare(b.name));
 }
 
+function addWeekOptOut(pages, notice, fallbackPage, station = notice?.station) {
+  if (!notice) return pages;
+  const [first, ...rest] = pages;
+  const page = first || { ...fallbackPage, weekNotice: true, stations: [] };
+  const stations = [...page.stations];
+  const index = stations.findIndex((group) => group.station === station);
+  if (index >= 0) stations[index] = { ...stations[index], lines: [...stations[index].lines, notice] };
+  else stations.push({ station, lines: [notice] });
+  if (station !== notice.station) {
+    // Receiving PDF groups Global and Daily Global under one heading.
+    stations.find((group) => group.station === station).lines = stations.find((group) => group.station === station).lines
+      .map((line) => line.weekOptOut ? { ...line, kind: "Week notice" } : line);
+    const sortKey = (name) => RECEIVING_SECTIONS.includes(name) ? RECEIVING_SECTIONS.indexOf(name) : RECEIVING_SECTIONS.length;
+    stations.sort((a, b) => sortKey(a.station) - sortKey(b.station));
+  }
+  // Daily Global sorts before Global in a source packet that has both.
+  if (station === notice.station) stations.sort((a, b) => COMMISSARY_STATION_ORDER.indexOf(a.station) - COMMISSARY_STATION_ORDER.indexOf(b.station));
+  return [{ ...page, stations }, ...rest];
+}
+
 export function buildPackoutPacket(records = [], weekStart, metadata = DEFAULT_COMMISSARY_METADATA, options = {}) {
   const selectedCafe = options.selectedCafe || "";
   const cafes = [...new Set(records.map(({ cafe }) => cafe).filter(Boolean))].sort();
@@ -166,7 +187,7 @@ export function buildPackoutPacket(records = [], weekStart, metadata = DEFAULT_C
   const pages = cafes.flatMap((cafe) => {
     const record = records.find((candidate) => candidate.cafe === cafe && candidate.weekStart === weekStart);
     if (!record) return [];
-    return deliveries.flatMap((delivery) => {
+    const cafePages = deliveries.flatMap((delivery) => {
       const lines = rollupPackoutLines(scopePackoutLines(packoutSourceLines(record, delivery.key), cafe, selectedCafe, record.weekStart), delivery.key);
       if (!lines.length) return [];
       return [{
@@ -181,6 +202,9 @@ export function buildPackoutPacket(records = [], weekStart, metadata = DEFAULT_C
         }),
       }];
     });
+    const notice = globalWeekOptOutLine(record, COMMISSARY_HUBS.some(({ key }) => key === selectedCafe) ? selectedCafe : undefined);
+    const first = deliveries[0];
+    return addWeekOptOut(cafePages, !selectedCafe || selectedCafe === cafe || COMMISSARY_HUBS.some(({ key }) => key === selectedCafe) ? notice : null, { cafe, deliveryKey: first.key, deliveryDay: first.day, deliveryDate: deliveryDateForWeek(weekStart, first.key), deliveryDetail: first.detail });
   });
   return {
     version: COMMISSARY_PACKOUT_PACKET_VERSION,
@@ -274,6 +298,12 @@ export function buildReceivingPackoutPacket(record, weekStart, cafe, metadata = 
       })),
     }];
   }).sort((a, b) => a.deliveryDate.localeCompare(b.deliveryDate));
+  const first = baseDeliveries[0];
+  packet.pages = addWeekOptOut(packet.pages, globalWeekOptOutLine(record), {
+    cafe, deliveryKey: first.key, deliveryDay: first.day,
+    deliveryDate: testWeek ? addDays(weekStart, first.deliveryOffset) : deliveryDateForWeek(weekStart, first.key),
+    deliveryDetail: first.detail || "Weekly Global notice",
+  }, "Global items + mise");
   return packet;
 }
 
@@ -306,9 +336,9 @@ function drawHeader(packet, part, pageNumber, pageCount) {
   commands += fillRect(0, 700, PAGE_WIDTH, 92, "0.09 0.21 0.36");
   commands += text(packet.receivingCafe ? "RECEIVING PACK OUT" : "COMMISSARY PACK-OUT CHECKLIST", MARGIN, 758, 17, true, "1 1 1");
   commands += text(part.cafe, MARGIN, 730, 25, true, "1 1 1");
-  commands += text(`${part.deliveryDay} ${formatShortDate(part.deliveryDate)} delivery`, 364, 750, 12, true, "0.73 0.88 0.98");
+  commands += text(part.weekNotice ? "Weekly Global notice" : `${part.deliveryDay} ${formatShortDate(part.deliveryDate)} delivery`, 364, 750, 12, true, "0.73 0.88 0.98");
   commands += text(`Service week ${packet.weekLabel}`, 364, 731, 10, false, "1 1 1");
-  commands += text(`${part.deliveryDetail}  |  Page ${pageNumber} of ${pageCount}`, 364, 714, 8, false, "0.84 0.88 0.92");
+  commands += text(`${part.weekNotice ? "No shipment on this notice" : part.deliveryDetail}  |  Page ${pageNumber} of ${pageCount}`, 364, 714, 8, false, "0.84 0.88 0.92");
   commands += fillRect(MARGIN, 620, PAGE_WIDTH - (MARGIN * 2), 62, "0.91 0.95 0.98");
   commands += text("PACKING CHECK", MARGIN + 8, 660, 8, true, "0.09 0.21 0.36");
   packet.packingChecks.forEach((label, index) => {
@@ -372,6 +402,12 @@ function drawRows(commands, rows, receiving = false) {
       return;
     }
     y -= ROW_HEIGHT;
+    if (row.weekOptOut) {
+      commands += fillRect(MARGIN, y, PAGE_WIDTH - (MARGIN * 2), ROW_HEIGHT, "1 0.97 0.86");
+      commands += text(row.name, MARGIN + 105, y + 11, 9, true);
+      commands += text("No Global items to pack this week.", MARGIN + 337, y + 11, 7);
+      return;
+    }
     if (row.meal === "lunch") commands += fillRect(MARGIN, y, PAGE_WIDTH - (MARGIN * 2), ROW_HEIGHT, "1 0.97 0.86");
     else if (row.meal === "dinner") commands += fillRect(MARGIN, y, PAGE_WIDTH - (MARGIN * 2), ROW_HEIGHT, "0.88 0.95 1");
     else if (index % 2) commands += fillRect(MARGIN, y, PAGE_WIDTH - (MARGIN * 2), ROW_HEIGHT, "0.97 0.98 0.99");

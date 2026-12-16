@@ -66,7 +66,17 @@ export async function saveCommissaryOrder(record, baseline = null, options = {})
   });
   const payload = await readJson(response);
   if (!response.ok || payload.ok === false) throw new Error(payload.message || "Unable to save the commissary order.");
-  return { ...record, updatedAt: payload.updatedAt || record.updatedAt };
+  return { ...record, updatedAt: payload.updatedAt || record.updatedAt, globalWeekOptOut: payload.globalWeekOptOut ?? baseline?.globalWeekOptOut ?? false };
+}
+
+export async function saveCommissaryGlobalWeekOptOut(cafe, weekStart, optedOut) {
+  const response = await fetch("/api/storage/records", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ action: "setCommissaryGlobalWeekOptOut", cafe, weekStart, optedOut }),
+  });
+  const payload = await readJson(response);
+  if (!response.ok || payload.ok === false) throw new Error(payload.message || "Unable to save Intentional Skip.");
+  return payload.record;
 }
 
 export async function saveCommissaryPrepProgress(record) {

@@ -6,7 +6,7 @@ import {
   normalizeBackboneRows,
 } from "../../src/integrations/storage/backboneRecords.js";
 import { isApprovedCommissaryMetadataRecord } from "../../src/features/commissary-ordering/commissaryMetadata.js";
-import { COMMISSARY_BREAKFAST_ORDER_VERSION, COMMISSARY_DELI_ORDER_VERSION, COMMISSARY_FINISHED_PREP_ITEM_IDS, COMMISSARY_GLOBAL_ORDER_VERSION, COMMISSARY_GRILL_ORDER_VERSION, COMMISSARY_ORDER_UNIT_VERSION, COMMISSARY_PACKOUT_PACKET_VERSION, COMMISSARY_STATION_ORDER, DELIVERY_KEYS, PREP_DELIVERY_KEYS, dailyGlobalCycleForWeek, deliCycleForWeek, deliveryDateForWeek, freshFiveDeliveryQuantities, globalCycleForWeek, grillCycleForWeek, invalidWholeUnitSaladQuantities, isBreakfastEligibleCafe, isDailyGlobalEligibleCafe, isDeliEligibleCafe, isGeneratedPrepCompletionId, isGlobalEligibleCafe, isGrillCoreAvailable, isGrillEligibleCafe, isPrepBoardCompletionId, isTabbedPrepBoardWeek, isTwoDayGlobalBuilderCafe, isWeekLocked, standingOrderReductions } from "../../src/features/commissary-ordering/commissaryModel.js";
+import { COMMISSARY_BREAKFAST_ORDER_VERSION, COMMISSARY_DELI_ORDER_VERSION, COMMISSARY_FINISHED_PREP_ITEM_IDS, COMMISSARY_GLOBAL_ORDER_VERSION, COMMISSARY_GRILL_ORDER_VERSION, COMMISSARY_ORDER_UNIT_VERSION, COMMISSARY_PACKOUT_PACKET_VERSION, COMMISSARY_STATION_ORDER, DELIVERY_KEYS, PREP_DELIVERY_KEYS, buildOrderRecord, commissaryServiceWeeks, dailyGlobalCycleForWeek, deliCycleForWeek, deliveryDateForWeek, freshFiveDeliveryQuantities, globalCycleForWeek, globalWeekOptOutLine, globalWeekOptOutRoute, hasGlobalWeekQuantities, grillCycleForWeek, invalidWholeUnitSaladQuantities, isBreakfastEligibleCafe, isDailyGlobalEligibleCafe, isDeliEligibleCafe, isGeneratedPrepCompletionId, isGlobalEligibleCafe, isGrillCoreAvailable, isGrillEligibleCafe, isPrepBoardCompletionId, isTabbedPrepBoardWeek, isTwoDayGlobalBuilderCafe, isWeekLocked, standingOrderReductions } from "../../src/features/commissary-ordering/commissaryModel.js";
 import { GRILL_LTO_PREP_ITEM_IDS, GRILL_LTO_PROGRAM } from "../../src/features/commissary-ordering/grillLtoCatalog.js";
 import { DELI_ORDERING_PREP_ITEM_IDS, DELI_ORDERING_PROGRAM } from "../../src/features/commissary-ordering/deliCycleCatalog.js";
 import { GLOBAL_ORDERING_PREP_ITEM_IDS } from "../../src/features/commissary-ordering/globalCycleCatalog.js";
@@ -146,6 +146,11 @@ export function commissaryWriteValidation(records = [], context = {}) {
       const lineKeys = page.stations.flatMap((group) => (group.lines || []).map((line) => `${group.station}|${line.id}|${line.orderUnit}`));
       if (new Set(lineKeys).size !== lineKeys.length) return true;
       return page.stations.some((group) => !Array.isArray(group.lines) || !group.lines.length || group.lines.length > 500 || group.lines.some((line) => {
+        if (line.weekOptOut === true) {
+          const expected = globalWeekOptOutLine({ cafe: page.cafe, weekStart: record.weekStart, globalWeekOptOut: true });
+          return !expected || line.id !== expected.id || line.name !== expected.name || line.station !== expected.station
+            || line.station !== group.station || line.sourceCafe !== expected.sourceCafe || line.quantity !== 0 || line.orderUnit !== "" || Boolean(line.mrn);
+        }
         return line.station !== group.station
           || typeof line.id !== "string" || !line.id || line.id.length > 300
           || typeof line.name !== "string" || !line.name.trim() || line.name.length > 200
@@ -161,6 +166,7 @@ export function commissaryWriteValidation(records = [], context = {}) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(String(record.weekStart || ""))) return "The commissary service week is invalid.";
   const expectedId = `commissaryOrder|${record.cafe.toLowerCase()}|${record.weekStart}`;
   if (record["Record ID"] !== expectedId) return "The commissary order identity is invalid.";
+  if (record.globalWeekOptOut === true && hasGlobalWeekQuantities(record)) return "Undo Intentional Skip before entering Global quantities.";
   const quantities = record.quantities;
   if (!quantities || typeof quantities !== "object" || Array.isArray(quantities)) return "Commissary delivery quantities are required.";
   for (const [itemId, delivery] of Object.entries(quantities)) {
@@ -789,6 +795,10 @@ async function upsertRecords(req, res) {
     for (const record of records.filter((candidate) => candidate?.["Record Type"] === "Commissary Order")) {
       const existingRows = await supabaseFetch(`app_records?${queryString({ select: "record_payload", record_id: `eq.${record["Record ID"]}`, limit: "1" })}`);
       const existing = existingRows?.[0]?.record_payload;
+      const existingOptOut = existing?.globalWeekOptOut === true;
+      if (existingOptOut && hasGlobalWeekQuantities(record)) return res.status(409).json({ ok: false, message: "Undo Intentional Skip before entering Global quantities." });
+      if (existingOptOut) record.globalWeekOptOut = true;
+      else delete record.globalWeekOptOut;
       const fractionalWholeUnitKeys = invalidWholeUnitSaladQuantities(record.quantities, record.weekStart);
       const changedFractionalKeys = fractionalWholeUnitKeys.filter((key) => {
         const [itemId, delivery] = key.split("|");
@@ -854,6 +864,26 @@ async function upsertRecords(req, res) {
   });
 }
 
+async function loadCommissaryOrderRow(recordId) {
+  const [row] = await supabaseFetch(`app_records?${queryString({ select: "record_payload,updated_at", record_id: `eq.${recordId}`, limit: "1" })}`);
+  return row;
+}
+
+async function writeCommissaryOrderRow(recordId, row, record, context) {
+  const [body] = buildBackboneRows([record], context);
+  if (!body) return false;
+  const saved = row
+    ? await supabaseFetch(`app_records?${queryString({ record_id: `eq.${recordId}`, updated_at: `eq.${row.updated_at}`, select: "record_id" })}`, {
+      method: "PATCH", headers: { Prefer: "return=representation" },
+      body: JSON.stringify(body),
+    }, DEFAULT_SUPABASE_WRITE_TIMEOUT_MS)
+    : await supabaseFetch("app_records?on_conflict=record_id&select=record_id", {
+      method: "POST", headers: { Prefer: "resolution=ignore-duplicates,return=representation" },
+      body: JSON.stringify([body]),
+    }, DEFAULT_SUPABASE_WRITE_TIMEOUT_MS);
+  return Boolean(saved?.length);
+}
+
 async function patchCommissaryOrder(req, res) {
   const { recordId = "", patch = {}, context = {} } = req.body || {};
   if (getBackboneToolFromContext(context) !== "commissaryOrders"
@@ -862,11 +892,12 @@ async function patchCommissaryOrder(req, res) {
     return res.status(400).json({ ok: false, message: "A valid Commissary order patch is required." });
   }
 
-  const existingRows = await supabaseFetch(`app_records?${queryString({ select: "record_payload", record_id: `eq.${recordId}`, limit: "1" })}`);
-  const existing = existingRows?.[0]?.record_payload || null;
+  const row = await loadCommissaryOrderRow(recordId);
+  const existing = row?.record_payload || null;
   const merged = {
     ...(existing || {}),
     ...patch,
+    globalWeekOptOut: existing?.globalWeekOptOut === true,
     "Record ID": recordId,
   };
   const validationError = commissaryWriteValidation([merged], context);
@@ -889,13 +920,9 @@ async function patchCommissaryOrder(req, res) {
     }
   }
 
-  const rows = buildBackboneRows([merged], context);
-  if (rows.length !== 1) return res.status(400).json({ ok: false, message: "The Commissary order patch could not be prepared." });
-  await supabaseFetch("app_records?on_conflict=record_id", {
-    method: "POST",
-    headers: { Prefer: "resolution=merge-duplicates,return=minimal" },
-    body: JSON.stringify(rows),
-  }, DEFAULT_SUPABASE_WRITE_TIMEOUT_MS);
+  if (!await writeCommissaryOrderRow(recordId, row, merged, context)) {
+    return res.status(409).json({ ok: false, message: "The cafe order changed while saving. Try again." });
+  }
 
   return res.status(200).json({
     ok: true,
@@ -904,8 +931,35 @@ async function patchCommissaryOrder(req, res) {
     recordId,
     updatedAt: merged.updatedAt || "",
     patchedFields: Object.keys(patch).length,
+    globalWeekOptOut: merged.globalWeekOptOut,
     message: "Saved Commissary order changes to Supabase.",
   });
+}
+
+async function setCommissaryGlobalWeekOptOut(req, res) {
+  const { cafe, weekStart, optedOut } = req.body || {};
+  const now = new Date();
+  if (!COMMISSARY_CAFES.has(cafe) || !commissaryServiceWeeks(now).includes(weekStart)
+    || typeof optedOut !== "boolean" || !globalWeekOptOutRoute(cafe, weekStart)) {
+    return res.status(400).json({ ok: false, message: "Select a valid cafe, service week, and Global station." });
+  }
+
+  // The cutoff still protects all order quantities. This action only sets the
+  // pack-out notice on the exact cafe/week and never accepts an order payload.
+  const context = { tool: "commissaryOrders" };
+  const recordId = `commissaryOrder|${cafe.toLowerCase()}|${weekStart}`;
+  const row = await loadCommissaryOrderRow(recordId);
+  const existing = row?.record_payload;
+  if (existing && (existing["Record Type"] !== "Commissary Order" || existing.cafe !== cafe || existing.weekStart !== weekStart)) {
+    return res.status(409).json({ ok: false, message: "This cafe order identity changed. Reload before saving." });
+  }
+  if (optedOut && hasGlobalWeekQuantities(existing)) {
+    return res.status(409).json({ ok: false, message: "This week already has Global quantities. Clear or review them before marking an intentional skip." });
+  }
+  if (Boolean(existing?.globalWeekOptOut) === optedOut) return res.status(200).json({ ok: true, record: existing || null });
+  const record = { ...(existing || buildOrderRecord({ cafe, weekStart, now })), globalWeekOptOut: optedOut, updatedAt: now.toISOString() };
+  if (!await writeCommissaryOrderRow(recordId, row, record, context)) return res.status(409).json({ ok: false, message: "The cafe order changed while saving. Reload and try again." });
+  return res.status(200).json({ ok: true, record });
 }
 
 async function createTransfer(req, res) {
@@ -1001,6 +1055,7 @@ export default async function handler(req, res) {
     }
 
     if (req.body?.action === "cleanupExpiredRecords") return await cleanupExpiredRecords(res);
+    if (req.body?.action === "setCommissaryGlobalWeekOptOut") return await setCommissaryGlobalWeekOptOut(req, res);
     if (req.body?.action === "patchCommissaryOrder") return await patchCommissaryOrder(req, res);
     if (req.body?.action === "deleteTransfer") return await deleteTransfer(req, res);
     if (req.body?.action === "deleteRecords") return await deleteRecords(req, res);

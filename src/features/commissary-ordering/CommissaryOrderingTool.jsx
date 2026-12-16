@@ -13,8 +13,10 @@ import { SALAD_BAR_CATEGORY_ORDER, commissaryItemMapForCafeWeek } from "./commis
 import { exportCommissaryBom, exportCommissaryTransfer } from "./commissaryExport.js";
 import { DEFAULT_COMMISSARY_METADATA, resolveCommissaryMetadata } from "./commissaryMetadata.js";
 import {
-  addDays,
   buildOrderRecord,
+  commissaryServiceWeeks,
+  globalWeekOptOutRoute,
+  hasGlobalWeekQuantities,
   cutoffLabelForWeek,
   emptyQuantities,
   emptyGrillOrder,
@@ -40,7 +42,6 @@ import {
   normalizeEverestComposedSaladOrder,
   normalizePrepCompleted,
   orderValue,
-  selectableWeeks,
   transferPeriod,
   weekLabel,
   buildPrepProgressRecord,
@@ -71,7 +72,7 @@ import {
   GLOBAL_UNIT_PREPARATION_NOTES,
   DELIVERY_KEYS,
 } from "./commissaryModel.js";
-import { loadCommissaryRecords, loadCommissaryRevision, mergePendingPrepProgress, prepProgressKey, saveCommissaryOrder, saveCommissaryPackoutPacket, saveCommissaryPrepProgress } from "./commissaryStorage.js";
+import { loadCommissaryRecords, loadCommissaryRevision, saveCommissaryGlobalWeekOptOut, mergePendingPrepProgress, prepProgressKey, saveCommissaryOrder, saveCommissaryPackoutPacket, saveCommissaryPrepProgress } from "./commissaryStorage.js";
 import { COMMISSARY_HUBS, COMMISSARY_STATIONS, isCafeStationEnabled, isCommissaryHub } from "./commissaryRouting.js";
 import { buildPackoutPacket, buildPackoutPdfBytes, buildReceivingPackoutPacket, downloadPackoutPdf } from "./commissaryPackout.js";
 import { BREAKFAST_ORDERING_PROGRAM } from "./breakfastCatalog.js";
@@ -81,7 +82,7 @@ import { ROXANNE_CRICKET_EFFECTIVE_WEEK, buildRoxanneCricketSoupProjection, empt
 import { FRESH_FIVE_SERVICE_DAYS, freshFiveCycleForWeek, freshFiveProgramForCafe, isFreshFiveEligibleCafe, usesDailyFreshFiveCadence } from "./freshFiveCatalog.js";
 import { composedSaladCycleForWeek, isComposedSaladEligibleCafe } from "./composedSaladCatalog.js";
 import { everestComposedSaladCycleForWeek } from "./everestComposedSaladCatalog.js";
-import { COMMISSARY_TEST_WEEK_DELIVERIES, COMMISSARY_TEST_WEEK_START, COMMISSARY_TEST_WEEK_TITLE, isCommissaryTestWeek } from "./commissaryTestWeek.js";
+import { COMMISSARY_TEST_WEEK_DELIVERIES, COMMISSARY_TEST_WEEK_TITLE, isCommissaryTestWeek } from "./commissaryTestWeek.js";
 
 const recordKey = (cafe, weekStart) => `${cafe}|${weekStart}`;
 const ORDER_AUTOSAVE_DEBOUNCE_MS = 800;
@@ -239,12 +240,6 @@ function EverestComposedSaladSection({ cycle, order, weekStart, disabled, onQuan
   return <div className="border-b-4 border-teal-500 bg-teal-50/40 p-3 md:p-4" data-testid="everest-composed-salads"><div className="mb-3"><p className="text-[11px] font-black uppercase tracking-[0.16em] text-teal-800">Everest only · Cycle Week {cycle.week} · Blueshift</p><h3 className="text-xl font-black">Composed Salads</h3><p className="mt-1 text-xs font-semibold text-slate-600">Three finished salads are available daily: fruit cut plus two composed salads. Counts route only to Blueshift prep, packout, and transfer output.</p></div><div className="grid gap-3 xl:grid-cols-2">{cycle.days.map((day, dayIndex) => { const schedule = deliveryScheduleForServiceDay(weekStart, dayIndex); return <section key={day.key} className="overflow-hidden rounded-xl border border-teal-200 bg-white"><div className="border-b border-teal-100 bg-teal-50 px-3 py-2"><h4 className="font-black">Delivery {schedule.deliveryLabel}</h4><p className="text-[11px] font-semibold text-slate-600">{schedule.serviceLabel}</p></div><div className="divide-y divide-slate-200">{day.items.map((item) => { const id = `${day.key}|${item.id}`; return <label key={id} className="grid grid-cols-[minmax(0,1fr)_5rem] items-center gap-3 p-3"><span><span className="block font-black">{item.name}</span><span className="block text-[11px] font-semibold text-slate-500">MRN {item.mrn} · {item.portion} · Item + Waste {money(item.itemWasteCost)}</span></span><input aria-label={`${day.label} ${item.name} quantity`} type="number" min="0" step="1" disabled={disabled} value={order.quantities?.[id] ?? 0} onChange={(event) => onQuantity(id, event.target.value)} className="w-full rounded-lg border border-slate-300 px-2 py-2 text-center text-lg font-black disabled:bg-slate-200" /></label>; })}</div></section>; })}</div></div>;
 }
 
-function weekOptions(now = new Date()) {
-  const open = firstOpenWeek(now);
-  const earlier = Array.from({ length: 8 }, (_, index) => addDays(open, -(8 - index) * 7));
-  return [COMMISSARY_TEST_WEEK_START, ...earlier, ...selectableWeeks(now, 16)];
-}
-
 export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsheetHealth }) {
   const [activeView, setActiveView] = useState("orders");
   const [prepHub, setPrepHub] = useState("Cricket");
@@ -275,6 +270,7 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [savingGlobalSkip, setSavingGlobalSkip] = useState(false);
   const [autosaveStatus, setAutosaveStatus] = useState({ state: "ready", message: "Autosave ready" });
   const [editRevision, setEditRevision] = useState(0);
   const [hydrationRevision, setHydrationRevision] = useState(0);
@@ -319,7 +315,7 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
     };
   }, []);
 
-  const weeks = useMemo(() => weekOptions(), []);
+  const weeks = useMemo(() => commissaryServiceWeeks(), []);
   const locked = isWeekLocked(weekStart, now);
   const prepBoardPilot = isTabbedPrepBoardForHub(weekStart, activeView === "prep" ? prepHub : cafe);
   const savedRecord = useMemo(() => orders.find((row) => recordKey(row.cafe, row.weekStart) === recordKey(cafe, weekStart)), [cafe, orders, weekStart]);
@@ -350,6 +346,10 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
   const dailyGlobalAvailable = Boolean(dailyGlobalCycle && isDailyGlobalEligibleCafe(cafe, weekStart));
   const savedGlobalQuantity = Object.values(currentRecord?.global?.quantities || {}).some((values) => DELIVERY_KEYS.some((delivery) => Number(values?.[delivery] || 0) > 0));
   const globalAvailable = Boolean(globalCycle && isGlobalEligibleCafe(cafe, weekStart) && (!dailyGlobalAvailable || savedGlobalQuantity));
+  const globalSkipRoute = globalWeekOptOutRoute(cafe, weekStart);
+  const globalSkipped = savedRecord?.globalWeekOptOut === true;
+  const globalSkipHasQuantity = hasGlobalWeekQuantities({ global, dailyGlobal }) || hasGlobalWeekQuantities(savedRecord);
+  const globalOrderingDisabled = locked || globalSkipped || savingGlobalSkip;
   const globalCatalogByKey = useMemo(() => new Map(globalCatalog.map((item) => [`${item.menu}|${String(item.mrn)}|${item.portion}`, item])), [globalCatalog]);
   const globalCatalogByMenuMrn = useMemo(() => new Map(globalCatalog.map((item) => [`${item.menu}|${String(item.mrn)}`, item])), [globalCatalog]);
   const breakfastAvailable = isBreakfastEligibleCafe(cafe);
@@ -856,6 +856,25 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
     }
   };
 
+  const toggleGlobalSkip = async () => {
+    if (!globalSkipRoute || savingGlobalSkip || loading || (!globalSkipped && globalSkipHasQuantity)) return;
+    const key = recordKey(cafe, weekStart);
+    setSavingGlobalSkip(true);
+    setError("");
+    setNotice("");
+    try {
+      const record = await saveCommissaryGlobalWeekOptOut(cafe, weekStart, !globalSkipped);
+      if (record && mountedRef.current) {
+        setOrders((current) => [...current.filter((row) => recordKey(row.cafe, row.weekStart) !== key), record]);
+      }
+      if (mountedRef.current && activeEditorKeyRef.current === key) setNotice(globalSkipped ? "Global Intentional Skip removed." : `Week Opt Out saved for ${globalSkipRoute.hub} Pack Out.`);
+    } catch (saveError) {
+      if (mountedRef.current && activeEditorKeyRef.current === key) setError(saveError.message);
+    } finally {
+      if (mountedRef.current) setSavingGlobalSkip(false);
+    }
+  };
+
   const generateCurrentTransfer = () => {
     if (!cafe) return setError("Select your cafe before generating a transfer.");
     const record = buildOrderRecord({ cafe, weekStart, quantities, grill, deli, global, breakfast, dailyGlobal, freshFive, composedSalads, everestComposedSalads, roxanneDawson, roxanneSoup, roxanneFlatbreads });
@@ -1020,6 +1039,7 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
             className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-violet-300 bg-violet-50 px-4 py-2 text-sm font-black text-violet-950 disabled:opacity-40">
             <FileDown size={17} /> Pack Out PDF
           </button>
+          {locked && hubSiteSelected && <button type="button" onClick={generatePackoutPacket} disabled={loading || !weekRecords.length} className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-violet-300 bg-violet-50 px-4 py-2 text-sm font-black text-violet-950 disabled:opacity-40"><FileDown size={17} /> Hub Pack Out Packet</button>}
         </section>}
 
         <nav className={`grid ${hubSiteSelected ? "grid-cols-2" : "grid-cols-1"} gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-sm`} aria-label="Commissary tool views">
@@ -1043,10 +1063,11 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
         ) : (
           <section className={`min-w-0 max-w-full overflow-hidden rounded-2xl border border-sky-200 bg-white shadow-sm ${dailyGlobalAvailable ? "flex flex-col [&>*:first-child]:order-1 [&>*:nth-child(2)]:order-first [&>*:nth-child(n+3)]:order-2" : ""} ${locked ? "opacity-75" : ""}`}>
             {!loading && dailyGlobalAvailable && (isTwoDayGlobalBuilderCafe(cafe, weekStart)
-              ? <TwoDayGlobalBuilderSection cafe={cafe} cycle={dailyGlobalCycle} order={dailyGlobal} weekStart={weekStart} disabled={locked} onSelect={updateDailyGlobalBuildSelection} onQuantity={updateDailyGlobalBuildQuantity} />
-              : <DailyGlobalOrderingSection cafe={cafe} cycle={dailyGlobalCycle} order={dailyGlobal} weekStart={weekStart} disabled={locked} onQuantity={updateDailyGlobalQuantity} onComponent={updateDailyGlobalComponent} onComponentQuantity={updateDailyGlobalComponentQuantity} onProtein={updateDailyGlobalProtein} />)}
+              ? <TwoDayGlobalBuilderSection cafe={cafe} cycle={dailyGlobalCycle} order={dailyGlobal} weekStart={weekStart} disabled={globalOrderingDisabled} onSelect={updateDailyGlobalBuildSelection} onQuantity={updateDailyGlobalBuildQuantity} />
+              : <DailyGlobalOrderingSection cafe={cafe} cycle={dailyGlobalCycle} order={dailyGlobal} weekStart={weekStart} disabled={globalOrderingDisabled} onQuantity={updateDailyGlobalQuantity} onComponent={updateDailyGlobalComponent} onComponentQuantity={updateDailyGlobalComponentQuantity} onProtein={updateDailyGlobalProtein} />)}
             <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sky-200 px-4 py-3"><div><p className="text-xs font-black uppercase tracking-[0.14em] text-sky-700">{cafe} Cafe</p><h2 className="text-xl font-black">Week {weekLabel(weekStart)} order</h2><p role="status" className={`mt-1 inline-flex items-center gap-1.5 text-xs font-black ${autosaveStatus.state === "error" ? "text-rose-700" : autosaveStatus.state === "saved" ? "text-emerald-700" : "text-slate-500"}`}>{autosaveStatus.state === "saving" ? <LoaderCircle className="animate-spin" size={14} /> : autosaveStatus.state === "saved" ? <CheckCircle2 size={14} /> : <Cloud size={14} />}{autosaveStatus.message}</p></div><div className="text-right"><p className="text-xs font-black uppercase tracking-[0.12em] text-slate-500">Estimated transfer</p><p className="text-2xl font-black">{money(currentValue)}</p></div></div>
-            {!loading && globalAvailable && <div className="border-b-4 border-violet-500 bg-violet-50/40 p-3 md:p-4" data-testid="commissary-global-order"><div className="mb-4 grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,32rem)] lg:items-end"><div><p className="text-[11px] font-black uppercase tracking-[0.16em] text-violet-800">Global · Cycle Week {globalCycle.week}</p><h3 className="text-xl font-black">Build the weekly Global order</h3><p className="mt-1 text-xs font-semibold text-slate-600">Choose one menu, then up to three entrees, four sides and two optional sauces. Reviewed recipe preparations flow to the Prep List and transfers automatically.</p></div><label className="text-xs font-black uppercase tracking-[0.12em] text-violet-800">Global menu<select aria-label="Global menu" value={global.menu || ""} disabled={locked} onChange={(event) => selectGlobalMenu(event.target.value)} className="mt-1 block w-full rounded-xl border-2 border-violet-200 bg-white px-3 py-3 text-sm font-black normal-case tracking-normal text-slate-950 disabled:bg-slate-100"><option value="">Select menu</option>{globalCycle.menus.map((menu) => <option key={menu.menu} value={menu.menu}>{menu.label}</option>)}</select></label></div>{dailyGlobalAvailable && savedGlobalQuantity && <p role="alert" className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-black text-amber-950">Preserved standing Global order: this week was entered before the rotating Global transition. It remains active and editable so no saved quantities are lost.</p>}{global.legacyReviewRequired && <p role="alert" className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-black text-amber-950">This legacy order exceeds the new one-menu slot rules. Its quantities remain intact in value, prep, transfers and packout output. {locked ? "This locked order remains read-only." : "Choose one menu to replace its Global quantities before saving."}</p>}{GLOBAL_UNIT_PREPARATION_NOTES[global.menu] && <p className="mb-4 rounded-xl border border-violet-200 bg-white px-3 py-2 text-xs font-bold text-violet-950">{GLOBAL_UNIT_PREPARATION_NOTES[global.menu]}</p>}{global.menu ? (() => { const selectedMenu = globalCycle.menus.find((menu) => menu.menu === global.menu); const entreeOptions = selectedMenu?.items.filter(({ category }) => category === "entree") || []; const sideOptions = selectedMenu?.items.filter(({ category }) => category === "side") || []; const sauceOptions = selectedMenu?.items.filter(({ category }) => category === "subRecipe") || []; return <div className="grid gap-4 xl:grid-cols-2"><GlobalSelectionGroup title="Entrees" slots={global.selections.entrees} options={entreeOptions} items={global.items} quantities={global.quantities} deliveries={datedDeliveries} disabled={locked} onSelect={(index, id) => selectGlobalItem("entrees", index, id)} onQuantity={updateGlobalQuantity} /><GlobalSelectionGroup title="Sides" slots={global.selections.sides} options={sideOptions} items={global.items} quantities={global.quantities} deliveries={datedDeliveries} disabled={locked} onSelect={(index, id) => selectGlobalItem("sides", index, id)} onQuantity={updateGlobalQuantity} />{sauceOptions.length > 0 && <GlobalSelectionGroup title="Optional sauces" slots={global.selections.sauces} options={sauceOptions} items={global.items} quantities={global.quantities} deliveries={datedDeliveries} disabled={locked} onSelect={(index, id) => selectGlobalItem("sauces", index, id)} onQuantity={updateGlobalQuantity} />}</div>; })() : <p className="rounded-xl border border-dashed border-violet-300 bg-white p-5 text-center text-sm font-bold text-slate-500">Select the Global menu to reveal its entree, side and optional sauce slots.</p>}</div>}
+            {!loading && globalSkipRoute && <div className="flex flex-wrap items-center justify-between gap-3 border-b border-violet-200 bg-violet-50 p-4" data-testid="global-week-opt-out"><div><p className="font-black text-violet-950">{globalSkipRoute.station} weekly status</p><p className="text-sm font-semibold text-slate-700">{globalSkipped ? "Week Opt Out is on the Pack Out list. No Global items to pack." : globalSkipHasQuantity ? "Review or remove the existing Global quantities before skipping." : "Mark this week as deliberately skipped for the commissary."}</p></div><button type="button" aria-pressed={globalSkipped} disabled={savingGlobalSkip || saving || ["pending", "saving", "error"].includes(autosaveStatus.state) || (!globalSkipped && globalSkipHasQuantity)} onClick={toggleGlobalSkip} className="rounded-lg border border-violet-300 bg-white px-4 py-3 text-sm font-black text-violet-950 disabled:opacity-50">{globalSkipped ? "Undo Intentional Skip" : "Intentional Skip"}</button></div>}
+            {!loading && globalAvailable && <div className="border-b-4 border-violet-500 bg-violet-50/40 p-3 md:p-4" data-testid="commissary-global-order"><div className="mb-4 grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,32rem)] lg:items-end"><div><p className="text-[11px] font-black uppercase tracking-[0.16em] text-violet-800">Global · Cycle Week {globalCycle.week}</p><h3 className="text-xl font-black">Build the weekly Global order</h3><p className="mt-1 text-xs font-semibold text-slate-600">Choose one menu, then up to three entrees, four sides and two optional sauces. Reviewed recipe preparations flow to the Prep List and transfers automatically.</p></div><label className="text-xs font-black uppercase tracking-[0.12em] text-violet-800">Global menu<select aria-label="Global menu" value={global.menu || ""} disabled={globalOrderingDisabled} onChange={(event) => selectGlobalMenu(event.target.value)} className="mt-1 block w-full rounded-xl border-2 border-violet-200 bg-white px-3 py-3 text-sm font-black normal-case tracking-normal text-slate-950 disabled:bg-slate-100"><option value="">Select menu</option>{globalCycle.menus.map((menu) => <option key={menu.menu} value={menu.menu}>{menu.label}</option>)}</select></label></div>{dailyGlobalAvailable && savedGlobalQuantity && <p role="alert" className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-black text-amber-950">Preserved standing Global order: this week was entered before the rotating Global transition. It remains active and editable so no saved quantities are lost.</p>}{global.legacyReviewRequired && <p role="alert" className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-black text-amber-950">This legacy order exceeds the new one-menu slot rules. Its quantities remain intact in value, prep, transfers and packout output. {locked ? "This locked order remains read-only." : "Choose one menu to replace its Global quantities before saving."}</p>}{GLOBAL_UNIT_PREPARATION_NOTES[global.menu] && <p className="mb-4 rounded-xl border border-violet-200 bg-white px-3 py-2 text-xs font-bold text-violet-950">{GLOBAL_UNIT_PREPARATION_NOTES[global.menu]}</p>}{global.menu ? (() => { const selectedMenu = globalCycle.menus.find((menu) => menu.menu === global.menu); const entreeOptions = selectedMenu?.items.filter(({ category }) => category === "entree") || []; const sideOptions = selectedMenu?.items.filter(({ category }) => category === "side") || []; const sauceOptions = selectedMenu?.items.filter(({ category }) => category === "subRecipe") || []; return <div className="grid gap-4 xl:grid-cols-2"><GlobalSelectionGroup title="Entrees" slots={global.selections.entrees} options={entreeOptions} items={global.items} quantities={global.quantities} deliveries={datedDeliveries} disabled={globalOrderingDisabled} onSelect={(index, id) => selectGlobalItem("entrees", index, id)} onQuantity={updateGlobalQuantity} /><GlobalSelectionGroup title="Sides" slots={global.selections.sides} options={sideOptions} items={global.items} quantities={global.quantities} deliveries={datedDeliveries} disabled={globalOrderingDisabled} onSelect={(index, id) => selectGlobalItem("sides", index, id)} onQuantity={updateGlobalQuantity} />{sauceOptions.length > 0 && <GlobalSelectionGroup title="Optional sauces" slots={global.selections.sauces} options={sauceOptions} items={global.items} quantities={global.quantities} deliveries={datedDeliveries} disabled={globalOrderingDisabled} onSelect={(index, id) => selectGlobalItem("sauces", index, id)} onQuantity={updateGlobalQuantity} />}</div>; })() : <p className="rounded-xl border border-dashed border-violet-300 bg-white p-5 text-center text-sm font-bold text-slate-500">Select the Global menu to reveal its entree, side and optional sauce slots.</p>}</div>}
             {!loading && roxanneDawsonAvailable && <RoxanneDawsonOrderingSection projection={roxanneProjection} order={roxanneDawson} weekStart={weekStart} deliveries={datedDeliveries} disabled={locked} onQuantity={updateRoxanneDawsonQuantity} onResolveLegacyFriday={resolveRoxanneLegacyFriday} />}
             {!loading && roxanneCricketAvailable && <RoxanneSoupOrderingSection cafe={cafe} projection={roxanneSoupProjection} order={roxanneSoup} weekStart={weekStart} deliveries={datedDeliveries} disabled={locked} onQuantity={updateRoxanneSoupQuantity} />}
             {!loading && roxanneCricketAvailable && <RoxanneFlatbreadOrderingSection cycle={roxanneFlatbreadCycle} order={roxanneFlatbreads} deliveries={datedDeliveries} disabled={locked} onQuantity={updateRoxanneFlatbreadQuantity} />}
