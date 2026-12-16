@@ -1,3 +1,7 @@
+## Protect the Plate player preview reset - December 16, 2026
+
+Default entry is Player Preview. The fixed review link opens the Champion Preview for the same verified Alex-only tester; only explicit Champion Preview requests receive the queue or can grade. No other access or email recipient changes. On first Player Preview sign-in, the reset applies only to the authenticated owner's exact Alex test 1 submitted before the request timestamp; it removes that isolated Smartsheet row and then the revision-checked platform record, without deleting the sheet, workspace or existing email copies. Retry reuses the exact row ID and never deletes a newer submission. Rollback base acca6bbbfee7fd80d125665e50b014b910e2d764.
+
 ## Protect the Plate submission confirmation - December 16, 2026
 
 When evidence is accepted for review, show a focused arcade confirmation, then return to the completed challenge intro after six seconds or immediately via Back to challenge intro. Never re-run Start, reset the timer, or replay the thank-you on loading a historical submission. Failed uploads keep the player on the original form. Champion Queue remains first on a new app visit and is available via its shortcut on the completion intro. No API, scoring, records, or email-provider changes. Rollback base 386a537d876689807cff93bcf42013859baf5416.

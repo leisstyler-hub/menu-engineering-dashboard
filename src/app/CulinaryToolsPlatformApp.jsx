@@ -53,7 +53,7 @@ export default function CulinaryToolsPlatformApp() {
       if (query.get("ssmt") === "setup") return "ssmtTool";
       const requestedTool = query.get("tool");
       if (requestedTool === "cafeTasting") return "cafeTasting";
-      if (requestedTool === "protectThePlate") return "protectThePlateSignIn";
+      if (requestedTool === "protectThePlate") return query.get("mode") === "champion" ? "protectThePlateChampionSignIn" : "protectThePlateSignIn";
     }
     return "home";
   });
@@ -174,18 +174,18 @@ function PlatformContent({ activeTool, setActiveTool, openSmartsheetHealth }) {
     );
   }
 
-  if (activeTool === "draftApps" || activeTool === "protectThePlateSignIn") {
+  if (["draftApps", "protectThePlateSignIn", "protectThePlateChampionSignIn"].includes(activeTool)) {
     return (
       <Suspense fallback={<ToolLoading title="Opening Draft Apps" />}>
-        <DraftApps openProtectThePlateAfterSignIn={activeTool === "protectThePlateSignIn"} onBackToPlatform={() => setActiveTool("home")} onOpenProtectThePlate={() => setActiveTool("protectThePlate")} />
+        <DraftApps openProtectThePlateAfterSignIn={activeTool !== "draftApps"} onBackToPlatform={() => setActiveTool("home")} onOpenProtectThePlate={() => setActiveTool(activeTool === "protectThePlateChampionSignIn" ? "protectThePlateChampion" : "protectThePlate")} />
       </Suspense>
     );
   }
 
-  if (activeTool === "protectThePlate") {
+  if (activeTool === "protectThePlate" || activeTool === "protectThePlateChampion") {
     return (
       <Suspense fallback={<ToolLoading title="Opening Protect The Plate" />}>
-        <ProtectThePlate onBackToDraftApps={() => setActiveTool("draftApps")} />
+        <ProtectThePlate championMode={activeTool === "protectThePlateChampion"} onBackToDraftApps={() => setActiveTool("draftApps")} />
       </Suspense>
     );
   }

@@ -27,7 +27,8 @@ function elapsedLabel(seconds) {
   return `${minutes}:${(seconds % 60).toString().padStart(2, "0")}`;
 }
 
-export default function ProtectThePlate({ onBackToDraftApps }) {
+export default function ProtectThePlate({ onBackToDraftApps, championMode = false }) {
+  const bootstrapUrl = "/api/protect-the-plate?action=bootstrap" + (championMode ? "&mode=champion" : "");
   const [data, setData] = useState(null);
   const [documents, setDocuments] = useState([]);
   const [error, setError] = useState("");
@@ -45,12 +46,13 @@ export default function ProtectThePlate({ onBackToDraftApps }) {
   const missionTitle = useRef(null);
   const introTitle = useRef(null);
   const focusQueue = useRef(false);
+  const attemptedReset = useRef(null);
 
   useEffect(() => {
     let cancelled = false;
     (async () => {
       try {
-        const bootstrap = await json(await fetch("/api/protect-the-plate?action=bootstrap", { credentials: "same-origin" }));
+        const bootstrap = await json(await fetch(bootstrapUrl, { credentials: "same-origin" }));
         if (cancelled) return;
         const attempt = bootstrap.attempt;
         if (!cancelled) {
@@ -65,7 +67,7 @@ export default function ProtectThePlate({ onBackToDraftApps }) {
       previewUrls.current.forEach((url) => URL.revokeObjectURL(url));
       pendingFiles.current.clear();
     };
-  }, []);
+  }, [bootstrapUrl]);
 
   const attempt = data?.attempt?.submission;
   const started = Boolean(attempt?.started_at && ((attempt.playerName && attempt.unitName) || attempt.submitted_at));
@@ -135,12 +137,12 @@ export default function ProtectThePlate({ onBackToDraftApps }) {
 
   const applyOutcome = (payload) => {
     setData((current) => ({ ...current, attempt: { submission: payload.submission, documents: [] },
-      champion: payload.champion, leaderboard: payload.leaderboard }));
+      champion: payload.champion, leaderboard: payload.leaderboard, resetAvailable: payload.resetAvailable }));
     if (payload.submission?.reviewAccepted) setSubmitted(payload);
   };
 
   const refreshPreview = async () => {
-    const current = await fetch("/api/protect-the-plate?action=bootstrap", { credentials: "same-origin" }).then(json);
+    const current = await fetch(bootstrapUrl, { credentials: "same-origin" }).then(json);
     setData(current);
     if (current.attempt.submission?.reviewAccepted) setSubmitted({ submission: current.attempt.submission });
   };
@@ -170,7 +172,7 @@ export default function ProtectThePlate({ onBackToDraftApps }) {
     if (!data?.ready || busyType || !entry.reviewAccepted || entry.resultsAccepted) return;
     setBusyType("grade"); setError("");
     try {
-      const payload = await post({ action: "grade", submissionId: entry.id, ...scores });
+      const payload = await post({ action: "grade", mode: "champion", submissionId: entry.id, ...scores });
       applyOutcome(payload);
     } catch (caught) {
       setError(caught.message);
@@ -178,23 +180,45 @@ export default function ProtectThePlate({ onBackToDraftApps }) {
     } finally { setBusyType(""); }
   };
 
+  const resetTestOne = async () => {
+    if (!data?.resetAvailable || !attempt?.id || busyType) return;
+    setBusyType("reset"); setError("");
+    try {
+      const payload = await post({ action: "resetAlexTestOne", submissionId: attempt.id });
+      applyOutcome(payload);
+      setSubmitted(null); setPlayerIntroOnly(false); setShowThanks(false);
+      setPlayerName(""); setUnitName(""); setDocuments([]);
+      setNow(Date.now());
+    } catch (caught) { setError(caught.message); }
+    finally { setBusyType(""); }
+  };
+
+  useEffect(() => {
+    if (championMode || !data?.ready || !data.resetAvailable || !attempt?.id || busyType || attemptedReset.current === attempt.id) return;
+    attemptedReset.current = attempt.id;
+    resetTestOne();
+  }, [championMode, data, attempt, busyType]);
+
   if (error && !data) return <AccessFailure onBack={onBackToDraftApps} message={error} />;
   if (!data) return <div className="ptp-shell"><p className="ptp-loading">Loading protected challenge…</p></div>;
 
   if (showThanks) return <SubmissionThanks onContinue={returnToIntro} />;
-  const showIntro = !started || playerIntroOnly || (submitted && !data.champion);
+  const showIntro = !championMode && (!started || playerIntroOnly || (submitted && !data.champion));
 
   return (
     <main className="ptp-shell">
       <div className="ptp-wrap">
         <div className="ptp-topline"><button type="button" onClick={onBackToDraftApps} className="ptp-back"><ArrowLeft size={17} /> Draft Apps</button><span className="ptp-preview-badge">Authorized preview · feature disabled for operators</span></div>
         {error && <p className="ptp-alert" role="alert">{error}</p>}
+        {data.tester && <p className="ptp-fictional">{championMode ? <a href="/?tool=protectThePlate">Open Player Preview</a> : "Player Preview"}</p>}
+        {championMode && !data.champion && <p role="status">Champion Preview is not assigned to this account.</p>}
         {data.champion && !playerIntroOnly && <SafetyChampionQueue champion={data.champion} ready={data.ready} busy={Boolean(busyType)} onGrade={grade} />}
         {showIntro && <ChallengeStart challenge={challenge} ready={data.ready} tester={data.tester} introTitle={introTitle}
           completed={Boolean(submitted)} onOpenQueue={data.champion ? () => { focusQueue.current = true; setPlayerIntroOnly(false); } : undefined}
           playerName={playerName} setPlayerName={setPlayerName} unitName={unitName} setUnitName={setUnitName}
           busy={busyType === "start"} onStart={startChallenge} />}
-        {started && !submitted && <>
+        {data.resetAvailable && !championMode && <section className="ptp-results" aria-label="Reset Alex test 1"><p>Remove Alex test 1 and its uploaded evidence, then return to a clean Player Preview.</p><button type="button" className="ptp-submit" disabled={Boolean(busyType)} onClick={resetTestOne}>{busyType === "reset" ? "Resetting..." : "Delete Alex test 1 and reset"}</button></section>}
+        {!championMode && started && !submitted && <>
         <section className="ptp-mission">
           <div><p className="ptp-kicker">MISSION 01 · {challenge.difficulty}</p><h2 ref={missionTitle} tabIndex={-1}>{challenge.title}</h2><p className="ptp-objective"><ShieldAlert size={20} /> <strong>Objective:</strong> {challenge.objective}</p></div>
           <div className="ptp-timer" hidden aria-hidden="true" style={{ display: "none" }} data-elapsed-seconds={submitted?.submission?.elapsed_seconds ?? elapsedSeconds}><Clock3 size={20} /><span><small>ELAPSED</small>{elapsedLabel(submitted?.submission?.elapsed_seconds ?? elapsedSeconds)}</span></div>

@@ -8,7 +8,7 @@ test("Draft Apps Protect The Plate requires an explicit timed start at " + viewp
   const actions = [];
   let submission = null;
   let rejectNextSubmit = viewport.width === 1280;
-  const view = () => ({ champion: { pending: submission?.grading_status === "in_review" ? [submission] : [], resultsPending: [] }, leaderboard: { entries: submission?.grading_status === "graded" ? [{ id: submission.id, callsign: submission.playerName, speedScore: 80, accuracyScore: 91, overallScore: 85.5 }] : [], isPlaceholder: false } });
+  const view = (championMode = false) => ({ resetAvailable: false, champion: championMode ? { pending: submission?.grading_status === "in_review" ? [submission] : [], resultsPending: [] } : null, leaderboard: { entries: submission?.grading_status === "graded" ? [{ id: submission.id, callsign: submission.playerName, speedScore: 80, accuracyScore: 91, overallScore: 85.5 }] : [], isPlaceholder: false } });
 
   await page.route("**/api/draft-apps?action=session", (route) => {
     if (!signedIn) return route.fulfill({ status: 401, json: { ok: false, message: "Sign in to SSMT." } });
@@ -20,7 +20,7 @@ test("Draft Apps Protect The Plate requires an explicit timed start at " + viewp
   });
   await page.route("**/api/protect-the-plate**", async (route) => {
     expect(new URL(route.request().url()).pathname).toBe("/api/protect-the-plate");
-    if (route.request().method() === "GET") return route.fulfill({ json: { ok: true, preview: true, tester: true, ready: true, challenge: CHICKEN_SANDWICH_CHALLENGE, attempt: { submission, documents: [] }, ...view() } });
+    if (route.request().method() === "GET") return route.fulfill({ json: { ok: true, preview: true, tester: true, ready: true, challenge: CHICKEN_SANDWICH_CHALLENGE, attempt: { submission, documents: [] }, ...view(new URL(route.request().url()).searchParams.get("mode") === "champion") } });
     const body = route.request().postDataJSON();
     if (body.action === "submit" && rejectNextSubmit) {
       rejectNextSubmit = false;
@@ -37,9 +37,9 @@ test("Draft Apps Protect The Plate requires an explicit timed start at " + viewp
       submission = { ...submission, submitted_at: "2026-12-16T17:12:00.000Z", elapsed_seconds: 42, reviewAccepted: true, grading_status: "in_review" };
       return route.fulfill({ json: { ok: true, submission, documents: [], ...view() } });
     }
-    expect(body).toMatchObject({ action: "grade", speed: 80, accuracy: 91 });
+    expect(body).toMatchObject({ action: "grade", mode: "champion", speed: 80, accuracy: 91 });
     submission = { ...submission, resultsAccepted: true, grading_status: "graded", speed_score: 80, accuracy_score: 91, overall_score: 85.5 };
-    return route.fulfill({ json: { ok: true, submission, documents: [], ...view() } });
+    return route.fulfill({ json: { ok: true, submission, documents: [], ...view(true) } });
   });
 
   await page.goto(viewport.width === 390 ? "/?tool=protectThePlate" : "/");
@@ -54,8 +54,8 @@ test("Draft Apps Protect The Plate requires an explicit timed start at " + viewp
   if (viewport.width !== 390) {
     await page.getByRole("button", { name: /Open authorized preview/ }).click();
   }
-  await expect(page.getByRole("heading", { name: "Champion Queue" })).toBeVisible();
-  await expect(page.getByText("No submissions waiting to be scored.")).toBeVisible();
+  await expect(page.getByText("Player Preview", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Champion Queue" })).toHaveCount(0);
 
   await expect(page.getByRole("heading", { name: "The Chicken Sandwich Incident" })).toBeVisible();
   await expect(page.getByText("Upload 4 required logs, plus up to 3 supplementary logs.")).toBeVisible();
@@ -120,12 +120,7 @@ test("Draft Apps Protect The Plate requires an explicit timed start at " + viewp
   await expect(start).toHaveCount(0);
   await expect(page.locator(".ptp-timer")).toHaveCount(0);
   expect(actions).toEqual(["start", "submit"]);
-  if (viewport.width === 1280) {
-    await page.getByRole("button", { name: "Open Champion Queue" }).click();
-    await expect(page.getByRole("heading", { name: "Champion Queue" })).toBeFocused();
-  } else {
-    await page.goto("/?tool=protectThePlate");
-  }
+  await page.goto("/?tool=protectThePlate&mode=champion");
   await expect(thanks).toHaveCount(0);
   const queue = page.getByRole("region", { name: "Champion Queue" });
   await expect(queue.getByRole("status")).toHaveText("1 awaiting scores");
@@ -145,7 +140,7 @@ test("Draft Apps Protect The Plate requires an explicit timed start at " + viewp
   await expect(page.locator(".ptp-leaderboard")).toContainText("Sample Chef");
   await expect(page.locator(".ptp-leaderboard")).toContainText("85.5%");
   await expect(page.getByText("The results email was accepted for delivery.")).toBeVisible();
-  await page.goto('/?tool=protectThePlate');
+  await page.goto('/?tool=protectThePlate&mode=champion');
   await expect(thanks).toHaveCount(0);
   await expect(page.locator(".ptp-leaderboard")).toContainText("85.5%");
   expect(actions).toEqual(["start", "submit", "grade"]);
@@ -153,3 +148,30 @@ test("Draft Apps Protect The Plate requires an explicit timed start at " + viewp
 });
 
 }
+
+test("Player Preview resets the existing Alex test 1 once on sign-in", async ({ page }) => {
+  let reset = false;
+  const existing = { id: "old-test", playerName: "Alex test 1", unitName: "SEA112", started_at: "2026-12-16T17:04:00Z", submitted_at: "2026-12-16T17:10:00Z", reviewAccepted: true, grading_status: "in_review" };
+  const projection = () => ({ champion: null, resetAvailable: !reset, leaderboard: { entries: [], isPlaceholder: false } });
+  await page.route("**/api/draft-apps?action=session", route => route.fulfill({ json: {
+    ok: true, member: { name: "Alex" }, apps: [{ id: "protectThePlate", title: "Protect The Plate" }],
+  } }));
+  await page.route("**/api/protect-the-plate**", async route => {
+    if (route.request().method() === "GET") return route.fulfill({ json: {
+      ok: true, tester: true, ready: true, challenge: CHICKEN_SANDWICH_CHALLENGE,
+      attempt: { submission: reset ? null : existing, documents: [] }, ...projection(),
+    } });
+    expect(reset).toBe(false);
+    expect(route.request().postDataJSON()).toEqual({ action: "resetAlexTestOne", submissionId: "old-test" });
+    reset = true;
+    return route.fulfill({ json: { ok: true, submission: null, documents: [], ...projection() } });
+  });
+  await page.goto("/?tool=protectThePlate");
+  await expect(page.getByText("Player Preview", { exact: true })).toBeVisible();
+  await page.getByLabel("Your name").fill("Alex test 2");
+  await page.getByLabel("Unit number").fill("SEA112");
+  await expect(page.getByRole("button", { name: "Start Challenge" })).toBeEnabled();
+  expect(reset).toBe(true);
+  await expect(page.getByRole("heading", { name: "Champion Queue" })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /Delete Alex test 1/ })).toHaveCount(0);
+});

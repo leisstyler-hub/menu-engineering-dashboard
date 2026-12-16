@@ -170,7 +170,7 @@ test("both verified Alex sign-in aliases enable preview, without trusting displa
     ]) {
       member = { user_id: "member", email, display_name, active };
       const bootstrap = fakeResponse();
-      await previewHandler({ method: "GET", headers: { cookie }, query: { action: "bootstrap" } }, bootstrap);
+      await previewHandler({ method: "GET", headers: { cookie }, query: { action: "bootstrap", mode: "champion" } }, bootstrap);
       assert.equal(bootstrap.statusCode, status);
       if (status === 200) {
         assert.equal(bootstrap.body.ready, ready);
@@ -189,15 +189,58 @@ test("both verified Alex sign-in aliases enable preview, without trusting displa
     pending.grading_status = "graded";
     Object.assign(pending, previewScores(80, 91));
     const scored = fakeResponse();
-    await previewHandler({ method: "GET", headers: { cookie }, query: { action: "bootstrap" } }, scored);
+    await previewHandler({ method: "GET", headers: { cookie }, query: { action: "bootstrap", mode: "champion" } }, scored);
     assert.deepEqual(scored.body.champion.pending, []);
     assert.equal(scored.body.champion.resultsPending.length, 1);
     assert.equal(scored.body.leaderboard.entries[0].overallScore, 85.5);
     assert.equal(scored.body.leaderboard.entries[0].callsign, "Sample Champion Entry");
+    const player = fakeResponse();
+    await previewHandler({ method: "GET", headers: { cookie }, query: { action: "bootstrap" } }, player);
+    assert.equal(player.body.champion, null);
+    const grade = fakeResponse();
+    await previewHandler({ method: "POST", headers: { cookie, origin: env.SSMT_APP_ORIGIN }, body: { action: "grade" } }, grade);
+    assert.equal(grade.statusCode, 404);
   } finally {
     globalThis.fetch = fetchBefore;
     for (const [key, value] of Object.entries(previous)) {
       if (value === undefined) delete process.env[key]; else process.env[key] = value;
     }
   }
+});
+
+test("reset deletes only exact Alex test 1 and its own isolated row; can start fresh", async () => {
+  let row = { id: "older-submission", revision: "old-rev", playerName: "Alex TEST 1", unitName: "SEA112", submitted_at: "2026-12-16T17:12:00.000Z", reviewAccepted: true, grading_status: "in_review", setup: { sheet: 34000 }, sheetRow: 53001 };
+  const effects = [];
+  let providerAttempts = 0;
+  const preview = createProtectThePlateEmailPreview({ ready: () => true, db: async (url, options) => {
+    if (!options) return row ? [{ record_payload: row }] : [];
+    if (options.method === "PATCH") row = JSON.parse(options.body).record_payload;
+    if (options.method === "POST") row = JSON.parse(options.body)[0].record_payload;
+    if (options.method === "DELETE") {
+      assert.match(url, /record_id=eq\.protectPlate%7Cemail-preview%7Calex%7C1/);
+      assert.ok(url.endsWith(encodeURIComponent(row.revision)));
+      const removed = row;
+      row = null;
+      effects.push("platform");
+      return [{ record_payload: removed }];
+    }
+    return [{ record_payload: row }];
+  }, smartsheet: { deletePreviewRow: async (setup, id) => {
+    assert.deepEqual([setup.sheet, id], [34000, 53001]);
+    if (++providerAttempts === 1) throw new Error("temporary delivery failure");
+    effects.push("provider");
+  } } });
+  await assert.rejects(preview.resetAlexTestOne(actor, { submissionId: "bad-id" }), { statusCode: 404 });
+  await assert.rejects(preview.resetAlexTestOne({ ...actor, email: "reviewer@example.test" }, { submissionId: row.id }), { statusCode: 404 });
+  await assert.rejects(preview.resetAlexTestOne(actor, { submissionId: row.id }), /temporary delivery failure/);
+  assert.deepEqual(effects, []);
+  assert.equal(row.resetPending, true);
+  await assert.rejects(preview.grade(actor, { submissionId: row.id, speed: 80, accuracy: 90 }), { statusCode: 409 });
+  await preview.resetAlexTestOne(actor, { submissionId: row.id });
+  assert.deepEqual(effects, ["provider", "platform"]);
+  const fresh = await preview.start(actor, { playerName: "Alex test 2", unitName: "SEA112" });
+  assert.equal(fresh.playerName, "Alex test 2");
+  assert.equal(fresh.submitted_at, undefined);
+  await assert.rejects(preview.resetAlexTestOne(actor, { submissionId: fresh.id }), { statusCode: 404 });
+  assert.deepEqual(effects, ["provider", "platform"]);
 });
