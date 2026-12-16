@@ -156,7 +156,7 @@ test("both verified Alex sign-in aliases enable preview, without trusting displa
     if (url.includes("/auth/v1/user")) return Response.json({ id: "member" });
     if (url.includes("/rest/v1/ssmt_members")) return Response.json([member]);
     assert.ok(url.includes("/rest/v1/app_records"));
-    assert.match(url, /record_id=eq\.protectPlate%7Cemail-preview%7Cmember%7C1/);
+    assert.match(decodeURIComponent(url), /record_id=like\.protectPlate\|email-preview\|member\|1\*/);
     if (options.method) writes++;
     return Response.json([{ record_payload: pending }]);
   };
@@ -243,4 +243,42 @@ test("reset deletes only exact Alex test 1 and its own isolated row; can start f
   assert.equal(fresh.submitted_at, undefined);
   await assert.rejects(preview.resetAlexTestOne(actor, { submissionId: fresh.id }), { statusCode: 404 });
   assert.deepEqual(effects, ["provider", "platform"]);
+});
+
+test("starting a second practice does not replace the first submission or its score", async () => {
+  const base = "protectPlate|email-preview|alex|1";
+  const rows = new Map();
+  const mail = [];
+  const db = async (path, options) => {
+    if (!options) return [...rows].map(([record_id, record_payload]) => ({ record_id, record_payload }));
+    if (options.method === "POST") {
+      const record = JSON.parse(options.body)[0];
+      if (!rows.has(record.record_id)) rows.set(record.record_id, record.record_payload);
+      return [];
+    }
+    const key = decodeURIComponent(path.split("record_id=eq.")[1].split("&")[0]);
+    assert.ok(rows.has(key));
+    assert.ok(path.endsWith(encodeURIComponent(rows.get(key).revision)));
+    const payload = JSON.parse(options.body).record_payload;
+    rows.set(key, payload);
+    return [{ record_payload: payload }];
+  };
+  const sender = {
+    workspace: async () => 12, createSheet: async () => ({ sheet: 34 }), createRow: async () => 67,
+    upload: async () => {}, send: async message => mail.push(message.kind),
+  };
+  const preview = createProtectThePlateEmailPreview({ db, ready: () => true, smartsheet: sender });
+  const one = await preview.start(actor, { playerName: "First test", unitName: "SEA112" });
+  await preview.submit(actor, { submissionId: one.id, files });
+  const next = { playerName: "Second test", unitName: "SEA112", previousSubmissionId: one.id };
+  const two = await preview.start(actor, next);
+  assert.notEqual(two.id, one.id);
+  assert.equal((await preview.start(actor, next)).id, two.id);
+  assert.equal(rows.size, 2);
+  assert.ok(rows.has(base + "|" + one.id));
+  await preview.grade(actor, { submissionId: one.id, speed: 80, accuracy: 90 });
+  assert.equal((await preview.read(actor, one.id)).overall_score, 85);
+  assert.equal((await preview.read(actor)).id, two.id);
+  await preview.submit(actor, { submissionId: two.id, files });
+  assert.deepEqual(mail, ["review", "results", "review"]);
 });

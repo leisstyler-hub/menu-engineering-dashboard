@@ -118,6 +118,7 @@ test("Draft Apps Protect The Plate requires an explicit timed start at " + viewp
   await expect(intro).toBeFocused({ timeout: 10000 });
   await expect(page.getByRole("status")).toContainText("Challenge submitted.");
   await expect(start).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Start Another Challenge" })).toBeDisabled();
   await expect(page.locator(".ptp-timer")).toHaveCount(0);
   expect(actions).toEqual(["start", "submit"]);
   await page.goto("/?tool=protectThePlate&mode=champion");
@@ -174,4 +175,27 @@ test("Player Preview resets the existing Alex test 1 once on sign-in", async ({ 
   expect(reset).toBe(true);
   await expect(page.getByRole("heading", { name: "Champion Queue" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: /Delete Alex test 1/ })).toHaveCount(0);
+});
+
+test("a completed player can start another challenge explicitly", async ({ page }) => {
+  const old = { id: "old-run", playerName: "Previous", unitName: "SEA112", started_at: "2026-12-16T17:04:00Z", submitted_at: "2026-12-16T17:10:00Z", reviewAccepted: true, grading_status: "in_review", elapsed_seconds: 360 };
+  const calls = [];
+  const view = { champion: null, resetAvailable: false, leaderboard: { entries: [], isPlaceholder: false } };
+  await page.route("**/api/draft-apps?action=session", route => route.fulfill({ json: { ok: true, member: { name: "Alex" }, apps: [{ id: "protectThePlate", title: "Protect The Plate" }] } }));
+  await page.route("**/api/protect-the-plate**", async route => {
+    if (route.request().method() === "GET") return route.fulfill({ json: { ok: true, tester: true, ready: true, challenge: CHICKEN_SANDWICH_CHALLENGE, attempt: { submission: old, documents: [] }, ...view } });
+    const body = route.request().postDataJSON();
+    calls.push(body);
+    const fresh = { id: "fresh-run", started_at: new Date().toISOString(), playerName: body.playerName, unitName: body.unitName };
+    return route.fulfill({ json: { ok: true, submission: fresh, activeSubmission: fresh, documents: [], ...view } });
+  });
+  await page.goto("/?tool=protectThePlate");
+  await expect(page.getByText("Challenge submitted.", { exact: true })).toBeVisible();
+  await page.getByLabel("Your name").fill("Repeat play");
+  await page.getByLabel("Unit number").fill("SEA112");
+  expect(calls).toEqual([]);
+  await page.getByRole("button", { name: "Start Another Challenge" }).click();
+  await expect(page.getByRole("heading", { name: "The Chicken Sandwich Incident" })).toBeFocused();
+  await expect(page.locator(".ptp-upload-tile.required")).toHaveCount(4);
+  expect(calls).toEqual([{ action: "start", playerName: "Repeat play", unitName: "SEA112", previousSubmissionId: "old-run" }]);
 });

@@ -81,7 +81,7 @@ export default function ProtectThePlate({ onBackToDraftApps, championMode = fals
       focusMission.current = false;
       missionTitle.current?.focus();
     }
-  }, [started]);
+  }, [started, submitted]);
 
   useEffect(() => {
     if (playerIntroOnly && !showThanks) introTitle.current?.focus();
@@ -100,14 +100,15 @@ export default function ProtectThePlate({ onBackToDraftApps, championMode = fals
   const startChallenge = async (event) => {
     event.preventDefault();
     const name = playerName.trim(), unit = unitName.trim();
-    if (!data?.ready || started || busyType || !name || !unit) return;
+    if (!data?.ready || championMode || (started && !submitted) || busyType || !name || !unit) return;
     setBusyType("start"); setError("");
     try {
-      const payload = await post({ action: "start", playerName: name, unitName: unit });
+      const payload = await post({ action: "start", playerName: name, unitName: unit, ...(submitted ? { previousSubmissionId: submitted.submission.id } : {}) });
       focusMission.current = true;
       setNow(Date.now());
-      setData((current) => ({ ...current, attempt: payload }));
-      if (payload.submission?.reviewAccepted) setSubmitted(payload);
+      applyOutcome(payload);
+      setPlayerIntroOnly(false);
+      setPlayerName(""); setUnitName("");
     } catch (caught) { setError(caught.message); }
     finally { setBusyType(""); }
   };
@@ -136,9 +137,10 @@ export default function ProtectThePlate({ onBackToDraftApps, championMode = fals
   };
 
   const applyOutcome = (payload) => {
-    setData((current) => ({ ...current, attempt: { submission: payload.submission, documents: [] },
+    const active = Object.hasOwn(payload, "activeSubmission") ? payload.activeSubmission : payload.submission;
+    setData((current) => ({ ...current, attempt: { submission: active, documents: [] },
       champion: payload.champion, leaderboard: payload.leaderboard, resetAvailable: payload.resetAvailable }));
-    if (payload.submission?.reviewAccepted) setSubmitted(payload);
+    setSubmitted(active?.reviewAccepted ? { submission: active } : null);
   };
 
   const refreshPreview = async () => {
@@ -186,7 +188,7 @@ export default function ProtectThePlate({ onBackToDraftApps, championMode = fals
     try {
       const payload = await post({ action: "resetAlexTestOne", submissionId: attempt.id });
       applyOutcome(payload);
-      setSubmitted(null); setPlayerIntroOnly(false); setShowThanks(false);
+      setPlayerIntroOnly(false); setShowThanks(false);
       setPlayerName(""); setUnitName(""); setDocuments([]);
       setNow(Date.now());
     } catch (caught) { setError(caught.message); }
@@ -293,17 +295,18 @@ function ChallengeStart({ challenge, ready, tester, playerName, setPlayerName, u
         <li><strong>Get scored.</strong> The Safety Champion scores Speed and Accuracy out of 100%. Overall is the average.</li>
       </ol>
     </div>
-    {completed ? <div className="ptp-player ptp-complete-status">
+    {completed && <div className="ptp-player ptp-complete-status">
       <p role="status"><strong>Challenge submitted.</strong> No new attempt has been started.</p>
       {onOpenQueue && <button type="button" className="ptp-submit ptp-start" onClick={onOpenQueue}>Open Champion Queue</button>}
-    </div> : <form className="ptp-player" onSubmit={onStart}>
+    </div>}
+    <form className="ptp-player" onSubmit={onStart}>
       <div className="ptp-player-fields">
         <label htmlFor="ptp-player-name">Your name<input id="ptp-player-name" name="playerName" autoComplete="name" maxLength={80} required disabled={!ready || busy} value={playerName} onChange={(event) => setPlayerName(event.target.value)} /></label>
         <label htmlFor="ptp-unit-name">Unit number<input id="ptp-unit-name" name="unitName" autoComplete="organization" maxLength={80} required disabled={!ready || busy} value={unitName} onChange={(event) => setUnitName(event.target.value)} /></label>
       </div>
       <p id="ptp-start-conditions">{ready ? "The hidden timer starts when you press Start Challenge and stops when you submit." : tester ? "The Smartsheet connection is unavailable. No challenge can start." : "Read-only demo. Starting, sending and scoring require the designated tester’s SSMT account."}</p>
-      <button aria-describedby="ptp-start-conditions" type="submit" className="ptp-submit ptp-start" disabled={!ready || busy || !playerName.trim() || !unitName.trim()}>{busy ? "Starting..." : "Start Challenge"}</button>
-    </form>}
+      <button aria-describedby="ptp-start-conditions" type="submit" className="ptp-submit ptp-start" disabled={!ready || busy || !playerName.trim() || !unitName.trim()}>{busy ? "Starting..." : completed ? "Start Another Challenge" : "Start Challenge"}</button>
+    </form>
   </section>;
 }
 

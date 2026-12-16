@@ -1,5 +1,7 @@
 ## 2026-12-16
 
+- [Dec 16, 11:09 AM] Let the Protect the Plate preview player start another practice challenge without overwriting prior submissions or scores.
+
 - [Dec 16, 11:04 AM] Separate the Protect the Plate player and champion previews and allow the exact Alex test 1 submission to be reset.
 
 - [Dec 16, 9:44 AM] Show a Protect the Plate thank-you after a successful submission, then return to the intro without creating another attempt.
