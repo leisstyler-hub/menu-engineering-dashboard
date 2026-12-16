@@ -1,5 +1,7 @@
 ## 2026-12-16
 
+- [Dec 16, 3:24 PM] Exclude Global protein charges for Sonic and Grace and price the retained commissary prep, sides, and sauces.
+
 - [Dec 16, 2:43 PM] Deliver Everest Daily Global proteins with recipe sauce and sides on the service day, starting the Dec. 21 week.
 
 - [Dec 16, 2:19 PM] Show the Roxanne Pop-Up section on empty Dawson weeks with instructions for making submitted items available.

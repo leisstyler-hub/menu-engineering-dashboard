@@ -1,3 +1,4 @@
+import { sonicGraceNonProteinLines, usesSonicGraceNonProteinTransfer } from "./sonicGraceNonProteinTransfer.js";
 import { isExcludedGlobalOrderItem } from "./globalOrderingExclusions.js";
 import { COMMISSARY_ITEM_BY_ID, COMMISSARY_RETIRED_ORDER_ITEMS, SALAD_BAR_COST_SOURCE, commissaryItemMapForCafeWeek, commissaryItemMapForWeek, commissaryOrderItemsForCafeWeek, isWholeUnitSaladItem } from "./commissaryCatalog.js";
 import { DEFAULT_COMMISSARY_METADATA } from "./commissaryMetadata.js";
@@ -1331,6 +1332,7 @@ export function grillTransferLinesForCafe(record = {}) {
 }
 
 export function globalTransferLinesForCafe(record = {}) {
+  if (usesSonicGraceNonProteinTransfer(record.cafe, record.weekStart)) return sonicGraceNonProteinLines(globalOrderLinesForCafe(record).filter((line) => !isUnitLevelGlobalAlaCarteItem(line)), record.weekStart, "Global");
   if (String(record.weekStart || "") >= FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK) {
     const orderLines = globalOrderLinesForCafe(record);
     // Use the station's prep route, not the legacy departing account: some
@@ -1543,6 +1545,7 @@ export function dailyGlobalPrepLinesForCafe(record = {}) {
 }
 
 export function dailyGlobalTransferLinesForCafe(record = {}) {
+  if (usesSonicGraceNonProteinTransfer(record.cafe, record.weekStart)) return sonicGraceNonProteinLines(dailyGlobalOrderLinesForCafe(record), record.weekStart, "Daily Global");
   const currentFinishedItemWeek = String(record.weekStart || "") >= FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK;
   // The saved entrée prices at these LEO sites do not cover their complete plates.
   const useFullPlateTransfer = currentFinishedItemWeek && (record.cafe === "Gemini" || record.cafe === "Eclipse");

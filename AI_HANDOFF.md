@@ -1,3 +1,7 @@
+## Sonic and Grace Global non-protein transfers - December 16, 2026
+
+Starting with Dec. 14 service, Global and Daily Global transfers to receiving Sonic and Grace omit protein items, including standalone eggs and vegetarian center-of-plate proteins. No change to the Sonic hub generally, LEO full plates, other stations, saved orders, preparation, assembly or pack out. Use the recipe-native commissary prep quantity and exact MRN/unit price for retained components; missing and review-only prices stay at zero. Keep separately ordered non-protein sides and sauces at the saved cost, and do not charge the same Daily Global MRN twice on the same service day. Already-downloaded or posted transfers are not changed. Rollback base 28f2e48e065b5613a4ee0a34cd0a3734513f6618.
+
 ## Everest Daily Global service-day deliveries - December 16, 2026
 
 Starting with Dec. 21, Everest Daily Global proteins (with recipe sauce) and separately ordered sides route to Blueshift on the day served. Production, Assembly, Pack Out, order form, prep spreadsheet and Pack Out PDFs use the revised dates. Friday service uses a separate key so the existing prior-Friday column continues to support Monday service elsewhere. The TEST WEEK, older weeks, other stations, LEO, saved forecasts and S4 calculation are unchanged. A new service-day completion is distinct from any earlier delivery completion. Rollback base a1d42ecb8a6a6f31b63d96be32e46263ca5070a8.

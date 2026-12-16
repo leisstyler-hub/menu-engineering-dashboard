@@ -7,6 +7,7 @@ import { DEFAULT_COMMISSARY_METADATA } from "./commissaryMetadata.js";
 import { PREPARED_FOODS_RECIPES } from "./preparedFoodsRecipeCatalog.js";
 import { EVEREST_FRIDAY_SERVICE_DELIVERY, FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK, PRODUCTION_SECTION_ORDER, breakfastOrderLinesForCafe, breakfastPrepLinesForCafe, composedSaladOrderLinesForCafe, composedSaladTransferLinesForCafe, dailyGlobalPrepLinesForCafe, dailyGlobalTransferLinesForCafe, deliOrderLinesForCafe, deliTransferLinesForCafe, physicalDeliveryForHub, everestComposedSaladOrderLinesForCafe, formatShortDate, freshFiveOrderLinesForCafe, freshFiveTransferLinesForCafe, globalPrepLinesForCafe, globalTransferLinesForCafe, grillPrepLinesForCafe, grillTransferLinesForCafe, leoFreshFruitLinesForCafe, orderLinesForCafe, prepDisplayQuantity, rolledUpPrepItems, roundedProductionEquivalentQuantity, roxanneFlatbreadPrepLinesForCafe, roxanneSoupPrepLinesForCafe, transferPeriod, weekLabel } from "./commissaryModel.js";
 import { COMMISSARY_STATIONS, cafeRoutesToHub } from "./commissaryRouting.js";
+import { usesSonicGraceNonProteinTransfer } from "./sonicGraceNonProteinTransfer.js";
 import { freshFiveProgramForCafe } from "./freshFiveCatalog.js";
 import { roxanneDawsonOrderLines } from "./roxanneDawsonProjection.js";
 import { roxanneFlatbreadOrderLines, roxanneSoupOrderLines } from "./roxanneCricketPrograms.js";
@@ -412,7 +413,9 @@ export function buildCommissaryTransfer(record, metadata = DEFAULT_COMMISSARY_ME
         sourceGroup: "blueshift",
         catalogId: line.id,
         menu: line.menu,
-        item: `${line.name} (${line.quantity} plate${line.quantity === 1 ? "" : "s"})`,
+        item: usesSonicGraceNonProteinTransfer(record.cafe, record.weekStart)
+          ? `${line.name} (${line.quantity} ${line.orderUnit || "portion"})`
+          : `${line.name} (${line.quantity} plate${line.quantity === 1 ? "" : "s"})`,
         mrn: line.mrn,
         quantity: line.quantity,
         itemWasteCost: line.itemWasteCost,

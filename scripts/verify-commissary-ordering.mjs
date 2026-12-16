@@ -573,7 +573,7 @@ effectiveGlobal.menu = effectiveGlobalOption.menu;
 effectiveGlobal.selections.entrees[0] = effectiveGlobalOption.id;
 effectiveGlobal.items[effectiveGlobalOption.id] = { ...effectiveGlobalOption, item: effectiveGlobalOption.name, itemWasteCost: 5.4 };
 effectiveGlobal.quantities[effectiveGlobalOption.id] = { friday: 2, monday: 3, wednesday: 4 };
-const effectiveGlobalRecord = buildOrderRecord({ cafe: "Grace", weekStart: FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK, global: effectiveGlobal, now: new Date("2026-12-08T12:00:00Z") });
+const effectiveGlobalRecord = buildOrderRecord({ cafe: "Bingo", weekStart: FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK, global: effectiveGlobal, now: new Date("2026-12-08T12:00:00Z") });
 const effectiveGlobalTransfer = buildCommissaryTransfer(effectiveGlobalRecord);
 assert.equal(effectiveGlobalTransfer.items.length, 1, "Current-week Global must transfer one row per ordered item.");
 assert.ok(effectiveGlobalTransfer.items.some(({ mrn, quantity, itemWasteCost, ingredientAllocations }) => String(mrn) === String(effectiveGlobalOption.mrn) && quantity === 9 && itemWasteCost === 5.4 && ingredientAllocations[0].glCode === "4111011"), "Current-week Global must use ordered quantity × Item + Waste cost in Prepared Foods.");
@@ -1413,7 +1413,7 @@ const cricketProteinBoard = buildTabbedPrepBoard([proteinTransferFixture("Nessie
 assert.ok(cricketProteinBoard.production.some(({ uses }) => uses.includes(cricketProteinEntree.name)));
 assert.ok(cricketProteinBoard.assembly.some(({ mrn }) => mrn === cricketProteinEntree.mrn));
 assert.ok(cricketProteinBoard.packout.some(({ cafe, station }) => cafe === "Nessie" && station === "Global"));
-const eastProtein = proteinTransferFixture("Grace");
+const eastProtein = proteinTransferFixture("Bingo");
 assert.equal(buildEastsideSourceTransfers(eastProtein).find(({ sheetName }) => sheetName === "SEA106 Blueshift").transfer.items.find(({ mrn }) => mrn === cricketProteinEntree.mrn)?.quantity, 9);
 assert.equal(buildCommissaryTransfer(proteinTransferFixture("Day 1")).items.find(({ mrn }) => mrn === cricketProteinEntree.mrn)?.quantity, 9, "Legacy Cricket accounting label must not exclude a Blueshift-routed entree.");
 const cricketProteinWorkbook = XLSX.read(await buildS4Workbook(templateBytes, buildCommissaryTransfer(proteinTransferFixture("Nessie"))), { type: "array" });
@@ -1421,6 +1421,51 @@ const cricketProteinWorkbookText = JSON.stringify(XLSX.utils.sheet_to_json(crick
 assert.ok(!cricketProteinWorkbookText.includes(cricketProteinEntree.mrn));
 assert.ok(cricketProteinWorkbookText.includes(cricketProteinSide.mrn) && cricketProteinWorkbookText.includes(cricketProteinSauce.mrn));
 console.log("Cricket finished protein entrees excluded from S4 only; sides, sauces and other routes preserved.");
+
+
+for (const cafe of ["Sonic", "Grace"]) {
+  const record = proteinTransferFixture(cafe);
+  const before = JSON.stringify(record);
+  const original = globalOrderLinesForCafe(record);
+  const lines = globalTransferLinesForCafe(record);
+  const source = buildEastsideSourceTransfers(record).find(({ sheetName }) => sheetName === "SEA106 Blueshift").transfer;
+  assert.ok(lines.length > 0, "Non-protein items must remain billable");
+  assert.ok(!lines.some(({ mrn }) => mrn === cricketProteinEntree.mrn), "Do not bill the full protein entree");
+  assert.ok(original.some(({ mrn }) => mrn === cricketProteinEntree.mrn), "The saved protein stays on the order");
+  assert.ok(lines.some(({ mrn, itemWasteCost }) => mrn === cricketProteinSauce.mrn && itemWasteCost === 0.5), "Keep the separately ordered sauce and its saved price");
+  assert.ok(lines.filter(({ costStatus }) => /review/i.test(costStatus)).every(({ itemWasteCost }) => itemWasteCost === 0));
+  assert.ok(source.items.every(({ mrn }) => mrn !== cricketProteinEntree.mrn));
+  assert.equal(JSON.stringify(record), before);
+}
+const sonicGraceWeek = "2026-12-14";
+for (const cafe of ["Sonic", "Grace"]) {
+  const daily = emptyDailyGlobalOrder(sonicGraceWeek, cafe);
+  const block = dailyGlobalBuilderBlocksForWeek(sonicGraceWeek, cafe).find(({ menu }) => /bibim/i.test(menu));
+  const entree = block.days[0].proteinOptions.find(({ mrn }) => mrn === "145714.3");
+  const egg = block.days[0].componentOptions.find(({ mrn }) => mrn === "48575.1");
+  const sauce = block.days[0].componentOptions.find(({ mrn }) => mrn === "142259");
+  const build = daily.builds[block.key];
+  for (const [type, option, n, cost] of [["entrees",entree,10,5.8],["sides",egg,8,0.52],["sauces",sauce,8,0.30]]) {
+    build.selections[type][0] = option.id;
+    build.items[option.id] = { ...option, item: option.name, itemWasteCost: cost };
+    build.quantities[option.id] = { [block.days[0].key]: n };
+  }
+  const record = buildOrderRecord({ cafe, weekStart: sonicGraceWeek, dailyGlobal: daily });
+  const lines = dailyGlobalTransferLinesForCafe(record);
+  assert.ok(lines.length > 2);
+  assert.equal(lines.some(({ mrn }) => ["145714.3","48575.1","182611","2264"].includes(mrn)), false, "Exclude standalone and embedded egg and the full beef entree");
+  assert.ok(lines.some(({ mrn, itemWasteCost, quantity }) => mrn === "229329.1" && itemWasteCost > 0 && quantity === 20), "Keep the non-protein marinade");
+  assert.equal(lines.filter(({ mrn }) => mrn === "142259").length, 1, "Do not double-charge explicit sauce inside the plate");
+  assert.ok(lines.some(({ mrn, itemWasteCost, quantity }) => mrn === "142259" && itemWasteCost === 0.3 && quantity === 8));
+  assert.ok(lines.some(({ mrn, itemWasteCost, costStatus }) => mrn === "177813" && itemWasteCost === 0 && /review/i.test(costStatus)), "Flag disputed kimchi cost");
+  assert.ok(lines.some(({ mrn, itemWasteCost, quantity }) => mrn === "7414" && itemWasteCost === 0.02 && quantity === 10), "Use the 1-tsp prep amount, not the transfer recipe's 2 tsp");
+  const board = buildTabbedPrepBoard([record], { hub: "Blueshift" });
+  assert.ok(board.packout.some(({ mrn }) => mrn === "145714.3"), "Packing follows the saved order even though the transfer excludes protein");
+  const wb = XLSX.read(await buildEastsideSourceWorkbook(templateBytes, record), { type: "array" });
+  const out = JSON.stringify(XLSX.utils.sheet_to_json(wb.Sheets["SEA106 Blueshift"], { header: 1 }));
+  assert.ok(!out.includes("145714.3") && !out.includes("48575.1"));
+}
+console.log("Sonic and Grace: keep ordered non-protein prep and exclude protein from Global transfers only.");
 
 const optWeek = "2026-12-14";
 const skipNessie = { ...buildOrderRecord({ cafe: "Nessie", weekStart: optWeek }), globalWeekOptOut: true };
