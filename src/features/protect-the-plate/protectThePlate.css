@@ -36,3 +36,13 @@
 .ptp-review-form input{width:100%;min-height:44px;padding:.45rem .65rem;border:2px solid #417992;color:#fff;background:#0e1f35}
 .ptp-review-form :focus-visible{outline:3px solid #a5f3fc;outline-offset:3px}
 @media(max-width:500px){.ptp-review-card dl{grid-template-columns:1fr 1fr}.ptp-review-card dl>div:nth-child(2){grid-column:1/-1;grid-row:2}}
+
+.ptp-thanks{display:grid;place-items:center;min-height:100vh;min-height:100dvh;text-align:center}
+.ptp-thanks .ptp-arcade{width:min(100%,37rem)}
+.ptp-thanks .ptp-arcade-screen{padding:clamp(1.2rem,5vw,2.75rem)}
+.ptp-thanks .ptp-arcade-screen h1{font-size:clamp(1.65rem,6vw,2.6rem)}
+.ptp-thanks .ptp-arcade-screen p:not(.ptp-kicker){margin-top:.65rem;line-height:1.45}
+.ptp-thanks-icon{display:grid;place-items:center;width:3rem;height:3rem;margin:0 auto .8rem;border:3px solid #6ee7b7;background:#064e3b;color:#a7f3d0;box-shadow:4px 4px #10b981}
+.ptp-thanks .ptp-start{margin-top:1.2rem}
+.ptp-thanks :focus-visible,.ptp-arcade-screen h1:focus-visible,.ptp-champion-queue h1:focus-visible{outline:3px solid #a5f3fc;outline-offset:3px}
+.ptp-complete-status strong{color:#a7f3d0}

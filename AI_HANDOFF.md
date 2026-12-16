@@ -1,3 +1,7 @@
+## Protect the Plate submission confirmation - December 16, 2026
+
+When evidence is accepted for review, show a focused arcade confirmation, then return to the completed challenge intro after six seconds or immediately via Back to challenge intro. Never re-run Start, reset the timer, or replay the thank-you on loading a historical submission. Failed uploads keep the player on the original form. Champion Queue remains first on a new app visit and is available via its shortcut on the completion intro. No API, scoring, records, or email-provider changes. Rollback base 386a537d876689807cff93bcf42013859baf5416.
+
 ## Protect the Plate Champion Queue - December 16, 2026
 
 Designated Safety Champion opens the in-app arcade queue before gameplay. Existing delivered, ungraded submissions appear with participant, unit number (existing unit field, no data migration), Pacific date/time and elapsed time. The protected API projects only the current Alex-only preview record; other reviewers have no queue or score form. A fixed email URL opens Draft Apps sign-in and then Protect the Plate. Review attachments and results mail remain on the existing private Smartsheet provider and Alex-only delivery inbox. Both percentages are required; the server still independently validates and averages them. Previous results remain visible even if email fails; delivery retry never edits saved scores. No Cafe Tasting changes. Rollback base 49e34133947876d60216dd18a2f49360241e5712.

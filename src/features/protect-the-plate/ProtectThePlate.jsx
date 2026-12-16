@@ -35,12 +35,16 @@ export default function ProtectThePlate({ onBackToDraftApps }) {
   const [sortBy, setSortBy] = useState("overallScore");
   const [now, setNow] = useState(Date.now());
   const [submitted, setSubmitted] = useState(null);
+  const [showThanks, setShowThanks] = useState(false);
+  const [playerIntroOnly, setPlayerIntroOnly] = useState(false);
   const previewUrls = useRef(new Map());
   const pendingFiles = useRef(new Map());
   const [playerName, setPlayerName] = useState("");
   const [unitName, setUnitName] = useState("");
   const focusMission = useRef(false);
   const missionTitle = useRef(null);
+  const introTitle = useRef(null);
+  const focusQueue = useRef(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -76,6 +80,14 @@ export default function ProtectThePlate({ onBackToDraftApps }) {
       missionTitle.current?.focus();
     }
   }, [started]);
+
+  useEffect(() => {
+    if (playerIntroOnly && !showThanks) introTitle.current?.focus();
+    if (!playerIntroOnly && focusQueue.current) {
+      focusQueue.current = false;
+      document.getElementById("ptp-queue-title")?.focus();
+    }
+  }, [playerIntroOnly, showThanks]);
 
   const challenge = data?.challenge;
   const uploaded = useMemo(() => new Map(documents.map((document) => [document.document_type, document])), [documents]);
@@ -140,6 +152,10 @@ export default function ProtectThePlate({ onBackToDraftApps }) {
       const files = await Promise.all([...pendingFiles.current].map(([slot, file]) => attachmentPayload(slot, file)));
       const payload = await post({ action: "submit", submissionId: data.attempt.submission.id, files });
       applyOutcome(payload);
+      if (payload.submission?.reviewAccepted) {
+        setPlayerIntroOnly(true);
+        setShowThanks(true);
+      }
       pendingFiles.current.clear();
       previewUrls.current.forEach((url) => URL.revokeObjectURL(url));
       previewUrls.current.clear();
@@ -149,6 +165,7 @@ export default function ProtectThePlate({ onBackToDraftApps }) {
   };
 
   const result = submitted?.submission;
+  const returnToIntro = React.useCallback(() => setShowThanks(false), []);
   const grade = async (entry, scores) => {
     if (!data?.ready || busyType || !entry.reviewAccepted || entry.resultsAccepted) return;
     setBusyType("grade"); setError("");
@@ -164,13 +181,17 @@ export default function ProtectThePlate({ onBackToDraftApps }) {
   if (error && !data) return <AccessFailure onBack={onBackToDraftApps} message={error} />;
   if (!data) return <div className="ptp-shell"><p className="ptp-loading">Loading protected challenge…</p></div>;
 
+  if (showThanks) return <SubmissionThanks onContinue={returnToIntro} />;
+  const showIntro = !started || playerIntroOnly || (submitted && !data.champion);
+
   return (
     <main className="ptp-shell">
       <div className="ptp-wrap">
         <div className="ptp-topline"><button type="button" onClick={onBackToDraftApps} className="ptp-back"><ArrowLeft size={17} /> Draft Apps</button><span className="ptp-preview-badge">Authorized preview · feature disabled for operators</span></div>
         {error && <p className="ptp-alert" role="alert">{error}</p>}
-        {data.champion && <SafetyChampionQueue champion={data.champion} ready={data.ready} busy={Boolean(busyType)} onGrade={grade} />}
-        {!started && <ChallengeStart challenge={challenge} ready={data.ready} tester={data.tester}
+        {data.champion && !playerIntroOnly && <SafetyChampionQueue champion={data.champion} ready={data.ready} busy={Boolean(busyType)} onGrade={grade} />}
+        {showIntro && <ChallengeStart challenge={challenge} ready={data.ready} tester={data.tester} introTitle={introTitle}
+          completed={Boolean(submitted)} onOpenQueue={data.champion ? () => { focusQueue.current = true; setPlayerIntroOnly(false); } : undefined}
           playerName={playerName} setPlayerName={setPlayerName} unitName={unitName} setUnitName={setUnitName}
           busy={busyType === "start"} onStart={startChallenge} />}
         {started && !submitted && <>
@@ -193,29 +214,53 @@ export default function ProtectThePlate({ onBackToDraftApps }) {
         </section>
 
         </>}
-        {submitted && <section className="ptp-results" aria-live="polite">
+        {submitted && !showIntro && <section className="ptp-results" aria-live="polite">
           <div><p className="ptp-kicker">SAFETY CHAMPION REVIEW</p><h2>{result?.grading_status === "graded" ? "Preview scores" : submitted ? "Forms accepted for email" : "Awaiting submission"}</h2></div>
           <div className="ptp-pending"><Sparkles size={21} /><div>
             {result?.grading_status === "graded" ? <p>Speed {result.speed_score}% · Accuracy {result.accuracy_score}% · Overall {result.overall_score}%.</p> : <p>{submitted ? "Review pending. Smartsheet holds the originals. The Culinary Platform does not store the files." : "Send the evidence to start review."}</p>}
             {result?.resultsAccepted && <p>The results email was accepted for delivery.</p>}
           </div></div>
         </section>}
-        <section className="ptp-leaderboard" aria-labelledby="ptp-high-scores">
+        {!playerIntroOnly && <section className="ptp-leaderboard" aria-labelledby="ptp-high-scores">
           <div className="ptp-board-heading"><div><p>TRAINING PREVIEW</p><h1 id="ptp-high-scores"><Trophy aria-hidden="true" /> HIGH SCORES</h1></div><div className="ptp-sort" aria-label="Sort leaderboard"><button className={sortBy === "overallScore" ? "active" : ""} onClick={() => setSortBy("overallScore")}>Overall</button><button className={sortBy === "speedScore" ? "active" : ""} onClick={() => setSortBy("speedScore")}>Speed</button><button className={sortBy === "accuracyScore" ? "active" : ""} onClick={() => setSortBy("accuracyScore")}>Accuracy</button></div></div>
           <p className="ptp-fictional">{data.leaderboard.isPlaceholder ? "Fictional callsigns and placeholder scores - no operator data" : "Private test leaderboard. Overall is the average of Speed and Accuracy."}</p>
           <div className="ptp-score-grid">{leaderboard.map((entry, index) => <div key={entry.id} className={`ptp-score-row ${index === 0 ? "ptp-score-row--first" : ""}`}><span className="ptp-rank">{String(index + 1).padStart(2, "0")}</span><span className="ptp-callsign">{index === 0 && <span className="ptp-champion-star" aria-hidden="true">★</span>}{entry.callsign}{index === 0 && <span className="ptp-champion-star" aria-hidden="true">★</span>}</span><span><small>SPEED</small>{data.leaderboard.isPlaceholder ? entry.speedTime : entry.speedScore + "%"}</span><span><small>ACCURACY</small>{entry.accuracyScore}%</span><span><small>OVERALL</small>{entry.overallScore}{data.leaderboard.isPlaceholder ? "" : "%"}</span></div>)}</div>
-        </section>
+        </section>}
 
       </div>
     </main>
   );
 }
 
-function ChallengeStart({ challenge, ready, tester, playerName, setPlayerName, unitName, setUnitName, busy, onStart }) {
+const THANK_YOU_DURATION_MS = 6000;
+
+function SubmissionThanks({ onContinue }) {
+  const title = useRef(null);
+  useEffect(() => {
+    title.current?.focus();
+    const timer = window.setTimeout(onContinue, THANK_YOU_DURATION_MS);
+    return () => window.clearTimeout(timer);
+  }, [onContinue]);
+
+  return <main className="ptp-shell ptp-thanks">
+    <section className="ptp-arcade" aria-labelledby="ptp-thanks-title">
+      <div className="ptp-arcade-screen">
+        <div className="ptp-thanks-icon" aria-hidden="true"><Check size={30} strokeWidth={3} /></div>
+        <p className="ptp-kicker">MISSION COMPLETE</p>
+        <h1 id="ptp-thanks-title" ref={title} tabIndex={-1}>Thank you for your submission!</h1>
+        <p>Your evidence is in for Safety Champion review.</p>
+        <p>You will return to the challenge intro automatically.</p>
+        <button type="button" className="ptp-submit ptp-start" onClick={onContinue}>Back to challenge intro</button>
+      </div>
+    </section>
+  </main>;
+}
+
+function ChallengeStart({ challenge, ready, tester, playerName, setPlayerName, unitName, setUnitName, busy, onStart, introTitle, completed, onOpenQueue }) {
   return <section className="ptp-arcade" aria-labelledby="ptp-arcade-title">
     <div className="ptp-arcade-screen">
       <p className="ptp-kicker">MISSION BRIEFING / 01</p>
-      <h1 id="ptp-arcade-title">Protect the Plate</h1>
+      <h1 id="ptp-arcade-title" ref={introTitle} tabIndex={-1}>Protect the Plate</h1>
       <h2>{challenge.title}</h2>
       <p className="ptp-arcade-scenario">{challenge.scenario.split("\n\n")[0]}</p>
       <ol className="ptp-arcade-rules">
@@ -224,14 +269,17 @@ function ChallengeStart({ challenge, ready, tester, playerName, setPlayerName, u
         <li><strong>Get scored.</strong> The Safety Champion scores Speed and Accuracy out of 100%. Overall is the average.</li>
       </ol>
     </div>
-    <form className="ptp-player" onSubmit={onStart}>
+    {completed ? <div className="ptp-player ptp-complete-status">
+      <p role="status"><strong>Challenge submitted.</strong> No new attempt has been started.</p>
+      {onOpenQueue && <button type="button" className="ptp-submit ptp-start" onClick={onOpenQueue}>Open Champion Queue</button>}
+    </div> : <form className="ptp-player" onSubmit={onStart}>
       <div className="ptp-player-fields">
         <label htmlFor="ptp-player-name">Your name<input id="ptp-player-name" name="playerName" autoComplete="name" maxLength={80} required disabled={!ready || busy} value={playerName} onChange={(event) => setPlayerName(event.target.value)} /></label>
         <label htmlFor="ptp-unit-name">Unit number<input id="ptp-unit-name" name="unitName" autoComplete="organization" maxLength={80} required disabled={!ready || busy} value={unitName} onChange={(event) => setUnitName(event.target.value)} /></label>
       </div>
       <p id="ptp-start-conditions">{ready ? "The hidden timer starts when you press Start Challenge and stops when you submit." : tester ? "The Smartsheet connection is unavailable. No challenge can start." : "Read-only demo. Starting, sending and scoring require the designated tester’s SSMT account."}</p>
       <button aria-describedby="ptp-start-conditions" type="submit" className="ptp-submit ptp-start" disabled={!ready || busy || !playerName.trim() || !unitName.trim()}>{busy ? "Starting..." : "Start Challenge"}</button>
-    </form>
+    </form>}
   </section>;
 }
 

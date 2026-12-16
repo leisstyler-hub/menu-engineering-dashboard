@@ -52,7 +52,7 @@ export default function SafetyChampionQueue({ champion, ready, busy, onGrade }) 
   const resultsPending = champion.resultsPending || [];
   return <section className="ptp-champion-queue" aria-labelledby="ptp-queue-title">
     <header>
-      <div><p className="ptp-kicker">PROTECT THE PLATE / SAFETY CHAMPION</p><h1 id="ptp-queue-title">Champion Queue</h1></div>
+      <div><p className="ptp-kicker">PROTECT THE PLATE / SAFETY CHAMPION</p><h1 id="ptp-queue-title" tabIndex={-1}>Champion Queue</h1></div>
       <p className="ptp-queue-counter" role="status">{pending.length} awaiting scores</p>
     </header>
     {!ready && <p className="ptp-queue-empty">Smartsheet is unavailable. Scoring is temporarily paused.</p>}

@@ -7,6 +7,7 @@ test("Draft Apps Protect The Plate requires an explicit timed start at " + viewp
   let signedIn = false;
   const actions = [];
   let submission = null;
+  let rejectNextSubmit = viewport.width === 1280;
   const view = () => ({ champion: { pending: submission?.grading_status === "in_review" ? [submission] : [], resultsPending: [] }, leaderboard: { entries: submission?.grading_status === "graded" ? [{ id: submission.id, callsign: submission.playerName, speedScore: 80, accuracyScore: 91, overallScore: 85.5 }] : [], isPlaceholder: false } });
 
   await page.route("**/api/draft-apps?action=session", (route) => {
@@ -21,6 +22,10 @@ test("Draft Apps Protect The Plate requires an explicit timed start at " + viewp
     expect(new URL(route.request().url()).pathname).toBe("/api/protect-the-plate");
     if (route.request().method() === "GET") return route.fulfill({ json: { ok: true, preview: true, tester: true, ready: true, challenge: CHICKEN_SANDWICH_CHALLENGE, attempt: { submission, documents: [] }, ...view() } });
     const body = route.request().postDataJSON();
+    if (body.action === "submit" && rejectNextSubmit) {
+      rejectNextSubmit = false;
+      return route.fulfill({ status: 503, json: { ok: false, message: "Sample delivery error. Try again." } });
+    }
     actions.push(body.action);
     if (body.action === "start") {
       expect(body).toEqual({ action: "start", playerName: "Sample Chef", unitName: "SEA112" });
@@ -95,9 +100,33 @@ test("Draft Apps Protect The Plate requires an explicit timed start at " + viewp
   }
   await expect(page.locator(".ptp-progress-copy")).toContainText("4 / 4 COMPLETE");
   expect(actions).toEqual(["start"]);
-  await page.getByRole("button", { name: "SUBMIT CHALLENGE" }).click();
-  await expect(page.getByRole("heading", { name: "Forms accepted for email" })).toBeVisible();
-  await page.goto("/?tool=protectThePlate");
+  const submit = page.getByRole("button", { name: "SUBMIT CHALLENGE" });
+  const thanks = page.getByRole("heading", { name: "Thank you for your submission!" });
+  await submit.click();
+  if (viewport.width === 1280) {
+    await expect(page.getByRole("alert")).toHaveText("Sample delivery error. Try again.");
+    await expect(thanks).toHaveCount(0);
+    await expect(submit).toBeEnabled();
+    await submit.click();
+  }
+  await expect(thanks).toBeFocused();
+  await expect(page.getByRole("region", { name: "Champion Queue" })).toHaveCount(0);
+  if (viewport.width === 390) {
+    await page.getByRole("button", { name: "Back to challenge intro" }).click();
+  }
+  const intro = page.getByRole("heading", { name: "Protect the Plate", exact: true });
+  await expect(intro).toBeFocused({ timeout: 10000 });
+  await expect(page.getByRole("status")).toContainText("Challenge submitted.");
+  await expect(start).toHaveCount(0);
+  await expect(page.locator(".ptp-timer")).toHaveCount(0);
+  expect(actions).toEqual(["start", "submit"]);
+  if (viewport.width === 1280) {
+    await page.getByRole("button", { name: "Open Champion Queue" }).click();
+    await expect(page.getByRole("heading", { name: "Champion Queue" })).toBeFocused();
+  } else {
+    await page.goto("/?tool=protectThePlate");
+  }
+  await expect(thanks).toHaveCount(0);
   const queue = page.getByRole("region", { name: "Champion Queue" });
   await expect(queue.getByRole("status")).toHaveText("1 awaiting scores");
   const card = queue.getByRole("article", { name: "Submission awaiting scores" });
@@ -116,7 +145,8 @@ test("Draft Apps Protect The Plate requires an explicit timed start at " + viewp
   await expect(page.locator(".ptp-leaderboard")).toContainText("Sample Chef");
   await expect(page.locator(".ptp-leaderboard")).toContainText("85.5%");
   await expect(page.getByText("The results email was accepted for delivery.")).toBeVisible();
-  await page.reload();
+  await page.goto('/?tool=protectThePlate');
+  await expect(thanks).toHaveCount(0);
   await expect(page.locator(".ptp-leaderboard")).toContainText("85.5%");
   expect(actions).toEqual(["start", "submit", "grade"]);
   await expect(page.locator(".ptp-score-placeholders")).toHaveCount(0);
