@@ -1,3 +1,7 @@
+## Protect the Plate arcade start - December 16, 2026
+
+The protected Draft Apps preview opens to an arcade mission briefing. Bootstrap is read-only. Both player name and unit are required before an explicit Start Challenge stores the server timestamp; reloading resumes without restarting. Unsubmitted legacy auto-open drafts are upgraded only when explicitly started, while submitted attempts remain intact. Timer stays hidden; submission and Smartsheet routing are unchanged. Identity is private preview metadata and appears in the Alex-only review email. No schema or Cafe Tasting change. Rollback base bb1d7103abc05e8a29287ec222ba7847d89a3f5b.
+
 ## Protect the Plate via Smartsheet - December 16, 2026
 
 Draft Apps only. The existing SMARTSHEET_ACCESS_TOKEN sends both emails only to Alexander.Neuse@compass-usa.com, with no CC. First successful submission prepares a new private, unshared Smartsheet workspace and sheet (requires create permission on the existing connection), writes an isolated row, and adds original file bytes as row attachments before emailing the review row. Results email omits attachments. The platform persists no form bytes, filenames, or paths; keeps only lifecycle metadata, progress checkpoints, and private scores. An ambiguous provider request is locked rather than retried automatically. The legacy upload route is retired; old evidence untouched. No separate provider, no Café Tasting sheet, no cron or configuration changes to Café Tasting. Preview limit 3 MiB combined. Rollback base 9816e8b126d6fbe25d8813bc8ea8d26a44027552.

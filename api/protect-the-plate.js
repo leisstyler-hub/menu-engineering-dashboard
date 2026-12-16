@@ -19,7 +19,7 @@ export default async function handler(req, res) {
     }
     if (!tester || req.method !== "POST") throw failure("Not found.", 404);
     if (!ready) throw failure("Preview sender is not configured. No email was sent.", 503);
-    const commands = { start: () => preview.start(actor), submit: () => preview.submit(actor, req.body), grade: () => preview.grade(actor, req.body) };
+    const commands = { start: () => preview.start(actor, req.body), submit: () => preview.submit(actor, req.body), grade: () => preview.grade(actor, req.body) };
     if (!Object.hasOwn(commands, action)) throw failure("Not found.", 404);
     return res.status(200).json({ ok: true, submission: publicEmailPreviewAttempt(await commands[action]()), documents: [] });
   } catch (error) {

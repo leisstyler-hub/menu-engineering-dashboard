@@ -2,6 +2,14 @@
 
 Status: internal draft, launch disabled, schema unapplied.
 
+## Current Alex-only Smartsheet preview
+
+Opening the arcade briefing does not start an attempt. Enter both your name and unit name, then press Start Challenge to start the hidden server clock. It stops on the first valid submission, before delivery; reopening resumes an active attempt rather than resetting it. Older drafts created just by opening the page are timed from their first explicit start, without changing any previously submitted attempt.
+
+Use sample forms only (3 MiB total). Smartsheet stores the original forms in the isolated preview sheet; the platform does not retain their bytes. Both review and result emails still go only to the approved preview recipient. The review email includes the participant, unit and elapsed time. Speed and Accuracy are manually entered percentages; Overall is their arithmetic mean.
+
+The following sections describe the original draft and future general-launch design, not the current email preview's upload and grading behavior.
+
 ## Access model
 
 The public home page contains one `Draft Apps` tile. Draft Apps uses the existing SSMT email/password flow and HttpOnly session cookie. Only registered SSMT identities for Alex, Natasha, Tyler and Chandon can see the internal app directory. Protect The Plate is not listed elsewhere.

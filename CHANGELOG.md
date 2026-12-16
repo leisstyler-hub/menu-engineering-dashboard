@@ -1,5 +1,7 @@
 ## 2026-12-16
 
+- [Dec 16, 8:48 AM] Add an arcade briefing and require a name and unit before Start Challenge begins the Protect the Plate timer.
+
 - [Dec 16, 6:31 AM] Prepare the Alex-only Protect the Plate email preview through a private Smartsheet sheet, with original attachments and an average of Speed and Accuracy.
 
 ## 2026-12-15

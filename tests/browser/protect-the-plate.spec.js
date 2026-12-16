@@ -1,10 +1,12 @@
 import { expect, test } from "@playwright/test";
 import { CHICKEN_SANDWICH_CHALLENGE } from "../../src/features/protect-the-plate/protectThePlateChallenge.js";
 
-test("Draft Apps requires SSMT sign-in and opens the complete Protect The Plate preview", async ({ page }) => {
+for (const viewport of [{ width: 1280, height: 900 }, { width: 390, height: 844 }]) {
+test("Draft Apps Protect The Plate requires an explicit timed start at " + viewport.width, async ({ page }) => {
+  await page.setViewportSize(viewport);
   let signedIn = false;
   const actions = [];
-  const submission = { id: "11111111-1111-4111-8111-111111111111", started_at: new Date().toISOString(), submitted_at: null, grading_status: "pending" };
+  let submission = null;
 
   await page.route("**/api/draft-apps?action=session", (route) => {
     if (!signedIn) return route.fulfill({ status: 401, json: { ok: false, message: "Sign in to SSMT." } });
@@ -19,6 +21,11 @@ test("Draft Apps requires SSMT sign-in and opens the complete Protect The Plate 
     if (route.request().method() === "GET") return route.fulfill({ json: { ok: true, preview: true, tester: true, ready: true, challenge: CHICKEN_SANDWICH_CHALLENGE, attempt: { submission, documents: [] }, leaderboard: { entries: [], isPlaceholder: false } } });
     const body = route.request().postDataJSON();
     actions.push(body.action);
+    if (body.action === "start") {
+      expect(body).toEqual({ action: "start", playerName: "Sample Chef", unitName: "Sample Cafe" });
+      submission = { id: "11111111-1111-4111-8111-111111111111", started_at: new Date().toISOString(), submitted_at: null, grading_status: "draft", playerName: body.playerName, unitName: body.unitName };
+      return route.fulfill({ json: { ok: true, submission, documents: [] } });
+    }
     if (body.action === "submit") {
       expect(body.files.map(file => Buffer.from(file.base64, "base64").toString())).toEqual(["qa-1", "qa-2", "qa-3", "qa-4"]);
       return route.fulfill({ json: { ok: true, submission: { ...submission, submitted_at: new Date().toISOString(), elapsed_seconds: 42, reviewAccepted: true, grading_status: "in_review" }, documents: [] } });
@@ -29,7 +36,7 @@ test("Draft Apps requires SSMT sign-in and opens the complete Protect The Plate 
 
   await page.goto("/");
   await expect(page.getByText("Protect The Plate", { exact: true })).toHaveCount(0);
-  await page.getByRole("button", { name: "Open Draft Apps", exact: true }).click();
+  await page.getByRole("button", { name: /Open Draft Apps$/ }).click();
   await expect(page.getByRole("heading", { name: "Sign in to Draft Apps" })).toBeVisible();
   await page.getByLabel("Email").fill("alexander.neuse@compass-usa.com");
   await page.getByLabel("Password").fill("example-password");
@@ -37,6 +44,26 @@ test("Draft Apps requires SSMT sign-in and opens the complete Protect The Plate 
   await expect(page.getByRole("heading", { name: "Protect The Plate" })).toBeVisible();
   await page.getByRole("button", { name: /Open authorized preview/ }).click();
 
+  await expect(page.getByRole("heading", { name: "The Chicken Sandwich Incident" })).toBeVisible();
+  await expect(page.getByText("Upload 4 required logs, plus up to 3 supplementary logs.")).toBeVisible();
+  const start = page.getByRole("button", { name: "Start Challenge" });
+  await expect(start).toBeDisabled();
+  await page.getByLabel("Your name").fill("Sample Chef");
+  await page.getByLabel("Unit name").fill("   ");
+  await expect(start).toBeDisabled();
+  await page.getByLabel("Unit name").fill("Sample Cafe");
+  await expect(start).toBeEnabled();
+  await expect(page.locator(".ptp-timer")).toHaveCount(0);
+  await expect(page.locator(".ptp-upload-tile")).toHaveCount(0);
+  expect(actions).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(viewport.width);
+  await start.click();
+  await expect(page.getByRole("heading", { name: "The Chicken Sandwich Incident" })).toBeFocused();
+  await expect(page.locator(".ptp-timer")).toHaveAttribute("data-elapsed-seconds", "0");
+  await page.getByRole("button", { name: "Draft Apps", exact: true }).click();
+  await page.getByRole("button", { name: /Open authorized preview/ }).click();
+  await expect(start).toHaveCount(0);
+  expect(actions).toEqual(["start"]);
   await expect(page.getByRole("heading", { name: /HIGH SCORES/ })).toBeVisible();
   await expect(page.getByText("Private test leaderboard. Overall is the average of Speed and Accuracy.")).toBeVisible();
   await expect(page.getByRole("heading", { name: "The Chicken Sandwich Incident" })).toBeVisible();
@@ -59,7 +86,7 @@ test("Draft Apps requires SSMT sign-in and opens the complete Protect The Plate 
     await expect(tile.getByText("Selected", { exact: false })).toBeVisible();
   }
   await expect(page.locator(".ptp-progress-copy")).toContainText("4 / 4 COMPLETE");
-  expect(actions).toEqual([]);
+  expect(actions).toEqual(["start"]);
   await page.getByRole("button", { name: "SUBMIT CHALLENGE" }).click();
   await expect(page.getByRole("heading", { name: "Forms accepted for email" })).toBeVisible();
   await expect(page.getByText("Elapsed time: 00:42")).toBeVisible();
@@ -68,7 +95,8 @@ test("Draft Apps requires SSMT sign-in and opens the complete Protect The Plate 
   await page.getByRole("button", { name: "Enter preview scores and email results" }).click();
   await expect(page.locator(".ptp-leaderboard")).toContainText("85.5%");
   await expect(page.getByText("The results email was accepted for delivery.")).toBeVisible();
-  expect(actions).toEqual(["submit", "grade"]);
+  expect(actions).toEqual(["start", "submit", "grade"]);
   await expect(page.locator(".ptp-score-placeholders")).toHaveCount(0);
 });
 
+}

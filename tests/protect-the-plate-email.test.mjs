@@ -75,10 +75,21 @@ test("private preview persists metadata only, deduplicates review, and retries r
     },
   });
   await assert.rejects(preview.start({ ...actor, email: "other@example.test" }), { statusCode: 404 });
-  const attempt = await preview.start(actor);
+  assert.equal(await preview.read(actor), null);
+  await assert.rejects(preview.start(actor, { playerName: "Chef Sample", unitName: "   " }), { statusCode: 400 });
+  await assert.rejects(preview.start(actor, { playerName: "Chef\nSample", unitName: "Test Kitchen" }), { statusCode: 400 });
+  assert.equal(writes.length, 0);
+  const attempt = await preview.start(actor, { playerName: " Chef Sample ", unitName: "Test Kitchen" });
+  assert.equal(attempt.started_at, clock.toISOString());
+  assert.equal(attempt.playerName, "Chef Sample");
+  assert.equal(attempt.unitName, "Test Kitchen");
+  clock = new Date("2026-12-16T14:03:00Z");
+  const resumed = await preview.start(actor, { playerName: "Different Name", unitName: "Other Unit" });
+  assert.deepEqual(resumed, attempt);
   clock = new Date("2026-12-16T14:05:12Z");
   const sent = await preview.submit(actor, { submissionId: attempt.id, files });
   assert.equal(sent.elapsed_seconds, 312);
+  assert.match(mail[0].text, /Participant: Chef Sample\nUnit: Test Kitchen/);
   assert.match(mail[0].text, /5 min 12 sec/);
   assert.deepEqual(uploaded, previewAttachments(files));
   await preview.submit(actor, { submissionId: attempt.id, files });
@@ -104,4 +115,28 @@ test("legacy upload is disabled and shared record writes cannot target private p
   const shared = fakeResponse();
   await sharedRecords({ method: "POST", body: { action: "upsertRecords", records: [{ "Record ID": "  protectPlate|email-preview|alex|1" }] } }, shared);
   assert.equal(shared.statusCode, 403);
+});
+
+test("legacy open-only drafts require explicit start; submitted attempts keep their original clock", async () => {
+  let row = { id: "old-attempt", revision: "old-rev", started_at: "2026-12-16T14:00:00.000Z", grading_status: "draft" };
+  const preview = createProtectThePlateEmailPreview({
+    ready: () => true,
+    now: () => new Date("2026-12-16T15:00:00Z"),
+    db: async (path, options) => {
+      if (options) {
+        assert.equal(options.method, "PATCH");
+        assert.ok(path.endsWith(encodeURIComponent(row.revision)));
+        row = JSON.parse(options.body).record_payload;
+      }
+      return [{ record_payload: row }];
+    },
+  });
+  await assert.rejects(preview.submit(actor, { submissionId: row.id, files }), { statusCode: 409 });
+  assert.equal((await preview.read(actor)).started_at, "2026-12-16T14:00:00.000Z");
+  const updated = await preview.start(actor, { playerName: "Sample", unitName: "Test Kitchen" });
+  assert.equal(updated.id, "old-attempt");
+  assert.equal(updated.started_at, "2026-12-16T15:00:00.000Z");
+  row = { id: "submitted-legacy", revision: "submitted-rev", started_at: "2026-12-16T14:00:00.000Z", submitted_at: "2026-12-16T14:05:00.000Z", elapsed_seconds: 300, reviewAccepted: true };
+  assert.equal((await preview.start(actor, { playerName: "Sample", unitName: "Test Kitchen" })).elapsed_seconds, 300);
+  assert.equal(row.revision, "submitted-rev");
 });
