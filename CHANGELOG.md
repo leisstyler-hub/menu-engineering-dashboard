@@ -1,5 +1,7 @@
 ## 2026-12-17
 
+- [Dec 17, 6:54 AM] Open Tuesday–Thursday same-day ordering for Roxanne Pop-Up from Dawson starting Dec. 28.
+
 - [Dec 17, 6:41 AM] Start daily same-day Roxanne deliveries Dec. 28: soups and Fresh Five from Cricket, composed salads from Dawson.
 
 ## 2026-12-16

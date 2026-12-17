@@ -1,3 +1,7 @@
+## Roxanne Pop-Up service-day deliveries - December 17, 2026
+
+From Dec. 28, Roxanne Pop-Up Global and Carvery choices still come from Dawson’s submitted Neighborhood Rotation item flags; new orders enter separate Tuesday, Wednesday, and Thursday same-day quantities. Never invent weekday splits for previously saved positive legacy delivery batches. Preserve Dawson handoff, cutoff, transfer source and prices, daily composed salads, Cricket routes, and old weeks. Receiving Pack Out PDF uses the service date. Rollback base 0c91f6b6b4cd236c02bd9f578a48bf0fc3a885a5.
+
 ## Roxanne daily commissary delivery - December 17, 2026
 
 From Dec. 28, Roxanne gets Monday-Friday same-day soups and Fresh Five from Cricket, plus Dawson composed salads. Preserve Dec. 21 and earlier delivery dates, regular Salad Bar proteins, flatbreads, Pop-Up, other cafes, cutoff and transfer totals. Soup and Fresh Five retain saved quantities and map to physical same-day keys for prep and Pack Out. Dawson exposes a scoped Prep Board for daily composed salads; positive legacy grouped salad orders keep their original run rather than being split. Rollback base 5e6e0d8293868c2521408202f1b7af1162ace9a3.

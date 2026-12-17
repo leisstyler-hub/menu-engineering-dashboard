@@ -14,9 +14,9 @@ import { GLOBAL_ORDERING_PREP_ITEM_IDS } from "../../src/features/commissary-ord
 import { BREAKFAST_ORDERING_ITEM_IDS, BREAKFAST_ORDERING_PREP_ITEM_IDS, BREAKFAST_ORDERING_PROGRAM } from "../../src/features/commissary-ordering/breakfastCatalog.js";
 import { DAILY_GLOBAL_ORDER_VERSION, DAILY_GLOBAL_PREP_ITEM_IDS, SELECTABLE_DAILY_GLOBAL_CAFES, TWO_DAY_GLOBAL_BUILDER_CAFES, TWO_DAY_GLOBAL_BUILD_SLOTS } from "../../src/features/commissary-ordering/dailyGlobalCatalog.js";
 import { COMMISSARY_HUBS, COMMISSARY_STATIONS, isCafeStationEnabled } from "../../src/features/commissary-ordering/commissaryRouting.js";
-import { ROXANNE_SAME_DAY_KEYS, usesRoxanneSameDayDelivery } from "../../src/features/commissary-ordering/roxanneDailyDelivery.js";
+import { usesRoxanneSameDayDelivery } from "../../src/features/commissary-ordering/roxanneDailyDelivery.js";
 import { roxanneSameDayDeliverySlots } from "../../src/features/commissary-ordering/commissaryModel.js";
-import { ROXANNE_DAWSON_EFFECTIVE_WEEK, ROXANNE_DAWSON_ORDER_VERSION, buildRoxanneDawsonProjection, isRoxanneDawsonAvailabilityId, roxanneDawsonAvailabilityId } from "../../src/features/commissary-ordering/roxanneDawsonProjection.js";
+import { ROXANNE_DAWSON_EFFECTIVE_WEEK, ROXANNE_DAWSON_ORDER_VERSION, buildRoxanneDawsonProjection, isRoxanneDawsonAvailabilityId, roxanneDawsonAvailabilityId, roxanneDawsonDeliveryKeysForItem } from "../../src/features/commissary-ordering/roxanneDawsonProjection.js";
 import { ROXANNE_CRICKET_EFFECTIVE_WEEK, ROXANNE_CRICKET_ORDER_VERSION, roxanneFlatbreadCycleForWeek } from "../../src/features/commissary-ordering/roxanneCricketPrograms.js";
 import { FRESH_FIVE_ITEMS, FRESH_FIVE_ORDER_VERSION, FRESH_FIVE_SERVICE_DAYS, freshFiveCycleForWeek, isFreshFiveEligibleCafe, usesDailyFreshFiveCadence } from "../../src/features/commissary-ordering/freshFiveCatalog.js";
 import { EVEREST_COMPOSED_SALAD_ORDER_VERSION, everestComposedSaladCycleForWeek } from "../../src/features/commissary-ordering/everestComposedSaladCatalog.js";
@@ -384,8 +384,8 @@ export function commissaryWriteValidation(records = [], context = {}) {
     for (const [id, item] of Object.entries(roxanneOrder.items)) {
       if (!String(id).startsWith("roxanne-dawson|") || !["global", "carvery", "composedSalad"].includes(item.source) || !String(item.name || "").trim()) return "The Dawson Pop-Up item identity is invalid.";
       const delivery = roxanneQuantities[id] || {};
-      if (item.sameDay && (item.source !== "composedSalad" || !usesRoxanneSameDayDelivery(record.cafe, record.weekStart))) return "Dawson same-day ordering is not enabled for this item and week.";
-      const keys = item.sameDay ? ROXANNE_SAME_DAY_KEYS : DELIVERY_KEYS;
+      if (item.sameDay && !usesRoxanneSameDayDelivery(record.cafe, record.weekStart)) return "Dawson same-day ordering is not enabled for this item and week.";
+      const keys = item.sameDay ? roxanneDawsonDeliveryKeysForItem(item) : DELIVERY_KEYS;
       if (Object.keys(delivery).some((key) => !keys.includes(key)) || keys.some((key) => !Number.isInteger(Number(delivery[key] || 0)) || Number(delivery[key] || 0) < 0)) return "Dawson quantities must be zero or positive whole items on an allowed date.";
       if (item.source !== "composedSalad" && roxanneOrder.popUpSchedule === "tuesday-wednesday-thursday" && Number(delivery.friday || 0) > 0) return "Roxanne Pop-Up Friday delivery quantities must be resolved before saving the Tuesday–Thursday schedule.";
       const count = keys.reduce((sum, key) => sum + Number(delivery[key] || 0), 0);

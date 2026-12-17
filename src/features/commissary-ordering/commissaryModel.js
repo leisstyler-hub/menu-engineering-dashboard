@@ -10,7 +10,7 @@ import { DAILY_GLOBAL_ORDER_VERSION, DAILY_GLOBAL_PREP_ITEM_IDS, DAILY_GLOBAL_PR
 import { globalPrepCupsPerUnit, globalPrepPackageRule } from "./globalPrepDisplayPolicy.js";
 import { COMMISSARY_HUBS, COMMISSARY_STATIONS, commissaryHubFor, cafeRoutesToHub, cafeRoutesToPackoutHub, isCafeStationEnabled } from "./commissaryRouting.js";
 import { filterCommissaryComponents, filterGrillCommissaryComponents, isExcludedLoosePrepItem, isGlobalInUnitRiceComponent, prepareCommissaryComponents, prepareGlobalCommissaryComponents, prepareGlobalTransferComponents, prepareLeoGlobalCommissaryComponents, prepareLeoGlobalTransferComponents } from "./commissaryPrepPolicy.js";
-import { normalizeRoxanneDawsonOrder, roxanneDawsonOrderLines } from "./roxanneDawsonProjection.js";
+import { normalizeRoxanneDawsonOrder, roxanneDawsonOrderLines, roxanneDawsonDeliveryKeysForItem } from "./roxanneDawsonProjection.js";
 import { ROXANNE_DAILY_SERVICE_DAYS, ROXANNE_SAME_DAY_KEYS, projectRoxanneSameDayLine, roxanneDayDeliveryKey, usesRoxanneSameDayDelivery } from "./roxanneDailyDelivery.js";
 import { normalizeRoxanneFlatbreadOrder, normalizeRoxanneSoupOrder, roxanneFlatbreadOrderLines, roxanneSoupOrderLines } from "./roxanneCricketPrograms.js";
 import { FRESH_FIVE_ITEMS, FRESH_FIVE_ORDER_VERSION, FRESH_FIVE_SERVICE_DAYS, freshFiveCycleForWeek, freshFiveProgramForCafe, isFreshFiveEligibleCafe, usesDailyFreshFiveCadence } from "./freshFiveCatalog.js";
@@ -931,7 +931,7 @@ function quantityLeaves(record = {}) {
   collect("roxanne-soup", record.roxanneSoup?.quantities);
   if (usesRoxanneSameDayDelivery(record.cafe, record.weekStart)) {
     const byDay = Object.entries(record.roxanneDawson?.quantities || {}).filter(([id]) => record.roxanneDawson?.items?.[id]?.sameDay);
-    for (const [id, values] of byDay) for (const day of ROXANNE_SAME_DAY_KEYS) if (Number(values[day]) > 0) {
+    for (const [id, values] of byDay) for (const day of roxanneDawsonDeliveryKeysForItem(record.roxanneDawson.items[id])) if (Number(values[day]) > 0) {
       leaves.set("roxanne-dawson-daily|" + id + "|" + day, Number(values[day]));
     }
   }

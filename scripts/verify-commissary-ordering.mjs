@@ -1669,7 +1669,7 @@ console.log("Cricket Sunday delivery verified across cutoff, previous and future
   const roxanneDawson = normalizeRoxanneDawsonOrder({}, roster);
   const keys = ["monday", "tuesday", "wednesday", "thursday", "friday-service"];
   roxanneDawson.quantities[id] = Object.fromEntries(keys.map((key, i) => [key, i + 1]));
-  roxanneDawson.quantities[popupId].monday = 8;
+  roxanneDawson.quantities[popupId].tuesday = 8;
   const freshFive = emptyFreshFiveOrder(cafe, weekStart);
   const item = Object.values(freshFive.items).find(({family}) => family === "sandwich");
   freshFive.serviceDayQuantities[item.id] = { monday: 2, tuesday: 3, wednesday: 5, thursday: 7, friday: 11 };
@@ -1725,4 +1725,48 @@ console.log("Cricket Sunday delivery verified across cutoff, previous and future
   }
   assert.equal(JSON.stringify(saved),unchanged);
   console.log("Roxanne weekday delivery verified: dates, hub splits, order and completion validation, packet receipts, legacy quantities, and transfer totals.");
+}
+
+{
+  const weekStart = "2026-12-28";
+  const cafe = "Roxanne Coffee";
+  const parent = "rotation|2026-12-28|North|Dawson";
+  const header = {"Record ID":parent,"Record Type":"Rotation Header",Status:"Submitted"};
+  const items = [
+    {"Record ID":parent+"|global", "Parent Record ID":parent, Status:"Submitted","Station Key":"global","Menu Item / Selection":"Same-day Global fixture",MRN:"12345",Portion:"1 each","True Cost":4},
+    {"Record ID":parent+"|carvery", "Parent Record ID":parent, Status:"Submitted","Station Key":"carvery","Menu Item / Selection":"Same-day Carvery fixture",MRN:"12346",Portion:"1 each","True Cost":3},
+  ];
+  const projection = buildRoxanneDawsonProjection([header,...items],weekStart);
+  const order = normalizeRoxanneDawsonOrder({},projection);
+  const [item,carvery] = Object.values(order.items);
+  assert.equal(item.id,"roxanne-dawson|global|12345");
+  assert.deepEqual(Object.keys(order.quantities[item.id]),["tuesday","wednesday","thursday"]);
+  assert.deepEqual(roxanneDawsonDeliveryKeysForItem(carvery),["tuesday","wednesday","thursday"]);
+  order.quantities[item.id] = {tuesday:2,wednesday:3,thursday:5};
+  order.quantities[carvery.id].thursday = 1;
+  const record = buildOrderRecord({cafe,weekStart,roxanneDawson:order});
+  assert.equal(validateBeforeCutoff([record]),"");
+  const wrongDay = structuredClone(record);
+  wrongDay.roxanneDawson.quantities[item.id].monday = 1;
+  assert.match(validateBeforeCutoff([wrongDay]),/allowed date/);
+  const fractional = structuredClone(record);
+  fractional.roxanneDawson.quantities[carvery.id].thursday = 1.5;
+  assert.match(validateBeforeCutoff([fractional]),/whole items/);
+  const packet = buildReceivingPackoutPacket(record,weekStart,cafe);
+  assert.deepEqual(packet.pages.map(p=>p.deliveryDate),["2026-12-29","2026-12-30","2026-12-31"]);
+  assert.deepEqual(packet.pages.map(p=>p.stations.flatMap(g=>g.lines).find(l=>l.mrn==="12345").quantity),[2,3,5]);
+  assert.ok(packet.pages.every(p=>p.stations.flatMap(g=>g.lines).every(l=>l.sourceCafe==="Dawson")));
+  const transfer=buildRoxanneDawsonTransfer(record);
+  assert.equal(transfer.departingProfitCenter,"28675");
+  assert.equal(transfer.items.find(l=>l.mrn==="12345").quantity,10);
+  const legacy=normalizeRoxanneDawsonOrder({items:{[item.id]:projection.items[0]},quantities:{[item.id]:{monday:7,wednesday:4}}},projection);
+  assert.deepEqual(legacy.quantities[item.id],{friday:0,monday:7,wednesday:4});
+  assert.equal(legacy.items[item.id].sameDay,undefined);
+  const earlier=normalizeRoxanneDawsonOrder({}, {...projection,weekStart:"2026-12-21"});
+  assert.deepEqual(roxanneDawsonDeliveryKeysForItem(earlier.items[item.id]),["monday","wednesday"]);
+  const availability = { "Record ID": "rotation|2026-12-28|North|Dawson-roxanne-items", excludedItemIds:[item.id] };
+  const hidden = buildRoxanneDawsonProjection([header,...items,availability],weekStart);
+  assert.ok(!hidden.items.some(x=>x.id===item.id));
+  assert.deepEqual(normalizeRoxanneDawsonOrder(record.roxanneDawson,hidden).quantities[item.id],{tuesday:2,wednesday:3,thursday:5});
+  console.log("Roxanne Pop-Up verified: submitted Dawson choices, Tuesday–Thursday same-day packet, exact order/transfer totals, and unchanged legacy runs.");
 }

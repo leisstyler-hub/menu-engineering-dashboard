@@ -5,6 +5,7 @@ export const ROXANNE_DAWSON_ORDER_VERSION = 1;
 
 const DELIVERY_KEYS = Object.freeze(["friday", "monday", "wednesday"]);
 export const ROXANNE_POPUP_DELIVERY_KEYS = Object.freeze(["monday", "wednesday"]);
+export const ROXANNE_POPUP_SAME_DAY_KEYS = Object.freeze(["tuesday", "wednesday", "thursday"]);
 const ROXANNE_CAFE = "Roxanne Coffee";
 const DAWSON_PARENT_PREFIX = "rotation|";
 
@@ -100,13 +101,13 @@ export function normalizeRoxanneDawsonOrder(source = {}, projection = null, week
   const items = Object.fromEntries(projectedItems.map((item) => {
     const saved = existing.quantities?.[item.id] || {};
     // Positive legacy batches keep their original run rather than inventing a daily split.
-    const sameDay = item.source === "composedSalad" && usesRoxanneSameDayDelivery(ROXANNE_CAFE, weekStart)
+    const sameDay = ["composedSalad", "global", "carvery"].includes(item.source) && usesRoxanneSameDayDelivery(ROXANNE_CAFE, weekStart)
       && (existing.items?.[item.id]?.sameDay || !DELIVERY_KEYS.some((key) => Number(saved[key]) > 0));
     const { sameDay: priorCadence, ...identity } = item;
     return [item.id, { ...identity, ...(sameDay ? { sameDay: true } : {}), itemWasteCost: Number(item.itemWasteCost || 0) }];
   }));
   const quantities = Object.fromEntries(Object.values(items).map((item) => [item.id, Object.fromEntries(
-    (item.sameDay ? ROXANNE_SAME_DAY_KEYS : DELIVERY_KEYS).map((delivery) =>
+    (item.sameDay ? roxanneDawsonDeliveryKeysForItem(item) : DELIVERY_KEYS).map((delivery) =>
       [delivery, Math.max(0, Math.floor(Number(existing.quantities?.[item.id]?.[delivery] || 0)))])
   )]));
   return {
@@ -134,7 +135,8 @@ export function roxanneDawsonOrderLines(record = {}) {
 }
 
 export function roxanneDawsonDeliveryKeysForItem(item = {}) {
-  return item.source === "composedSalad" ? (item.sameDay ? ROXANNE_SAME_DAY_KEYS : DELIVERY_KEYS) : ROXANNE_POPUP_DELIVERY_KEYS;
+  if (item.source === "composedSalad") return item.sameDay ? ROXANNE_SAME_DAY_KEYS : DELIVERY_KEYS;
+  return item.sameDay ? ROXANNE_POPUP_SAME_DAY_KEYS : ROXANNE_POPUP_DELIVERY_KEYS;
 }
 
 export function roxannePopUpLegacyFridayQuantities(order = {}) {
