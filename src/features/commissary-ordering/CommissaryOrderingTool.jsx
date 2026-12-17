@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, CheckCircle2, Cloud, Download, FileDown, FileSpreadsheet, LoaderCircle, LockKeyhole, PackageCheck, Truck } from "lucide-react";
+import { ArrowLeft, CheckCircle2, Cloud, Download, FileDown, FileSpreadsheet, LoaderCircle, LockKeyhole, PackageCheck, Save, Truck } from "lucide-react";
 
 import { money } from "../../shared/formatting.js";
 import { loadCommissaryOperationalMetadata } from "../../shared/operationalMetadataStorage.js";
@@ -286,6 +286,7 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
   const autosaveQueueRef = useRef(Promise.resolve());
   const latestRevisionByOrderRef = useRef(new Map());
   const pendingOrderDraftsRef = useRef(new Map());
+  const queuedOrderJobsRef = useRef(new WeakSet());
   const autosaveRetryTimersRef = useRef(new Map());
   const pendingPrepProgressRef = useRef(new Map());
   const prepAutosaveTimerRef = useRef(null);
@@ -810,6 +811,8 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
   };
 
   const enqueueAutosave = (job) => {
+    if (queuedOrderJobsRef.current.has(job)) return;
+    queuedOrderJobsRef.current.add(job);
     autosaveQueueRef.current = autosaveQueueRef.current.catch(() => {}).then(async () => {
       if (latestRevisionByOrderRef.current.get(job.key) !== job.revision) return;
       let record = job.record;
@@ -821,9 +824,10 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
       if (reductions.length && !alreadyApproved) {
         const approved = window.confirm(`This will reduce or remove ${reductions.length} saved standing-order quantit${reductions.length === 1 ? "y" : "ies"} for ${job.cafe}, week ${weekLabel(job.weekStart)}.\n\nOK: apply the changes.\nCancel: keep every standing order unchanged.`);
         if (!approved) {
+          if (pendingOrderDraftsRef.current.get(job.key) === job) pendingOrderDraftsRef.current.delete(job.key);
           if (mountedRef.current && activeEditorKeyRef.current === job.key) {
             setHydrationRevision((revision) => revision + 1);
-            setAutosaveStatus({ state: "ready", message: "Standing order kept unchanged" });
+            setAutosaveStatus({ state: "ready", manual: job.manual, message: "Standing order kept unchanged" });
             setNotice("Standing orders were kept unchanged. The edited values were restored.");
           }
           return;
@@ -842,7 +846,7 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
       if (mountedRef.current && isActive) {
         setSaving(true);
         setError("");
-        setAutosaveStatus({ state: "saving", message: "Saving automatically…" });
+        setAutosaveStatus({ state: "saving", manual: job.manual, message: job.manual ? "Saving order..." : "Saving automatically…" });
       }
       try {
         const saved = await saveCommissaryOrder(record, job.baseline);
@@ -853,7 +857,7 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
           autosaveRetryTimersRef.current.delete(job.key);
           skipLocalSaveHydrationRef.current = { key: job.key, updatedAt: saved.updatedAt };
           setOrders((current) => [...current.filter((row) => recordKey(row.cafe, row.weekStart) !== job.key), saved]);
-          if (activeEditorKeyRef.current === job.key) setAutosaveStatus({ state: "saved", message: "Saved automatically" });
+          if (activeEditorKeyRef.current === job.key) setAutosaveStatus({ state: "saved", manual: job.manual, message: job.manual ? "Order saved." : "Saved automatically" });
         }
       } catch (saveError) {
         const attempt = Number(job.attempt || 0) + 1;
@@ -861,16 +865,19 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
         clearTimeout(autosaveRetryTimersRef.current.get(job.key));
         autosaveRetryTimersRef.current.set(job.key, setTimeout(() => {
           autosaveRetryTimersRef.current.delete(job.key);
-          if (mountedRef.current && latestRevisionByOrderRef.current.get(job.key) === job.revision) enqueueAutosave({ ...job, attempt });
+          if (mountedRef.current && latestRevisionByOrderRef.current.get(job.key) === job.revision) {
+            job.attempt = attempt;
+            enqueueAutosave(job);
+          }
         }, retryDelay));
-        if (mountedRef.current && activeEditorKeyRef.current === job.key) {
+        if (mountedRef.current && activeEditorKeyRef.current === job.key && latestRevisionByOrderRef.current.get(job.key) === job.revision) {
           setError(saveError.message);
-          setAutosaveStatus({ state: "error", message: "Autosave retrying automatically…" });
+          setAutosaveStatus({ state: "error", manual: job.manual, message: job.manual ? "Save failed. Retry now or wait for autosave." : "Autosave retrying automatically…" });
         }
       } finally {
         if (mountedRef.current && activeEditorKeyRef.current === job.key && latestRevisionByOrderRef.current.get(job.key) === job.revision) setSaving(false);
       }
-    });
+    }).finally(() => queuedOrderJobsRef.current.delete(job));
   };
 
   useEffect(() => {
@@ -901,6 +908,26 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
       enqueueAutosave(job);
     }, ORDER_AUTOSAVE_DEBOUNCE_MS);
   }, [editRevision]);
+
+  const saveCurrentOrder = () => {
+    if (!cafe || loading || isWeekLocked(weekStart) || global.legacyReviewRequired) return;
+    const key = recordKey(cafe, weekStart);
+    const job = pendingOrderDraftsRef.current.get(key);
+    if (!job) {
+      setAutosaveStatus({ state: "saved", manual: true, message: "No unsaved changes." });
+      return;
+    }
+    if (job.revision !== latestRevisionByOrderRef.current.get(key)) return;
+    job.manual = true;
+    setAutosaveStatus({ state: "saving", manual: true, message: "Saving order..." });
+    if (pendingAutosaveRef.current === job) {
+      clearTimeout(autosaveTimerRef.current);
+      pendingAutosaveRef.current = null;
+    }
+    clearTimeout(autosaveRetryTimersRef.current.get(key));
+    autosaveRetryTimersRef.current.delete(key);
+    enqueueAutosave(job);
+  };
 
   const runExport = async (work) => {
     setError("");
@@ -1118,7 +1145,7 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
           <section className="rounded-2xl border-2 border-dashed border-sky-200 bg-white p-10 text-center"><Truck className="mx-auto text-sky-600" size={34} /><h2 className="mt-3 text-2xl font-black">Select your cafe to begin</h2><p className="mt-1 text-sm font-semibold text-slate-600">The cafe-first step prevents an order from being entered on another unit’s line.</p></section>
         ) : (
           <section className={`min-w-0 max-w-full overflow-hidden rounded-2xl border border-sky-200 bg-white shadow-sm ${locked ? "opacity-75" : ""}`}>
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sky-200 px-4 py-3"><div><p className="text-xs font-black uppercase tracking-[0.14em] text-sky-700">{cafe} Cafe</p><h2 className="text-xl font-black">Week {weekLabel(weekStart)} order</h2><p role="status" className={`mt-1 inline-flex items-center gap-1.5 text-xs font-black ${autosaveStatus.state === "error" ? "text-rose-700" : autosaveStatus.state === "saved" ? "text-emerald-700" : "text-slate-500"}`}>{autosaveStatus.state === "saving" ? <LoaderCircle className="animate-spin" size={14} /> : autosaveStatus.state === "saved" ? <CheckCircle2 size={14} /> : <Cloud size={14} />}{autosaveStatus.message}</p></div><div className="text-right"><p className="text-xs font-black uppercase tracking-[0.12em] text-slate-500">Estimated transfer</p><p className="text-2xl font-black">{money(currentValue)}</p></div></div>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sky-200 px-4 py-3"><div><p className="text-xs font-black uppercase tracking-[0.14em] text-sky-700">{cafe} Cafe</p><h2 className="text-xl font-black">Week {weekLabel(weekStart)} order</h2>{!autosaveStatus.manual && <p role="status" className={`mt-1 inline-flex items-center gap-1.5 text-xs font-black ${autosaveStatus.state === "error" ? "text-rose-700" : autosaveStatus.state === "saved" ? "text-emerald-700" : "text-slate-500"}`}>{autosaveStatus.state === "saving" ? <LoaderCircle className="animate-spin" size={14} /> : autosaveStatus.state === "saved" ? <CheckCircle2 size={14} /> : <Cloud size={14} />}{autosaveStatus.message}</p>}</div><div className="text-right"><p className="text-xs font-black uppercase tracking-[0.12em] text-slate-500">Estimated transfer</p><p className="text-2xl font-black">{money(currentValue)}</p></div></div>
             {!loading && dailyGlobalAvailable && (isTwoDayGlobalBuilderCafe(cafe, weekStart)
               ? <TwoDayGlobalBuilderSection cafe={cafe} cycle={dailyGlobalCycle} order={dailyGlobal} weekStart={weekStart} disabled={globalOrderingDisabled} onSelect={updateDailyGlobalBuildSelection} onQuantity={updateDailyGlobalBuildQuantity} />
               : <DailyGlobalOrderingSection cafe={cafe} cycle={dailyGlobalCycle} order={dailyGlobal} weekStart={weekStart} disabled={globalOrderingDisabled} onQuantity={updateDailyGlobalQuantity} onComponent={updateDailyGlobalComponent} onComponentQuantity={updateDailyGlobalComponentQuantity} onProtein={updateDailyGlobalProtein} />)}
@@ -1132,7 +1159,7 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
             {!loading && breakfastAvailable && <div className="border-b-4 border-orange-500 bg-orange-50/40 p-3 md:p-4" data-testid="commissary-breakfast-order"><div className="mb-3 grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,32rem)] lg:items-end"><div><p className="text-[11px] font-black uppercase tracking-[0.16em] text-orange-800">Breakfast · AMZ: Breakfast</p><h3 className="text-xl font-black">Order breakfast sandwiches, croissants, bagels and burritos</h3><p className="mt-1 text-xs font-semibold text-slate-600">Add only the items you need, enter whole finished-item quantities, and the Prep List will roll them into exact recipe components.</p></div><label className="text-xs font-black uppercase tracking-[0.12em] text-orange-800">Add breakfast item<select aria-label="Add breakfast item" value={breakfastAddId} disabled={locked} onChange={(event) => { setBreakfastAddId(event.target.value); addBreakfastItem(event.target.value); }} className="mt-1 block w-full rounded-xl border-2 border-orange-200 bg-white px-3 py-3 text-sm font-black normal-case tracking-normal text-slate-950 disabled:bg-slate-100"><option value="">Select an item</option>{BREAKFAST_ORDERING_PROGRAM.items.filter(({ id }) => !breakfast.selections.includes(id)).map((option) => <option key={option.id} value={option.id}>{option.name} · MRN {option.mrn}</option>)}</select></label></div>{breakfast.selections.length ? <div className="grid gap-3 xl:grid-cols-2">{breakfast.selections.map((id) => { const option = BREAKFAST_ORDERING_PROGRAM.items.find((row) => row.id === id); return option ? <BreakfastItemOrder key={id} option={option} item={breakfast.items[id]} quantities={breakfast.quantities[id]} deliveries={stationDeliveries(COMMISSARY_STATIONS.BREAKFAST)} disabled={locked} onQuantity={updateBreakfastQuantity} onRemove={() => removeBreakfastItem(id)} /> : null; })}</div> : <p className="rounded-xl border border-dashed border-orange-300 bg-white p-4 text-center text-sm font-bold text-slate-500">Add a sandwich, croissant, bagel or burrito to begin. Plates, sides and cereals are excluded.</p>}</div>}
             {loading ? <p className="p-8 text-center font-bold text-slate-600">Loading shared order…</p> : <><div className={`${saladBarAvailable ? "" : "hidden"} border-b border-slate-200 px-4 py-3`}><p className="text-xs font-black uppercase tracking-[0.14em] text-sky-700">Salad bar</p><p className="text-sm font-semibold text-slate-600">Grouped as leafy greens, vegetables, proteins, cheeses, crunchy toppers and dressings. Whole-package items must be ordered as complete bags or containers.</p></div><div className={`${saladBarAvailable ? "" : "hidden"} w-full min-w-0 max-w-full overflow-x-auto overscroll-x-contain`}><table className="min-w-max border-collapse text-sm"><thead><tr><th className="sticky left-0 z-20 w-52 border-b border-r border-slate-200 bg-slate-950 px-4 py-3 text-left text-white">Delivery</th>{saladBarItems.map((row) => <th key={row.id} className="w-44 max-w-44 border-b border-r border-slate-700 bg-slate-950 px-3 py-3 align-top text-left text-white"><span className="block text-[10px] font-black uppercase tracking-[0.1em] text-sky-300">{row.category}</span><span className="mt-1 block leading-5">{row.name}</span><span className="mt-1 block text-[11px] font-semibold text-slate-300">MRN {row.mrn} · {row.orderUnit}</span><span className="block text-[11px] font-semibold text-emerald-300">{money(row.orderUnitCost)} / {row.orderUnit}</span>{row.retired && <span className="mt-1 block text-[10px] font-black uppercase tracking-wide text-amber-300">Saved standing unit</span>}</th>)}</tr></thead><tbody>{stationDeliveries(COMMISSARY_STATIONS.SALAD_BAR).map((delivery) => <tr key={delivery.key}><th className="sticky left-0 z-10 border-b border-r border-slate-200 bg-sky-50 px-4 py-4 text-left"><span className="block font-black">{delivery.title}</span><span className="block text-xs font-semibold text-slate-500">{delivery.detail}</span></th>{saladBarItems.map((row) => <td key={row.id} className="border-b border-r border-slate-200 p-2"><input aria-label={`${delivery.title} ${row.name} quantity`} type="number" min="0" step={row.quantityIncrement || 0.25} disabled={locked} value={quantities[row.id]?.[delivery.key] ?? 0} onChange={(event) => updateQuantity(row.id, delivery.key, event.target.value)} className="w-full rounded-lg border border-slate-300 px-2 py-2 text-center font-black disabled:cursor-not-allowed disabled:bg-slate-200" /></td>)}</tr>)}</tbody></table></div><GrillOrderingSection grillAvailable={grillAvailable} grillCoreAvailable={grillCoreAvailable} grillCycle={grillCycle} grill={grill} catalogByMrn={grillCatalogByMrn} deliveries={stationDeliveries(COMMISSARY_STATIONS.GRILL)} disabled={locked} density={metadata.grillInterface?.density} onSelectLto={selectGrillItem} onLtoQuantity={updateGrillQuantity} onCoreQuantity={updateGrillCoreQuantity} />{deliAvailable && <div className="border-t-4 border-sky-500 bg-sky-50/40 p-3 md:p-4" data-testid="commissary-deli-order"><div className="mb-3 grid gap-1 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-end lg:gap-x-4"><div><p className="text-[11px] font-black uppercase tracking-[0.16em] text-sky-800">Deli Core · Cycle Week {deliCycle.week}</p><h3 className="text-xl font-black">Order weekly Deli sandwiches</h3></div><p className="text-xs font-semibold text-slate-600 lg:pb-0.5">Enter whole finished-sandwich quantities for each delivery. The Prep List converts them into direct recipe ingredients and immediate sub-recipes.</p></div><div className="grid gap-3 xl:grid-cols-2">{deliCycle.items.map((option) => <DeliItemOrder key={option.mrn} option={option} item={deli.items[option.mrn] || deliCatalogByMrn.get(option.mrn)} quantities={deli.quantities[option.mrn]} deliveries={stationDeliveries(COMMISSARY_STATIONS.DELI)} disabled={locked} onQuantity={updateDeliQuantity} />)}</div></div>}</>}
             {!loading && deliAvailable && Boolean(deli.standingOrderMrns?.length) && <div className="border-t border-amber-300 bg-amber-50/60 p-3 md:p-4" data-testid="commissary-deli-standing-orders"><p className="mb-3 text-xs font-black text-amber-950">Saved standing orders are preserved. Change a quantity only if you intend to revise this week.</p><div className="grid gap-3 xl:grid-cols-2">{deli.standingOrderMrns.map((mrn) => <DeliItemOrder key={mrn} option={{ mrn, name: deli.items[mrn]?.item || `MRN ${mrn}`, standing: true }} item={deli.items[mrn]} quantities={deli.quantities[mrn]} deliveries={stationDeliveries(COMMISSARY_STATIONS.DELI)} disabled={locked} onQuantity={updateDeliQuantity} />)}</div></div>}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 p-4"><div><p className="text-xs font-semibold text-slate-600">Most gallon items may be ordered in 0.25-gallon increments. Dressings, vinaigrettes, leafy-green bags and cheese containers are whole units only. Saved standing orders retain their original units and are never changed without confirmation.</p><p className="mt-1 inline-flex items-center gap-1.5 text-xs font-black text-emerald-700"><Cloud size={14} /> No Save button needed — every selection and quantity autosaves.</p></div><div className={`grid w-full gap-2 sm:grid-cols-2 xl:w-auto ${hubSiteSelected ? "xl:grid-cols-3" : "xl:grid-cols-1"}`}><button type="button" onClick={generateCurrentTransfer} disabled={loading || !currentHasOrder} className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-3 text-sm font-black text-white disabled:cursor-not-allowed disabled:bg-slate-400"><Download size={17} /> Generate transfers</button>{hubSiteSelected && <><button type="button" onClick={generateCurrentBom} disabled={loading || !currentHasOrder} className="inline-flex items-center justify-center gap-2 rounded-lg border border-sky-300 bg-sky-50 px-4 py-3 text-sm font-black text-sky-950 disabled:cursor-not-allowed disabled:border-slate-300 disabled:bg-slate-200 disabled:text-slate-500"><FileSpreadsheet size={17} /> Prep List</button><button type="button" onClick={generatePackoutPacket} disabled={loading || !weekRecords.length} className="inline-flex items-center justify-center gap-2 rounded-lg border border-violet-300 bg-violet-50 px-4 py-3 text-sm font-black text-violet-950 disabled:cursor-not-allowed disabled:border-slate-300 disabled:bg-slate-200 disabled:text-slate-500"><FileDown size={17} /> Packout Packet</button></>}</div></div>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 p-4"><div><p className="text-xs font-semibold text-slate-600">Most gallon items may be ordered in 0.25-gallon increments. Dressings, vinaigrettes, leafy-green bags and cheese containers are whole units only. Saved standing orders retain their original units and are never changed without confirmation.</p><p className="mt-1 inline-flex items-center gap-1.5 text-xs font-black text-emerald-700"><Cloud size={14} /> Changes autosave. {locked ? "This week is locked." : "Use Save Order to save immediately."}</p>{autosaveStatus.manual && <p role="status" className="mt-1 text-xs font-black">{autosaveStatus.message}</p>}</div><div className={`grid w-full grid-cols-2 gap-2 xl:w-auto ${hubSiteSelected ? "xl:grid-cols-4" : "xl:grid-cols-2"}`}><button type="button" onClick={saveCurrentOrder} disabled={loading || locked || global.legacyReviewRequired || autosaveStatus.state === "saving"} className="inline-flex items-center justify-center gap-2 rounded-lg border border-emerald-400 bg-emerald-50 px-4 py-3 text-sm font-black text-emerald-950 disabled:cursor-not-allowed disabled:border-slate-300 disabled:bg-slate-200 disabled:text-slate-500"><Save size={17} /> Save Order</button><button type="button" onClick={generateCurrentTransfer} disabled={loading || !currentHasOrder} className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-3 text-sm font-black text-white disabled:cursor-not-allowed disabled:bg-slate-400"><Download size={17} /> Generate transfers</button>{hubSiteSelected && <><button type="button" onClick={generateCurrentBom} disabled={loading || !currentHasOrder} className="inline-flex items-center justify-center gap-2 rounded-lg border border-sky-300 bg-sky-50 px-4 py-3 text-sm font-black text-sky-950 disabled:cursor-not-allowed disabled:border-slate-300 disabled:bg-slate-200 disabled:text-slate-500"><FileSpreadsheet size={17} /> Prep List</button><button type="button" onClick={generatePackoutPacket} disabled={loading || !weekRecords.length} className="inline-flex items-center justify-center gap-2 rounded-lg border border-violet-300 bg-violet-50 px-4 py-3 text-sm font-black text-violet-950 disabled:cursor-not-allowed disabled:border-slate-300 disabled:bg-slate-200 disabled:text-slate-500"><FileDown size={17} /> Packout Packet</button></>}</div></div>
           </section>
         )}
 

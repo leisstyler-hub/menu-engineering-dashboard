@@ -187,7 +187,9 @@ test("every delivery control uses dated delivery and service labels from the 12/
   expectNoUnexpectedPageErrors(pageErrors);
 });
 
-test("Commissary Ordering Tool autosaves separate delivery quantities without a Save button", async ({ page }) => {
+test("Commissary Ordering Tool autosaves separate delivery quantities without clicking Save Order", async ({ page }) => {
+  const now = new Date("2026-12-01T19:00:00Z");
+  await page.clock.setFixedTime(now);
   const pageErrors = collectUnexpectedPageErrors(page);
   const writes = await mockOrders(page, [buildCommissaryMetadataRecord()]);
   await openTool(page, /open commissary ordering/i, /^Commissary Ordering Tool$/);
@@ -231,7 +233,7 @@ test("Commissary Ordering Tool autosaves separate delivery quantities without a 
   await page.getByLabel(/^(?:Delivery )?Wednesday \d+\/\d+ English Cucumbers, Fresh, Sliced, Half quantity$/).fill("1");
   await page.getByLabel(/^(?:Delivery )?Monday \d+\/\d+ Green Peas quantity$/).fill("1.25");
   const cucumber = COMMISSARY_ORDER_ITEMS.find((row) => row.name === "English Cucumbers, Fresh, Sliced, Half");
-  await expect(page.getByRole("button", { name: /^save order$/i })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: /^save order$/i })).toBeVisible();
   await expect(page.getByText("Saved automatically", { exact: true })).toBeVisible();
   const generateButton = page.getByRole("button", { name: /generate transfer/i });
   await expect(generateButton).toBeEnabled();
@@ -264,12 +266,12 @@ test("Commissary Ordering Tool autosaves separate delivery quantities without a 
   expect(writes[0].action).toBe("patchCommissaryOrder");
   expect(writes[0].context.tool).toBe("commissaryOrders");
   expect(writes[0].records[0].orderUnitVersion).toBe(2);
-  expect(writes[0].records[0].commissaryMetadataVersion).toBe(7);
+  expect(writes[0].records[0].commissaryMetadataVersion).toBe(buildCommissaryMetadataRecord().metadataVersion);
   expect(writes[0].records[0].quantities[cucumber.id]).toEqual({ friday: 1, monday: 2, wednesday: 1 });
   const packetDownload = page.waitForEvent("download");
   await page.getByRole("button", { name: /packout packet/i }).click();
   const packetFile = await packetDownload;
-  expect(packetFile.suggestedFilename()).toBe(`Commissary Packout Packet ${firstOpenWeek()}.pdf`);
+  expect(packetFile.suggestedFilename()).toBe(`Commissary Packout Packet ${firstOpenWeek(now)}.pdf`);
   expect(new TextDecoder().decode((await readFile(await packetFile.path())).subarray(0, 8))).toBe("%PDF-1.4");
   expect(writes).toHaveLength(2);
   expect(writes[1].records[0]["Record Type"]).toBe("Commissary Packout Packet");
@@ -314,6 +316,50 @@ test("Cricket Deli transfer reconciles the finished-item cost before export", as
   ]);
   expect(data.reduce((sum, row) => sum + Math.round(row[4] * 100), 0)).toBe(Math.round(quantity * itemWasteCost * 100));
   expect(writes).toHaveLength(0);
+});
+
+
+test("manual Save Order immediately saves only the selected cafe and week", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-15T19:00:00Z"));
+  await page.addInitScript(() => {
+    const set = window.setTimeout.bind(window);
+    // Give the test a deterministic window to click before the normal debounce and retry.
+    window.setTimeout = (fn, delay, ...args) => set(fn, delay === 800 || delay === 1000 ? 5000 : delay, ...args);
+  });
+  const writes = await mockOrders(page, [buildCommissaryMetadataRecord()], [], { failOrderWrites: 1 });
+  await page.setViewportSize({ width: 390, height: 844 });
+  await openTool(page, /open commissary ordering/i, /^Commissary Ordering Tool$/);
+  const cafe = page.getByLabel("Your cafe");
+  const week = page.getByLabel("Service week");
+  const save = page.getByRole("button", { name: "Save Order", exact: true });
+  await cafe.selectOption("Dawson");
+  await week.selectOption("2026-12-14");
+  await expect(save).toBeDisabled();
+  await cafe.selectOption("Roxanne Coffee");
+  await expect(save).toBeDisabled();
+  await cafe.selectOption("Dawson");
+  await week.selectOption("2026-12-21");
+  const quantity = page.getByLabel(/^(?:Delivery )?Monday \d+\/\d+ English Cucumbers, Fresh, Sliced, Half quantity$/);
+  await expect(quantity).toBeEditable();
+  await save.click();
+  await expect(page.getByText("No unsaved changes.", { exact: true })).toBeVisible();
+  expect(writes).toHaveLength(0);
+  await quantity.fill("7");
+  expect(writes).toHaveLength(0);
+  await expect(save.locator("xpath=following-sibling::button[1]")).toHaveText("Generate transfers");
+  await save.click();
+  await expect(page.getByText("Save failed. Retry now or wait for autosave.", { exact: true })).toBeVisible();
+  await expect(quantity).toHaveValue("7");
+  await save.click();
+  await expect(page.getByText("Order saved.", { exact: true })).toBeVisible();
+  const cucumber = COMMISSARY_ORDER_ITEMS.find(({ name }) => name === "English Cucumbers, Fresh, Sliced, Half");
+  expect(writes[0].records[0]).toMatchObject({ cafe: "Dawson", weekStart: "2026-12-21", quantities: { [cucumber.id]: { monday: 7 } } });
+  await page.waitForTimeout(5200); // The canceled debounce and retry would both have fired by now.
+  expect(writes).toHaveLength(1);
+  await cafe.selectOption("Roxanne Coffee");
+  await expect(save).toBeEnabled();
+  await week.selectOption("2026-12-28");
+  await expect(save).toBeEnabled();
 });
 
 test("Dawson keeps a pending autosave draft when the operator changes cafes and returns", async ({ page }) => {

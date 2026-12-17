@@ -1,3 +1,7 @@
+## Manual Commissary Order save - December 17, 2026
+
+Save Order sits beside Generate transfers in the common Cafe Orders footer. It flushes only the selected cafe/week's pending draft through the same serialized shared-storage patch, with retry and standing-order confirmation intact. It is disabled on locked weeks and does not write untouched orders, post transfers, or change fulfillment rules. Base and rollback: ba05826e9d0e802a86d4284385c41168904bdd33.
+
 ## Roxanne Pop-Up service-day deliveries - December 17, 2026
 
 From Dec. 28, Roxanne Pop-Up Global and Carvery choices still come from Dawson’s submitted Neighborhood Rotation item flags; new orders enter separate Tuesday, Wednesday, and Thursday same-day quantities. Never invent weekday splits for previously saved positive legacy delivery batches. Preserve Dawson handoff, cutoff, transfer source and prices, daily composed salads, Cricket routes, and old weeks. Receiving Pack Out PDF uses the service date. Rollback base 0c91f6b6b4cd236c02bd9f578a48bf0fc3a885a5.
