@@ -11,6 +11,7 @@ import { globalPrepCupsPerUnit, globalPrepPackageRule } from "./globalPrepDispla
 import { COMMISSARY_HUBS, COMMISSARY_STATIONS, commissaryHubFor, cafeRoutesToHub, cafeRoutesToPackoutHub, isCafeStationEnabled } from "./commissaryRouting.js";
 import { filterCommissaryComponents, filterGrillCommissaryComponents, isExcludedLoosePrepItem, isGlobalInUnitRiceComponent, prepareCommissaryComponents, prepareGlobalCommissaryComponents, prepareGlobalTransferComponents, prepareLeoGlobalCommissaryComponents, prepareLeoGlobalTransferComponents } from "./commissaryPrepPolicy.js";
 import { normalizeRoxanneDawsonOrder, roxanneDawsonOrderLines } from "./roxanneDawsonProjection.js";
+import { ROXANNE_DAILY_SERVICE_DAYS, ROXANNE_SAME_DAY_KEYS, projectRoxanneSameDayLine, roxanneDayDeliveryKey, usesRoxanneSameDayDelivery } from "./roxanneDailyDelivery.js";
 import { normalizeRoxanneFlatbreadOrder, normalizeRoxanneSoupOrder, roxanneFlatbreadOrderLines, roxanneSoupOrderLines } from "./roxanneCricketPrograms.js";
 import { FRESH_FIVE_ITEMS, FRESH_FIVE_ORDER_VERSION, FRESH_FIVE_SERVICE_DAYS, freshFiveCycleForWeek, freshFiveProgramForCafe, isFreshFiveEligibleCafe, usesDailyFreshFiveCadence } from "./freshFiveCatalog.js";
 import { EVEREST_COMPOSED_SALAD_ORDER_VERSION, everestComposedSaladCycleForWeek } from "./everestComposedSaladCatalog.js";
@@ -242,6 +243,13 @@ export const EVEREST_SAME_DAY_PACKET_DELIVERIES = Object.freeze([
 export const usesEverestSameDayDelivery = (cafe, weekStart) => cafe === "Everest"
   && String(weekStart || "") >= EVEREST_SAME_DAY_EFFECTIVE_WEEK && !isCommissaryTestWeek(weekStart);
 const EVEREST_SAME_DAY_KEYS = Object.freeze(["monday", "tuesday", "wednesday", "thursday", EVEREST_FRIDAY_SERVICE_DELIVERY.key]);
+
+export function roxanneSameDayDeliverySlots(weekStart) {
+  return ROXANNE_SAME_DAY_KEYS.map((key, index) => {
+    const date = addDays(weekStart, index);
+    return { key, day: WEEKDAY_LABELS[index + 1], date, title: `Delivery ${formatDayDate(date)}`, detail: "Roxanne same-day service" };
+  });
+}
 
 export function dailyGlobalDeliveryScheduleForServiceDay(weekStart, dayIndex, cafe = "") {
   if (usesEverestSameDayDelivery(cafe, weekStart) && EVEREST_SAME_DAY_KEYS[dayIndex]) {
@@ -921,6 +929,12 @@ function quantityLeaves(record = {}) {
   }
   collect("breakfast", record.breakfast?.quantities);
   collect("roxanne-soup", record.roxanneSoup?.quantities);
+  if (usesRoxanneSameDayDelivery(record.cafe, record.weekStart)) {
+    const byDay = Object.entries(record.roxanneDawson?.quantities || {}).filter(([id]) => record.roxanneDawson?.items?.[id]?.sameDay);
+    for (const [id, values] of byDay) for (const day of ROXANNE_SAME_DAY_KEYS) if (Number(values[day]) > 0) {
+      leaves.set("roxanne-dawson-daily|" + id + "|" + day, Number(values[day]));
+    }
+  }
   collect("roxanne-flatbread", record.roxanneFlatbreads?.quantities);
   collect("fresh-five", record.freshFive?.quantities);
   Object.entries(record.everestComposedSalads?.quantities || {}).forEach(([id, value]) => {
@@ -972,7 +986,7 @@ export function buildOrderRecord({ cafe, weekStart, quantities, grill, deli, glo
     freshFive: normalizeFreshFiveOrder(freshFive, cafe, weekStart),
     composedSalads: normalizeComposedSaladOrder(composedSalads, cafe, weekStart),
     everestComposedSalads: normalizeEverestComposedSaladOrder(everestComposedSalads, weekStart, cafe),
-    roxanneDawson: normalizeRoxanneDawsonOrder(roxanneDawson),
+    roxanneDawson: normalizeRoxanneDawsonOrder(roxanneDawson, null, weekStart),
     roxanneSoup: normalizeRoxanneSoupOrder(roxanneSoup),
     roxanneFlatbreads: normalizeRoxanneFlatbreadOrder(roxanneFlatbreads, weekStart),
     ...(standingOrderChangeApproval ? { standingOrderChangeApproval } : {}),
@@ -1676,8 +1690,28 @@ export function breakfastPrepLinesForCafe(record = {}) {
   })).filter(({ quantity }) => quantity > 0)));
 }
 
+export function roxanneSoupDeliveryLinesForCafe(record = {}) {
+  return roxanneSoupOrderLines(record).map((line) => usesRoxanneSameDayDelivery(record.cafe, record.weekStart)
+    ? { ...projectRoxanneSameDayLine(line, { [line.serviceDay]: line.total }), nativeBainPackout: true } : line);
+}
+
+export function roxanneFreshFiveDeliveryLinesForCafe(record = {}) {
+  return freshFiveOrderLinesForCafe(record).map((line) => {
+    if (!usesRoxanneSameDayDelivery(record.cafe, record.weekStart)) return line;
+    return { ...projectRoxanneSameDayLine(line, line.serviceDayQuantities),
+      serviceDayBreakdown: Object.fromEntries(ROXANNE_DAILY_SERVICE_DAYS.map((day, index) => [
+        roxanneDayDeliveryKey(day), [{ key: day, label: FRESH_FIVE_SERVICE_DAYS[index].label, quantity: Number(line.serviceDayQuantities[day] || 0) }],
+      ])) };
+  });
+}
+
+export function roxanneDawsonDailySaladLinesForCafe(record = {}) {
+  return roxanneDawsonOrderLines(record).filter((line) => line.source === "composedSalad" && line.sameDay)
+    .map((line) => ({ ...line, station: "Composed Salads", orderUnit: "finished salad", sourceCafe: "Dawson" }));
+}
+
 export function roxanneSoupPrepLinesForCafe(record = {}) {
-  return roxanneSoupOrderLines(record).flatMap((line) => DELIVERY_KEYS.map((delivery) => ({
+  return roxanneSoupDeliveryLinesForCafe(record).flatMap((line) => PREP_DELIVERY_KEYS.map((delivery) => ({
     id: `prep-finished|soup|${line.id}`,
     type: "finished",
     mrn: line.mrn,
@@ -1708,7 +1742,7 @@ export function roxanneFlatbreadPrepLinesForCafe(record = {}) {
 }
 
 export function freshFivePrepLinesForCafe(record = {}) {
-  return freshFiveOrderLinesForCafe(record).flatMap((line) => (PREPARED_FOODS_RECIPES[line.mrn]?.components || []).flatMap((component) => DELIVERY_KEYS.map((delivery) => ({
+  return roxanneFreshFiveDeliveryLinesForCafe(record).flatMap((line) => (PREPARED_FOODS_RECIPES[line.mrn]?.components || []).flatMap((component) => PREP_DELIVERY_KEYS.map((delivery) => ({
     ...component,
     category: component.type === "subrecipe" ? "Fresh Five sub-recipe" : "Fresh Five ingredient",
     station: line.station,
@@ -1811,6 +1845,9 @@ export function rolledUpPrepItems(records = [], options = {}) {
     ...(options.hub && !cafeRoutesToHub(record.cafe, COMMISSARY_STATIONS.SOUPS, options.hub, record.weekStart) ? [] : roxanneSoupPrepLinesForCafe(record)),
     ...(options.hub && !cafeRoutesToHub(record.cafe, COMMISSARY_STATIONS.FLATBREADS, options.hub, record.weekStart) ? [] : roxanneFlatbreadPrepLinesForCafe(record)),
     ...(options.hub && !cafeRoutesToHub(record.cafe, COMMISSARY_STATIONS.FRESH_FIVE, options.hub, record.weekStart) ? [] : freshFivePrepLinesForCafe(record)),
+    ...(!options.hub || options.hub === "Dawson" ? roxanneDawsonDailySaladLinesForCafe(record).flatMap((line) =>
+      ROXANNE_SAME_DAY_KEYS.map((delivery) => ({ ...line, delivery, quantity: Number(line[delivery] || 0),
+        cafe: record.cafe, category: "Dawson finished salad", finishedDish: line.name })).filter(({ quantity }) => quantity > 0)) : []),
     ...(options.hub && !cafeRoutesToHub(record.cafe, COMMISSARY_STATIONS.COMPOSED_SALADS, options.hub, record.weekStart) ? [] : composedSaladPrepLinesForCafe(record)),
     ...(options.hub && !cafeRoutesToHub(record.cafe, COMMISSARY_STATIONS.EVEREST_COMPOSED_SALADS, options.hub, record.weekStart) ? [] : everestComposedSaladPrepLinesForCafe(record)),
   ]).forEach((line) => {
@@ -1953,6 +1990,7 @@ function prepBoardCupsPerUnit(row = {}) {
 function standardizePrepBoardMeasurement(row = {}, phase = "") {
   const native = { orderUnit: row.orderUnit, ...Object.fromEntries(PREP_DELIVERY_KEYS.map((delivery) => [delivery, Number(row[delivery] || 0)])) };
   if (row.everestFinishedPortions) return { ...row, orderUnit: "portion", nativeMeasurement: native };
+  if (phase === "packout" && row.nativeBainPackout) return { ...row, nativeMeasurement: native };
   if (prepBoardFinishedEach(row, phase)) return { ...row, orderUnit: "each", nativeMeasurement: native };
   if (row.productionVolumeRounded || row.productionPackageRounded) return row;
   if (/\b(?:bag|container|pack)\b/i.test(String(row.orderUnit || ""))) return { ...row, nativeMeasurement: native };
@@ -1984,21 +2022,23 @@ function prepBoardOrderLinesForRecord(record, hub) {
     ["Grill", COMMISSARY_STATIONS.GRILL, grillOrderLinesForCafe],
     ["Global", COMMISSARY_STATIONS.GLOBAL, globalOrderLinesForCafe],
     ["Daily Global", COMMISSARY_STATIONS.DAILY_GLOBAL, dailyGlobalOrderLinesForCafe],
-    ["Soups", COMMISSARY_STATIONS.SOUPS, roxanneSoupOrderLines],
+    ["Soups", COMMISSARY_STATIONS.SOUPS, roxanneSoupDeliveryLinesForCafe],
     ["Flatbreads", COMMISSARY_STATIONS.FLATBREADS, roxanneFlatbreadOrderLines],
-    ["Fresh Five", COMMISSARY_STATIONS.FRESH_FIVE, freshFiveOrderLinesForCafe],
+    ["Fresh Five", COMMISSARY_STATIONS.FRESH_FIVE, roxanneFreshFiveDeliveryLinesForCafe],
     ["Salad Bar", COMMISSARY_STATIONS.COMPOSED_SALADS, composedSaladOrderLinesForCafe],
   ];
-  return stationLines.flatMap(([station, stationKey, lineBuilder]) => {
+  const dawsonSalads = !hub || hub === "Dawson" ? roxanneDawsonDailySaladLinesForCafe(record)
+    .map((line) => ({ ...line, cafe: record.cafe, roxanneSameDayFinished: true })) : [];
+  return [...dawsonSalads, ...stationLines.flatMap(([station, stationKey, lineBuilder]) => {
     if (hub && !cafeRoutesToHub(record.cafe, stationKey, hub, record.weekStart)) return [];
     return lineBuilder(record)
       .filter((line) => station !== "Global" || !isUnitLevelGlobalAlaCarteItem(line))
       .map((line) => ({ ...line, station: line.station || station, cafe: record.cafe,
         everestSameDay: stationKey === COMMISSARY_STATIONS.DAILY_GLOBAL && usesEverestSameDayDelivery(record.cafe, record.weekStart),
         freshFiveFinished: stationKey === COMMISSARY_STATIONS.FRESH_FIVE
-          && freshFiveProgramForCafe(record.cafe, record.weekStart)?.prepHub === "Sonic",
+          && (freshFiveProgramForCafe(record.cafe, record.weekStart)?.prepHub === "Sonic" || usesRoxanneSameDayDelivery(record.cafe, record.weekStart)),
       }));
-  });
+  })];
 }
 
 const PREP_BOARD_NUISANCE = /\b(?:pan (?:grilling|coating) spray|grill(?:ing)? spray)\b/i;
@@ -2032,7 +2072,7 @@ export function buildTabbedPrepBoard(records = [], options = {}) {
     const identity = prepBoardIdentity(line);
     const assemblyKey = `${line.station}|${identity}|${String(line.orderUnit || "").toLowerCase()}${line.everestSameDay ? "|everest" : ""}`;
     const dependencyIds = [...(dependencyIdsByDish.get(`${line.station}|${line.name}`) || [])];
-    if (line.everestSameDay || line.freshFiveFinished || dependencyIds.length >= 2) {
+    if (line.everestSameDay || line.freshFiveFinished || line.roxanneSameDayFinished || dependencyIds.length >= 2) {
       const assembly = assemblyMap.get(assemblyKey) || {
         id: prepBoardCompletionId("assembly", assemblyKey),
         phase: "assembly",
@@ -2075,6 +2115,7 @@ export function buildTabbedPrepBoard(records = [], options = {}) {
       assemblyKey,
       directProductionDependencyIds: dependencyIds,
       serviceDayBreakdown: line.serviceDayBreakdown || {},
+      ...(line.nativeBainPackout ? { nativeBainPackout: true } : {}),
       ...Object.fromEntries(PREP_DELIVERY_KEYS.map((delivery) => [delivery, 0])),
     };
     PREP_DELIVERY_KEYS.forEach((delivery) => { packout[delivery] = Number((packout[delivery] + Number(line[delivery] || 0)).toFixed(4)); });

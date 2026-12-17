@@ -1656,3 +1656,73 @@ assert.ok(incomingRows(sundayMixed).some((line) => line.sourceCafe === "Dawson" 
 assert.ok(incomingRows(sundayMixed).some((line) => line.sourceCafe === "Cricket" && line.date === "2026-12-20"));
 assert.ok(!incomingRows(sundayMixed).some((line) => line.sourceCafe === "Cricket" && line.date === "2026-12-18"));
 console.log("Cricket Sunday delivery verified across cutoff, previous and future weeks, unchanged order buckets, hub packet validation and mixed-source receiving.");
+
+
+{
+  const cafe = "Roxanne Coffee";
+  const weekStart = "2026-12-28";
+  const id = "roxanne-dawson|composedSalad|198522";
+  const popupId = "roxanne-dawson|global|999";
+  const salad = { id, source: "composedSalad", name: "Dawson salad fixture", mrn: "198522", itemWasteCost: 2 };
+  const popup = { id: popupId, source: "global", name: "Dawson Pop-Up fixture", mrn: "999", itemWasteCost: 3 };
+  const roster = { weekStart, items: [salad, popup] };
+  const roxanneDawson = normalizeRoxanneDawsonOrder({}, roster);
+  const keys = ["monday", "tuesday", "wednesday", "thursday", "friday-service"];
+  roxanneDawson.quantities[id] = Object.fromEntries(keys.map((key, i) => [key, i + 1]));
+  roxanneDawson.quantities[popupId].monday = 8;
+  const freshFive = emptyFreshFiveOrder(cafe, weekStart);
+  const item = Object.values(freshFive.items).find(({family}) => family === "sandwich");
+  freshFive.serviceDayQuantities[item.id] = { monday: 2, tuesday: 3, wednesday: 5, thursday: 7, friday: 11 };
+  const soupId = "roxanne-soup|friday|1|163498";
+  const soupItem = { id: soupId, name: "Friday soup fixture", mrn: "163498", menu: "AMZ: Cafe Express Soup", portion: "190 fl oz", orderUnit: "6 qt bain", sourcePortion: "10 fl oz", sourceItemWasteCost: 1, itemWasteCost: 19, serviceDay: "friday", serviceDayLabel: "Friday", delivery: "wednesday", slot: 1 };
+  const roxanneSoup = { version: 3, items: { [soupId]: soupItem }, quantities: { [soupId]: { wednesday: 0.5 } } };
+  const protein = COMMISSARY_ORDER_ITEMS.find(({mrn}) => mrn === "63167.8");
+  const saved = buildOrderRecord({ cafe, weekStart, roxanneDawson, roxanneSoup, freshFive, quantities: { [protein.id]: { friday: 1 } } });
+  assert.equal(validateBeforeCutoff([saved]), "");
+  const invalid = structuredClone(saved);
+  invalid.roxanneDawson.quantities[id]["friday-service"] = 0.5;
+  assert.match(validateBeforeCutoff([invalid]), /whole items/);
+  const unchanged = JSON.stringify(saved);
+  const dc = buildTabbedPrepBoard([saved], {hub:"Dawson"});
+  for (const phase of ["production","assembly","packout"]) {
+    assert.equal(dc[phase].length, 1);
+    assert.deepEqual(keys.map(k=>dc[phase][0][k]), [1,2,3,4,5]);
+  }
+  const cricket = buildTabbedPrepBoard([saved], {hub:"Cricket"});
+  assert.ok(!cricket.packout.some(row=>row.mrn==="198522"));
+  const sandwich = cricket.packout.find(row=>row.mrn===item.mrn);
+  assert.deepEqual(keys.map(k=>sandwich[k]), [2,3,5,7,11]);
+  assert.equal(sandwich.friday, 0);
+  assert.equal(cricket.packout.find(row=>row.mrn==="163498")["friday-service"], 0.5);
+  assert.equal(cricket.packout.find(row=>row.mrn==="63167.8").friday, 1);
+  const receiving = buildReceivingPackoutPacket(saved, weekStart, cafe);
+  assert.equal(receiving.pages.find(p=>p.deliveryKey==="friday").deliveryDate, "2026-12-27");
+  const friday = receiving.pages.find(p=>p.deliveryKey==="friday-service");
+  assert.equal(friday.deliveryDate, "2027-01-01");
+  const fridayLines = friday.stations.flatMap(g=>g.lines);
+  assert.equal(fridayLines.find(l=>l.mrn==="198522").sourceCafe, "Dawson");
+  assert.equal(fridayLines.find(l=>l.mrn==="163498").sourceCafe, "Cricket");
+  assert.equal(fridayLines.find(l=>l.mrn===item.mrn).sourceCafe, "Cricket");
+  assert.equal(buildRoxanneDawsonTransfer(saved).items.find(l=>l.mrn==="198522").quantity, 15);
+  assert.equal(roxanneSoupOrderLines(saved)[0].wednesday, 0.5);
+  const legacy = normalizeRoxanneDawsonOrder({items:{[id]:salad},quantities:{[id]:{monday:10}}},roster);
+  assert.equal(legacy.items[id].sameDay, undefined);
+  assert.equal(legacy.quantities[id].monday, 10);
+  const before = buildOrderRecord({cafe,weekStart:"2026-12-21",roxanneDawson:legacy,roxanneSoup});
+  assert.equal(buildTabbedPrepBoard([before],{hub:"Dawson"}).packout.length,0);
+  assert.equal(buildTabbedPrepBoard([before],{hub:"Cricket"}).packout.find(l=>l.mrn==="163498").wednesday,0.75);
+  for (const hub of ["Dawson","Cricket"]) {
+    const board=hub==="Dawson"?dc:cricket;
+    const progress=buildPrepProgressRecord({weekStart,hub,completed:{"friday-service":[board.packout[0].id]}});
+    assert.equal(commissaryWriteValidation([progress], {tool:"commissaryOrders"}),"");
+    const workbook=buildCommissaryBomWorkbook([saved],weekStart,DEFAULT_COMMISSARY_METADATA,{hub});
+    assert.ok(workbook.SheetNames.includes("Service Friday Delivery Map"));
+    const fridayRows=BOM_XLSX.utils.sheet_to_json(workbook.Sheets["Service Friday Delivery Map"],{header:1});
+    assert.ok(fridayRows.some((row)=>row[3]===(hub==="Dawson"?"198522":"163498")));
+    const packet=buildPackoutPacket([saved],weekStart,DEFAULT_COMMISSARY_METADATA,{selectedCafe:hub});
+    const packetRecord={...buildPackoutPacketRecord({weekStart,records:[saved],packet,metadataVersion:OPERATIONAL_METADATA_VERSION}),packet};
+    assert.equal(commissaryWriteValidation([packetRecord],{tool:"commissaryOrders"}),"");
+  }
+  assert.equal(JSON.stringify(saved),unchanged);
+  console.log("Roxanne weekday delivery verified: dates, hub splits, order and completion validation, packet receipts, legacy quantities, and transfer totals.");
+}

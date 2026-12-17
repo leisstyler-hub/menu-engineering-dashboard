@@ -1,3 +1,5 @@
+import { ROXANNE_SAME_DAY_KEYS, usesRoxanneSameDayDelivery } from "./roxanneDailyDelivery.js";
+
 export const ROXANNE_DAWSON_EFFECTIVE_WEEK = "2026-11-30";
 export const ROXANNE_DAWSON_ORDER_VERSION = 1;
 
@@ -87,20 +89,29 @@ export function emptyRoxanneDawsonOrder() {
   return { version: ROXANNE_DAWSON_ORDER_VERSION, sourceSubmittedAt: "", items: {}, quantities: {} };
 }
 
-export function normalizeRoxanneDawsonOrder(source = {}, projection = null) {
+export function normalizeRoxanneDawsonOrder(source = {}, projection = null, weekStart = projection?.weekStart || "") {
   const existing = source && typeof source === "object" ? source : {};
+  weekStart ||= existing.weekStart || "";
   // Availability changes never erase quantities that Roxanne already saved.
   const projectedItems = projection ? [...new Map([
-    ...Object.values(existing.items || {}).filter(({ id }) => DELIVERY_KEYS.some((key) => Number(existing.quantities?.[id]?.[key]) > 0)),
+    ...Object.values(existing.items || {}).filter(({ id }) => Object.values(existing.quantities?.[id] || {}).some((value) => Number(value) > 0)),
     ...projection.items,
   ].map((item) => [item.id, item])).values()] : Object.values(existing.items || {});
-  const items = Object.fromEntries(projectedItems.map((item) => [item.id, { ...item, itemWasteCost: Number(item.itemWasteCost || 0) }]));
-  const quantities = Object.fromEntries(projectedItems.map((item) => [item.id, {
-    ...emptyDeliveryQuantities(),
-    ...Object.fromEntries(DELIVERY_KEYS.map((delivery) => [delivery, Math.max(0, Math.floor(Number(existing.quantities?.[item.id]?.[delivery] || 0))) ])),
-  }]));
+  const items = Object.fromEntries(projectedItems.map((item) => {
+    const saved = existing.quantities?.[item.id] || {};
+    // Positive legacy batches keep their original run rather than inventing a daily split.
+    const sameDay = item.source === "composedSalad" && usesRoxanneSameDayDelivery(ROXANNE_CAFE, weekStart)
+      && (existing.items?.[item.id]?.sameDay || !DELIVERY_KEYS.some((key) => Number(saved[key]) > 0));
+    const { sameDay: priorCadence, ...identity } = item;
+    return [item.id, { ...identity, ...(sameDay ? { sameDay: true } : {}), itemWasteCost: Number(item.itemWasteCost || 0) }];
+  }));
+  const quantities = Object.fromEntries(Object.values(items).map((item) => [item.id, Object.fromEntries(
+    (item.sameDay ? ROXANNE_SAME_DAY_KEYS : DELIVERY_KEYS).map((delivery) =>
+      [delivery, Math.max(0, Math.floor(Number(existing.quantities?.[item.id]?.[delivery] || 0)))])
+  )]));
   return {
     version: ROXANNE_DAWSON_ORDER_VERSION,
+    ...(usesRoxanneSameDayDelivery(ROXANNE_CAFE, weekStart) && Object.values(items).some(({ sameDay }) => sameDay) ? { weekStart } : {}),
     sourceSubmittedAt: projection?.submittedAt || existing.sourceSubmittedAt || "",
     includeGlobal: projection?.includeGlobal ?? Boolean(existing.includeGlobal),
     includeCarvery: projection?.includeCarvery ?? Boolean(existing.includeCarvery),
@@ -114,16 +125,16 @@ export function normalizeRoxanneDawsonOrder(source = {}, projection = null) {
 
 export function roxanneDawsonOrderLines(record = {}) {
   if (record.cafe !== ROXANNE_CAFE || String(record.weekStart || "") < ROXANNE_DAWSON_EFFECTIVE_WEEK) return [];
-  const order = normalizeRoxanneDawsonOrder(record.roxanneDawson);
+  const order = normalizeRoxanneDawsonOrder(record.roxanneDawson, null, record.weekStart);
   return Object.values(order.items).map((item) => {
     const quantities = order.quantities[item.id] || emptyDeliveryQuantities();
-    const total = DELIVERY_KEYS.reduce((sum, delivery) => sum + Number(quantities[delivery] || 0), 0);
+    const total = Object.values(quantities).reduce((sum, quantity) => sum + Number(quantity || 0), 0);
     return { ...item, ...quantities, total, orderUnit: "item", orderUnitCost: Number(item.itemWasteCost || 0) };
   }).filter((line) => line.total > 0);
 }
 
 export function roxanneDawsonDeliveryKeysForItem(item = {}) {
-  return item.source === "composedSalad" ? DELIVERY_KEYS : ROXANNE_POPUP_DELIVERY_KEYS;
+  return item.source === "composedSalad" ? (item.sameDay ? ROXANNE_SAME_DAY_KEYS : DELIVERY_KEYS) : ROXANNE_POPUP_DELIVERY_KEYS;
 }
 
 export function roxannePopUpLegacyFridayQuantities(order = {}) {
@@ -135,7 +146,7 @@ export function roxannePopUpLegacyFridayQuantities(order = {}) {
 
 export function resolveRoxannePopUpLegacyFriday(order = {}, strategy = "move-to-monday") {
   if (!["move-to-monday", "clear"].includes(strategy)) throw new Error("Unsupported Roxanne Pop-Up schedule resolution.");
-  const normalized = normalizeRoxanneDawsonOrder(order);
+  const normalized = normalizeRoxanneDawsonOrder(order, null, order.weekStart);
   const quantities = Object.fromEntries(Object.entries(normalized.quantities).map(([id, delivery]) => {
     const item = normalized.items[id];
     if (!item || item.source === "composedSalad" || !(Number(delivery.friday) > 0)) return [id, delivery];

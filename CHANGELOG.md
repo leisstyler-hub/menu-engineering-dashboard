@@ -1,3 +1,7 @@
+## 2026-12-17
+
+- [Dec 17, 6:41 AM] Start daily same-day Roxanne deliveries Dec. 28: soups and Fresh Five from Cricket, composed salads from Dawson.
+
 ## 2026-12-16
 
 - [Dec 16, 3:55 PM] Include Grace’s confirmed additional Ssamjang and Yuzu Mayo on the Dec. 14 Global transfer without changing orders.

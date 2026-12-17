@@ -1,3 +1,7 @@
+## Roxanne daily commissary delivery - December 17, 2026
+
+From Dec. 28, Roxanne gets Monday-Friday same-day soups and Fresh Five from Cricket, plus Dawson composed salads. Preserve Dec. 21 and earlier delivery dates, regular Salad Bar proteins, flatbreads, Pop-Up, other cafes, cutoff and transfer totals. Soup and Fresh Five retain saved quantities and map to physical same-day keys for prep and Pack Out. Dawson exposes a scoped Prep Board for daily composed salads; positive legacy grouped salad orders keep their original run rather than being split. Rollback base 5e6e0d8293868c2521408202f1b7af1162ace9a3.
+
 ## Grace Dec. 14 confirmed sauce quantities - December 16, 2026
 
 Grace confirmed independently ordered portions were extra. For the Dec. 14 service week only, include the bowl recipe quantities as well as the separately ordered Ssamjang (142259) and Yuzu Mayo (147394) for Tuesday/Wednesday Bibimbap. Preserve other cafes, other dates, saved orders, zero-dollar review lines and the protein exclusion. Gross correction: $358.05. Rollback base a66e517f97ab090c2becb9bc74269d0405b28b19.

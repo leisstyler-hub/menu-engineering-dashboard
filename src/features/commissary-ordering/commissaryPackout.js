@@ -20,7 +20,9 @@ import {
   grillPrepLinesForCafe,
   roxanneSoupPrepLinesForCafe,
   roxanneFlatbreadPrepLinesForCafe,
-  freshFiveOrderLinesForCafe,
+  roxanneFreshFiveDeliveryLinesForCafe,
+  roxanneSameDayDeliverySlots,
+  roxanneDawsonDailySaladLinesForCafe,
   composedSaladOrderLinesForCafe,
   everestComposedSaladPrepLinesForCafe,
   orderLinesForCafe,
@@ -31,6 +33,7 @@ import { DEFAULT_COMMISSARY_METADATA } from "./commissaryMetadata.js";
 import { COMMISSARY_HUBS, COMMISSARY_STATIONS, cafeRoutesToPackoutHub } from "./commissaryRouting.js";
 
 import { COMMISSARY_TEST_WEEK_DELIVERIES, isCommissaryTestWeek } from "./commissaryTestWeek.js";
+import { usesRoxanneSameDayDelivery } from "./roxanneDailyDelivery.js";
 import { roxanneFlatbreadOrderLines } from "./roxanneCricketPrograms.js";
 import { roxanneDawsonDeliveryKeysForItem, roxanneDawsonOrderLines } from "./roxanneDawsonProjection.js";
 
@@ -84,9 +87,11 @@ function packoutSourceLines(record, delivery, { receiving = false } = {}) {
     ...(receiving ? roxanneFlatbreadOrderLines(record).filter((line) => Number(line[delivery]) > 0).map((line) => ({
       ...line, station: "Flatbreads", quantity: Number(line[delivery]),
     })) : roxanneFlatbreadPrepLinesForCafe(record).filter((line) => line.delivery === delivery)),
-    ...freshFiveOrderLinesForCafe(record).filter((line) => Number(line[delivery]) > 0).map((line) => ({ ...line, quantity: Number(line[delivery]), orderUnit: receiving ? line.orderUnit : "each", serviceDayBreakdown: line.serviceDayBreakdown?.[delivery] || [], finishedDish: line.name })),
+    ...roxanneFreshFiveDeliveryLinesForCafe(record).filter((line) => Number(line[delivery]) > 0).map((line) => ({ ...line, quantity: Number(line[delivery]), orderUnit: receiving ? line.orderUnit : "each", serviceDayBreakdown: line.serviceDayBreakdown?.[delivery] || [], finishedDish: line.name })),
     ...composedSaladOrderLinesForCafe(record).filter((line) => Number(line[delivery]) > 0).map((line) => ({ ...line, station: "Salad Bar", quantity: Number(line[delivery]), orderUnit: "each", finishedDish: line.name })),
     ...everestComposedSaladPrepLinesForCafe(record).filter((line) => line.delivery === delivery),
+    ...(receiving ? [] : roxanneDawsonDailySaladLinesForCafe(record).filter((line) => Number(line[delivery]) > 0)
+      .map((line) => ({ ...line, quantity: Number(line[delivery]), finishedDish: line.name }))),
   ];
 }
 
@@ -103,15 +108,17 @@ const STATION_KEY_BY_LABEL = Object.freeze({
 });
 
 export function packoutLineHub(cafe, line, weekStart) {
+  if (cafe === "Roxanne Coffee" && /^roxanne-dawson\|composedSalad\|/.test(line.id || "") && usesRoxanneSameDayDelivery(cafe, weekStart)) return "Dawson";
   const station = String(line.id || "").includes("fresh-five") ? COMMISSARY_STATIONS.FRESH_FIVE : STATION_KEY_BY_LABEL[line.station];
   return COMMISSARY_HUBS.find(({ key }) => cafeRoutesToPackoutHub(cafe, station, key, weekStart))?.key;
 }
 
 function scopePackoutLines(lines, cafe, selectedCafe, weekStart = "") {
+  if (selectedCafe === "Dawson" && usesRoxanneSameDayDelivery("Roxanne Coffee", weekStart)) return lines.filter((line) => line.sourceCafe === "Dawson");
   if (!selectedCafe || selectedCafe === cafe && !COMMISSARY_HUBS.some(({ key }) => key === selectedCafe)) return selectedCafe && selectedCafe !== cafe ? [] : lines;
   const isHub = COMMISSARY_HUBS.some(({ key }) => key === selectedCafe);
   if (!isHub) return selectedCafe === cafe ? lines : [];
-  return lines.filter((line) => cafeRoutesToPackoutHub(cafe, String(line.id || "").includes("fresh-five") ? COMMISSARY_STATIONS.FRESH_FIVE : STATION_KEY_BY_LABEL[line.station], selectedCafe, weekStart));
+  return lines.filter((line) => line.sourceCafe !== "Dawson" && cafeRoutesToPackoutHub(cafe, String(line.id || "").includes("fresh-five") ? COMMISSARY_STATIONS.FRESH_FIVE : STATION_KEY_BY_LABEL[line.station], selectedCafe, weekStart));
 }
 
 function rollupPackoutLines(lines = [], delivery, { receiving = false } = {}) {
@@ -198,8 +205,9 @@ export function buildPackoutPacket(records = [], weekStart, metadata = DEFAULT_C
     const record = records.find((candidate) => candidate.cafe === cafe && candidate.weekStart === weekStart);
     if (!record) return [];
     const cafePages = deliveries.flatMap((slot) => {
+      const roxanneSlot = usesRoxanneSameDayDelivery(cafe, weekStart) && !metadata.deliveries.some(({ key }) => key === slot.key) ? roxanneSameDayDeliverySlots(weekStart).find(({ key }) => key === slot.key) : null;
       const everestSlot = usesEverestSameDayDelivery(cafe, weekStart) && EVEREST_SAME_DAY_PACKET_DELIVERIES.find(({ key }) => key === slot.key);
-      const delivery = physicalDeliveryForHub(everestSlot || slot, weekStart, selectedCafe);
+      const delivery = physicalDeliveryForHub(roxanneSlot || everestSlot || slot, weekStart, selectedCafe);
       const lines = rollupPackoutLines(scopePackoutLines(packoutSourceLines(record, delivery.key), cafe, selectedCafe, record.weekStart), delivery.key);
       if (!lines.length) return [];
       return [{
@@ -289,6 +297,7 @@ export function buildReceivingPackoutPacket(record, weekStart, cafe, metadata = 
       if (!deliveries.has(key)) deliveries.set(key, { key, day });
     }
   }
+  if (usesRoxanneSameDayDelivery(cafe, weekStart)) deliveries.set("friday-service", roxanneSameDayDeliverySlots(weekStart).find(({ key }) => key === "friday-service"));
   if (usesEverestSameDayDelivery(cafe, weekStart)) {
     EVEREST_SAME_DAY_PACKET_DELIVERIES.forEach((slot) => deliveries.set(slot.key, slot));
   }

@@ -1,2 +1,2 @@
-export const APP_VERSION_STAMP = "2026.12.16.013-grace-dec14-extra-sauce";
+export const APP_VERSION_STAMP = "2026.12.17.001-roxanne-daily";
 export const SUPPORT_EMAIL = "tyler.leiss@compass-usa.com";

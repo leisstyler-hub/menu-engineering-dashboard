@@ -14,6 +14,8 @@ import { GLOBAL_ORDERING_PREP_ITEM_IDS } from "../../src/features/commissary-ord
 import { BREAKFAST_ORDERING_ITEM_IDS, BREAKFAST_ORDERING_PREP_ITEM_IDS, BREAKFAST_ORDERING_PROGRAM } from "../../src/features/commissary-ordering/breakfastCatalog.js";
 import { DAILY_GLOBAL_ORDER_VERSION, DAILY_GLOBAL_PREP_ITEM_IDS, SELECTABLE_DAILY_GLOBAL_CAFES, TWO_DAY_GLOBAL_BUILDER_CAFES, TWO_DAY_GLOBAL_BUILD_SLOTS } from "../../src/features/commissary-ordering/dailyGlobalCatalog.js";
 import { COMMISSARY_HUBS, COMMISSARY_STATIONS, isCafeStationEnabled } from "../../src/features/commissary-ordering/commissaryRouting.js";
+import { ROXANNE_SAME_DAY_KEYS, usesRoxanneSameDayDelivery } from "../../src/features/commissary-ordering/roxanneDailyDelivery.js";
+import { roxanneSameDayDeliverySlots } from "../../src/features/commissary-ordering/commissaryModel.js";
 import { ROXANNE_DAWSON_EFFECTIVE_WEEK, ROXANNE_DAWSON_ORDER_VERSION, buildRoxanneDawsonProjection, isRoxanneDawsonAvailabilityId, roxanneDawsonAvailabilityId } from "../../src/features/commissary-ordering/roxanneDawsonProjection.js";
 import { ROXANNE_CRICKET_EFFECTIVE_WEEK, ROXANNE_CRICKET_ORDER_VERSION, roxanneFlatbreadCycleForWeek } from "../../src/features/commissary-ordering/roxanneCricketPrograms.js";
 import { FRESH_FIVE_ITEMS, FRESH_FIVE_ORDER_VERSION, FRESH_FIVE_SERVICE_DAYS, freshFiveCycleForWeek, isFreshFiveEligibleCafe, usesDailyFreshFiveCadence } from "../../src/features/commissary-ordering/freshFiveCatalog.js";
@@ -111,13 +113,14 @@ export function commissaryWriteValidation(records = [], context = {}) {
   }
   if (record["Record Type"] === "Commissary Prep Progress") {
     if (!/^\d{4}-\d{2}-\d{2}$/.test(String(record.weekStart || ""))) return "The commissary prep week is invalid.";
-    if (!COMMISSARY_HUBS.some(({ key }) => key === record.hub)) return "The commissary prep hub is invalid.";
+    const roxanneHub = ["Cricket", "Dawson"].includes(record.hub) && usesRoxanneSameDayDelivery("Roxanne Coffee", record.weekStart);
+    if (!roxanneHub && !COMMISSARY_HUBS.some(({ key }) => key === record.hub)) return "The commissary prep hub is invalid.";
     if (record["Record ID"] !== `commissaryOrder|prepProgress|${record.hub.toLowerCase()}|${record.weekStart}`) return "The commissary prep progress identity is invalid.";
     const prepBoardPilot = isTabbedPrepBoardWeek(record.weekStart);
     if (!isWeekLocked(record.weekStart, new Date()) && !prepBoardPilot) return "Prep progress is available after the commissary order cutoff.";
     if (!record.completed || typeof record.completed !== "object" || Array.isArray(record.completed)) return "Commissary prep completion data is required.";
     const prepDeliveryKeys = PREP_DELIVERY_KEYS.filter((key) => key !== EVEREST_FRIDAY_SERVICE_DELIVERY.key
-      || (record.hub === "Blueshift" && usesEverestSameDayDelivery("Everest", record.weekStart)));
+      || roxanneHub || (record.hub === "Blueshift" && usesEverestSameDayDelivery("Everest", record.weekStart)));
     if (Object.keys(record.completed).some((delivery) => !prepDeliveryKeys.includes(delivery))) return "The commissary prep delivery is invalid.";
     for (const delivery of prepDeliveryKeys) {
       const itemIds = record.completed[delivery] || [];
@@ -144,7 +147,9 @@ export function commissaryWriteValidation(records = [], context = {}) {
       const everestSlot = usesEverestSameDayDelivery(page.cafe, record.weekStart) && Array.isArray(page.stations) && page.stations.every((group) => group?.station === "Daily Global")
         ? EVEREST_SAME_DAY_PACKET_DELIVERIES.find(({ key }) => key === page.deliveryKey)
         : null;
-      const slot = existingSlot || everestSlot;
+      const roxanneSlot = usesRoxanneSameDayDelivery(page.cafe, record.weekStart)
+        ? roxanneSameDayDeliverySlots(record.weekStart).find(({ key }) => key === page.deliveryKey) : null;
+      const slot = existingSlot || everestSlot || roxanneSlot;
       if (!COMMISSARY_CAFES.has(page.cafe) || !slot || !Array.isArray(page.stations) || !page.stations.length) return true;
       const pageLines = page.stations.flatMap((group) => Array.isArray(group.lines) ? group.lines : []);
       const shipmentLines = pageLines.filter((line) => !line.weekOptOut);
@@ -370,7 +375,7 @@ export function commissaryWriteValidation(records = [], context = {}) {
   }
   const roxanneOrder = record.roxanneDawson || {};
   const roxanneQuantities = roxanneOrder.quantities || {};
-  const hasRoxanneQuantity = Object.values(roxanneQuantities).some((delivery) => DELIVERY_KEYS.some((key) => Number(delivery?.[key] || 0) > 0));
+  const hasRoxanneQuantity = Object.values(roxanneQuantities).some((delivery) => Object.values(delivery || {}).some((value) => Number(value) > 0));
   if (hasRoxanneQuantity && (record.cafe !== "Roxanne Coffee" || record.weekStart < ROXANNE_DAWSON_EFFECTIVE_WEEK)) return "Dawson Pop-Up ordering is not enabled for this cafe and week.";
   if (record.cafe === "Roxanne Coffee" && record.weekStart >= ROXANNE_DAWSON_EFFECTIVE_WEEK) {
     if (Number(roxanneOrder.version) !== ROXANNE_DAWSON_ORDER_VERSION) return "The Dawson Pop-Up order version is invalid.";
@@ -379,9 +384,11 @@ export function commissaryWriteValidation(records = [], context = {}) {
     for (const [id, item] of Object.entries(roxanneOrder.items)) {
       if (!String(id).startsWith("roxanne-dawson|") || !["global", "carvery", "composedSalad"].includes(item.source) || !String(item.name || "").trim()) return "The Dawson Pop-Up item identity is invalid.";
       const delivery = roxanneQuantities[id] || {};
-      if (DELIVERY_KEYS.some((key) => !Number.isInteger(Number(delivery[key] || 0)) || Number(delivery[key] || 0) < 0)) return "Dawson Pop-Up quantities must be zero or positive whole items.";
+      if (item.sameDay && (item.source !== "composedSalad" || !usesRoxanneSameDayDelivery(record.cafe, record.weekStart))) return "Dawson same-day ordering is not enabled for this item and week.";
+      const keys = item.sameDay ? ROXANNE_SAME_DAY_KEYS : DELIVERY_KEYS;
+      if (Object.keys(delivery).some((key) => !keys.includes(key)) || keys.some((key) => !Number.isInteger(Number(delivery[key] || 0)) || Number(delivery[key] || 0) < 0)) return "Dawson quantities must be zero or positive whole items on an allowed date.";
       if (item.source !== "composedSalad" && roxanneOrder.popUpSchedule === "tuesday-wednesday-thursday" && Number(delivery.friday || 0) > 0) return "Roxanne Pop-Up Friday delivery quantities must be resolved before saving the Tuesday–Thursday schedule.";
-      const count = DELIVERY_KEYS.reduce((sum, key) => sum + Number(delivery[key] || 0), 0);
+      const count = keys.reduce((sum, key) => sum + Number(delivery[key] || 0), 0);
       if (count > 0 && !(Number(item.itemWasteCost) > 0)) return `The Dawson Pop-Up cost snapshot for ${item.name} is invalid.`;
     }
   }
@@ -795,7 +802,7 @@ async function loadRecords(req, res) {
 async function increasesUnavailableDawsonItems(existing, next) {
   if (next.cafe !== "Roxanne Coffee" || next.weekStart < ROXANNE_DAWSON_EFFECTIVE_WEEK) return false;
   const quantities = next.roxanneDawson?.quantities || {};
-  const increased = Object.keys(quantities).filter((id) => DELIVERY_KEYS.some((key) =>
+  const increased = Object.keys(quantities).filter((id) => Object.keys(quantities[id] || {}).some((key) =>
     Number(quantities[id]?.[key] || 0) > Number(existing?.roxanneDawson?.quantities?.[id]?.[key] || 0),
   ));
   if (!increased.length) return false;
