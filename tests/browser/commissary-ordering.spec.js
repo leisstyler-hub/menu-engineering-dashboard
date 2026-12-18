@@ -1274,7 +1274,7 @@ test("Everest Friday Global is same-day in ordering and all three Blueshift phas
   dailyGlobal.componentItems["friday|"+side.id] = { ...side, item: side.name };
   const record = buildOrderRecord({cafe:"Everest", weekStart:week, dailyGlobal});
   await page.clock.install({time:new Date("2026-12-16T20:00:00.000Z")});
-  await mockOrders(page,[record]);
+  const writes = await mockOrders(page,[record]);
   await openTool(page,/open commissary ordering/i,/^Commissary Ordering Tool$/);
   await page.getByLabel("Your cafe").selectOption("Everest");
   await page.getByLabel("Service week").selectOption(week);
@@ -1291,4 +1291,15 @@ test("Everest Friday Global is same-day in ordering and all three Blueshift phas
     await expect(board.getByRole("article").filter({hasText:side.name}).first()).toBeVisible();
     if (phase!=="Production") await expect(board.getByText("Include sauce as specified by the recipe.").first()).toBeVisible();
   }
+  const sideRow = board.getByRole("article").filter({ hasText: side.name }).first();
+  const amount = (await sideRow.locator("p.tabular-nums").innerText()).replace(/\s+/g, " ").trim();
+  expect(amount).toBe("12 portion");
+  await page.getByRole("button", {name:"Cafe Orders", exact:true}).click();
+  await page.getByLabel("Your cafe").selectOption("Everest");
+  const downloading = page.waitForEvent("download");
+  await page.getByRole("button", {name:"Pack Out PDF", exact:true}).click();
+  const pdf = await readFile(await (await downloading).path(), "utf8");
+  expect(pdf).toContain("(MRN " + side.mrn + ")");
+  expect(pdf).toContain("(" + amount + ")");
+  expect(writes).toHaveLength(0);
 });

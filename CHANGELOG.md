@@ -1,3 +1,7 @@
+## 2026-12-18
+
+- [Dec 18, 9:43 AM] Match receiving cafe Pack Out PDF amounts and units to the hub's Pack Out board.
+
 ## 2026-12-17
 
 - [Dec 17, 10:09 AM] Add Save Order beside Generate transfers for every cafe and service week while keeping autosave on.

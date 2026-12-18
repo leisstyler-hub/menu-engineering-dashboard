@@ -11,7 +11,9 @@ import {
   leoFreshFruitLinesForCafe,
   deliOrderLinesForCafe,
   breakfastPrepLinesForCafe,
+  buildTabbedPrepBoard,
   isCricketSundayDelivery,
+  isTabbedPrepBoardForHub,
   physicalDeliveryForHub,
   formatShortDate,
   globalPrepLinesForCafe,
@@ -30,7 +32,7 @@ import {
   weekLabel,
 } from "./commissaryModel.js";
 import { DEFAULT_COMMISSARY_METADATA } from "./commissaryMetadata.js";
-import { COMMISSARY_HUBS, COMMISSARY_STATIONS, cafeRoutesToPackoutHub } from "./commissaryRouting.js";
+import { COMMISSARY_HUBS, COMMISSARY_STATIONS, cafeRoutesToPackoutHub, commissaryHubFor } from "./commissaryRouting.js";
 
 import { COMMISSARY_TEST_WEEK_DELIVERIES, isCommissaryTestWeek } from "./commissaryTestWeek.js";
 import { usesRoxanneSameDayDelivery } from "./roxanneDailyDelivery.js";
@@ -282,6 +284,60 @@ function receivingLines(record, delivery) {
   });
 }
 
+function matchingHubPackout(record) {
+  const result = new Map();
+  for (const hub of [...COMMISSARY_HUBS.map(({ key }) => key), "Dawson"]) {
+    if (!isTabbedPrepBoardForHub(record.weekStart, hub)) continue;
+    if (hub === "Dawson" && !usesRoxanneSameDayDelivery(record.cafe, record.weekStart)) continue;
+    const rows = buildTabbedPrepBoard([record], { hub }).packout.filter((row) =>
+      row.cafe === record.cafe && !row.weekOptOut && row.mrn);
+    result.set(hub, rows);
+  }
+  return result;
+}
+
+function receivingDisplayLines(rawLines, key, boardByHub, cafe, weekStart) {
+  const fallback = [];
+  const matched = new Map();
+  const normalize = (value) => String(value || "").trim().toLowerCase();
+  for (const line of rawLines) {
+    // Standard Global can be prepped by Blueshift and shipped by Sonic.
+    const boardHub = line.station === "Global" && line.sourceCafe !== "Dawson"
+      ? commissaryHubFor(cafe, COMMISSARY_STATIONS.GLOBAL, weekStart) || line.sourceCafe
+      : line.sourceCafe;
+    const candidates = (boardByHub.get(boardHub) || []).filter((row) =>
+      row.station === line.station && normalize(line.mrn) && normalize(row.mrn) === normalize(line.mrn)
+      && Number(row[key]) > 0);
+    const sameUnit = candidates.filter((row) => normalize(row.nativeMeasurement?.orderUnit || row.nativeOrderUnit || row.orderUnit) === normalize(line.orderUnit));
+    const row = sameUnit.length === 1 ? sameUnit[0] : candidates.length === 1 ? candidates[0] : null;
+    if (!row) {
+      // Some shipments, such as Dawson Pop-Up, have no tabbed Pack Out row.
+      // Keep those deliveries and their existing order units.
+      fallback.push(line);
+      continue;
+    }
+    const rowKey = JSON.stringify([boardHub, row.id]);
+    const previous = matched.get(rowKey);
+    if (previous) {
+      if (previous.meal !== line.meal) previous.meal = "";
+      if (previous.serviceDay !== line.serviceDay) previous.serviceDay = "";
+      continue;
+    }
+    matched.set(rowKey, {
+      ...line,
+      id: row.id,
+      orderUnit: row.orderUnit,
+      quantity: row[key],
+      finishedDish: row.uses?.join("; ") || line.finishedDish || line.name,
+      serviceDayBreakdown: row.serviceDayBreakdown?.[key] || [],
+      matchesHubBoard: true,
+    });
+  }
+  return [...rollupPackoutLines(fallback, key, { receiving: true }), ...matched.values()]
+    .sort((a, b) => COMMISSARY_STATION_ORDER.indexOf(a.station) - COMMISSARY_STATION_ORDER.indexOf(b.station)
+      || a.name.localeCompare(b.name));
+}
+
 export function buildReceivingPackoutPacket(record, weekStart, cafe, metadata = DEFAULT_COMMISSARY_METADATA) {
   const packet = {
     version: COMMISSARY_PACKOUT_PACKET_VERSION,
@@ -301,6 +357,7 @@ export function buildReceivingPackoutPacket(record, weekStart, cafe, metadata = 
   if (usesEverestSameDayDelivery(cafe, weekStart)) {
     EVEREST_SAME_DAY_PACKET_DELIVERIES.forEach((slot) => deliveries.set(slot.key, slot));
   }
+  const boardByHub = matchingHubPackout(record);
   packet.pages = [...deliveries.values()].flatMap((slot) => {
     const byDate = new Map();
     for (const line of receivingLines(record, slot.key)) {
@@ -311,7 +368,7 @@ export function buildReceivingPackoutPacket(record, weekStart, cafe, metadata = 
     }
     return [...byDate].flatMap(([sunday, rawLines]) => {
       const delivery = physicalDeliveryForHub(slot, weekStart, sunday ? "Cricket" : "");
-      const lines = rollupPackoutLines(rawLines, delivery.key, { receiving: true });
+      const lines = receivingDisplayLines(rawLines, delivery.key, boardByHub, cafe, weekStart);
       if (!lines.length) return [];
       const bySection = new Map();
       for (const line of lines) {
@@ -456,7 +513,7 @@ function drawRows(commands, rows, receiving = false) {
     if (receiving && row.mrn) commands += text(`MRN ${row.mrn}`, MARGIN + 105, y + 4, 6.5, false);
     usedIn.forEach((value, lineIndex) => { commands += text(value, MARGIN + 337, y + 17 - (lineIndex * 10), 7, false, "0.27 0.34 0.42"); });
     const serviceDayDetail = (row.serviceDayBreakdown || []).filter(({ quantity }) => Number(quantity) > 0).map(({ label, quantity }) => `${label} ${quantityText(quantity)}`).join(" / ");
-    commands += text(`${quantityText(row.quantity, receiving ? 4 : 2)} ${row.orderUnit}`, MARGIN + 477, y + (serviceDayDetail ? 16 : 11), 8, true, "0.03 0.40 0.30");
+    commands += text(`${quantityText(row.quantity, receiving && !row.matchesHubBoard ? 4 : 2)} ${row.orderUnit}`, MARGIN + 477, y + (serviceDayDetail ? 16 : 11), 8, true, "0.03 0.40 0.30");
     if (serviceDayDetail) commands += text(`(${serviceDayDetail})`, MARGIN + 477, y + 5, 5.5, false, "0.27 0.34 0.42");
     commands += line(MARGIN, y, PAGE_WIDTH - MARGIN, y, "0.82 0.86 0.90");
   });

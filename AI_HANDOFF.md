@@ -1,3 +1,7 @@
+## Receiving Pack Out quantities - December 18, 2026
+
+Version 2026.12.18.001-receiving-packout-parity. Receiving PDFs reuse matching hub Pack Out quantities and units by receiving cafe, delivery slot, station and exact MRN. Keep existing shipping routes and the units of shipments without a matching hub board row, such as Dawson Pop-Up. Saved orders, hub boards and transfer exports are unchanged. Rollback base dec3822f0b180ba367f2a5ffd77d62c35f583693.
+
 ## Manual Commissary Order save - December 17, 2026
 
 Save Order sits beside Generate transfers in the common Cafe Orders footer. It flushes only the selected cafe/week's pending draft through the same serialized shared-storage patch, with retry and standing-order confirmation intact. It is disabled on locked weeks and does not write untouched orders, post transfers, or change fulfillment rules. Base and rollback: ba05826e9d0e802a86d4284385c41168904bdd33.

@@ -1305,7 +1305,17 @@ assert.ok(!incomingRows(grillRecord).some((line) => /burger bun/i.test(line.name
 assert.ok(incomingRows(baltiRecord).some((line) => line.section === "Global items + mise" && line.kind === "Mise" && /marinade|sauce/i.test(line.name)));
 assert.ok(!incomingRows(kielbasaRecord).some((line) => line.mrn === "5365.6"), "In-unit dishes are not shipments.");
 assert.equal(incomingRows(effectiveLeoRecord).filter((line) => line.section === "Global items + mise").length, 1, "A complete LEO plate is not shipped again as separate ingredients.");
-assert.ok(incomingRows(effectiveLeoRecord).some((line) => line.kind === "Item" && line.quantity === 2 && line.sourceCafe === "Blueshift"));
+const leoReceiving = incoming(effectiveLeoRecord).pages.find((page) => page.stations.some((group) => group.station === "Global items + mise"));
+const leoReceivingPlate = leoReceiving.stations.flatMap(({ lines }) => lines).find((line) => line.kind === "Item");
+const leoHub = buildTabbedPrepBoard([effectiveLeoRecord], { hub: "Blueshift" }).packout.find((row) => row.mrn === leoReceivingPlate.mrn);
+assert.equal(leoReceivingPlate.sourceCafe, "Blueshift");
+assert.deepEqual([leoReceivingPlate.quantity, leoReceivingPlate.orderUnit], [leoHub[leoReceiving.deliveryKey], leoHub.orderUnit]);
+const baltiBoard = buildTabbedPrepBoard([baltiRecord], { hub: "Blueshift" }).packout;
+const incomingBalti = incoming(baltiRecord).pages.find(({ deliveryKey }) => deliveryKey === "friday");
+const baltiHubSauce = baltiBoard.find(({ name }) => name === "Butter Chicken Sauce");
+const baltiReceivingSauce = incomingBalti.stations.flatMap(({ lines }) => lines).find(({ name }) => name === "Butter Chicken Sauce");
+assert.deepEqual([baltiHubSauce.friday, baltiHubSauce.orderUnit], [0.75, "gallon"]);
+assert.deepEqual([baltiReceivingSauce.quantity, baltiReceivingSauce.orderUnit], [baltiHubSauce.friday, baltiHubSauce.orderUnit]);
 assert.ok(incomingRows(leoDeliRecord).some((line) => line.mrn === "1638.1" && line.section === "Deli items" && line.sourceCafe === "Sonic"));
 const mixedReceiving = { ...roxanneCricketRecord, roxanneDawson: roxanneRecord.roxanneDawson };
 const mixedRows = incomingRows(mixedReceiving);
