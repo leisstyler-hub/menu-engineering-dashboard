@@ -40,6 +40,10 @@ async function mockOrders(page, records = [], rotationRecords = [], options = {}
   const breakfastItems = BREAKFAST_ORDERING_PROGRAM.items.map((item, index) => ({ menu: BREAKFAST_ORDERING_PROGRAM.menu, item: item.name, mrn: item.mrn, portion: item.portion, trueCost: Number((2 + index / 10).toFixed(4)) }));
   const dailyGlobalItems = [...new Map(Object.values(DAILY_GLOBAL_PROGRAMS).flatMap((program) => program.cycleWeeks.flatMap(({ days }) => days.flatMap((day) => [day.animal, day.vegetarian].map((item) => ({ menu: day.menu, item: item.name, mrn: item.mrn, portion: item.portion, trueCost: 4.25 }))))).map((item) => [`${item.menu}|${item.mrn}`, item])).values()];
   await page.route("**/api/recipe-library?scope=all", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, source: "supabase-recipe-items", rows: [...grillItems, ...deliItems, ...globalItems, ...breakfastItems, ...dailyGlobalItems] }) }));
+  await page.route("**/api/commissary/draft-observation", route => {
+    options.draftEvents?.push(route.request().postDataJSON());
+    return route.fulfill({ status: 200, json:{ok:true} });
+  });
   await page.route("**/api/storage/records**", async (route) => {
     if (route.request().method() === "GET") {
       const requestedRecords = new URL(route.request().url()).searchParams.get("tool") === "rotation" ? rotationRecords : records;
@@ -65,9 +69,13 @@ async function mockOrders(page, records = [], rotationRecords = [], options = {}
       failedOrderWritesRemaining -= 1;
       return route.fulfill({ status: 503, contentType: "application/json", body: JSON.stringify({ ok: false, message: "Temporary storage interruption" }) });
     }
+    if (body.includeReceipt && patchedRecord) {
+      patchedRecord.updatedAt = "2026-12-15T19:04:05.000Z";
+      options.adjustReceiptSnapshot?.(patchedRecord);
+    }
     writtenRecords.forEach((record) => storedRecords.set(record["Record ID"], record));
     writes.push({ ...body, records: writtenRecords });
-    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, synced: 1, recordId: body.recordId, updatedAt: patchedRecord?.updatedAt }) });
+    return route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, synced: 1, recordId: body.recordId, updatedAt: patchedRecord?.updatedAt, ...(body.includeReceipt ? { savedRecord: patchedRecord } : {}) }) });
   });
   return writes;
 }
@@ -187,7 +195,7 @@ test("every delivery control uses dated delivery and service labels from the 12/
   expectNoUnexpectedPageErrors(pageErrors);
 });
 
-test("Commissary Ordering Tool autosaves separate delivery quantities without clicking Save Order", async ({ page }) => {
+test("Commissary Ordering Tool saves separate delivery quantities only on click", async ({ page }) => {
   const now = new Date("2026-12-01T19:00:00Z");
   await page.clock.setFixedTime(now);
   const pageErrors = collectUnexpectedPageErrors(page);
@@ -234,7 +242,9 @@ test("Commissary Ordering Tool autosaves separate delivery quantities without cl
   await page.getByLabel(/^(?:Delivery )?Monday \d+\/\d+ Green Peas quantity$/).fill("1.25");
   const cucumber = COMMISSARY_ORDER_ITEMS.find((row) => row.name === "English Cucumbers, Fresh, Sliced, Half");
   await expect(page.getByRole("button", { name: /^save order$/i })).toBeVisible();
-  await expect(page.getByText("Saved automatically", { exact: true })).toBeVisible();
+  expect(writes).toHaveLength(0);
+  await page.getByRole("button", { name: "Save Order", exact: true }).click();
+  await expect(page.getByText("Order saved. PDF receipt ready.", { exact: true })).toBeVisible();
   const generateButton = page.getByRole("button", { name: /generate transfer/i });
   await expect(generateButton).toBeEnabled();
   const transferDownload = page.waitForEvent("download");
@@ -281,7 +291,7 @@ test("Commissary Ordering Tool autosaves separate delivery quantities without cl
   expectNoUnexpectedPageErrors(pageErrors);
 });
 
-test("Cricket Deli transfer reconciles the finished-item cost before export", async ({ page }) => {
+test("Historical Cricket Deli transfer includes every ingredient even if prepared in unit for Global", async ({ page }) => {
   const weekStart = "2026-12-14";
   const mrn = "37311.43";
   const itemWasteCost = 3.1234;
@@ -291,29 +301,31 @@ test("Cricket Deli transfer reconciles the finished-item cost before export", as
   deli.quantities[mrn] = { friday: 2, monday: 3, wednesday: 5 };
   const record = buildOrderRecord({ cafe: "Cricket", weekStart, quantities: emptyQuantities(weekStart), deli });
   const writes = await mockOrders(page, [buildCommissaryMetadataRecord(), record], [], { deliCostsByMrn: { [mrn]: itemWasteCost } });
+  const queries = [];
+  await page.route("**/api/transfer-breakdown?**", route => {
+    queries.push(Object.fromEntries(new URL(route.request().url()).searchParams));
+    return route.fulfill({json:{ok:true,components:[
+      {ingredientMrn:"chicken",ingredientName:"Chicken Breast Raw",quantity:1,unit:"each",glCode:"4111003",allocationPerPortion:1},
+      {ingredientMrn:"naan",ingredientName:"Bread, Naan",quantity:1,unit:"each",glCode:"4111005",allocationPerPortion:1},
+      {ingredientMrn:"lettuce",ingredientName:"Lettuce",quantity:1,unit:"each",glCode:"4111012",allocationPerPortion:1}
+    ]}});
+  });
   await page.clock.install({ time: new Date("2026-12-14T16:00:00Z") });
   await openTool(page, /open commissary ordering/i, /^Commissary Ordering Tool$/);
   await page.getByLabel("Service week").selectOption(weekStart);
   await page.getByLabel("Your cafe").selectOption("Cricket");
   const button = page.getByRole("button", { name: /^generate transfers$/i });
   await expect(button).toBeEnabled();
-  const warning = page.waitForEvent("dialog");
   const download = page.waitForEvent("download");
-  const clicked = button.click();
-  const dialog = await warning;
-  const warningMessage = dialog.message();
-  await dialog.accept();
-  await clicked;
-  expect(warningMessage).toContain("1 transfer row");
+  await button.click();
   const file = await download;
   expect(file.suggestedFilename()).toMatch(/Commissary Order Cricket.*Expense Transfer\.xlsx/);
   const wb = XLSX.readFile(await file.path(), { cellStyles: true });
   const data = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, defval: "" }).slice(1);
   expect(data).toHaveLength(4);
   expect(data.every((row) => row[1] === "22472" && row[0] === row[2])).toBe(true);
-  expect(data.filter((row) => String(row[3]).startsWith("NEEDS REVIEW"))).toEqual([
-    expect.arrayContaining(["4111010", expect.stringMatching(/Tortilla Wrap/i), 23.13]),
-  ]);
+  expect(data.map(row=>row[0])).toEqual(["4111003","4111005","4111012","4111011"]);
+  expect(queries).toContainEqual(expect.objectContaining({mrn,contract: "ingredient-reference-v1", quantity: "1", recipeSource: "menu-library-drilldown"}));
   expect(data.reduce((sum, row) => sum + Math.round(row[4] * 100), 0)).toBe(Math.round(quantity * itemWasteCost * 100));
   expect(writes).toHaveLength(0);
 });
@@ -326,7 +338,12 @@ test("manual Save Order immediately saves only the selected cafe and week", asyn
     // Give the test a deterministic window to click before the normal debounce and retry.
     window.setTimeout = (fn, delay, ...args) => set(fn, delay === 800 || delay === 1000 ? 5000 : delay, ...args);
   });
-  const writes = await mockOrders(page, [buildCommissaryMetadataRecord()], [], { failOrderWrites: 1 });
+  const writes = await mockOrders(page, [buildCommissaryMetadataRecord()], [], { failOrderWrites: 1, adjustReceiptSnapshot: (record) => {
+    const cucumber = COMMISSARY_ORDER_ITEMS.find(({ name }) => name === "English Cucumbers, Fresh, Sliced, Half");
+    record.quantities[cucumber.id].wednesday = 13;
+  } });
+  const downloads = [];
+  page.on("download", (download) => downloads.push(download));
   await page.setViewportSize({ width: 390, height: 844 });
   await openTool(page, /open commissary ordering/i, /^Commissary Ordering Tool$/);
   const cafe = page.getByLabel("Your cafe");
@@ -341,28 +358,41 @@ test("manual Save Order immediately saves only the selected cafe and week", asyn
   await week.selectOption("2026-12-21");
   const quantity = page.getByLabel(/^(?:Delivery )?Monday \d+\/\d+ English Cucumbers, Fresh, Sliced, Half quantity$/);
   await expect(quantity).toBeEditable();
-  await save.click();
-  await expect(page.getByText("No unsaved changes.", { exact: true })).toBeVisible();
-  expect(writes).toHaveLength(0);
   await quantity.fill("7");
   expect(writes).toHaveLength(0);
   await expect(save.locator("xpath=following-sibling::button[1]")).toHaveText("Generate transfers");
   await save.click();
-  await expect(page.getByText("Save failed. Retry now or wait for autosave.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Save not confirmed. Use Save Order to retry.", { exact: true })).toBeVisible();
   await expect(quantity).toHaveValue("7");
+  expect(downloads).toHaveLength(0);
+  const downloadEvent = page.waitForEvent("download");
   await save.click();
-  await expect(page.getByText("Order saved.", { exact: true })).toBeVisible();
+  const download = await downloadEvent;
+  expect(download.suggestedFilename()).toMatch(/^Dawson Order Receipt 2026-12-21 .*\.pdf$/);
+  const pdf = await readFile(await download.path(), "utf8");
+  expect(pdf).toContain("2026-12-15T19:04:05.000Z");
+  expect(pdf).toContain("English Cucumbers");
+  expect(pdf).toMatch(/\(7 [^)]*\)/);
+  expect(pdf).toMatch(/\(13 [^)]*\)/);
+  await expect(page.getByText("Order saved. PDF receipt ready.", { exact: true })).toBeVisible();
   const cucumber = COMMISSARY_ORDER_ITEMS.find(({ name }) => name === "English Cucumbers, Fresh, Sliced, Half");
   expect(writes[0].records[0]).toMatchObject({ cafe: "Dawson", weekStart: "2026-12-21", quantities: { [cucumber.id]: { monday: 7 } } });
   await page.waitForTimeout(5200); // The canceled debounce and retry would both have fired by now.
   expect(writes).toHaveLength(1);
+  const reSave = page.waitForEvent("download");
+  await save.click();
+  await reSave;
+  expect(writes[1].includeReceipt).toBe(true);
+  expect(writes[1].expectedUpdatedAt).toBe("2026-12-15T19:04:05.000Z");
+  expect(writes[1].patch).toEqual({});
   await cafe.selectOption("Roxanne Coffee");
+  await expect(page.getByRole("button", { name: "Download receipt" })).toHaveCount(0);
   await expect(save).toBeEnabled();
   await week.selectOption("2026-12-28");
   await expect(save).toBeEnabled();
 });
 
-test("Dawson keeps a pending autosave draft when the operator changes cafes and returns", async ({ page }) => {
+test("Dawson keeps a manual draft when the operator changes cafes and returns", async ({ page }) => {
   const pageErrors = collectUnexpectedPageErrors(page);
   const writes = await mockOrders(page, [buildCommissaryMetadataRecord()]);
   await openTool(page, /open commissary ordering/i, /^Commissary Ordering Tool$/);
@@ -372,23 +402,11 @@ test("Dawson keeps a pending autosave draft when the operator changes cafes and 
   await page.getByLabel("Your cafe").selectOption("Cricket");
   await page.getByLabel("Your cafe").selectOption("Dawson");
   await expect(mondayCucumber).toHaveValue("2");
-  await expect(page.getByText("Saved automatically", { exact: true })).toBeVisible();
+  await page.waitForTimeout(1200);
+  expect(writes).toHaveLength(0);
+  await page.getByRole("button", { name: "Save Order", exact: true }).click();
+  await expect(page.getByText("Order saved. PDF receipt ready.", { exact: true })).toBeVisible();
   expect(writes.at(-1)?.records?.[0]?.cafe).toBe("Dawson");
-  expectNoUnexpectedPageErrors(pageErrors);
-});
-
-test("tool-wide autosave retries a failed Supabase write until the order is acknowledged", async ({ page }) => {
-  const pageErrors = collectUnexpectedPageErrors(page);
-  const writes = await mockOrders(page, [buildCommissaryMetadataRecord()], [], { failOrderWrites: 1 });
-  await openTool(page, /open commissary ordering/i, /^Commissary Ordering Tool$/);
-  await page.getByLabel("Your cafe").selectOption("Dawson");
-  const mondayCucumber = page.getByLabel(/^(?:Delivery )?Monday \d+\/\d+ English Cucumbers, Fresh, Sliced, Half quantity$/);
-  await mondayCucumber.fill("3");
-  await expect(page.getByText("Autosave retrying automatically…", { exact: true })).toBeVisible();
-  await expect(page.getByText("Saved automatically", { exact: true })).toBeVisible({ timeout: 5_000 });
-  expect(writes).toHaveLength(1);
-  expect(writes[0].records[0].cafe).toBe("Dawson");
-  expect(writes[0].records[0].quantities[COMMISSARY_ORDER_ITEMS.find(({ name }) => name === "English Cucumbers, Fresh, Sliced, Half").id].monday).toBe(3);
   expectNoUnexpectedPageErrors(pageErrors);
 });
 
@@ -566,7 +584,9 @@ test("Grill LTO starts Cycle Week 1 on November 16 with Set A and Set B whole-sa
   await expect(deli).not.toContainText("Shrimp Avocado Corn Wrap");
   await page.getByLabel("Mediterranean Turkey Wrap Monday 11/16 sandwich quantity").fill("12");
   await page.clock.runFor(600);
-  await expect(page.getByText("Saved automatically", { exact: true })).toBeVisible();
+  expect(writes).toHaveLength(0);
+  await page.getByRole("button", { name: "Save Order", exact: true }).click();
+  await expect(page.getByText("Order saved. PDF receipt ready.", { exact: true })).toBeVisible();
   expect(writes).toHaveLength(1);
   expect(writes[0].records[0].grill.cycleWeek).toBe(1);
   expect(writes[0].records[0].grill.selections).toEqual({ A: "77139.72", B: "77139.68" });
@@ -625,7 +645,9 @@ test("Global Taco prep displays approved cut produce as rounded volume", async (
   await page.getByLabel("Optional sauces 1").selectOption(pico.id);
   await page.getByLabel("Pico De Gallo Friday 11/13 portion quantity").fill("24");
   await page.clock.runFor(600);
-  await expect(page.getByText("Saved automatically", { exact: true })).toBeVisible();
+  expect(writes).toHaveLength(0);
+  await page.getByRole("button", { name: "Save Order", exact: true }).click();
+  await expect(page.getByText("Order saved. PDF receipt ready.", { exact: true })).toBeVisible();
   const prepDownload = page.waitForEvent("download");
   await page.getByRole("button", { name: /^prep list$/i }).click();
   const workbook = XLSX.readFile(await (await prepDownload).path());
@@ -831,7 +853,9 @@ test("Zoka Coffee orders the Supabase-backed croissant through Cricket Breakfast
   await expect(breakfast).toContainText("Item + Waste");
   await page.getByLabel(`${option.name} Monday 11/16 breakfast quantity`).fill("12");
   await page.clock.runFor(600);
-  await expect(page.getByText("Saved automatically", { exact: true })).toBeVisible();
+  expect(writes).toHaveLength(0);
+  await page.getByRole("button", { name: "Save Order", exact: true }).click();
+  await expect(page.getByText("Order saved. PDF receipt ready.", { exact: true })).toBeVisible();
   expect(writes).toHaveLength(1);
   expect(writes[0].records[0].cafe).toBe("Zoka Coffee");
   expect(writes[0].records[0].breakfast.selections).toEqual([option.id]);
@@ -1301,5 +1325,128 @@ test("Everest Friday Global is same-day in ordering and all three Blueshift phas
   const pdf = await readFile(await (await downloading).path(), "utf8");
   expect(pdf).toContain("(MRN " + side.mrn + ")");
   expect(pdf).toContain("(" + amount + ")");
+  expect(writes).toHaveLength(0);
+});
+
+test("Cricket Generate transfers downloads the new ingredient workbook without order writes", async ({ page }) => {
+  const weekStart = "2026-12-21";
+  const deli = emptyDeliOrder(weekStart);
+  const mrn = Object.keys(deli.quantities)[0];
+  deli.items[mrn] = { mrn, item: "Deli fixture", portion: "1 sandwich", itemWasteCost: 1.20 };
+  deli.quantities[mrn].monday = 10;
+  const record = buildOrderRecord({ cafe: "Cricket", weekStart, quantities: emptyQuantities(weekStart), deli });
+  const writes = await mockOrders(page, [buildCommissaryMetadataRecord(), record], [], { deliCostsByMrn: { [mrn]: 1.20 } });
+  const queries = [];
+  await page.route("**/api/transfer-breakdown?**", route => {
+    const query = new URL(route.request().url()).searchParams;
+    queries.push(Object.fromEntries(query));
+    return route.fulfill({ json: { ok: true, components: [
+      { ingredientMrn: "fixture-grocery", ingredientName: "Grocery", quantity: 0.002341, unit: "tsp", subrecipeName: "Smoky Garlic Butter Sauce", glCode: "4111005", allocationPerPortion: 1 },
+      { ingredientMrn: "fixture-produce", ingredientName: "Unresolved Produce", quantity: 1, unit: "each", glCode: "4111012", allocationPerPortion: 0, requiresVerification: true },
+    ] } });
+  });
+  await page.clock.install({ time: new Date("2026-12-21T16:00:00Z") });
+  await openTool(page, /open commissary ordering/i, /^Commissary Ordering Tool$/);
+  await page.getByLabel("Service week").selectOption(weekStart);
+  await page.getByLabel("Your cafe").selectOption("Cricket");
+  const button = page.getByRole("button", { name: /^generate transfers$/i });
+  await expect(button).toBeEnabled();
+  const prompt = page.waitForEvent("dialog");
+  const download = page.waitForEvent("download");
+  const click = button.click();
+  const message = await prompt;
+  expect(message.message()).toContain("NEED REVIEW");
+  await message.accept();
+  await click;
+  const workbook = XLSX.readFile(await (await download).path());
+  const rows = XLSX.utils.sheet_to_json(workbook.Sheets.Template, { header: 1 }).slice(1);
+  expect(rows.map(row => [row[0], row[4]])).toEqual([["4111005", 10], ["4111012", 0], ["4111011", 0.48]]);
+  expect(rows[0][3]).toMatch(/^NEEDS REVIEW GROCERY, SMOKY GARLIC.*?, .02 TSP, COMM$/);
+  expect(rows[0][3].length).toBeLessThanOrEqual(50);
+  expect(queries).toContainEqual(expect.objectContaining({ mrn, contract: "ingredient-reference-v1", quantity: "1", recipeSource: "menu-library-drilldown" }));
+  expect(writes).toHaveLength(0);
+});
+
+test("Gemini April 5 shows the composite plate and transfers the approved garnish", async ({ page }) => {
+  const weekStart = "2027-04-05";
+  const dailyGlobal = emptyDailyGlobalOrder(weekStart, "Gemini");
+  dailyGlobal.items["monday|animal"] = { mrn:"83244.7", item:"Chicken Teriyaki", itemWasteCost:1.5818 };
+  dailyGlobal.quantities.monday.lunch.animal = 1;
+  const record=buildOrderRecord({cafe:"Gemini",weekStart,quantities:emptyQuantities(weekStart),dailyGlobal});
+  const writes=await mockOrders(page,[buildCommissaryMetadataRecord(),record]);
+  const expected={"83244.7":["Chicken Thigh",1,"1 plate"],"5354.11":["Jasmine Rice",.15,"1/2 cup"],"83251.2":["Ginger Dressing",.30,"2 ounce"],"83233":["Teriyaki Sauce",.17,"2 ounce"],"4241":["Scallions",.034191,"1.6 tsp"]};
+  await page.route("**/api/transfer-breakdown?**",route=>{
+    const mrn=new URL(route.request().url()).searchParams.get("mrn");
+    const [ingredientName,allocationPerPortion,recipePortion]=expected[mrn]||["Other",.5,"1 each"];
+    return route.fulfill({json:{ok:true,recipePortion,components:[{ingredientMrn:mrn,ingredientName,quantity:mrn==="4241"?1.6:1,unit:mrn==="4241"?"tsp":"ounce",glCode:mrn==="4241"?"4111012":"4111005",allocationPerPortion}]}});
+  });
+  await page.clock.install({time:new Date("2027-03-30T16:00:00Z")});
+  await openTool(page,/open commissary ordering/i,/^Commissary Ordering Tool$/);
+  await page.getByLabel("Service week").selectOption(weekStart);
+  await page.getByLabel("Your cafe").selectOption("Gemini");
+  await expect(page.getByTestId("gemini-plate-cost-monday-animal")).toContainText("Plate Item + Waste: $2.30");
+  const download=page.waitForEvent("download");
+  await page.getByRole("button",{name:/^generate transfers$/i}).click();
+  const wb=XLSX.readFile(await (await download).path());
+  const rows=XLSX.utils.sheet_to_json(wb.Sheets.Template,{header:1}).slice(1);
+  expect(rows.reduce((sum,r)=>sum+Math.round(r[4]*100),0)).toBe(230);
+  expect(rows.filter(row=>row[3].startsWith("NEEDS REVIEW"))).toHaveLength(0);
+  expect(rows.filter(row=>row[0]==="4111012" && row[3].includes("SCALLION") && row[3].includes("1.6 TSP"))).toHaveLength(1);
+  expect(rows.map(row=>row[3]).join(" ")).toMatch(/CHICKEN.*JASMINE.*GINGER.*TERIYAKI.*WASTE/);
+  expect(writes).toHaveLength(0);
+});
+
+test("pending cafe edits are reported as draft observations, without waiting to save the order", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-15T19:00:00Z"));
+  await page.addInitScript(() => {
+    const set = window.setTimeout.bind(window);
+    window.setTimeout = (fn, delay, ...args) => set(fn, delay === 800 ? 5000 : delay, ...args);
+  });
+  const draftEvents=[];
+  const writes=await mockOrders(page,[buildCommissaryMetadataRecord()],[],{draftEvents});
+  await openTool(page,/open commissary ordering/i,/^Commissary Ordering Tool$/);
+  await page.getByLabel("Your cafe").selectOption("Dawson");
+  await page.getByLabel("Service week").selectOption("2026-12-21");
+  const quantity=page.getByLabel(/^(?:Delivery )?Monday \d+\/\d+ English Cucumbers, Fresh, Sliced, Half quantity$/);
+  await quantity.fill("7");
+  await expect.poll(()=>draftEvents.length).toBe(1);
+  expect(writes).toHaveLength(0);
+  expect(draftEvents[0]).toMatchObject({cafe:"Dawson",weekStart:"2026-12-21",changes:[{station:"Salad Bar",name:"English Cucumbers, Fresh, Sliced, Half",quantity:7}]});
+  const download=page.waitForEvent("download");
+  await page.getByRole("button",{name:"Save Order",exact:true}).click();
+  await download;
+  await expect.poll(()=>draftEvents.length).toBe(2);
+  expect(draftEvents[1]).toMatchObject({editorId:draftEvents[0].editorId,sequence:draftEvents[0].sequence+1,changes:[]});
+  expect(writes).toHaveLength(1);
+});
+
+test("Wednesday cutoff opens a read-only order without submitting anything", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-17T01:01:00Z"));
+  const writes=await mockOrders(page,[buildCommissaryMetadataRecord()]);
+  await page.route("**/api/commissary/close-status**",route=>route.fulfill({status:200,json:{ok:true,closing:true,finalized:true}}));
+  await openTool(page,/open commissary ordering/i,/^Commissary Ordering Tool$/);
+  await page.getByLabel("Your cafe").selectOption("Dawson");
+  await page.getByLabel("Service week").selectOption("2026-12-21");
+  await expect(page.getByText("Locked production package",{exact:true})).toBeVisible();
+  await expect(page.getByRole("button",{name:"Save Order",exact:true})).toBeDisabled();
+  expect(writes).toHaveLength(0);
+});
+
+test("Dawson Dec. 21 order is closed and its saved quantity remains visible", async ({page}) => {
+  await page.clock.setFixedTime(new Date("2026-12-21T19:22:00Z"));
+  const record=buildOrderRecord({cafe:"Dawson",weekStart:"2026-12-21",now:new Date("2026-12-21T19:18:10Z")});
+  const radishes=COMMISSARY_ORDER_ITEMS.find(item=>item.mrn==="71070.1");
+  record.quantities[radishes.id].wednesday=0.75;
+  const writes=await mockOrders(page,[buildCommissaryMetadataRecord(),record]);
+  await openTool(page,/open commissary ordering/i,/^Commissary Ordering Tool$/);
+  await page.getByLabel("Your cafe").selectOption("Dawson");
+  const week=page.getByLabel("Service week");
+  await week.selectOption("2026-12-21");
+  await expect(page.getByRole("button",{name:"Save Order",exact:true})).toBeDisabled();
+  const saved=page.getByLabel(/^(?:Delivery )?Wednesday 12\/23 Sliced Radishes quantity$/);
+  await expect(saved).toBeDisabled();
+  await expect(saved).toHaveValue("0.75");
+  await week.selectOption("2026-12-28");
+  await expect(page.getByRole("button",{name:"Save Order",exact:true})).toBeEnabled();
   expect(writes).toHaveLength(0);
 });

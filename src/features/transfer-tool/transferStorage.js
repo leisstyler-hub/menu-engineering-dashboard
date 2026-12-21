@@ -24,8 +24,8 @@ export async function refreshTransferCatalogCosts() {
   return { items, refreshed, source: payload.source || "Menu Library API" };
 }
 
-export async function loadIngredientAllocations(mrn) {
-  const response = await fetch(`/api/transfer-breakdown?mrn=${encodeURIComponent(String(mrn || ""))}`);
+export async function loadIngredientAllocations(mrn, { contract = "", portion = "", quantity = 1, recipeSource = "", quantitySource = "", menu = "" } = {}) {
+  const response = await fetch(`/api/transfer-breakdown?mrn=${encodeURIComponent(String(mrn || ""))}&contract=${encodeURIComponent(contract)}&portion=${encodeURIComponent(portion)}&quantity=${encodeURIComponent(quantity)}&recipeSource=${encodeURIComponent(recipeSource)}&quantitySource=${encodeURIComponent(quantitySource)}&menu=${encodeURIComponent(menu)}`);
   const payload = await readJson(response);
   if (!response.ok || payload.ok === false || (!Array.isArray(payload.components) && !Array.isArray(payload.unpricedComponents))) {
     const error = new Error(payload.message || (response.status === 404 ? "No ingredient mapping is available for this menu item." : "Ingredient mapping could not be verified."));
@@ -39,7 +39,16 @@ export async function loadIngredientAllocations(mrn) {
     pricingComplete: payload.pricingComplete === true,
     allocationPerPortion: Number(payload.allocationPerPortion),
     resource: payload.resource,
+    quantityPack: payload.quantityPack ?? null,
+    recipePortion: payload.recipePortion || "",
   };
+}
+
+export async function loadTransferQuantityResources() {
+  const response=await fetch("/api/transfer-breakdown?quantityResources=1");
+  const payload=await readJson(response);
+  if(!response.ok || !Array.isArray(payload.resources)) throw new Error("Recipe quantity sources could not be loaded.");
+  return payload.resources;
 }
 
 export async function loadTransfers() {

@@ -1,3 +1,4 @@
+import { DRAFT_RECORD_PREFIX } from "../../lib/commissaryDigestIdentity.js";
 const DEFAULT_SUPABASE_URL = "https://pzilyzqhatthctgsjwtt.supabase.co";
 const RETAINED_SERVICE_WEEKS = 6;
 const COMMISSARY_RECORD_TYPES = new Set([
@@ -80,12 +81,22 @@ export default async function handler(req, res) {
         await supabaseRequest(`app_records?${query}`, { method: "DELETE" });
       }
     }
+    let draftCleanupOk = null;
+    if (!dryRun) {
+      try {
+        const filters = new URLSearchParams({ record_id: "like." + DRAFT_RECORD_PREFIX + "*",
+          record_type: "eq.Commissary Draft Observation", retain_until: "lte." + new Date().toISOString() });
+        await supabaseRequest("app_records?" + filters, { method: "DELETE" });
+        draftCleanupOk = true;
+      } catch { draftCleanupOk = false; }
+    }
     return res.status(200).json({
       ok: true,
       dryRun,
       retainedServiceWeeks: RETAINED_SERVICE_WEEKS,
       cutoffWeekStart,
       deletedCount: dryRun ? 0 : expired.length,
+      draftCleanupOk,
       candidateCount: expired.length,
       recordIds: expired.map(({ record_id: recordId }) => recordId),
     });

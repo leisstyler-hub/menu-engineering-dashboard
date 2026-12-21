@@ -1,3 +1,4 @@
+import { isCommissaryDigestRecord } from "../../lib/commissaryDigestIdentity.js";
 import { packoutLineHub } from "../../src/features/commissary-ordering/commissaryPackout.js";
 import { enabled as ssmtAccountsEnabled, guardLegacySsmtWrite, identity as ssmtIdentity } from "../../lib/ssmtServer.js";
 import {
@@ -7,7 +8,7 @@ import {
   normalizeBackboneRows,
 } from "../../src/integrations/storage/backboneRecords.js";
 import { isApprovedCommissaryMetadataRecord } from "../../src/features/commissary-ordering/commissaryMetadata.js";
-import { COMMISSARY_BREAKFAST_ORDER_VERSION, COMMISSARY_DELI_ORDER_VERSION, COMMISSARY_FINISHED_PREP_ITEM_IDS, COMMISSARY_GLOBAL_ORDER_VERSION, COMMISSARY_GRILL_ORDER_VERSION, COMMISSARY_ORDER_UNIT_VERSION, COMMISSARY_PACKOUT_PACKET_VERSION, COMMISSARY_STATION_ORDER, DELIVERY_KEYS, PREP_DELIVERY_KEYS, EVEREST_FRIDAY_SERVICE_DELIVERY, EVEREST_SAME_DAY_PACKET_DELIVERIES, usesEverestSameDayDelivery, buildOrderRecord, commissaryServiceWeeks, dailyGlobalCycleForWeek, deliCycleForWeek, physicalDeliveryForHub, freshFiveDeliveryQuantities, globalCycleForWeek, globalWeekOptOutLine, globalWeekOptOutRoute, hasGlobalWeekQuantities, grillCycleForWeek, invalidWholeUnitSaladQuantities, isBreakfastEligibleCafe, isDailyGlobalEligibleCafe, isDeliEligibleCafe, isGeneratedPrepCompletionId, isGlobalEligibleCafe, isGrillCoreAvailable, isGrillEligibleCafe, isPrepBoardCompletionId, isTabbedPrepBoardWeek, isTwoDayGlobalBuilderCafe, isWeekLocked, standingOrderReductions } from "../../src/features/commissary-ordering/commissaryModel.js";
+import { COMMISSARY_BREAKFAST_ORDER_VERSION, COMMISSARY_DELI_ORDER_VERSION, COMMISSARY_FINISHED_PREP_ITEM_IDS, COMMISSARY_GLOBAL_ORDER_VERSION, COMMISSARY_GRILL_ORDER_VERSION, COMMISSARY_ORDER_UNIT_VERSION, COMMISSARY_PACKOUT_PACKET_VERSION, COMMISSARY_STATION_ORDER, DELIVERY_KEYS, PREP_DELIVERY_KEYS, EVEREST_FRIDAY_SERVICE_DELIVERY, EVEREST_SAME_DAY_PACKET_DELIVERIES, usesEverestSameDayDelivery, buildOrderRecord, commissaryServiceWeeks, dailyGlobalCycleForWeek, deliCycleForWeek, physicalDeliveryForHub, freshFiveDeliveryQuantities, globalCycleForWeek, increasesRetiredCricketBalti, globalWeekOptOutLine, globalWeekOptOutRoute, hasGlobalWeekQuantities, grillCycleForWeek, invalidWholeUnitSaladQuantities, isBreakfastEligibleCafe, isDailyGlobalEligibleCafe, isDeliEligibleCafe, isGeneratedPrepCompletionId, isGlobalEligibleCafe, isGrillCoreAvailable, isGrillEligibleCafe, isPrepBoardCompletionId, isTabbedPrepBoardWeek, isTwoDayGlobalBuilderCafe, isWeekLocked, standingOrderReductions } from "../../src/features/commissary-ordering/commissaryModel.js";
 import { GRILL_LTO_PREP_ITEM_IDS, GRILL_LTO_PROGRAM } from "../../src/features/commissary-ordering/grillLtoCatalog.js";
 import { DELI_ORDERING_PREP_ITEM_IDS, DELI_ORDERING_PROGRAM } from "../../src/features/commissary-ordering/deliCycleCatalog.js";
 import { GLOBAL_ORDERING_PREP_ITEM_IDS } from "../../src/features/commissary-ordering/globalCycleCatalog.js";
@@ -21,6 +22,7 @@ import { ROXANNE_CRICKET_EFFECTIVE_WEEK, ROXANNE_CRICKET_ORDER_VERSION, roxanneF
 import { FRESH_FIVE_ITEMS, FRESH_FIVE_ORDER_VERSION, FRESH_FIVE_SERVICE_DAYS, freshFiveCycleForWeek, isFreshFiveEligibleCafe, usesDailyFreshFiveCadence } from "../../src/features/commissary-ordering/freshFiveCatalog.js";
 import { EVEREST_COMPOSED_SALAD_ORDER_VERSION, everestComposedSaladCycleForWeek } from "../../src/features/commissary-ordering/everestComposedSaladCatalog.js";
 import { DEFAULT_OPERATIONAL_METADATA, isApprovedOperationalMetadataRecord, OPERATIONAL_METADATA_RECORD_ID } from "../../src/shared/operationalMetadata.js";
+import { isIngredientTransfer, INGREDIENT_WASTE_RATE, ingredientTransferCents } from "../../src/features/transfer-tool/ingredientTransferContract.js";
 import { gzipSync, gunzipSync } from "node:zlib";
 
 const DEFAULT_SUPABASE_URL = "https://pzilyzqhatthctgsjwtt.supabase.co";
@@ -71,19 +73,27 @@ function validateTransferRecord(record = {}) {
     if (record.departingProfitCenter && !/^\d{5}$/.test(String(record.departingProfitCenter))) return "Departing profit center snapshot is invalid.";
     if (String(record.eventId || "").length > 18) return "Event ID cannot exceed 18 characters.";
     const allocations = record.items.flatMap((item) => Array.isArray(item.ingredientAllocations) ? item.ingredientAllocations : []);
-    if (allocations.length > DEFAULT_OPERATIONAL_METADATA.transferTool.maxIngredientLines) return `S4 transfers support no more than ${DEFAULT_OPERATIONAL_METADATA.transferTool.maxIngredientLines} ingredient lines.`;
+    if (allocations.length > DEFAULT_OPERATIONAL_METADATA.transferTool.maxIngredientLines && !record.items.every(isIngredientTransfer)) return `S4 transfers support no more than ${DEFAULT_OPERATIONAL_METADATA.transferTool.maxIngredientLines} ingredient lines.`;
     if (record.items.some((item) => !Array.isArray(item.ingredientAllocations) || !item.ingredientAllocations.length)) return "Every S4 transfer item requires a priced ingredient allocation.";
-    if (allocations.some((allocation) => !TRANSFER_GL_ACCOUNT_CODES.has(String(allocation.glCode || "")) || !(Number(allocation.allocationPerPortion) > 0))) {
+    if (record.items.some(item => item.ingredientAllocations.some(allocation => !TRANSFER_GL_ACCOUNT_CODES.has(String(allocation.glCode || "")) || !Number.isFinite(Number(allocation.allocationPerPortion)) || Number(allocation.allocationPerPortion) < 0 || (Number(allocation.allocationPerPortion) === 0 && !(isIngredientTransfer(item) && allocation.requiresVerification && allocation.verificationReasons?.length))))) {
       return "Every ingredient allocation requires an approved G/L code and a positive amount.";
     }
     if (record.items.some((item) => {
+      if (isIngredientTransfer(item) && !item.reconciliationComplete) return false;
       const allocated = item.ingredientAllocations.reduce((sum, allocation) => sum + Number(allocation.allocationPerPortion || 0), 0);
       return Math.abs(allocated - Number(item.itemWasteCost)) >= 0.0001;
     })) {
       return "Every ingredient allocation must equal its Item + Waste Cost; mapped G/L costs may never exceed the item cost.";
     }
+    if (record.items.some(item => {
+      if (!isIngredientTransfer(item)) return false;
+      const waste = item.ingredientAllocations.filter(row => row.isWasteAllocation);
+      return waste.length !== 1 || waste[0].glCode !== "4111011" || Math.abs(Number(waste[0].allocationPerPortion) - Number(item.itemWasteCost) * INGREDIENT_WASTE_RATE) > 1e-8;
+    })) return "Ingredient transfers require exactly one Prepared Foods waste allocation at 4% of the top-level Item + Waste cost.";
+      if (record.items.some(item => isIngredientTransfer(item) && item.ingredientAllocations.some(row => Number(row.exportQuantity) !== Number(item.quantity) || !Number.isInteger(row.exportAmountCents) || row.exportAmountCents < 0 || Math.abs(row.exportAmountCents - Number(item.quantity) * Number(row.allocationPerPortion) * 100) > 1.000001))) return "Ingredient transfer cents must match the priced order quantity and allocation.";
+      if (record.items.some(item => isIngredientTransfer(item) && item.reconciliationComplete && item.ingredientAllocations.reduce((sum, row) => sum + ingredientTransferCents(row, item.quantity), 0) !== Math.round(Number(item.itemWasteCost) * Number(item.quantity) * 100))) return "Reconciled ingredient transfer total must equal Item + Waste at the ordered quantity.";
   }
-  const expectedTotal = record.items.reduce((sum, item) => sum + (Number(item.quantity) * (Array.isArray(item.ingredientAllocations) ? item.ingredientAllocations.reduce((allocationSum, allocation) => allocationSum + Number(allocation.allocationPerPortion || 0), 0) : 0)), 0);
+  const expectedTotal = record.items.reduce((sum, item) => sum + (isIngredientTransfer(item) ? item.ingredientAllocations.reduce((cents, allocation) => cents + ingredientTransferCents(allocation, item.quantity), 0) / 100 : Number(item.quantity) * (item.ingredientAllocations || []).reduce((total, allocation) => total + Number(allocation.allocationPerPortion || 0), 0)), 0);
   if (!Number.isFinite(Number(record.totalValue)) || Math.abs(Number(record.totalValue) - expectedTotal) > 0.000001) {
     return "Transfer total does not match its item counts and costs.";
   }
@@ -104,7 +114,7 @@ const COMMISSARY_ITEM_IDS = new Set([
 ].map(({ id }) => id));
 const COMMISSARY_PREP_IDS = new Set([...COMMISSARY_ITEM_IDS, ...GRILL_LTO_PREP_ITEM_IDS, ...DELI_ORDERING_PREP_ITEM_IDS, ...GLOBAL_ORDERING_PREP_ITEM_IDS, ...BREAKFAST_ORDERING_PREP_ITEM_IDS, ...DAILY_GLOBAL_PREP_ITEM_IDS, ...COMMISSARY_FINISHED_PREP_ITEM_IDS]);
 
-export function commissaryWriteValidation(records = [], context = {}) {
+export function commissaryWriteValidation(records = [], context = {}, { now = new Date() } = {}) {
   if (getBackboneToolFromContext(context) !== "commissaryOrders") return "";
   if (records.length !== 1) return "A single commissary record is required.";
   const record = records[0] || {};
@@ -244,7 +254,7 @@ export function commissaryWriteValidation(records = [], context = {}) {
   } else if (Object.values(record.deli?.quantities || {}).some((delivery) => DELIVERY_KEYS.some((key) => Number(delivery?.[key] || 0) > 0))) {
     return "Deli ordering is not enabled for this cafe.";
   }
-  const globalCycle = globalCycleForWeek(record.weekStart);
+  const globalCycle = globalCycleForWeek(record.weekStart, record.cafe, { includeLegacyBalti: true });
   if (globalCycle && isGlobalEligibleCafe(record.cafe, record.weekStart)) {
     if (Number(record.global?.version) !== COMMISSARY_GLOBAL_ORDER_VERSION || Number(record.global?.cycleWeek) !== globalCycle.week) return "The Global cycle is invalid.";
     if (record.global?.legacyReviewRequired) return "Legacy Global quantities require explicit replacement with one menu before saving.";
@@ -265,6 +275,8 @@ export function commissaryWriteValidation(records = [], context = {}) {
     if (Object.keys(record.global?.quantities || {}).some((id) => !allowed.has(id))) return "The Global order contains an item outside the current cycle.";
     for (const option of options) {
       const delivery = record.global?.quantities?.[option.id];
+      // Stale clients may omit newly introduced zero-only Pilot cells.
+      if (!delivery && option.menu === "AMZ: Balti Pilot" && !selected.has(option.id)) continue;
       if (!delivery || DELIVERY_KEYS.some((key) => !Number.isInteger(Number(delivery[key] ?? 0)) || Number(delivery[key] ?? 0) < 0)) return "Global quantities must be zero or positive whole portions.";
       const count = DELIVERY_KEYS.reduce((sum, key) => sum + Number(delivery[key] || 0), 0);
       if (count > 0 && !selected.has(option.id)) return "Global quantities require a selected entree or side slot.";
@@ -480,7 +492,7 @@ export function commissaryWriteValidation(records = [], context = {}) {
       if (!Number.isInteger(quantity) || quantity < 0) return "Everest composed salad quantities must be zero or positive whole items.";
     }
   }
-  if (isWeekLocked(record.weekStart, new Date())) return "This order is locked. Please contact commissary executive chef to adjust pars.";
+  if (isWeekLocked(record.weekStart, now)) return "This order is locked. Please contact commissary executive chef to adjust pars.";
   return "";
 }
 
@@ -666,7 +678,7 @@ async function findRecordFamilyIds(recordIds = []) {
 
 async function deleteRecordIds(recordIds = []) {
   let deleted = 0;
-  for (const recordId of recordIds.map(String).filter(Boolean)) {
+  for (const recordId of recordIds.map(String).filter(id => id && !isCommissaryDigestRecord(id))) {
     await supabaseFetch(`app_records?${queryString({ record_id: `eq.${recordId}` })}`, { method: "DELETE" });
     deleted += 1;
   }
@@ -728,7 +740,7 @@ async function loadRecords(req, res) {
     tool: `eq.${databaseTool}`,
     record_id: tool === "ssmt" ? `eq.${SSMT_WORKSPACE_RECORD_ID}` : tool === "transfers" ? "like.transfer|*" : tool === "commissaryOrders" ? "like.commissaryOrder|*" : tool === "operationalMetadata" ? `eq.${OPERATIONAL_METADATA_RECORD_ID}` : scopedRecordId,
     visible_in_dashboard: includeHidden ? undefined : "eq.true",
-    and: "(record_id.not.like.protectPlate|*)",
+    and: "(record_id.not.like.protectPlate|*,record_id.not.like.commissaryDigest|*,record_id.not.like.commissaryDraft|*)",
     order: "updated_at.desc",
   };
   const rows = healthOnly || revisionOnly
@@ -799,7 +811,7 @@ async function loadRecords(req, res) {
   });
 }
 
-async function increasesUnavailableDawsonItems(existing, next) {
+export async function increasesUnavailableDawsonItems(existing, next) {
   if (next.cafe !== "Roxanne Coffee" || next.weekStart < ROXANNE_DAWSON_EFFECTIVE_WEEK) return false;
   const quantities = next.roxanneDawson?.quantities || {};
   const increased = Object.keys(quantities).filter((id) => Object.keys(quantities[id] || {}).some((key) =>
@@ -829,6 +841,7 @@ async function upsertRecords(req, res) {
     for (const record of records.filter((candidate) => candidate?.["Record Type"] === "Commissary Order")) {
       const existingRows = await supabaseFetch(`app_records?${queryString({ select: "record_payload", record_id: `eq.${record["Record ID"]}`, limit: "1" })}`);
       const existing = existingRows?.[0]?.record_payload;
+      if (increasesRetiredCricketBalti(existing, record)) return res.status(409).json({ ok: false, message: "Cricket Balti orders now use Balti Pilot. Reload to see the new menu." });
       if (await increasesUnavailableDawsonItems(existing, record)) {
         return res.status(409).json({ ok: false, message: "Dawson removed an item from Roxanne ordering. Refresh before adding quantities." });
       }
@@ -875,6 +888,9 @@ async function upsertRecords(req, res) {
     ? await findStaleRowIds(replaceParentRecordIds, rows.map((row) => row.record_id))
     : [];
 
+  if (getBackboneToolFromContext(context) === "commissaryOrders" && records.some(record => record?.["Record Type"] === "Commissary Order" && isWeekLocked(record.weekStart))) {
+    return res.status(409).json({ok:false,message:"The order cutoff has passed."});
+  }
   if (rows.length === 1 && rows[0]?.record_id === SSMT_WORKSPACE_RECORD_ID) {
     await updateSingleExistingRecord(rows[0]);
   } else {
@@ -922,23 +938,31 @@ async function writeCommissaryOrderRow(recordId, row, record, context) {
 }
 
 async function patchCommissaryOrder(req, res) {
-  const { recordId = "", patch = {}, context = {} } = req.body || {};
+  const { recordId = "", patch = {}, context = {}, includeReceipt = false, expectedUpdatedAt } = req.body || {};
   if (getBackboneToolFromContext(context) !== "commissaryOrders"
     || !String(recordId).startsWith("commissaryOrder|")
     || !patch || typeof patch !== "object" || Array.isArray(patch)) {
     return res.status(400).json({ ok: false, message: "A valid Commissary order patch is required." });
   }
 
+  if (includeReceipt !== true || (expectedUpdatedAt !== null && typeof expectedUpdatedAt !== "string")) {
+    return res.status(403).json({ok:false,message:"Orders are manual-save only. Reload the ordering tool and use Save Order."});
+  }
   const row = await loadCommissaryOrderRow(recordId);
   const existing = row?.record_payload || null;
+  if (Object.keys(patch).length && expectedUpdatedAt !== (existing?.updatedAt || null)) {
+    return res.status(409).json({ok:false,message:"This order changed in another browser. Your changes were not saved. Record your edits, then reload and reapply them."});
+  }
   const merged = {
     ...(existing || {}),
     ...patch,
     globalWeekOptOut: existing?.globalWeekOptOut === true,
     "Record ID": recordId,
+    ...(includeReceipt === true ? { updatedAt: new Date().toISOString() } : {}),
   };
   const validationError = commissaryWriteValidation([merged], context);
   if (validationError) return res.status(400).json({ ok: false, message: validationError });
+  if (increasesRetiredCricketBalti(existing, merged)) return res.status(409).json({ ok: false, message: "Cricket Balti orders now use Balti Pilot. Reload to see the new menu." });
   if (await increasesUnavailableDawsonItems(existing, merged)) {
     return res.status(409).json({ ok: false, message: "Dawson removed an item from Roxanne ordering. Refresh before adding quantities." });
   }
@@ -961,6 +985,7 @@ async function patchCommissaryOrder(req, res) {
     }
   }
 
+  if (isWeekLocked(merged.weekStart)) return res.status(409).json({ok:false,message:"The order cutoff has passed."});
   if (!await writeCommissaryOrderRow(recordId, row, merged, context)) {
     return res.status(409).json({ ok: false, message: "The cafe order changed while saving. Try again." });
   }
@@ -973,6 +998,7 @@ async function patchCommissaryOrder(req, res) {
     updatedAt: merged.updatedAt || "",
     patchedFields: Object.keys(patch).length,
     globalWeekOptOut: merged.globalWeekOptOut,
+    ...(includeReceipt === true ? { savedRecord: merged } : {}),
     message: "Saved Commissary order changes to Supabase.",
   });
 }
@@ -1113,6 +1139,9 @@ export default async function handler(req, res) {
   try {
     const body = req.body || {};
     const writeIds = [body.recordId, ...(Array.isArray(body.context?.replaceParentRecordIds) ? body.context.replaceParentRecordIds : []), ...(Array.isArray(body.recordIds) ? body.recordIds : []), ...(Array.isArray(body.records) ? body.records.flatMap(row => [row?.["Record ID"], row?.["Parent Record ID"]]) : [])];
+    if (req.method === "POST" && writeIds.some(isCommissaryDigestRecord)) {
+      return res.status(403).json({ ok: false, message: "Weekly Commissary delivery receipts are server-managed." });
+    }
     if (req.method === "POST" && writeIds.some(isPrivatePlateRecord)) {
       return res.status(403).json({ ok: false, message: "Protect the Plate records require the private preview endpoint." });
     }
@@ -1133,6 +1162,9 @@ export default async function handler(req, res) {
     if (req.body?.action === "setCommissaryGlobalWeekOptOut") return await setCommissaryGlobalWeekOptOut(req, res);
     if (req.body?.action === "setRoxanneDawsonItemAvailability") return await setRoxanneDawsonItemAvailability(req, res);
     if (req.body?.action === "patchCommissaryOrder") return await patchCommissaryOrder(req, res);
+    if (req.body?.action === "upsertRecords" && Array.isArray(body.records) && body.records.some(record => record?.["Record Type"] === "Commissary Order" || /^commissaryOrder\|[^|]+\|\d{4}-\d{2}-\d{2}$/i.test(String(record?.["Record ID"] || "").trim()))) {
+      return res.status(403).json({ok:false,message:"Orders require the current Save Order button."});
+    }
     if (req.body?.action === "deleteTransfer") return await deleteTransfer(req, res);
     if (req.body?.action === "deleteRecords") return await deleteRecords(req, res);
     if (req.body?.action === "createTransfer") return await createTransfer(req, res);

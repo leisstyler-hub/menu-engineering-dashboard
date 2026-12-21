@@ -1,6 +1,9 @@
 import XLSX from "xlsx-js-style";
+import JSZip from "jszip";
+import { usesIngredientTransfers, commissaryIngredientRequests, hydrateCommissaryIngredientTransfer } from "./commissaryIngredientTransfer.js";
+import { isIngredientTransfer, ingredientTransferCents } from "../transfer-tool/ingredientTransferContract.js";
 
-import { buildS4Workbook, transferExportFileName } from "../transfer-tool/transferExport.js";
+import { buildS4Workbook, transferExportFileName, splitIngredientTransfer } from "../transfer-tool/transferExport.js";
 import { balanceIngredientAllocations, conciseS4Description, prepareTransferForExport } from "../transfer-tool/transferModel.js";
 import { COMMISSARY_DEPARTING_UNIT } from "./commissaryCatalog.js";
 import { DEFAULT_COMMISSARY_METADATA } from "./commissaryMetadata.js";
@@ -340,7 +343,7 @@ function cricketDeliTransferItems(record) {
   });
 }
 
-export function buildCommissaryTransfer(record, metadata = DEFAULT_COMMISSARY_METADATA) {
+export function buildCommissaryTransfer(record, metadata = DEFAULT_COMMISSARY_METADATA, { legacy = false } = {}) {
   const receiver = metadata.receivingCafes.find(({ name }) => name === record.cafe);
   const period = transferPeriod(record.weekStart);
   const usesFinishedItemTransfers = String(record.weekStart || "") >= FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK;
@@ -353,7 +356,7 @@ export function buildCommissaryTransfer(record, metadata = DEFAULT_COMMISSARY_ME
     transferDate: period.end,
     eventId: "",
     s4ExportVersion: 1,
-    items: [
+    items: !legacy && usesIngredientTransfers(record) ? commissaryIngredientRequests(record) : [
       ...orderLinesForCafe(record).map((line) => {
         const transferQuantity = roundedProductionEquivalentQuantity(line, null, "Salad Bar", record.weekStart);
         return {
@@ -540,10 +543,11 @@ export function buildEastsideSourceTransfers(record, metadata = DEFAULT_COMMISSA
 }
 
 export function commissaryTransferValue(transfer = {}) {
-  return Number(((transfer.items || []).reduce((sum, item) => sum + Math.round(Number(item.quantity || 0) * Number(item.itemWasteCost || 0) * 100), 0) / 100).toFixed(2));
+  if ((transfer.items || []).some(item => isIngredientTransfer(item) && item.allocationStatus === "loading")) return null;
+  return Number(((transfer.items || []).reduce((sum, item) => sum + (isIngredientTransfer(item) ? item.ingredientAllocations.reduce((n, row) => n + ingredientTransferCents(row, item.quantity), 0) : Math.round(Number(item.quantity || 0) * Number(item.itemWasteCost || 0) * 100)), 0) / 100).toFixed(2));
 }
 
-export function buildRoxanneDawsonTransfer(record, metadata = DEFAULT_COMMISSARY_METADATA) {
+export function buildRoxanneDawsonTransfer(record, metadata = DEFAULT_COMMISSARY_METADATA, { legacy = false } = {}) {
   const receiver = metadata.receivingCafes.find(({ name }) => name === record.cafe);
   const period = transferPeriod(record.weekStart);
   return {
@@ -555,7 +559,7 @@ export function buildRoxanneDawsonTransfer(record, metadata = DEFAULT_COMMISSARY
     transferDate: period.end,
     eventId: "",
     s4ExportVersion: 1,
-    items: roxanneDawsonOrderLines(record).map((line) => ({
+    items: !legacy && usesIngredientTransfers(record) ? commissaryIngredientRequests(record, { dawson: true }) : roxanneDawsonOrderLines(record).map((line) => ({
       catalogId: line.id,
       menu: line.menu || (line.source === "composedSalad" ? "Dawson Composed Salad" : "Dawson Pop-Up"),
       item: `${line.name} (${line.total} item${line.total === 1 ? "" : "s"})`,
@@ -588,7 +592,7 @@ async function buildSourceSeparatedRoxanneWorkbook(templateBytes, cricketTransfe
 }
 
 export async function buildEastsideSourceWorkbook(templateBytes, record, metadata = DEFAULT_COMMISSARY_METADATA) {
-  const sources = buildEastsideSourceTransfers(record, metadata);
+  const sources = buildEastsideSourceTransfers(record, metadata, buildCommissaryTransfer(record, metadata, { legacy: true }));
   const workbook = XLSX.utils.book_new();
   for (const { sheetName, transfer } of sources) {
     const bytes = await buildS4Workbook(templateBytes, transfer);
@@ -599,8 +603,14 @@ export async function buildEastsideSourceWorkbook(templateBytes, record, metadat
 }
 
 export async function exportCommissaryTransfer(record, metadata = DEFAULT_COMMISSARY_METADATA) {
-  const transfer = buildCommissaryTransfer(record, metadata);
-  const dawsonTransfer = buildRoxanneDawsonTransfer(record, metadata);
+  if (usesIngredientTransfers(record)) return exportIngredientCommissaryTransfer(record, metadata);
+  return exportLegacyCommissaryTransfer(record, metadata);
+}
+
+// Kept for old-format verification; dated UI requests use the ingredient path.
+export async function exportLegacyCommissaryTransfer(record, metadata = DEFAULT_COMMISSARY_METADATA) {
+  const transfer = buildCommissaryTransfer(record, metadata, { legacy: true });
+  const dawsonTransfer = buildRoxanneDawsonTransfer(record, metadata, { legacy: true });
   const eastsideSources = buildEastsideSourceTransfers(record, metadata, transfer);
   const reviewTransfers = eastsideSources.length
     ? eastsideSources.map(({ transfer: sourceTransfer }) => sourceTransfer)
@@ -619,4 +629,34 @@ export async function exportCommissaryTransfer(record, metadata = DEFAULT_COMMIS
     ? await buildSourceSeparatedRoxanneWorkbook(templateBytes, transfer, dawsonTransfer)
     : await buildS4Workbook(templateBytes, transfer);
   downloadBytes(bytes, transferExportFileName(transfer.title), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+}
+
+export function buildIngredientCommissarySourceTransfers(record, metadata, combined) {
+  const separated = buildEastsideSourceTransfers(record, metadata, combined);
+  if (!separated.length) return [combined];
+  return separated.map(({ sheetName, transfer }) => ({ ...transfer, title: sheetName + " " + combined.title }));
+}
+
+async function exportIngredientCommissaryTransfer(record, metadata) {
+  const response = await fetch(S4_TEMPLATE_URL);
+  if (!response.ok) throw new Error("The required S4 transfer template is unavailable.");
+  const cache = new Map();
+  const combined = await hydrateCommissaryIngredientTransfer(buildCommissaryTransfer(record, metadata), record, { cache });
+  const sources = buildIngredientCommissarySourceTransfers(record, metadata, combined);
+  if (record.cafe === "Roxanne Coffee") {
+    const dawson = buildRoxanneDawsonTransfer(record, metadata);
+    if (dawson.items.length) sources.push(await hydrateCommissaryIngredientTransfer(dawson, record, { cache }));
+  }
+  const count = sources.reduce((n, transfer) => n + prepareTransferForExport(transfer).issues.length, 0);
+  if (count && typeof window !== "undefined" && !window.confirm(`${count} ingredient rows NEED REVIEW. Missing costs remain zero and affected rows will be amber. Generate the transfer?`)) return;
+  const templateBytes = await response.arrayBuffer();
+  const files = [];
+  for (const transfer of sources.filter(source => source.items.length)) {
+    for (const part of splitIngredientTransfer(transfer)) files.push({ name: transferExportFileName(part.title), bytes: await buildS4Workbook(templateBytes, part, { compactCommissary: true }) });
+  }
+  if (!files.length) throw new Error("No items on this order are eligible for an S4 transfer.");
+  if (files.length === 1) return downloadBytes(files[0].bytes, files[0].name, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+  const zip = new JSZip();
+  files.forEach(file => zip.file(file.name, file.bytes));
+  downloadBytes(await zip.generateAsync({ type: "uint8array" }), `${combined.title}.zip`, "application/zip");
 }

@@ -1,4 +1,5 @@
 import JSZip from "jszip";
+import { isIngredientTransfer, ingredientTransferDescription, ingredientTransferCents } from "./ingredientTransferContract.js";
 
 import { S4_MAX_ROWS, defaultTransferDescription, prepareTransferForExport, trimToLength, validateS4TransferWithOptions } from "./transferModel.js";
 
@@ -25,10 +26,11 @@ export function transferZipFileName() {
   return `S4 Expense Transfers ${new Date().toISOString().slice(0, 10)}.zip`;
 }
 
-export function buildS4Rows(transfer = {}) {
+export function buildS4Rows(transfer = {}, descriptionOptions = {}) {
   const prepared = prepareTransferForExport(transfer);
   const errors = validateS4TransferWithOptions(prepared.transfer, { allowReviewRows: true });
   if (Object.keys(errors).length) throw new Error(Object.values(errors)[0]);
+  if (prepared.transfer.items.reduce((n, item) => n + (item.ingredientAllocations?.length || 0), 0) > S4_MAX_ROWS) throw new Error("Split this transfer into template copies before workbook generation; ingredient rows cannot be truncated.");
   return (prepared.transfer.items || []).filter((item) => item.catalogId).flatMap((line) => (
     reconcileLineAmounts(line).map(({ allocation, transferAmount }) => {
       const explicitDescription = line.description || allocation.description;
@@ -37,22 +39,37 @@ export function buildS4Rows(transfer = {}) {
       fromGlAccount: String(allocation.glCode),
       receivingProfitCenter: String(transfer.receivingProfitCenter),
       toGlAccount: String(allocation.glCode),
-      description: allocation.requiresVerification ? trimToLength(`NEEDS REVIEW - ${baseDescription}`, 50) : baseDescription,
+      description: isIngredientTransfer(line) ? ingredientTransferDescription(allocation, line.quantity, descriptionOptions) : allocation.requiresVerification ? trimToLength(`NEEDS REVIEW - ${baseDescription}`, 50) : baseDescription,
       transferAmount,
       eventId: trimToLength(transfer.eventId, 18),
       requiresVerification: Boolean(allocation.requiresVerification),
       verificationReasons: allocation.verificationReasons || [],
       };
     })
-  )).slice(0, S4_MAX_ROWS);
+  ));
+}
+
+export function splitIngredientTransfer(transfer) {
+  if (!transfer.items?.every(isIngredientTransfer)) return [transfer];
+  const chunks = [];
+  let items = [], count = 0;
+  for (const item of transfer.items) for (let start = 0; start < item.ingredientAllocations.length;) {
+    const take = Math.min(S4_MAX_ROWS - count, item.ingredientAllocations.length - start);
+    items.push({ ...item, ingredientAllocations: item.ingredientAllocations.slice(start, start + take) });
+    count += take; start += take;
+    if (count === S4_MAX_ROWS) { chunks.push(items); items = []; count = 0; }
+  }
+  if (items.length) chunks.push(items);
+  return chunks.map((chunk, i) => ({ ...transfer, title: `${transfer.title}${chunks.length > 1 ? ` Part ${i + 1}` : ""}`, items: chunk }));
 }
 
 function reconcileLineAmounts(line) {
   const itemCost = Number(line.itemWasteCost);
   const amounts = line.ingredientAllocations.map((allocation) => ({
     allocation,
-    cents: Math.round(Number(line.quantity) * Number(allocation.allocationPerPortion) * 100),
+    cents: isIngredientTransfer(line) ? ingredientTransferCents(allocation, line.quantity) : Math.round(Number(line.quantity) * Number(allocation.allocationPerPortion) * 100),
   }));
+  if (isIngredientTransfer(line)) return amounts.map(({ allocation, cents }) => ({ allocation, transferAmount: cents / 100 }));
   const allocatedCents = amounts.reduce((sum, amount) => sum + amount.cents, 0);
   const targetCents = Number.isFinite(itemCost) && itemCost > 0
     ? Math.round(Number(line.quantity) * itemCost * 100)
@@ -74,8 +91,8 @@ function reconcileLineAmounts(line) {
   return amounts.map(({ allocation, cents }) => ({ allocation, transferAmount: cents / 100 }));
 }
 
-export async function buildS4Workbook(templateBytes, transfer) {
-  const rows = buildS4Rows(transfer);
+export async function buildS4Workbook(templateBytes, transfer, descriptionOptions = {}) {
+  const rows = buildS4Rows(transfer, descriptionOptions);
   const zip = await JSZip.loadAsync(templateBytes);
   const reviewStyleIndex = rows.some(({ requiresVerification }) => requiresVerification)
     ? await addReviewStyle(zip)
@@ -94,7 +111,7 @@ export async function buildS4Workbook(templateBytes, transfer) {
   const patched = worksheet
     .replace(/<dimension ref="[^"]*"\/>/, `<dimension ref="A1:F${lastRow}"/>`)
     .replace(/<sheetData>[\s\S]*?<\/sheetData>/, `<sheetData>${header}${dataRows.join("")}</sheetData>`);
-  zip.file(sheetPath, patched);
+  zip.file(sheetPath, patched, { createFolders: false });
   return zip.generateAsync({ type: "uint8array", compression: "DEFLATE", compressionOptions: { level: 6 } });
 }
 
@@ -114,7 +131,7 @@ async function addReviewStyle(zip) {
     .replace("</fills>", `${reviewFill}</fills>`)
     .replace(/<cellXfs count="\d+">/, `<cellXfs count="${styleIndex + 1}">`)
     .replace("</cellXfs>", `${reviewXf}</cellXfs>`);
-  zip.file(stylesPath, patched);
+  zip.file(stylesPath, patched, { createFolders: false });
   return styleIndex;
 }
 
@@ -136,6 +153,7 @@ function downloadBytes(bytes, fileName, mimeType) {
 }
 
 export async function exportTransferWorkbook(transfer) {
+  if (splitIngredientTransfer(transfer).length > 1) return exportTransferZip([transfer]);
   const templateBytes = await fetchTemplate();
   const workbookBytes = await buildS4Workbook(templateBytes, transfer);
   downloadBytes(workbookBytes, transferExportFileName(transfer.title), "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
@@ -146,7 +164,7 @@ export async function exportTransferZip(transfers = []) {
   const templateBytes = await fetchTemplate();
   const archive = new JSZip();
   const usedNames = new Set();
-  for (const transfer of transfers) {
+  for (const transfer of transfers.flatMap(splitIngredientTransfer)) {
     let fileName = transferExportFileName(transfer.title);
     let suffix = 2;
     while (usedNames.has(fileName.toLocaleLowerCase("en-US"))) {

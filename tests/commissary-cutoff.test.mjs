@@ -46,3 +46,10 @@ test("commissary retention keeps six service weeks and deletes only older tool r
   assert.equal(isExpiredCommissaryRecord({ record_id: "commissaryOrder|metadata|current", record_type: "Commissary Metadata", record_payload: { weekStart: "2026-01-01" } }, "2026-10-19"), false);
   assert.equal(isExpiredCommissaryRecord({ record_id: "rotation|2026-10-12|North|Nessie", record_type: "Rotation Header", record_payload: { weekStart: "2026-10-12" } }, "2026-10-19"), false);
 });
+
+test("Dawson Dec. 21 service week is read-only again; Dec. 28 remains open", () => {
+  const now=new Date("2026-12-21T19:22:00Z"), context={tool:"commissaryOrders"};
+  const validate=(weekStart)=>commissaryWriteValidation([buildOrderRecord({cafe:"Dawson",weekStart,now})],context,{now});
+  assert.match(validate("2026-12-21"),/order is locked/i);
+  assert.equal(validate("2026-12-28"),"");
+});

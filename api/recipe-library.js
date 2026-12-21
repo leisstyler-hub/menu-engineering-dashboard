@@ -300,6 +300,23 @@ function recipeItemPayload(row = {}) {
   };
 }
 
+// Scoped read for the same visible Menu Library records used by the app.
+// No private documents, bulk recipe exports, or mutations are requested.
+export async function readTransferMenuRecipeIdentity(mrn) {
+  if (!/^[0-9]+(?:[.][0-9]+)?$/.test(String(mrn))) return {status:"not-found",rows:[]};
+  try {
+    const params = new URLSearchParams({select:"mrn,menu,portion,ingredients,source_payload,source_data_version",mrn:"eq."+mrn,visible_in_library:"eq.true",limit:"100"});
+    const payload = await supabaseFetch("recipe_items?"+params.toString());
+    if (!Array.isArray(payload) || payload.length >= 100) return {status:"unavailable",rows:[]};
+    const rows = payload.filter(row=>String(row.mrn)===String(mrn)).map(row=>({
+      mrn:row.mrn,menu:row.menu,portion:row.portion || row.source_payload?.portion || "",
+      yield:row.source_payload?.yield ?? null, ingredientIdentity:row.ingredients || "",
+      revision:row.source_payload?.recipeRevision || row.source_data_version || "",
+    }));
+    return {status:rows.length ? "live" : "not-found", rows};
+  } catch { return {status:"unavailable",rows:[]}; }
+}
+
 async function loadSupabaseRecipeRows({includeDocuments=true}={}) {
   try {
     const rows = [];

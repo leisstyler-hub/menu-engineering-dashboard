@@ -4,6 +4,7 @@ import { COMMISSARY_ITEM_BY_ID, COMMISSARY_RETIRED_ORDER_ITEMS, SALAD_BAR_COST_S
 import { DEFAULT_COMMISSARY_METADATA } from "./commissaryMetadata.js";
 import { GRILL_LTO_PREP_ITEM_IDS, GRILL_LTO_PROGRAM } from "./grillLtoCatalog.js";
 import { DELI_ORDERING_PREP_ITEM_IDS, DELI_ORDERING_PROGRAM } from "./deliCycleCatalog.js";
+import { BALTI_PILOT_MENU, BALTI_PILOT_PREP } from "./baltiPilotCatalog.js";
 import { GLOBAL_ORDERING_PREP_ITEM_IDS, GLOBAL_ORDERING_PROGRAM } from "./globalCycleCatalog.js";
 import { BREAKFAST_ORDERING_ITEM_IDS, BREAKFAST_ORDERING_PREP_ITEM_IDS, BREAKFAST_ORDERING_PROGRAM } from "./breakfastCatalog.js";
 import { DAILY_GLOBAL_ORDER_VERSION, DAILY_GLOBAL_PREP_ITEM_IDS, DAILY_GLOBAL_PROGRAM, GEMINI_DAILY_GLOBAL_PROGRAM, LEGACY_TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM, PRESCRIBED_DAILY_GLOBAL_CAFES, SELECTABLE_DAILY_GLOBAL_CAFES, TWO_DAY_GLOBAL_BUILDER_CAFES, TWO_DAY_GLOBAL_BUILD_SLOTS, dailyGlobalProgramForCafe } from "./dailyGlobalCatalog.js";
@@ -360,15 +361,36 @@ export function isDeliEligibleCafe(cafe) {
   return DELI_ORDERING_PROGRAM.eligibleCafes.includes(cafe) && isCafeStationEnabled(cafe, COMMISSARY_STATIONS.DELI);
 }
 
-export function globalCycleForWeek(weekStart) {
+const LEGACY_BALTI_MENU = "AMZ: Balti";
+const LEGACY_BALTI_ID = "global|amz-balti|";
+const PILOT_EFFECTIVE_WEEK = "2026-12-28";
+const legacyBaltiHasQuantity = (global) => Object.entries(global?.quantities || {}).some(([id,q]) =>
+  id.startsWith(LEGACY_BALTI_ID) && DELIVERY_KEYS.some(day => Number(q?.[day] || 0) > 0));
+
+export function increasesRetiredCricketBalti(existing, next) {
+  if (next?.weekStart < PILOT_EFFECTIVE_WEEK || !cafeRoutesToHub(next?.cafe, COMMISSARY_STATIONS.GLOBAL, "Cricket", next?.weekStart)) return false;
+  return Object.entries(next?.global?.quantities || {}).some(([id,q]) => id.startsWith(LEGACY_BALTI_ID) &&
+    DELIVERY_KEYS.some(day => Number(q?.[day] || 0) > Number(existing?.global?.quantities?.[id]?.[day] || 0)));
+}
+
+export function globalCycleForWeek(weekStart, cafe = "", { includeLegacyBalti = false, savedGlobal = null } = {}) {
   if (!ISO_DATE.test(String(weekStart || "")) || weekStart < GLOBAL_ORDERING_PROGRAM.anchorWeekStart) return null;
   const elapsedDays = Math.round((new Date(`${weekStart}T00:00:00Z`) - new Date(`${GLOBAL_ORDERING_PROGRAM.anchorWeekStart}T00:00:00Z`)) / 86400000);
   const cycleIndex = Math.floor(elapsedDays / 7) % GLOBAL_ORDERING_PROGRAM.cycleLengthWeeks;
   const cycle = GLOBAL_ORDERING_PROGRAM.cycleWeeks[cycleIndex] || null;
-  return cycle ? {
+  if (!cycle) return null;
+  const pilot = weekStart >= PILOT_EFFECTIVE_WEEK && cafeRoutesToHub(cafe, COMMISSARY_STATIONS.GLOBAL, "Cricket", weekStart);
+  return {
     ...cycle,
-    menus: cycle.menus.map((menu) => ({ ...menu, items: menu.items.filter((item) => !isUnitLevelGlobalAlaCarteItem(item) && !isExcludedGlobalOrderItem(item)) })),
-  } : null;
+    menus: cycle.menus.flatMap((menu) => {
+      const clean = { ...menu, items: menu.items.filter((item) => !isUnitLevelGlobalAlaCarteItem(item) && !isExcludedGlobalOrderItem(item)) };
+      if (!pilot || menu.menu !== LEGACY_BALTI_MENU) return [clean];
+      if (includeLegacyBalti) return [BALTI_PILOT_MENU, clean];
+      return legacyBaltiHasQuantity(savedGlobal)
+        ? [BALTI_PILOT_MENU, { ...clean, label: "Balti (saved order)", retired: true }]
+        : [BALTI_PILOT_MENU];
+    }),
+  };
 }
 
 export function isGlobalEligibleCafe(cafe, weekStart = "") {
@@ -733,8 +755,8 @@ export function normalizeBreakfastOrder(breakfast = {}, cafe = "") {
   return { version: COMMISSARY_BREAKFAST_ORDER_VERSION, selections, quantities, items };
 }
 
-export function emptyGlobalOrder(weekStart) {
-  const cycle = globalCycleForWeek(weekStart);
+export function emptyGlobalOrder(weekStart, cafe = "") {
+  const cycle = globalCycleForWeek(weekStart, cafe, { includeLegacyBalti: true });
   const items = cycle?.menus.flatMap((menu) => menu.items) || [];
   return {
     version: COMMISSARY_GLOBAL_ORDER_VERSION,
@@ -747,12 +769,13 @@ export function emptyGlobalOrder(weekStart) {
 }
 
 export function normalizeGlobalOrder(global = {}, weekStart, cafe = "") {
-  const empty = emptyGlobalOrder(weekStart);
-  const cycle = globalCycleForWeek(weekStart);
+  const empty = emptyGlobalOrder(weekStart, cafe);
+  const cycle = globalCycleForWeek(weekStart, cafe, { includeLegacyBalti: true });
   if (!cycle || !isGlobalEligibleCafe(cafe, weekStart)) return empty;
   const options = cycle.menus.flatMap((menu) => menu.items);
   const menuNames = new Set(cycle.menus.map(({ menu }) => menu));
   let menu = menuNames.has(global?.menu) ? global.menu : "";
+  if (menu === LEGACY_BALTI_MENU && cycle.menus.some(option => option.menu === BALTI_PILOT_MENU.menu) && !legacyBaltiHasQuantity(global)) menu = "";
   const legacySelected = options.filter(({ id }) => DELIVERY_KEYS.some((delivery) => wholeQuantity(global?.quantities?.[id]?.[delivery]) > 0));
   const legacyMenus = new Set(legacySelected.map(({ menu: itemMenu }) => itemMenu));
   const legacyEntrees = legacySelected.filter(({ category }) => category === "entree");
@@ -779,7 +802,8 @@ export function normalizeGlobalOrder(global = {}, weekStart, cafe = "") {
   const selectedIds = new Set([...selections.entrees, ...selections.sides, ...selections.sauces].filter(Boolean));
   const quantities = Object.fromEntries(options.map(({ id }) => [id, Object.fromEntries(DELIVERY_KEYS.map((delivery) => [delivery, selectedIds.has(id) || legacyReviewRequired ? wholeQuantity(global?.quantities?.[id]?.[delivery]) : 0]))]));
   const items = Object.fromEntries(options.flatMap((option) => {
-    const snapshot = global?.items?.[option.id];
+    const saved = global?.items?.[option.id];
+    const snapshot = saved || (option.menu === BALTI_PILOT_MENU.menu ? option : null);
     return snapshot && snapshot.id === option.id ? [[option.id, {
       id: option.id,
       menu: option.menu,
@@ -1297,17 +1321,34 @@ export function isUnitLevelGlobalAlaCarteItem(item = {}) {
   return String(item.mrn || "") === "165741.34" || /^Basmati Rice$/i.test(String(item.name || item.item || "").trim());
 }
 
+const CRICKET_FINISHED_SLAW_ID = "global|amz-smokehouse-bbq|156388|1-2-cup";
+const usesCricketFinishedSlaw = (record) => record.cafe === "Cricket" && String(record.weekStart || "") >= "2026-12-21";
+
+export function cricketFinishedSlawPackoutLines(record, delivery) {
+  if (!usesCricketFinishedSlaw(record)) return [];
+  return globalOrderLinesForCafe(record).filter((line) => line.id === CRICKET_FINISHED_SLAW_ID && Number(line[delivery]) > 0).map((line) => {
+    const display = standardizePrepBoardMeasurement({ ...line, station: "Global", cricketFinishedSlaw: true }, "packout");
+    return { ...display, quantity: display[delivery], finishedDish: line.name, kind: "Item" };
+  });
+}
+
 export function globalPrepLinesForCafe(record = {}) {
-  return globalOrderLinesForCafe(record).filter((line) => !isUnitLevelGlobalAlaCarteItem(line)).flatMap((line) => prepareGlobalCommissaryComponents(GLOBAL_ORDERING_PROGRAM.itemPrepComponents[line.id] || [], record.weekStart, line.id).flatMap((component) => DELIVERY_KEYS.map((delivery) => ({
+  return globalOrderLinesForCafe(record).filter((line) => !isUnitLevelGlobalAlaCarteItem(line)).flatMap((line) => {
+    const pilot = BALTI_PILOT_PREP[line.id];
+    const components = pilot || prepareGlobalCommissaryComponents(GLOBAL_ORDERING_PROGRAM.itemPrepComponents[line.id] || [], record.weekStart, line.id);
+    return components.flatMap((component) => DELIVERY_KEYS.map((delivery) => ({
+    ...(pilot ? { carryThroughPhases: true, pilotNativeQuantity: true, productionPhase: component.productionPhase } : {}),
     ...component,
-    category: component.type === "subrecipe" ? "Global sub-recipe" : "Global ingredient",
+    category: pilot ? "Balti Pilot component" : component.type === "subrecipe" ? "Global sub-recipe" : "Global ingredient",
+    packoutPrepOnly: usesCricketFinishedSlaw(record) && line.id === CRICKET_FINISHED_SLAW_ID && component.type === "ingredient" && String(component.sourceRecipeId) === "156388",
     station: "Global",
     orderUnit: component.unit,
     cafe: record.cafe,
     finishedDish: line.name,
     delivery,
     quantity: Number((component.quantity * line[delivery]).toFixed(4)),
-  })).filter(({ quantity }) => quantity > 0)));
+    })).filter(({ quantity }) => quantity > 0));
+  });
 }
 
 function componentTransferLines(orderLines, componentMap, weekStart, station) {
@@ -1839,7 +1880,7 @@ export function rolledUpPrepItems(records = [], options = {}) {
   records.flatMap((record) => [
     ...(options.hub && !cafeRoutesToHub(record.cafe, COMMISSARY_STATIONS.GRILL, options.hub, record.weekStart) ? [] : grillPrepLinesForCafe(record)),
     ...(options.hub && !cafeRoutesToHub(record.cafe, COMMISSARY_STATIONS.DELI, options.hub, record.weekStart) ? [] : deliPrepLinesForCafe(record)),
-    ...(options.hub && !cafeRoutesToHub(record.cafe, COMMISSARY_STATIONS.GLOBAL, options.hub, record.weekStart) ? [] : globalPrepLinesForCafe(record)),
+    ...(options.hub && !cafeRoutesToHub(record.cafe, COMMISSARY_STATIONS.GLOBAL, options.hub, record.weekStart) ? [] : globalPrepLinesForCafe(record).filter((line) => !options.packoutOnly || !line.packoutPrepOnly)),
     ...(options.hub && !cafeRoutesToHub(record.cafe, COMMISSARY_STATIONS.DAILY_GLOBAL, options.hub, record.weekStart) ? [] : dailyGlobalPrepLinesForCafe(record)),
     ...(options.hub && !cafeRoutesToHub(record.cafe, COMMISSARY_STATIONS.BREAKFAST, options.hub, record.weekStart) ? [] : breakfastPrepLinesForCafe(record)),
     ...(options.hub && !cafeRoutesToHub(record.cafe, COMMISSARY_STATIONS.SOUPS, options.hub, record.weekStart) ? [] : roxanneSoupPrepLinesForCafe(record)),
@@ -1862,6 +1903,7 @@ export function rolledUpPrepItems(records = [], options = {}) {
       station: line.station,
       orderUnit: line.orderUnit,
       carryThroughPhases: Boolean(line.carryThroughPhases),
+      pilotNativeQuantity: Boolean(line.pilotNativeQuantity),
       everestFinishedPortions: Boolean(line.everestFinishedPortions),
       packoutMode: line.packoutMode || "component",
       productionPhase: line.productionPhase || "",
@@ -1930,7 +1972,7 @@ export function rolledUpPrepItems(records = [], options = {}) {
       || a.orderUnit.localeCompare(b.orderUnit));
 }
 
-const everestPrepPortionKey = (row) => row.everestFinishedPortions ? "|everest-portions" : "";
+const everestPrepPortionKey = (row) => row.pilotNativeQuantity ? "|balti-pilot-native" : row.everestFinishedPortions ? "|everest-portions" : "";
 
 function prepBoardIdentity(row = {}) {
   const mrn = String(row.mrn || "").trim();
@@ -1975,6 +2017,8 @@ function globalRecipeCupsPerPortion(row = {}) {
 }
 
 function prepBoardCupsPerUnit(row = {}) {
+  // The approved finished portion is 1/2 cup; ingredient volume is not yield.
+  if (row.cricketFinishedSlaw) return parsePortionCups(row.portion);
   const unit = String(row.orderUnit || "").trim().toLowerCase();
   if (/^6\s*(?:qt|quart)s?\s+bain$/.test(unit)) return 24;
   if (/^plate garnish$/.test(unit)) return 1 / 16;
@@ -1989,6 +2033,7 @@ function prepBoardCupsPerUnit(row = {}) {
 
 function standardizePrepBoardMeasurement(row = {}, phase = "") {
   const native = { orderUnit: row.orderUnit, ...Object.fromEntries(PREP_DELIVERY_KEYS.map((delivery) => [delivery, Number(row[delivery] || 0)])) };
+  if (row.pilotNativeQuantity) return { ...row, nativeMeasurement: native };
   if (row.everestFinishedPortions) return { ...row, orderUnit: "portion", nativeMeasurement: native };
   if (phase === "packout" && row.nativeBainPackout) return { ...row, nativeMeasurement: native };
   if (prepBoardFinishedEach(row, phase)) return { ...row, orderUnit: "each", nativeMeasurement: native };
@@ -2032,8 +2077,9 @@ function prepBoardOrderLinesForRecord(record, hub) {
   return [...dawsonSalads, ...stationLines.flatMap(([station, stationKey, lineBuilder]) => {
     if (hub && !cafeRoutesToHub(record.cafe, stationKey, hub, record.weekStart)) return [];
     return lineBuilder(record)
-      .filter((line) => station !== "Global" || !isUnitLevelGlobalAlaCarteItem(line))
+      .filter((line) => station !== "Global" || (!isUnitLevelGlobalAlaCarteItem(line) && !BALTI_PILOT_PREP[line.id]))
       .map((line) => ({ ...line, station: line.station || station, cafe: record.cafe,
+        cricketFinishedSlaw: stationKey === COMMISSARY_STATIONS.GLOBAL && usesCricketFinishedSlaw(record) && line.id === CRICKET_FINISHED_SLAW_ID,
         everestSameDay: stationKey === COMMISSARY_STATIONS.DAILY_GLOBAL && usesEverestSameDayDelivery(record.cafe, record.weekStart),
         freshFiveFinished: stationKey === COMMISSARY_STATIONS.FRESH_FIVE
           && (freshFiveProgramForCafe(record.cafe, record.weekStart)?.prepHub === "Sonic" || usesRoxanneSameDayDelivery(record.cafe, record.weekStart)),
@@ -2083,6 +2129,7 @@ export function buildTabbedPrepBoard(records = [], options = {}) {
         portion: line.portion,
         category: line.category,
         sourceItemId: line.optionId || line.id,
+        ...(line.cricketFinishedSlaw ? { cricketFinishedSlaw: true } : {}),
         everestFinishedPortions: Boolean(line.everestSameDay),
         includesRecipeSauce: Boolean(line.everestSameDay && line.proteinType),
         cafes: {},
@@ -2110,6 +2157,7 @@ export function buildTabbedPrepBoard(records = [], options = {}) {
       portion: line.portion,
       category: line.category,
       sourceItemId: line.optionId || line.id,
+      ...(line.cricketFinishedSlaw ? { cricketFinishedSlaw: true } : {}),
       everestFinishedPortions: Boolean(line.everestSameDay),
       includesRecipeSauce: Boolean(line.everestSameDay && line.proteinType),
       assemblyKey,
@@ -2125,6 +2173,17 @@ export function buildTabbedPrepBoard(records = [], options = {}) {
   rolledUpPrepItems(records, { hub: options.hub, productionBoard: true }).filter((row) => row.station === "Grill").forEach((row) => {
     const identity = prepBoardIdentity(row);
     const productionId = productionIdByKey.get(`${identity}|${String(row.orderUnit || "").toLowerCase()}`);
+    // Use the already-converted loose Grill allocation without creating a new shipment.
+    const assemblyKey = String(row.mrn || "") === "77960.2" && row.orderUnit === "gallon"
+      ? `Grill|phase-component|${identity}|gallon` : "";
+    if (assemblyKey) {
+      assemblyMap.set(assemblyKey, {
+        ...row,
+        id: prepBoardCompletionId("assembly", assemblyKey),
+        phase: "assembly",
+        dependencyIds: productionId ? [productionId] : [],
+      });
+    }
     Object.entries(row.cafes || {}).forEach(([cafe, values]) => {
       const packoutKey = `${cafe}|Grill|${identity}|${String(row.orderUnit || "").toLowerCase()}`;
       const packout = packoutMap.get(packoutKey) || {
@@ -2137,6 +2196,7 @@ export function buildTabbedPrepBoard(records = [], options = {}) {
         orderUnit: row.orderUnit,
         uses: String(row.finishedDish || "").split(";").map((value) => value.trim()).filter(Boolean),
         dependencyIds: productionId ? [productionId] : [],
+        ...(assemblyKey ? { assemblyKey } : {}),
         ...Object.fromEntries(PREP_DELIVERY_KEYS.map((delivery) => [delivery, 0])),
       };
       PREP_DELIVERY_KEYS.forEach((delivery) => { packout[delivery] = Number((packout[delivery] + Number(values?.[delivery] || 0)).toFixed(4)); });
@@ -2148,11 +2208,19 @@ export function buildTabbedPrepBoard(records = [], options = {}) {
   // finished plate assembled by Commissary. Carry those exact volume tasks
   // through Assembly and per-cafe Pack Out while the receiving unit supplies
   // and cooks the protein.
-  rolledUpPrepItems(records, { hub: options.hub, productionBoard: true }).filter((row) => row.carryThroughPhases).forEach((row) => {
+  const carryThroughRows = rolledUpPrepItems(records, { hub: options.hub, productionBoard: true }).filter((row) => row.carryThroughPhases);
+  // Filter from each source before grouping so a different dish/cafe can still
+  // ship the same ingredient, with volume rounded from its remaining allocation.
+  const shipmentKey = (row) => JSON.stringify([row.station, prepBoardIdentity(row), row.nativeOrderUnit || row.orderUnit, Boolean(row.pilotNativeQuantity)]);
+  const globalShipmentRows = new Map((!options.hub || options.hub === "Cricket")
+    ? rolledUpPrepItems(records, { hub: options.hub, productionBoard: true, packoutOnly: true })
+      .filter((row) => row.station === "Global" && row.carryThroughPhases).map((row) => [shipmentKey(row), row])
+    : carryThroughRows.filter((row) => row.station === "Global").map((row) => [shipmentKey(row), row]));
+  carryThroughRows.forEach((row) => {
     const identity = prepBoardIdentity(row);
     const unit = String(row.orderUnit || "").toLowerCase();
     const productionId = productionIdByKey.get(`${identity}|${unit}`);
-    const assemblyKey = `${row.station}|phase-component|${identity}|${unit}`;
+    const assemblyKey = `${row.station}|phase-component|${identity}|${unit}${row.pilotNativeQuantity ? "|balti-pilot-native" : ""}`;
     const assembly = assemblyMap.get(assemblyKey) || {
       id: prepBoardCompletionId("assembly", assemblyKey),
       phase: "assembly",
@@ -2162,6 +2230,7 @@ export function buildTabbedPrepBoard(records = [], options = {}) {
       orderUnit: row.orderUnit,
       category: row.category,
       productionPhase: row.productionPhase,
+      pilotNativeQuantity: row.pilotNativeQuantity,
       packageCoverageOrders: row.packageCoverageOrders,
       packageIncrement: row.packageIncrement,
       packageDisplayUnit: row.packageDisplayUnit,
@@ -2173,7 +2242,8 @@ export function buildTabbedPrepBoard(records = [], options = {}) {
     Object.entries(row.cafes || {}).forEach(([cafe, values]) => {
       assembly.cafes[cafe] ||= Object.fromEntries(PREP_DELIVERY_KEYS.map((delivery) => [delivery, 0]));
       PREP_DELIVERY_KEYS.forEach((delivery) => { assembly.cafes[cafe][delivery] = Number((assembly.cafes[cafe][delivery] + Number(values?.[delivery] || 0)).toFixed(4)); });
-      if (!(row.station === "Deli" && row.packoutMode === "finished-item-only")) {
+      const shipmentValues = row.station === "Global" ? globalShipmentRows.get(shipmentKey(row))?.cafes?.[cafe] : values;
+      if (shipmentValues && !(row.station === "Deli" && row.packoutMode === "finished-item-only")) {
         const packoutKey = `${cafe}|phase-component|${assemblyKey}`;
         const packout = packoutMap.get(packoutKey) || {
           id: prepBoardCompletionId("packout", packoutKey),
@@ -2185,13 +2255,14 @@ export function buildTabbedPrepBoard(records = [], options = {}) {
           orderUnit: row.orderUnit,
           category: row.category,
           productionPhase: row.productionPhase,
+          pilotNativeQuantity: row.pilotNativeQuantity,
           packageCoverageOrders: row.packageCoverageOrders,
           packageIncrement: row.packageIncrement,
           packageDisplayUnit: row.packageDisplayUnit,
           assemblyKey,
           ...Object.fromEntries(PREP_DELIVERY_KEYS.map((delivery) => [delivery, 0])),
         };
-        PREP_DELIVERY_KEYS.forEach((delivery) => { packout[delivery] = Number((packout[delivery] + Number(values?.[delivery] || 0)).toFixed(4)); });
+        PREP_DELIVERY_KEYS.forEach((delivery) => { packout[delivery] = Number((packout[delivery] + Number(shipmentValues?.[delivery] || 0)).toFixed(4)); });
         packoutMap.set(packoutKey, packout);
       }
     });
@@ -2373,7 +2444,7 @@ function prepProductionTypeOrder(type) {
 }
 
 export function prepDisplayQuantity(row = {}, { quarterGallonProduction = false } = {}) {
-  if (row.productionVolumeRounded || row.productionPackageRounded) return row;
+  if (row.pilotNativeQuantity || row.productionVolumeRounded || row.productionPackageRounded) return row;
   const unit = String(row.orderUnit || "").trim().toLowerCase();
   const nativeQuantities = {
     orderUnit: row.orderUnit,

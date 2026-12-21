@@ -17,6 +17,7 @@ import {
   physicalDeliveryForHub,
   formatShortDate,
   globalPrepLinesForCafe,
+  cricketFinishedSlawPackoutLines,
   globalWeekOptOutLine,
   dailyGlobalPrepLinesForCafe,
   grillPrepLinesForCafe,
@@ -82,7 +83,8 @@ function packoutSourceLines(record, delivery, { receiving = false } = {}) {
       quantity: Number(line[delivery]),
     })),
     ...grillPrepLinesForCafe(record).filter((line) => line.delivery === delivery),
-    ...globalPrepLinesForCafe(record).filter((line) => line.delivery === delivery),
+    ...globalPrepLinesForCafe(record).filter((line) => line.delivery === delivery && !line.packoutPrepOnly),
+    ...cricketFinishedSlawPackoutLines(record, delivery),
     ...dailyGlobalPrepLinesForCafe(record).filter((line) => line.delivery === delivery),
     ...breakfastPrepLinesForCafe(record).filter((line) => line.delivery === delivery),
     ...roxanneSoupPrepLinesForCafe(record).filter((line) => line.delivery === delivery),
@@ -137,6 +139,7 @@ function rollupPackoutLines(lines = [], delivery, { receiving = false } = {}) {
       name: line.name,
       mrn: line.mrn || "",
       orderUnit: line.orderUnit,
+      ...(line.cricketFinishedSlaw ? { productionVolumeRounded: true } : {}),
       finishedDishes: new Set(),
       quantity: 0,
       sourceCafe: line.sourceCafe,
@@ -558,13 +561,11 @@ export function buildPackoutPdfBytes(packet) {
   return serializePdf(streams);
 }
 
-export function downloadPackoutPdf(bytes, weekStart, receivingCafe = "") {
+export function downloadPdf(bytes, filename) {
   const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
   const anchor = document.createElement("a");
   anchor.href = url;
-  anchor.download = receivingCafe
-    ? `${receivingCafe.replace(/[^a-z0-9 -]/gi, "-")} Receiving Pack Out ${weekStart}.pdf`
-    : `Commissary Packout Packet ${weekStart}.pdf`;
+  anchor.download = filename;
   document.body.appendChild(anchor);
   anchor.click();
   anchor.remove();
@@ -572,3 +573,50 @@ export function downloadPackoutPdf(bytes, weekStart, receivingCafe = "") {
 }
 
 export const PACKOUT_DELIVERY_KEYS = PREP_DELIVERY_KEYS;
+
+export function buildOrderReceiptPdfBytes({ cafe, weekStart, weekEnd, updatedAt, rows, globalWeekOptOut }) {
+  const saved = new Intl.DateTimeFormat("en-US", {
+    timeZone: "America/Los_Angeles", dateStyle: "long", timeStyle: "medium",
+  }).format(new Date(updatedAt));
+  const pages = [[]];
+  let lastStation = "";
+  let y = 648;
+  const nextPage = () => { pages.push([]); lastStation = ""; y = 648; };
+  for (const row of rows) {
+    const nameLines = wrap(`${row.name}${row.mrn ? ` (MRN ${row.mrn})` : ""}`, 49);
+    const qtyLines = wrap(`${row.quantity} ${row.unit}`, 19);
+    const scheduleLines = wrap(row.schedule, 34);
+    const height = Math.max(nameLines.length, qtyLines.length, scheduleLines.length) * 11 + 9;
+    if (y - height - (lastStation === row.station ? 0 : 19) < 47) nextPage();
+    const commands = pages.at(-1);
+    if (lastStation !== row.station) {
+      commands.push(fillRect(MARGIN, y - 16, PAGE_WIDTH - 2 * MARGIN, 17, "0.88 0.93 0.98"), text(row.station, MARGIN + 5, y - 11, 9, true));
+      y -= 20;
+      lastStation = row.station;
+    }
+    nameLines.forEach((part, i) => commands.push(text(part, MARGIN + 5, y - 10 - i * 11, 9)));
+    qtyLines.forEach((part, i) => commands.push(text(part, 303, y - 10 - i * 11, 9, true)));
+    scheduleLines.forEach((part, i) => commands.push(text(part, 410, y - 10 - i * 11, 8)));
+    y -= height;
+    commands.push(line(MARGIN, y + 4, PAGE_WIDTH - MARGIN, y + 4));
+  }
+  if (!rows.length) pages[0].push(text("No quantities ordered for this service week.", MARGIN + 5, 625, 11, true));
+  return serializePdf(pages.map((commands, index) =>
+    fillRect(0, 710, PAGE_WIDTH, 82, "0.09 0.21 0.36") +
+    text("COMMISSARY ORDER RECEIPT", MARGIN, 759, 16, true, "1 1 1") +
+    text(cafe, MARGIN, 728, 22, true, "1 1 1") +
+    text(`Service week: ${weekStart} to ${weekEnd}`, MARGIN, 693, 11, true) +
+    text(`Saved: ${saved} Pacific  |  ${updatedAt} UTC`, MARGIN, 677, 9) +
+    (globalWeekOptOut ? text("Global: Week Opt Out", 433, 693, 9, true) : "") +
+    text("ORDERED ITEM", MARGIN + 5, 654, 8, true) +
+    text("QUANTITY", 303, 654, 8, true) +
+    text("DELIVERY / SERVICE", 410, 654, 8, true) +
+    commands.join("") + text("Saved order snapshot, not a packing list", MARGIN, 28, 8) +
+    text(`Page ${index + 1} of ${pages.length}`, 502, 28, 8)));
+}
+
+export function downloadPackoutPdf(bytes, weekStart, receivingCafe = "") {
+  downloadPdf(bytes, receivingCafe
+    ? receivingCafe.replace(/[^a-z0-9 -]/gi, "-") + " Receiving Pack Out " + weekStart + ".pdf"
+    : "Commissary Packout Packet " + weekStart + ".pdf");
+}

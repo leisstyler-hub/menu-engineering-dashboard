@@ -5799,7 +5799,9 @@ function GlobalSection({ district, cafe, week, rotation, previousRotation, previ
   const referencePilotScope = isNessieGlobalPlateCostPilot(district, cafe, week);
   const referencePilot = usesNessieReferencePicker(district, cafe, week, rotation.menu);
   const referenceAnalytics = usesReferenceGlobalPlanner(week, rotation.menu);
-  const pilotMenuOptions = referencePilotScope ? foodCostReferenceMenus() : menuOptions;
+  const pilotMenuOptions = referencePilotScope
+    ? [...new Set([...foodCostReferenceMenus(), ...menuOptions.filter(menu => menu === "AMZ: Balti Pilot")])].sort()
+    : menuOptions;
   const menuStationOptions = referencePilot ? foodCostReferenceStations(rotation.menu) : subConceptOptionsForMenu(rotation.menu);
   const menuCategorized = categorize(globalMenuRows(rotation.menu, rotation.station));
   const carryover = carryoverGlobalBlock(previousRotation);

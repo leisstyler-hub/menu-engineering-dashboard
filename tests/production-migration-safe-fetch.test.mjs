@@ -29,12 +29,13 @@ test("safe migration writes are never retried", async () => {
   assert.equal(calls, 1);
 });
 
-test("non-production builds skip migrations and retired Nessie migration stays absent", () => {
-  const source = fs.readFileSync("scripts/run-production-data-migrations.mjs", "utf8");
-  const result = spawnSync(process.execPath, ["scripts/run-production-data-migrations.mjs"], {
-    env: { ...process.env, VERCEL_ENV: "preview" }, encoding: "utf8",
-  });
-  assert.equal(result.status, 0);
-  assert.match(result.stdout, /Skipping production-only data migrations/);
-  assert.doesNotMatch(source, /submit-dec-7-nessie-fresh-five/);
+test("builds never invoke a migration, even in production", () => {
+  assert.equal(JSON.parse(fs.readFileSync("package.json", "utf8")).scripts.build, "vite build");
+  for (const VERCEL_ENV of ["preview", "production"]) {
+    const result = spawnSync(process.execPath, ["scripts/run-production-data-migrations.mjs"], {
+      env: { ...process.env, VERCEL_ENV }, encoding: "utf8",
+    });
+    assert.equal(result.status, 0);
+    assert.match(result.stdout, /no automatic migrations are registered/);
+  }
 });

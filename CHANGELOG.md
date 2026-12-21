@@ -1,3 +1,9 @@
+## 2026-12-21
+
+- [Dec 21, 3:18 PM] Record the recovered Culinary Tools source on a non-deploying branch and document the private files needed for a release.
+- [Dec 21, 3:18 PM] Record the deployed Balti Pilot ordering scope, order receipt, manual save, and weekly recap changes for the next integration.
+- [Dec 21, 3:18 PM] Record the deployed ingredient transfer, Gemini plate, Grill pickled onion, and Cricket coleslaw changes for the next integration.
+
 ## 2026-12-18
 
 - [Dec 18, 9:43 AM] Match receiving cafe Pack Out PDF amounts and units to the hub's Pack Out board.

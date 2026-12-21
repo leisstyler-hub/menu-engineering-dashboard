@@ -1,3 +1,6 @@
+const buildCommissaryTransfer = (record, metadata) => buildTransfer(record, metadata, { legacy: true });
+const buildRoxanneDawsonTransfer = (record, metadata) => buildDawsonTransfer(record, metadata, { legacy: true });
+const buildEastsideSourceTransfers = (record, metadata, transfer) => splitSources(record, metadata, transfer || buildCommissaryTransfer(record, metadata));
 import { sonicGraceNonProteinLines } from "../src/features/commissary-ordering/sonicGraceNonProteinTransfer.js";
 import assert from "node:assert/strict";
 import { mock } from "node:test";
@@ -10,7 +13,7 @@ import storageHandler, { commissaryWriteValidation } from "../api/storage/record
 import { buildS4Rows, buildS4Workbook } from "../src/features/transfer-tool/transferExport.js";
 import { conciseS4Description } from "../src/features/transfer-tool/transferModel.js";
 import { COMMISSARY_LEGACY_ORDER_ITEMS, COMMISSARY_ORDER_ITEMS, COMMISSARY_PREVIOUS_ORDER_ITEMS, COMMISSARY_RETIRED_ORDER_ITEMS, SALAD_BAR_COST_SOURCE, commissaryItemMapForWeek, commissaryOrderItemsForWeek } from "../src/features/commissary-ordering/commissaryCatalog.js";
-import { buildCommissaryBomWorkbook, buildCommissaryTransfer, buildEastsideSourceTransfers, buildEastsideSourceWorkbook, buildRoxanneDawsonTransfer, commissaryTransferValue, exportCommissaryTransfer } from "../src/features/commissary-ordering/commissaryExport.js";
+import { buildCommissaryBomWorkbook, buildCommissaryTransfer as buildTransfer, buildEastsideSourceTransfers as splitSources, buildEastsideSourceWorkbook, buildRoxanneDawsonTransfer as buildDawsonTransfer, commissaryTransferValue, exportLegacyCommissaryTransfer as exportCommissaryTransfer } from "../src/features/commissary-ordering/commissaryExport.js";
 import { buildCommissaryMetadataRecord, DEFAULT_COMMISSARY_METADATA, isApprovedCommissaryMetadataRecord, resolveCommissaryMetadata } from "../src/features/commissary-ordering/commissaryMetadata.js";
 import { COMMISSARY_BREAKFAST_ORDER_VERSION, COMMISSARY_DELI_ORDER_VERSION, COMMISSARY_FINISHED_PREP_ITEM_IDS, COMMISSARY_GLOBAL_ORDER_VERSION, COMMISSARY_GRILL_ORDER_VERSION, COMMISSARY_ORDER_UNIT_VERSION, COMMISSARY_PACKOUT_PACKET_VERSION, COMMISSARY_PREP_BOARD_PILOT_WEEK, DELI_FINISHED_PACKOUT_EFFECTIVE_WEEK, DELIVERY_KEYS, FINISHED_ITEM_TRANSFER_EFFECTIVE_WEEK, GLOBAL_UNIT_PREPARATION_NOTES, PRODUCTION_SECTION_ORDER, addDays, breakfastOrderLinesForCafe, breakfastPrepLinesForCafe, buildOrderRecord, buildPackoutPacketRecord, buildPrepProgressRecord, buildTabbedPrepBoard, dailyGlobalBuilderBlocksForWeek, dailyGlobalCycleForWeek, dailyGlobalOrderLinesForCafe, dailyGlobalPrepLinesForCafe, dailyGlobalTransferLinesForCafe, deliCycleForWeek, deliOrderLinesForCafe, deliPrepLinesForCafe, deliveriesForWeek, emptyBreakfastOrder, emptyDailyGlobalOrder, emptyDeliOrder, emptyEverestComposedSaladOrder, emptyFreshFiveOrder, emptyGlobalOrder, emptyGrillOrder, emptyQuantities, everestComposedSaladOrderLinesForCafe, firstOpenWeek, freshFiveOrderLinesForCafe, globalCycleForWeek, globalWeekOptOutRoute, globalOrderLinesForCafe, globalPrepLinesForCafe, globalTransferLinesForCafe, grillCycleForWeek, grillOrderLinesForCafe, grillPrepLinesForCafe, grillTransferLinesForCafe, isGeneratedPrepCompletionId, isGrillCoreAvailable, isPrepBoardCompletionId, isTabbedPrepBoardForHub, isWeekLocked, latestPrepWeek, leoFreshFruitLinesForCafe, normalizeDailyGlobalOrder, normalizeDeliOrder, normalizeFreshFiveOrder, normalizePrepCompleted, normalizeQuantities, orderValue, packoutCheckerCompletionId, prepDisplayQuantity, prepProductionType, rolledUpFinishedPrepItems, rolledUpPrepItems, roundedProductionEquivalentQuantity, standingOrderReductions, togglePrepCompleted, transferPeriod } from "../src/features/commissary-ordering/commissaryModel.js";
 import { prepareGlobalCommissaryComponents, prepareGlobalTransferComponents } from "../src/features/commissary-ordering/commissaryPrepPolicy.js";
@@ -726,6 +729,34 @@ smokehouse.quantities[kielbasa.id] = { friday: 6, monday: 0, wednesday: 0 };
 const kielbasaRecord = buildOrderRecord({ cafe: "Day 1", weekStart: "2026-12-21", global: smokehouse, now: new Date("2026-12-15T12:00:00Z") });
 assert.equal(globalPrepLinesForCafe(kielbasaRecord).length, 0, "Kielbasa is wholly in-unit.");
 assert.ok(globalTransferLinesForCafe(kielbasaRecord).some(({ mrn, quantity, itemWasteCost, glCode }) => String(mrn) === "5365.6" && quantity === 6 && itemWasteCost === 2 && glCode === "4111011"), "Effective transfers must value the ordered finished Global item even when its prep responsibility remains wholly in-unit.");
+const slawOrder = emptyGlobalOrder("2026-12-21");
+slawOrder.menu = smokehouseMenu.menu;
+const slawOption = smokehouseMenu.items.find(({ mrn }) => mrn === "156388");
+const slawCornbread = smokehouseMenu.items.find(({ mrn }) => mrn === "140479");
+slawOrder.selections.sides = [slawOption.id, slawCornbread.id];
+for (const item of [slawOption, slawCornbread]) {
+  slawOrder.items[item.id] = { ...item, item: item.name, itemWasteCost: 2 };
+  slawOrder.quantities[item.id] = { friday: 100, monday: 150, wednesday: 50 };
+}
+const slawRecord = buildOrderRecord({ cafe: "Cricket", weekStart: "2026-12-21", global: slawOrder });
+const slawSnapshot = structuredClone(slawRecord);
+const slawBoard = buildTabbedPrepBoard([slawRecord], { hub: "Cricket" });
+const slawPack = slawBoard.packout.filter(({ mrn }) => mrn === "156388");
+assert.equal(slawPack.length, 1);
+assert.deepEqual([slawPack[0].friday, slawPack[0].monday, slawPack[0].wednesday, slawPack[0].orderUnit], [3.25, 4.75, 1.75, "gallon"]);
+assert.equal(slawBoard.assembly.find(({ mrn }) => mrn === "156388").dependencyIds.length, 6);
+assert.ok(slawBoard.production.some(({ mrn }) => mrn === "1253"));
+const slawOnlyInputs = new Set(["1185", "53304", "1253", "71089", "7629"]);
+assert.ok(slawBoard.packout.every(({ mrn }) => !slawOnlyInputs.has(mrn)));
+assert.ok(slawBoard.packout.some(({ mrn }) => mrn === "7493"), "Keep sugar that belongs to the separate cornbread shipment.");
+for (const packet of [buildPackoutPacket([slawRecord], slawRecord.weekStart, undefined, { selectedCafe: "Cricket" }), buildReceivingPackoutPacket(slawRecord, slawRecord.weekStart, "Cricket")]) {
+  const rows = packet.pages.flatMap(({ stations }) => stations.flatMap(({ lines }) => lines));
+  assert.deepEqual(rows.filter(({ mrn }) => mrn === "156388").map(({ quantity }) => quantity).sort((x,y) => x-y), [1.75, 3.25, 4.75]);
+  assert.ok(rows.every(({ mrn }) => !slawOnlyInputs.has(mrn)));
+  assert.ok(rows.some(({ mrn, finishedDish }) => mrn === "7493" && /cornbread/i.test(finishedDish)));
+}
+assert.deepEqual(slawRecord, slawSnapshot);
+
 const plantKoftaPrep = prepareGlobalCommissaryComponents([
   { name: "Plant-Based Beef Crumble", quantity: 4, unit: "ounce" },
   { name: "Kofta Sauce", quantity: 2, unit: "fluid ounce" },
@@ -817,6 +848,32 @@ assert.equal(grillHandScoopedAvocado.orderUnit, "gallon");
 assert.equal(grillHandScoopedAvocado.total, 1.5, "Seventy #16 avocado scoops must display as a rounded production volume.");
 const grillPickledRedOnions = prepDisplayQuantity({ station: "Grill", mrn: "77960.2", name: "EUR: Pickled Red Onions", orderUnit: "ounce", total: 86, friday: 86, monday: 0, wednesday: 0, cafes: {} });
 assert.equal(grillPickledRedOnions.orderUnit, "gallon");
+const onionGrillRecord = (cafe, burgerCount) => {
+  const weekStart = "2026-12-28";
+  const grill = emptyGrillOrder(weekStart);
+  grill.core.items["83088.1"] = { mrn: "83088.1", item: "Santa Fe Black Bean Burger", portion: "1 sandwich", itemWasteCost: 3.11 };
+  grill.core.quantities["83088.1"] = { friday: burgerCount, monday: 0, wednesday: 0 };
+  return buildOrderRecord({ cafe, weekStart, quantities: emptyQuantities(), grill });
+};
+const onionRecords = [onionGrillRecord("Nessie", 8), onionGrillRecord("Cricket", 4)];
+const onionOrderSnapshot = structuredClone(onionRecords);
+const onionTransfersBefore = onionRecords.map((record) => grillTransferLinesForCafe(record));
+const onionBoard = buildTabbedPrepBoard(onionRecords, { hub: "Cricket" });
+const onionPhase = (phase) => onionBoard[phase].filter(({ mrn, station }) => mrn === "77960.2" && station === "Grill");
+assert.equal(onionPhase("production").length, 1);
+assert.equal(onionPhase("assembly").length, 1);
+const [onionProduction] = onionPhase("production");
+const [onionAssembly] = onionPhase("assembly");
+assert.deepEqual(onionAssembly.dependencyIds, [onionProduction.id]);
+assert.equal(onionAssembly.orderUnit, "gallon");
+assert.equal(onionAssembly.total, 0.5, "Use existing 1/4 gallon per cafe, not pooled ounces.");
+assert.equal(onionAssembly.total, onionProduction.total);
+const onionShipments = onionPhase("packout");
+assert.deepEqual(onionShipments.map(({ cafe, total, orderUnit }) => [cafe, total, orderUnit]), [["Cricket", 0.25, "gallon"], ["Nessie", 0.25, "gallon"]]);
+assert.ok(onionShipments.every(({ dependencyIds }) => dependencyIds.length === 1 && dependencyIds[0] === onionAssembly.id));
+assert.ok(onionBoard.assembly.every(({ station, mrn }) => station !== "Grill" || mrn === "77960.2"));
+assert.deepEqual(onionRecords, onionOrderSnapshot);
+assert.deepEqual(onionRecords.map((record) => grillTransferLinesForCafe(record)), onionTransfersBefore);
 assert.equal(grillPickledRedOnions.total, 1.5, "Grill pickled red onion ounces must display as rounded gallons.");
 const grillPickledJalapenos = prepDisplayQuantity({ station: "Grill", mrn: "81315", name: "EURNA: Pickled Jalapenos", orderUnit: "ounce", total: 16, friday: 16, monday: 0, wednesday: 0, cafes: {} });
 assert.equal(grillPickledJalapenos.total, 0.5);

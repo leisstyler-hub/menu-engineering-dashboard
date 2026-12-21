@@ -13,6 +13,11 @@ const CYPRESS_UNIT_PREP_BY_SOURCE = Object.freeze({
   "global|amz-cypress|213388.2|1-each": new Set(["76476.2"]),
 });
 
+export function isCommissaryUnitPreparedRecipePath(recipePath = [], sourceId = "", weekStart = "") {
+  if (recipePath.some(mrn => ["5365.6", "60487"].includes(String(mrn)))) return true;
+  return weekStart >= CYPRESS_UNIT_PREP_EFFECTIVE_WEEK && recipePath.some(mrn => CYPRESS_UNIT_PREP_BY_SOURCE[sourceId]?.has(String(mrn)));
+}
+
 export const GRILL_UNIT_SUPPLIED_COMPONENTS = Object.freeze([
   Object.freeze({ mrn: "170538", name: "Burger, Meatless, Black Bean" }),
   Object.freeze({ mrn: "144591.1", name: "AMZ: Grilled Chicken Breast" }),

@@ -1,3 +1,7 @@
+## December 21, 2026: production-source recovery
+
+This is a non-deploying public-safe recovery from direct Vercel builds. The canonical source is `29d724f09f6a1f6f67894fadd196c7270852551e`; the visible app stamp is the older grill-pickled-onion label and does not prove which code is live. Chief owns Winter export integration. Restore the verified private overlay and rerun the full gate before any release. See [the recovery record](docs/governance/PRODUCTION_SOURCE_RECOVERY_2026_12_21.md).
+
 ## Receiving Pack Out quantities - December 18, 2026
 
 Version 2026.12.18.001-receiving-packout-parity. Receiving PDFs reuse matching hub Pack Out quantities and units by receiving cafe, delivery slot, station and exact MRN. Keep existing shipping routes and the units of shipments without a matching hub board row, such as Dawson Pop-Up. Saved orders, hub boards and transfer exports are unchanged. Rollback base dec3822f0b180ba367f2a5ffd77d62c35f583693.
