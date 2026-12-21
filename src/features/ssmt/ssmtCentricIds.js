@@ -1,4 +1,5 @@
-﻿import * as XLSX from "xlsx";
+import * as XLSX from "xlsx";
+import { centricGroupExportNames, centricModifierExportNames } from "./ssmtCentricGroupNames.js";
 
 const text = value => String(value ?? "").trim();
 const key = value => text(value).toLocaleLowerCase("en-US");
@@ -54,6 +55,8 @@ function sourceErrors(source) {
 }
 export function previewCentricIds(menu, groups, source) {
   const errors=sourceErrors(source), matches=[], missing=[], entities={};
+  let groupNames = new Map(), modifierNames = new Map();
+  try { groupNames = centricGroupExportNames(menu, groups); modifierNames = centricModifierExportNames(menu, groups); } catch (error) { errors.push(error.message); }
   const put=(type,localId,candidates,label)=>{
     if(candidates.length!==1) {
       (candidates.length>1?errors:missing).push(`${type}: ${label} — ${candidates.length>1?"ambiguous":"no matching ID"}.`);
@@ -96,7 +99,7 @@ export function previewCentricIds(menu, groups, source) {
       const byId=groups.filter(g=>g.id===ref);
       const local=byId.length?byId:groups.filter(g=>key(g.name)===key(ref));
       if(local.length!==1){errors.push(`${itemName(item)}: unresolved modifier group ${ref}.`);continue;}
-      const group=local[0], candidates=childCandidates("Modifier Groups",found,group.name);
+      const group=local[0], candidates=childCandidates("Modifier Groups",found,groupNames.get(group.id) || group.name);
       const previous=usedGroups.get(group.id);
       if(previous && candidates.length===1 && previous.id!==candidates[0].id){errors.push(`${group.name}: shared local group has different Centric IDs.`);continue;}
       if(previous) {
@@ -106,7 +109,7 @@ export function previewCentricIds(menu, groups, source) {
       }
       const matched=put("Modifier Groups",group.id,candidates,`${itemName(item)} / ${group.name}`);
       if(matched)usedGroups.set(group.id,matched);
-      for(const choice of group.choices || [])put("Modifiers",`${group.id}/${choice.id}`,childCandidates("Modifiers",matched,choice.label || choice.name,choice.mrn),`${group.name} / ${choice.label || choice.name}`);
+      for(const choice of group.choices || [])put("Modifiers",`${group.id}/${choice.id}`,childCandidates("Modifiers",matched,modifierNames.get(`${group.id}/${choice.id}`) || choice.label || choice.name,choice.mrn),`${group.name} / ${choice.label || choice.name}`);
     }
   }
   const unmatched=TYPES.flatMap(type=>source.entities[type].filter(r=>!matches.some(m=>m.type===type && m.identity.id===r.id)).map(r=>`${type}: ${r.name}`));

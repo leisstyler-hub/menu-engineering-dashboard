@@ -1,4 +1,5 @@
 import XLSX from "xlsx-js-style";
+import { relatedModifierGroups, centricGroupExportNames, centricModifierExportNames } from "./ssmtCentricGroupNames.js";
 import { centricIdentity, centricCategoryKey } from "./ssmtCentricIds.js";
 import { CENTRIC_TEMPLATE } from "./ssmtCentricTemplate.js";
 import { resolveSsmtMenuPrices, resolveSsmtModifierPrices } from "./ssmtPricing.js";
@@ -126,22 +127,6 @@ function areaValues(areaOrder = [], areaPrices = {}, fallback = "") {
   return areaOrder.map((area) => priceText(areaPrices?.[area] ?? (area === "SEA" ? fallback : "")));
 }
 
-function relatedModifierGroups(item, modifierGroups = []) {
-  const itemGroupNames = item?.modifierGroups || [];
-  return [...new Set(itemGroupNames.map((name) => {
-    const ref = cleanText(name);
-    if (!ref || /^n\s*\/\s*a$/i.test(ref)) return null;
-    // Match only by exact id (fresh groups link by id) or exact name — mirrors the
-    // SsmtTool badge fix (da8f91e). Substring matching was removed because it silently
-    // attached template-artifact groups (names like "1", "NO", "FORCE", "Forced/Add/Remove?")
-    // from the original seed import to unrelated items, injecting fabricated modifier
-    // rows and literal placeholder text into the Centric export.
-    const ids = modifierGroups.filter((group) => cleanText(group.id) === ref);
-    const matches = ids.length ? ids : modifierGroups.filter((group) => !group.independentCopy && cleanText(group.name).toLowerCase() === ref.toLowerCase());
-    if (matches.length !== 1) throw new Error(`${itemExportName(item)}: modifier group "${ref}" is ${matches.length ? "ambiguous (duplicate matches)" : "unresolved"}. Fix its mapping before export.`);
-    return matches[0];
-  }).filter(Boolean))];
-}
 
 function itemExportName(item = {}) {
   const name = cleanText(item.name);
@@ -227,6 +212,7 @@ export function centricExportFileName(brandName) {
 }
 
 export function buildCentricExportWorkbook({ selectedMenu = {}, areaOrder = [], modifierGroups = [], priceBook = [] } = {}) {
+  const modifierNames = centricModifierExportNames(selectedMenu, modifierGroups);
   selectedMenu = resolveSsmtMenuPrices(selectedMenu, priceBook);
   modifierGroups = resolveSsmtModifierPrices(modifierGroups, priceBook);
   areaOrder = CENTRIC_TEMPLATE.areas;
@@ -249,7 +235,9 @@ export function buildCentricExportWorkbook({ selectedMenu = {}, areaOrder = [], 
   }
   uniqueByName((selectedMenu.items || []).filter((item) => item.recordType === "divider" && item.dividerKind === "submenu").map((item) => ({ name: centricName(item.title) })));
   uniqueByName(itemRowsWithCategories.map(({ item }) => ({ name: itemExportName(item) })));
-  const usedModifierGroups = uniqueByName([...new Set(itemRowsWithCategories.flatMap(({ item }) => relatedModifierGroups(item, modifierGroups)))]);
+  const usedModifierGroups = [...new Set(itemRowsWithCategories.flatMap(({ item }) => relatedModifierGroups(item, modifierGroups)))];
+  const groupNames = centricGroupExportNames(selectedMenu, modifierGroups);
+  uniqueByName(usedModifierGroups.map(group => ({ name: groupNames.get(group.id) })));
   const menus = [...new Set([
     ...(selectedMenu.items || []).filter((item) => item.recordType === "divider" && item.dividerKind === "submenu").map((item) => centricName(item.title)),
     ...itemRowsWithCategories.flatMap((row) => row.menuNames),
@@ -263,7 +251,7 @@ export function buildCentricExportWorkbook({ selectedMenu = {}, areaOrder = [], 
   const modifiersById = new Map();
   const modifiersByName = new Map();
   for (const group of usedModifierGroups) for (const choice of group.choices || []) {
-    const name = requiredText(choice.label || choice.name);
+    const name = requiredText(modifierNames.get(`${group.id}/${choice.id}`));
     const key = name.toLowerCase();
     // Compare exported content, not local choice IDs or price-selector metadata.
     const signature = JSON.stringify([optionalText(choice.description), priceText(choice.price ?? choice.priceSelector), optionalText(choice.calories), cleanText(choice.mrn), areaValues(areaOrder, choice.areaPrices, choice.price ?? choice.priceSelector)]);
@@ -271,11 +259,12 @@ export function buildCentricExportWorkbook({ selectedMenu = {}, areaOrder = [], 
     if (existing && existing.signature !== signature) throw new Error(`Modifier "${name}" has conflicting values across groups. Resolve its mapping before export.`);
     const linked = identity("Modifiers",`${group.id}/${choice.id}`);
     if(linked.id && (linked.mrn || "") !== cleanText(choice.mrn)) throw new Error(`${name}: modifier MRN changed since Centric ID attachment.`);
+    const displayName = requiredText(choice.label || choice.name);
     const prior=modifiersById.get(linked.id);
-    if(linked.id && prior && (prior.name!==name || prior.signature!==signature)) throw new Error(`Modifier "${name}" has conflicting values or names for one Centric ID.`);
-    if(linked.id)modifiersById.set(linked.id,{name,signature});
+    if(linked.id && prior && (prior.name!==name || prior.displayName!==displayName || prior.signature!==signature)) throw new Error(`Modifier "${name}" has conflicting values or names for one Centric ID.`);
+    if(linked.id)modifiersById.set(linked.id,{name,signature,displayName});
     if (existing && existing.linked.id !== linked.id) throw new Error(`Modifier "${name}" has conflicting destination IDs.`);
-    if (!existing) modifiersByName.set(key, { choice, signature, linked });
+    if (!existing) modifiersByName.set(key, { choice, signature, linked, name });
   }
   const itemHeaders = [...ITEM_BASE_HEADERS, ...areaHeaders(areaOrder)];
   const modifierHeaders = [...MODIFIER_BASE_HEADERS, ...areaHeaders(areaOrder)];
@@ -346,8 +335,8 @@ export function buildCentricExportWorkbook({ selectedMenu = {}, areaOrder = [], 
     MODIFIER_GROUP_HEADERS,
     ...usedModifierGroups.map((group) => [
       identity("Modifier Groups",group.id).id || "",
-      requiredText(group.name),
-      "",
+      requiredText(groupNames.get(group.id)),
+      requiredText(groupNames.get(group.id)) === cleanText(group.name) ? "" : cleanText(group.name),
       OPTIONAL_BLANK,
       identity("Modifier Groups",group.id).id ? "" : "TRUE",
       cleanText(group.minQty) || (identity("Modifier Groups",group.id).id ? "" : "0"),
@@ -363,17 +352,17 @@ export function buildCentricExportWorkbook({ selectedMenu = {}, areaOrder = [], 
   ]);
   appendSheet(workbook, "Modifiers", [
     modifierHeaders,
-    ...[...modifiersByName.values()].map(({ choice, linked }) => {
-      const name = requiredText(choice.label || choice.name);
+    ...[...modifiersByName.values()].map(({ choice, linked, name }) => {
+      const label = requiredText(choice.label || choice.name);
       return [
         linked.id || "",
         linked.posid ?? "",
         linked.unique_id ?? "",
         name,
-        name,
-        name,
-        name,
-        name,
+        label,
+        label,
+        label,
+        label,
         optionalText(choice.description),
         priceText(choice.price ?? choice.priceSelector),
         optionalText(choice.calories),
@@ -409,8 +398,8 @@ export function buildCentricExportWorkbook({ selectedMenu = {}, areaOrder = [], 
     ...menus.map((name, index) => ["Menu", name, brandName, identity("Menus",selectedMenu.id).id || "", brand.id || "", index]),
     ...menus.flatMap((parent) => categories.filter((category) => itemRowsWithCategories.some((row) => row.categoryName === category && row.menuNames.includes(parent))).map((name, index) => ["Category", name, parent, identity("Categories",centricCategoryKey(selectedMenu,name)).id || "", identity("Menus",selectedMenu.id).id || "", index])),
     ...itemRowsWithCategories.map(({ item, categoryName }, index) => ["Item", itemExportName(item), categoryName, identity("Items",item.id).id || "", identity("Categories",centricCategoryKey(selectedMenu,categoryName)).id || "", String(index)]),
-    ...itemRowsWithCategories.flatMap(({ item }) => relatedModifierGroups(item, usedModifierGroups).map((group, index) => ["Modifier Group", requiredText(group.name), itemExportName(item), identity("Modifier Groups",group.id).id || "", identity("Items",item.id).id || "", String(index)])),
-    ...usedModifierGroups.flatMap((group) => (group.choices || []).map((choice, index) => ["Modifier", requiredText(choice.label || choice.name), requiredText(group.name), identity("Modifiers",`${group.id}/${choice.id}`).id || "", identity("Modifier Groups",group.id).id || "", String(index)])),
+    ...itemRowsWithCategories.flatMap(({ item }) => relatedModifierGroups(item, usedModifierGroups).map((group, index) => ["Modifier Group", requiredText(groupNames.get(group.id)), itemExportName(item), identity("Modifier Groups",group.id).id || "", identity("Items",item.id).id || "", String(index)])),
+    ...usedModifierGroups.flatMap((group) => (group.choices || []).map((choice, index) => ["Modifier", requiredText(modifierNames.get(`${group.id}/${choice.id}`)), requiredText(groupNames.get(group.id)), identity("Modifiers",`${group.id}/${choice.id}`).id || "", identity("Modifier Groups",group.id).id || "", String(index)])),
   ]);
 
   return workbook;

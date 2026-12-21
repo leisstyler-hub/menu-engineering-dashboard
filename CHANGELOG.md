@@ -1,3 +1,7 @@
+## 2026-12-21
+
+- [Dec 21, 2:49 PM] Export SSMT collections with repeated modifier names while preserving each item's choices, prices and recipe numbers.
+
 ## 2026-12-18
 
 - [Dec 18, 9:43 AM] Match receiving cafe Pack Out PDF amounts and units to the hub's Pack Out board.

@@ -1,3 +1,7 @@
+## SSMT collection export names - December 21, 2026
+
+Version 2026.12.21.001-ssmt-winter-export. Export-only names distinguish independent same-name groups and unlinked same-name modifier definitions with different values. Preserve original display labels, exact MRNs, prices, selection limits, ordering and item/group/choice relationships. No saved workspace mutation or consolidation. Shared naming in ID preview permits round trips; attached names/IDs remain pinned and conflict guards remain active. Raw saved inputs determine technical names before price resolution in both paths. Rollback base 1b56c84c134b5202faec9840c8a7d5ca67961966. Candidate checks/review and release evidence are recorded separately; Centric import acceptance still requires IT.
+
 ## Receiving Pack Out quantities - December 18, 2026
 
 Version 2026.12.18.001-receiving-packout-parity. Receiving PDFs reuse matching hub Pack Out quantities and units by receiving cafe, delivery slot, station and exact MRN. Keep existing shipping routes and the units of shipments without a matching hub board row, such as Dawson Pop-Up. Saved orders, hub boards and transfer exports are unchanged. Rollback base dec3822f0b180ba367f2a5ffd77d62c35f583693.
