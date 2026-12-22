@@ -11,7 +11,7 @@ export function snapshotWorkspaceContent(current,next,previousSource){
   const before=current?.[root]===undefined?defaults[root]:current[root],after=next?.[root]===undefined?defaults[root]:next[root];
   // React's protection effect tracks these immutable root references directly.
   if(previousSource&&previousSource[root]===next?.[root])continue;
-  if(!equalJson(before,after))snapshot[root]=snapshotJson(before,after,previousSource?.[root]);
+  snapshot[root]=snapshotJson(before,after,previousSource?.[root]);
  }
  return snapshot;
 }
@@ -91,7 +91,8 @@ export function diffWorkspace(base,next,{localJournal=false}={}){
  function walk(a,b,path){
   if(equalJson(a,b))return;
   if(Array.isArray(a)&&Array.isArray(b)&&(keyed(a)||!a.length)&&(keyed(b)||!b.length)){
-   for(const id of new Set([...a.map(r=>r.id),...b.map(r=>r.id)]))walk(a.find(r=>r.id===id),b.find(r=>r.id===id),[...path,{id}]);
+   const beforeById=new Map(a.map(row=>[row.id,row])),afterById=new Map(b.map(row=>[row.id,row]));
+   for(const id of new Set([...beforeById.keys(),...afterById.keys()]))walk(beforeById.get(id),afterById.get(id),[...path,{id}]);
    if(!equalJson(a.map(r=>r.id),b.map(r=>r.id)))changes.push({path:[...path,'$order'],before:value(a.map(r=>r.id)),after:value(b.map(r=>r.id))});
   }else if(object(a)&&object(b)){
    for(const key of new Set([...Object.keys(a),...Object.keys(b)]))walk(a[key],b[key],[...path,key]);

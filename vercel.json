@@ -41,6 +41,7 @@
   "git": {
     "deploymentEnabled": {
       "main": false,
+      "chief/ssmt-lag-fix": false,
       "dot/recover-culinary-production-20261221": false,
       "chief/ssmt-winter-export": false,
       "chief/shared-ai-procedure": false,
