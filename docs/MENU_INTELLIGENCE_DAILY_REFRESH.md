@@ -1,5 +1,7 @@
 # Menu Intelligence daily refresh - local release candidate
 
+Current status December 21, 2026: the unchanged approved reference-cache schema and daily flag are activated. First manual official-source collection succeeded with nine BLS series and 32 ERS outlook rows; concurrent calls permitted exactly one collection. Application source `835d528a4ad5081f9c04fabfc4df3e29d41462a8` is LIVE. Scheduled invocation acceptance remains open. See [current release evidence](MENU_INTELLIGENCE_AUTOMATIC_UPDATES_2026_12_21.md). Historical preparation and safeguards below are retained.
+
 Release authorization: Tyler event e73d477616985c97495f1f847672a6225d722c97465b947102de65691c8baed7 approves the proposed deployment, additive cache migration and daily activation. Read-only production schema preflight returned HTTP 401 using the configured Supabase management credential. No migration was applied. The application can publish with its dated bundled snapshot, while daily refresh remains disabled until SQL access and the recovery/privilege gates below are satisfied. Retain this approval for the unchanged scope.
 
 Candidate: 2026.12.05.010-menu-intelligence. Owner: Chief. Base: e9ae3370b02bd0a3eb9f99bf272d8a7eb1a9a32c. This runbook does not authorize production actions.
