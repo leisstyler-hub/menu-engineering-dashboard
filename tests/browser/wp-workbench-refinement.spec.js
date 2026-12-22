@@ -19,7 +19,10 @@ for(const width of [390,1440])test(`compact dock, bay drag, LTO reserve and staf
  expect((await dock.boundingBox()).height).toBeLessThan(width===390?150:125);
  await dock.getByText('Edit capacity',{exact:true}).click();
  expect((await dock.getByLabel('Hot full-pan spaces').boundingBox()).y).toBeLessThan((await dock.boundingBox()).y);
+ await dock.getByLabel('Ambient display positions').fill('40');
  await dock.getByText('Edit capacity',{exact:true}).click();
+ expect((await dock.boundingBox()).height).toBeLessThan(width===390?150:125);
+ await dock.getByText('Edit capacity',{exact:true}).click();await dock.getByLabel('Ambient display positions').fill('0');await dock.getByText('Edit capacity',{exact:true}).click();
  await expect(view.getByLabel('Season preference')).toHaveCount(0);await expect(view.getByLabel('Dietary priority')).toHaveCount(1);
  const spinach=station.getByTestId('station-food').filter({has:page.getByRole('button',{name:'Details for Cooked spinach',exact:true})});
  await spinach.getByText(/Daily offer & replenishment/).click();await spinach.getByLabel('Lightning LTO for Cooked spinach').check();

@@ -95,6 +95,8 @@
 .wp-capacity-cold .wp-mini-bay-grid { border-color:#387bb5; }
 .wp-mini-pan { min-width:0; overflow:hidden; border:1px solid #294a36; background:#8ab49a; color:#11281a; font-size:6px; line-height:7px; word-break:break-all; }
 .wp-bar-docked .wp-capacity-editor { margin:0; }
+.wp-bar-docked [aria-label="Ambient slots"] { flex-wrap:nowrap; overflow-x:auto; }
+.wp-bar-docked [aria-label="Ambient slots"] > span { flex-shrink:0; width:20px; height:20px; }
 .wp-capacity-editor summary { min-height:36px; display:flex; align-items:center; justify-content:center; border:1px solid #bdcdb7; border-radius:8px; padding:7px 10px; background:white; }
 .wp-bar-docked .wp-capacity-editor[open] { position:static; }
 .wp-bar-docked .wp-capacity-editor[open] .wp-capacity-fields { position:absolute; right:12px; bottom:calc(100% + 8px); width:min(520px,calc(100vw - 24px)); padding:16px; background:#fff; border:1px solid #bdcdb7; border-radius:12px; box-shadow:0 -4px 24px #243b3024; }
