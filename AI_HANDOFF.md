@@ -1,3 +1,9 @@
+## Tuscan cucumber transfer conversion - December 22, 2026
+
+Owner: Dot. Requesting admin: Alex Neuse, December 22 at 12:10 p.m. Pacific. Branch: dot/tuscan-cucumber-transfer-20261222. Base: current Balti gallon release plus source-sync follow-up 7d51e5b3165921f8c858c73227377f267ec90cdd (PR #11). Target: 2026.12.22.002-tuscan-cucumber-transfer. Baseline and rollback: dpl_Cb3tER4Pw6sMn3UDL8TeV9xn4GDV.
+
+Scope: exact Tuscan Vegetable Sandwich MRN 108987 and direct scored cucumber ingredient MRN 2105 only. Five slices equal 1.5 oz for choosing the existing same-MRN weight rate. Preserve recipe and export slice counts, G/L, ordinary cent reconciliation, 4% waste, routing, and saved records. Both tools use the same ingredient API. No adjustments to the source data or saved transfers. Missing exact weight evidence must be flagged rather than falling back to a count price. Isolated branch, automatic Git deployment disabled; use verified private overlay and staged release under RELEASE_RUNBOOK.md. Candidate and validation state to be recorded in the PR before promotion.
+
 ## Balti Pilot prep gallon parity — December 22, 2026
 
 Owner: Dot. Requesting admin: Alex Neuse, December 22 at 4:46 a.m. Pacific. Branch: `dot/balti-pilot-gallons-20261222`, based on `3e590fa587c5fd8e0f82cac31b2c8ec35e4568e1`. Checkout and build are isolated. Current baseline deployment and rollback candidate: `dpl_GWpVEsvYWJq4kNDPptvbqAA3SeXu`. Release state: verified live.
