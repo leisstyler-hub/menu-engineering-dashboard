@@ -18,4 +18,10 @@ Receiver action: read current AGENTS.md, inspect the shared commits and record r
 
 ## Remaining limits
 
-Other-AI adoption, direct messaging, automatic notification and shared private-file access remain unverified. The earlier changelog test verified source transfer at `7252b2d263740f3801e18a75248ed6183a8cbf47`, not autonomous notifications. Contributors must fetch/read shared records at work boundaries. Human transfer may still be needed when no approved private route is mutually accessible. Actual Centric ingestion remains IT acceptance, not a browser-test claim.
+Direct agent messaging, automatic notification, and ongoing shared private-file access remain unverified. The adoption receipt below applies to Dot only. The earlier changelog test verified source transfer at `7252b2d263740f3801e18a75248ed6183a8cbf47`, not autonomous notifications. Contributors must fetch/read shared records at work boundaries. Human transfer may still be needed when no approved private route is mutually accessible. Actual Centric ingestion remains IT acceptance, not a browser-test claim.
+
+## Contributor adoption receipt
+
+On December 21, 2026 (Pacific), at Alex Neuse's request, Dot fetched shared main at `d0ed03d43504b267218ace07bb67e7e7743d836d` and read [AGENTS.md](../../AGENTS.md), its linked governance and release instructions, and [AI_HANDOFF.md](../../AI_HANDOFF.md). Dot adopts that repository workflow for future authorized work, independent of agent name, model, or provider. This receipt adds no new procedure or release authority.
+
+The Winter release is complete. No subsequent release ownership is claimed by this receipt. Read the current shared records for ownership, and verify the complete private build before any authorized release. This documentation-only receipt requires no private files and does not change or deploy the app.
