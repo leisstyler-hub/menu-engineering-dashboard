@@ -1,5 +1,7 @@
 ## 2026-12-21
 
+- [Dec 21, 9:49 PM] Repair missing Menu Intelligence collector packages and add isolated private-build checks for automatic market updates.
+
 - [Dec 21, 9:06 PM] Refine W&P bar planning with a compact dock, draggable pans, clearer food colors, Lightning LTO backups and a tidy staff export.
 
 - [Dec 21, 6:51 PM] Record the verified Winter release and protect shared source updates from incomplete automatic builds.

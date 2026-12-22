@@ -2,6 +2,8 @@
 
 ## Current private-build requirement - December 21, 2026
 
+Install the frozen lockfile into real local `node_modules`, not a junction to another checkout. After the production build, run `npm run prepare:private-prebuilt` before upload. Windows pnpm traces can contain package files under `.pnpm` without usable root aliases; the preparation copies only traced packages into physical aliases and rejects conflicting content. Its isolated artifact gate exercises XLSX parsing, PDF text extraction and all four Menu Intelligence handlers without ancestor resolution. Verify the staged Linux collector as well.
+
 The complete app requires a verified private source overlay excluded from public Git. Automatic Git deployments from main are disabled in vercel.json so source synchronization cannot replace the live app with an incomplete build. Follow RELEASE_RUNBOOK.md and AI_HANDOFF.md: publish shareable source, restore/verify private dependencies, build and inspect production output, stage with `vercel deploy --prebuilt --prod --skip-domain`, verify, then promote and check canonical production. Keep private files and environment credentials out of Git. The Git-only commands below are historical mechanics, not the current release path.
 
 On this Windows machine, Vercel CLI 65.16.0 native builder installation failed on symlink permissions; the same version's JavaScript entry point in `@vercel/cli-support/dist/vc.js` built successfully. Use an authenticated CLI able to write its normal credential store. Sensitive environment placeholders downloaded by `vercel pull` are not real values: do not bake them into client output. Verify public configuration and preserve hosted runtime secrets.

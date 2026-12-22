@@ -1,3 +1,7 @@
+## Menu Intelligence automatic updates - December 21, 2026
+
+Chief owns `chief/menu-intelligence-auto-updates`, base `c9a42dd71d3739bf6ec37d133111ee3e3c20af73`, for Tyler request `a8b75dc0bc134a77a8a3ad4e796b3183e62a6de42fb39ae73ffab0121330be2a`. [Task record](docs/MENU_INTELLIGENCE_AUTOMATIC_UPDATES_2026_12_21.md). Report cron is active but deployed PDF/XLSX dependencies are absent; last observed successful report check was December 19. Repair private packaging, verify isolated artifacts and staged Linux behavior, preserve history and operational records. Independent integration review is required and pending. No release claimed. Daily BLS/ERS cache activation remains separate from the packaging repair; existing scoped approval and recovery gates must be verified before schema changes.
+
 ## W&P workbench refinement - December 21, 2026
 
 Chief owns `chief/weigh-pay`, base `d0ed03d43504b267218ace07bb67e7e7743d836d`, for Tyler request `9cc9024d3fea5429fb3c665d67aeca652b553bd33b9b64f824427b98abacd406`. Ordinary scoped release intent follows ADMIN_REGISTRY/GOVERNANCE. [Task and acceptance record](docs/WP_WORKBENCH_2026_12_21.md). Recheck shared source and actual production before publication.

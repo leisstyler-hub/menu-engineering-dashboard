@@ -90,3 +90,22 @@ test('report routes reject writes, queries and unauthorized cron; disabled reads
  res=response();await reportRefreshHandler({method:'GET',headers:{authorization:'Bearer isolated-test-secret'}},res);assert.equal(res.body.status,'not-activated');
  }finally{if(previousSecret===undefined)delete process.env.CRON_SECRET;else process.env.CRON_SECRET=previousSecret;if(previousFlag===undefined)delete process.env.MENU_INTELLIGENCE_REPORTS_ENABLED;else process.env.MENU_INTELLIGENCE_REPORTS_ENABLED=previousFlag;}
 });
+
+
+test('authenticated report dry run validates the public PDF without any Supabase operation',async()=>{
+ const previous={fetch:globalThis.fetch,secret:process.env.CRON_SECRET,flag:process.env.MENU_INTELLIGENCE_REPORTS_ENABLED,url:process.env.SUPABASE_URL,key:process.env.SUPABASE_SERVICE_ROLE_KEY};
+ const calls=[],bytes=readFileSync(new URL('./fixtures/shipping-report-2026-12-01.pdf',import.meta.url));
+ const response=()=>({code:200,setHeader(){},status(n){this.code=n;return this;},json(body){this.body=body;return this;}});
+ try{
+  process.env.CRON_SECRET='fixture-dry-run-secret';process.env.MENU_INTELLIGENCE_REPORTS_ENABLED='true';process.env.SUPABASE_URL='https://fixture.invalid';process.env.SUPABASE_SERVICE_ROLE_KEY='fixture-key';
+  globalThis.fetch=async url=>{calls.push(String(url));assert.equal(String(url),'https://www.ams.usda.gov/mnreports/fvwtrds.pdf');return new Response(bytes);};
+  let res=response();await reportRefreshHandler({method:'GET',url:'/?dryRun=1',headers:{authorization:'Bearer fixture-dry-run-secret'}},res);
+  assert.equal(res.code,200);assert.equal(res.body.status,'validated');assert.equal(res.body.count,192);assert.equal(res.body.publishedAt,'2026-12-01');assert.equal(calls.length,1);
+  for(const query of ['?dryRun=0','?dryRun=1&dryRun=1','?dryRun=1&other=1']){res=response();await reportRefreshHandler({method:'GET',url:'/'+query,headers:{authorization:'Bearer fixture-dry-run-secret'}},res);assert.equal(res.code,400);}
+  res=response();await reportRefreshHandler({method:'GET',url:'/?dryRun=1',headers:{}},res);assert.equal(res.code,401);assert.equal(calls.length,1);
+  process.env.MENU_INTELLIGENCE_REPORTS_ENABLED='false';res=response();await reportRefreshHandler({method:'GET',url:'/?dryRun=1',headers:{authorization:'Bearer fixture-dry-run-secret'}},res);assert.equal(res.body.status,'not-activated');assert.equal(calls.length,1);
+ }finally{
+  globalThis.fetch=previous.fetch;
+  for(const [key,value] of Object.entries({CRON_SECRET:previous.secret,MENU_INTELLIGENCE_REPORTS_ENABLED:previous.flag,SUPABASE_URL:previous.url,SUPABASE_SERVICE_ROLE_KEY:previous.key})){if(value===undefined)delete process.env[key];else process.env[key]=value;}
+ }
+});

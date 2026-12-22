@@ -17,6 +17,8 @@ Ordinary application work requested by a Release-Authorized Admin is deploy-inte
 
 ## Verification
 
+- Private prebuilt releases require a real local dependency installation from the unchanged lockfile. After `vercel build --prod`, run `npm run prepare:private-prebuilt`. This materializes only packages already traced into each function, rejects conflicting aliases, and verifies all four Menu Intelligence functions outside the checkout with network and native binaries blocked. Ancestor dependency resolution is not deployment evidence. Staged Linux acceptance remains required.
+
 - Application changes require the full repository verification/build gate (`npm run verify` or the repository's equivalent package-manager command), plus the affected browser/integration suites and actual acceptance workflow. Record the exact HEAD and any working-tree changes that produced each result.
 - For user-visible behavior, include a direct automated acceptance test; a text-match check or unrelated suite is insufficient. Run the complete affected package suite. Neighborhood Rotations includes the specs identified in AGENTS.md; other tools require their matching suites/guards.
 - Production verification follows ARCHITECTURE_RULES.md. Never test writes against canonical SSMT, real saved menus or orders. Use intercepted APIs or isolated test storage for write workflows; canonical checks remain read-only.
