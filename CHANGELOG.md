@@ -1,3 +1,7 @@
+## 2026-12-22
+
+- [Dec 22, 4:50 AM] Show Balti Pilot prep and packing quantities in gallons using the same rounding as other concepts. Transfers keep their original units.
+
 ## 2026-12-21
 
 - [Dec 21, 10:26 PM] Focus Menu Intelligence on Pairwise and ingredient evidence, with one Market Trends destination for full history.

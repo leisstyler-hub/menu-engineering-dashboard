@@ -4,7 +4,7 @@ import { COMMISSARY_ITEM_BY_ID, COMMISSARY_RETIRED_ORDER_ITEMS, SALAD_BAR_COST_S
 import { DEFAULT_COMMISSARY_METADATA } from "./commissaryMetadata.js";
 import { GRILL_LTO_PREP_ITEM_IDS, GRILL_LTO_PROGRAM } from "./grillLtoCatalog.js";
 import { DELI_ORDERING_PREP_ITEM_IDS, DELI_ORDERING_PROGRAM } from "./deliCycleCatalog.js";
-import { BALTI_PILOT_MENU, BALTI_PILOT_PREP } from "./baltiPilotCatalog.js";
+import { BALTI_PILOT_MENU, BALTI_PILOT_PREP, BALTI_PILOT_PREP_PORTION_CUPS } from "./baltiPilotCatalog.js";
 import { GLOBAL_ORDERING_PREP_ITEM_IDS, GLOBAL_ORDERING_PROGRAM } from "./globalCycleCatalog.js";
 import { BREAKFAST_ORDERING_ITEM_IDS, BREAKFAST_ORDERING_PREP_ITEM_IDS, BREAKFAST_ORDERING_PROGRAM } from "./breakfastCatalog.js";
 import { DAILY_GLOBAL_ORDER_VERSION, DAILY_GLOBAL_PREP_ITEM_IDS, DAILY_GLOBAL_PROGRAM, GEMINI_DAILY_GLOBAL_PROGRAM, LEGACY_TWO_TWO_TWO_DAILY_GLOBAL_PROGRAM, PRESCRIBED_DAILY_GLOBAL_CAFES, SELECTABLE_DAILY_GLOBAL_CAFES, TWO_DAY_GLOBAL_BUILDER_CAFES, TWO_DAY_GLOBAL_BUILD_SLOTS, dailyGlobalProgramForCafe } from "./dailyGlobalCatalog.js";
@@ -2031,9 +2031,14 @@ function prepBoardCupsPerUnit(row = {}) {
   return prepVolumeCupsPerUnit(row, { displayOnly: true, forceProductionVolume: true });
 }
 
+// Keep Pilot allocations in their source units until a phase has grouped them.
+export function baltiPilotPrepDisplayQuantity(row = {}) {
+  return prepDisplayQuantity(row, { quarterGallonProduction: true, convertPilotVolume: true });
+}
+
 function standardizePrepBoardMeasurement(row = {}, phase = "") {
   const native = { orderUnit: row.orderUnit, ...Object.fromEntries(PREP_DELIVERY_KEYS.map((delivery) => [delivery, Number(row[delivery] || 0)])) };
-  if (row.pilotNativeQuantity) return { ...row, nativeMeasurement: native };
+  if (row.pilotNativeQuantity) return { ...baltiPilotPrepDisplayQuantity(row), nativeMeasurement: native };
   if (row.everestFinishedPortions) return { ...row, orderUnit: "portion", nativeMeasurement: native };
   if (phase === "packout" && row.nativeBainPackout) return { ...row, nativeMeasurement: native };
   if (prepBoardFinishedEach(row, phase)) return { ...row, orderUnit: "each", nativeMeasurement: native };
@@ -2219,7 +2224,7 @@ export function buildTabbedPrepBoard(records = [], options = {}) {
   carryThroughRows.forEach((row) => {
     const identity = prepBoardIdentity(row);
     const unit = String(row.orderUnit || "").toLowerCase();
-    const productionId = productionIdByKey.get(`${identity}|${unit}`);
+    const productionId = productionIdByKey.get(`${identity}|${unit}${everestPrepPortionKey(row)}`);
     const assemblyKey = `${row.station}|phase-component|${identity}|${unit}${row.pilotNativeQuantity ? "|balti-pilot-native" : ""}`;
     const assembly = assemblyMap.get(assemblyKey) || {
       id: prepBoardCompletionId("assembly", assemblyKey),
@@ -2443,8 +2448,8 @@ function prepProductionTypeOrder(type) {
   return index < 0 ? PRODUCTION_SECTION_ORDER.length : index;
 }
 
-export function prepDisplayQuantity(row = {}, { quarterGallonProduction = false } = {}) {
-  if (row.pilotNativeQuantity || row.productionVolumeRounded || row.productionPackageRounded) return row;
+export function prepDisplayQuantity(row = {}, { quarterGallonProduction = false, convertPilotVolume = false } = {}) {
+  if ((row.pilotNativeQuantity && !convertPilotVolume) || row.productionVolumeRounded || row.productionPackageRounded) return row;
   const unit = String(row.orderUnit || "").trim().toLowerCase();
   const nativeQuantities = {
     orderUnit: row.orderUnit,
@@ -2493,7 +2498,9 @@ export function prepDisplayQuantity(row = {}, { quarterGallonProduction = false 
       productionPackageRounded: true,
     };
   }
-  const cupsPerUnit = prepVolumeCupsPerUnit(row, { displayOnly: true, forceProductionVolume: quarterGallonProduction });
+  const cupsPerUnit = row.pilotNativeQuantity && unit === "portion"
+    ? BALTI_PILOT_PREP_PORTION_CUPS[String(row.mrn || "")] || 0
+    : prepVolumeCupsPerUnit(row, { displayOnly: true, forceProductionVolume: quarterGallonProduction });
   if (cupsPerUnit) {
     const roundCups = quarterGallonProduction ? roundUpQuarterGallonCups : roundUpHalfGallonCups;
     const cafeEntries = Object.entries(row.cafes || {});
