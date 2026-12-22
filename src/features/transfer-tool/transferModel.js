@@ -1,4 +1,5 @@
 import { S4_GL_ACCOUNT_CODES } from "./s4GlAccounts.js";
+import { isIngredientTransfer, ingredientTransferAllocations, ingredientTransferCents } from "./ingredientTransferContract.js";
 
 export const normalizeTransferTitle = (value = "") => String(value)
   .normalize("NFKC")
@@ -55,6 +56,7 @@ export const conciseS4Description = (itemName = "", finishedDish = "", mrn = "")
 
 export const transferTotal = (items = []) => items.reduce((sum, item) => {
   const quantity = Number(item.quantity);
+  if (isIngredientTransfer(item)) return sum + (item.ingredientAllocations || []).reduce((cents, row) => cents + ingredientTransferCents(row, quantity), 0) / 100;
   // The menu card's current Item + Waste Cost is the transfer value. Ingredient
   // allocations explain how that value is distributed across G/L accounts.
   const cost = Number(item.itemWasteCost);
@@ -251,6 +253,9 @@ export function balanceIngredientAllocations({ components = [], unpricedComponen
 }
 
 export function normalizeTransferItemAllocations(item = {}, nextItemWasteCost = item.itemWasteCost) {
+  if (isIngredientTransfer(item) && item.responsibilityApplied) return Number(nextItemWasteCost) === Number(item.itemWasteCost)
+    ? item : { ...item, itemWasteCost: nextItemWasteCost, allocationStatus: "error", allocationMessage: "Reload the full recipe before changing a responsibility-filtered transfer cost." };
+  if (isIngredientTransfer(item)) return { ...item, itemWasteCost: nextItemWasteCost, ...ingredientTransferAllocations((item.ingredientAllocations || []).filter(row => !row.isWasteAllocation), nextItemWasteCost, item.item, item.quantity) };
   if (isSoupTransferItem(item)) {
     const soupAllocation = applySoupPreparedFoodsAllocation(item, nextItemWasteCost);
     return soupAllocation ? { ...item, itemWasteCost: nextItemWasteCost, ...soupAllocation, allocationStatus: "ready" } : { ...item, itemWasteCost: nextItemWasteCost };
@@ -346,7 +351,7 @@ export function prepareTransferForExport(transfer = {}) {
       ingredientMrn: item.mrn || "prepared-foods-review",
       ingredientName: item.item || "Prepared Foods review line",
       glCode: PREPARED_FOODS_GL_CODE,
-      allocationPerPortion: Number.isFinite(itemCost) && itemCost > 0 ? itemCost : 0,
+      allocationPerPortion: !isIngredientTransfer(item) && Number.isFinite(itemCost) && itemCost > 0 ? itemCost : 0,
       isPreparedFoodsFallback: true,
       requiresVerification: true,
       verificationReasons: ["No ingredient allocation was available"],
@@ -359,7 +364,7 @@ export function prepareTransferForExport(transfer = {}) {
       if (!S4_GL_ACCOUNT_CODES.has(originalGl)) reasons.push("automatic G/L was unavailable; Prepared Foods fallback applied");
       if (!Number.isFinite(originalAmount) || originalAmount <= 0) reasons.push("allocation cost amount is missing or not positive");
       if (allocation.isPreparedFoodsFallback && !allocation.isSoupPreparedFoodsDefault && item.glReliability !== "source-backed") reasons.push("Prepared Foods fallback requires inspection");
-      if (allocation.isSubstitutePrice) reasons.push("substitute ingredient price requires inspection");
+      if (allocation.isSubstitutePrice && !allocation.substitutionApproved) reasons.push("substitute ingredient price requires inspection");
       if (allocation.requiresVerification) reasons.push("source allocation is marked for verification");
       const uniqueReasons = [...new Set(reasons.filter(Boolean))];
       return {
@@ -372,7 +377,7 @@ export function prepareTransferForExport(transfer = {}) {
     });
 
     const allocated = allocationTotal(allocations);
-    if (Number.isFinite(itemCost) && itemCost > allocated + 0.0001) {
+    if (!isIngredientTransfer(item) && Number.isFinite(itemCost) && itemCost > allocated + 0.0001) {
       const remainder = rounded(itemCost - allocated);
       allocations.push({
         ingredientMrn: "prepared-foods-review-residual",
@@ -411,12 +416,13 @@ export function transferReviewIssues(transfer = {}) {
 export function validateS4TransferWithOptions(transfer = {}, { allowReviewRows = false } = {}) {
   const errors = {};
   const items = (transfer.items || []).filter((item) => item.catalogId);
+  if (items.some(item => isIngredientTransfer(item) && ["error", "loading"].includes(item.allocationStatus))) errors.s4Lines = "Ingredient mapping must finish successfully before export.";
   if (!/^\d{5}$/.test(String(transfer.receivingProfitCenter || ""))) {
     errors.receivingProfitCenter = "Enter a 5-digit receiving profit center.";
   }
   if (String(transfer.eventId || "").length > 18) errors.eventId = "Event ID cannot exceed 18 characters.";
   const allocations = items.flatMap((item) => Array.isArray(item.ingredientAllocations) ? item.ingredientAllocations : []);
-  if (allocations.length > S4_MAX_ROWS) errors.items = `S4 exports support up to ${S4_MAX_ROWS} ingredient lines.`;
+  if (allocations.length > S4_MAX_ROWS && !items.every(isIngredientTransfer)) errors.items = `S4 exports support up to ${S4_MAX_ROWS} ingredient lines.`;
   if (items.some((item) => !Array.isArray(item.ingredientAllocations) || !item.ingredientAllocations.length)) errors.s4Lines = "Every selected item needs an ingredient allocation before it can export.";
   if (allocations.some((allocation) => !S4_GL_ACCOUNT_CODES.has(String(allocation.glCode || "")) || (allowReviewRows ? !Number.isFinite(Number(allocation.allocationPerPortion)) || Number(allocation.allocationPerPortion) < 0 : !(Number(allocation.allocationPerPortion) > 0)))) {
     errors.s4Lines = allowReviewRows
@@ -426,7 +432,7 @@ export function validateS4TransferWithOptions(transfer = {}, { allowReviewRows =
   if (!allowReviewRows && items.some((item) => Number(item.residualCost) > 0 && !item.residualGlCode)) {
     errors.s4Lines = "Choose one chef-reviewed G/L code for every remaining Item + Waste Cost before export.";
   }
-  if (!allowReviewRows && !errors.s4Lines && items.some((item) => Math.abs(allocationTotal(item.ingredientAllocations) - Number(item.itemWasteCost)) >= 0.0001)) {
+  if (!allowReviewRows && !errors.s4Lines && items.some((item) => !isIngredientTransfer(item) && Math.abs(allocationTotal(item.ingredientAllocations) - Number(item.itemWasteCost)) >= 0.0001)) {
     errors.s4Lines = "Every ingredient allocation must equal its current Item + Waste Cost before export.";
   }
   return errors;
@@ -448,7 +454,7 @@ export function validateTransfer(draft, transfers = [], { allowReviewRows = fals
   if (!completeItems.length) errors.items = "Add at least one menu item.";
   if (!allowReviewRows && completeItems.some((item) => item.itemWasteCost == null || !Number.isFinite(Number(item.itemWasteCost)))) errors.items = "Every selected item needs an Item + Waste Cost before this transfer can be saved.";
   if (!allowReviewRows && completeItems.some((item) => Number(item.residualCost) > 0 && !item.residualGlCode)) errors.items = "Choose one chef-reviewed G/L code for every remaining Item + Waste Cost before saving.";
-  if (!allowReviewRows && !errors.items && completeItems.some((item) => Math.abs(allocationTotal(item.ingredientAllocations) - Number(item.itemWasteCost)) >= 0.0001)) errors.items = "Every ingredient allocation must equal its current Item + Waste Cost before saving.";
+  if (!allowReviewRows && !errors.items && completeItems.some((item) => !isIngredientTransfer(item) && Math.abs(allocationTotal(item.ingredientAllocations) - Number(item.itemWasteCost)) >= 0.0001)) errors.items = "Every ingredient allocation must equal its current Item + Waste Cost before saving.";
   if (completeItems.some((item) => !Number.isInteger(Number(item.quantity)) || Number(item.quantity) < 1)) {
     errors.items = "Every item count must be a whole number of 1 or more.";
   }

@@ -35,163 +35,89 @@ async function mockTransferStorage(page, { huliComponents = allocations, huliUnp
   return writes;
 }
 
-test("Transfer Tool expands a selected item into automatic ingredient G/L rows and exports them", async ({ page }) => {
-  const pageErrors = collectUnexpectedPageErrors(page);
-  const writes = await mockTransferStorage(page);
+async function selectHuli(page, title = "Ingredient transfer QA") {
   await openTool(page, /open transfer$/i, /^Transfer Tool$/);
-  await page.getByLabel("Globally unique title").fill("QA Dawson to Nessie");
+  await page.getByLabel("Globally unique title").fill(title);
   await page.getByLabel("Departing unit").selectOption("Dawson");
   await page.getByLabel("Receiving unit").selectOption("Nessie");
   await page.getByLabel("Menu 1", { exact: true }).selectOption("AMZ: Ohana");
   await page.getByLabel("Item 1", { exact: true }).selectOption({ label: "Huli Huli Chicken · 33065.1 · 1 piece" });
   await expect(page.getByText("Automatic ingredient G/L allocation").last()).toBeVisible();
-  await expect(page.getByText("Chicken Thigh").last()).not.toBeVisible();
-  const allocationDetails = page.locator("details").filter({ hasText: "Automatic ingredient G/L allocation" }).last();
-  await allocationDetails.locator("summary").click();
-  await expect(page.getByText("Chicken Thigh").last()).toBeVisible();
-  const proteinGl = page.getByLabel("G/L for Huli Huli Chicken row 1").last();
-  await expect(proteinGl).toHaveValue("4111003");
-  await proteinGl.selectOption("4111004");
-  await expect(allocationDetails.getByTestId("gl-allocation-row").first()).toHaveClass(/bg-emerald-50/);
+}
+
+test("Transfer Tool exports independent ingredient rows plus four percent waste", async ({ page }) => {
+  const errors = collectUnexpectedPageErrors(page);
+  const writes = await mockTransferStorage(page);
+  await selectHuli(page);
   await page.getByLabel("Item count 1", { exact: true }).fill("2");
-  await page.getByLabel("Event ID").fill("EVENT-42");
   await expect(page.getByTestId("transfer-total")).toHaveText("$5.00");
   await page.getByRole("button", { name: "Save Draft" }).click();
-  expect(writes[0].records[0].items[0]).toMatchObject({ allocationPerPortion: 2.5, quantity: 2 });
-  expect(writes[0].records[0].items[0].ingredientAllocations[0]).toMatchObject({ glCode: "4111004", automaticGlCode: "4111003", chefReviewedGlOverride: true, allocationPerPortion: 1.5 });
-  expect(writes[0].records[0].items[0]).not.toHaveProperty("fromGlAccount");
-  const downloadPromise = page.waitForEvent("download");
+  expect(writes[0].records[0].items[0]).toMatchObject({ transferContract: "ingredient-reference-v1", allocationPerPortion: 2.5, quantity: 2, reconciliationComplete: true });
+  const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export S4 Excel" }).click();
-  const workbook = XLSX.readFile(await (await downloadPromise).path());
-  const rows = XLSX.utils.sheet_to_json(workbook.Sheets.Template, { header: 1 });
-  expect(rows.slice(1, 3)).toEqual([
-    ["4111004", "30159", "4111004", "Huli Huli Chicken Chicken Th - QA Dawson to Nessie", 3, "EVENT-42"],
-    ["4111005", "30159", "4111005", "Huli Huli Chicken Soy Sauce - QA Dawson to Nessie", 2, "EVENT-42"],
-  ]);
-  await expectNoAppProtection(page); expectNoUnexpectedPageErrors(pageErrors);
+  const workbook = XLSX.readFile(await (await download).path());
+  expect(workbook.SheetNames).toContain("Guidelines");
+  const rows = XLSX.utils.sheet_to_json(workbook.Sheets.Template, { header: 1 }).slice(1);
+  expect(rows.map(row => row[4])).toEqual([2.88, 1.92, 0.2]);
+  expect(rows.map(row => row[3])).toEqual(["CHICKEN THIGH, 2 OZ, COMM", "SOY SAUCE, 0.5 OZ, COMM", "WASTE, 2 PORTION, COMM"]);
+  await expectNoAppProtection(page); expectNoUnexpectedPageErrors(errors);
 });
 
-test("Transfer Tool automatically balances positive residual cost and allows every mapped G/L to change", async ({ page }) => {
-  const huliComponents = [{ ingredientMrn: "substitute", ingredientName: "Arugula", quantity: 1, unit: "ounce", recipeYield: 1, unitPrice: 2.2, glCode: "4111012", allocationPerPortion: 2.2, isSubstitutePrice: true, priceSourceMrn: "source-arugula", priceSourceNote: "Substitute price used: closest Ingredient Snapshot name match (Arugula)." }];
-  const huliUnpricedComponents = [{ ingredientMrn: "missing", ingredientName: "Chef sauce", quantity: 1, unit: "ounce", recipeYield: 1, glCode: "4111011", allocationPerPortion: null }];
-  const writes = await mockTransferStorage(page, { huliComponents, huliUnpricedComponents, huliCost: 2.5 });
-  await openTool(page, /open transfer$/i, /^Transfer Tool$/);
-  await page.getByLabel("Globally unique title").fill("QA Substitute and balance");
-  await page.getByLabel("Departing unit").selectOption("Dawson");
-  await page.getByLabel("Receiving unit").selectOption("Nessie");
-  await page.getByLabel("Menu 1", { exact: true }).selectOption("AMZ: Ohana");
-  await page.getByLabel("Item 1", { exact: true }).selectOption({ label: "Huli Huli Chicken · 33065.1 · 1 piece" });
-  const allocationDetails = page.locator("details").filter({ hasText: "Automatic ingredient G/L allocation" }).last();
-  await allocationDetails.locator("summary").click();
-  await expect(page.getByText(/Substitute price used/i).last()).toBeVisible();
-  await expect(allocationDetails).toContainText(/\$0\.30 without an automatic approved G\/L defaulted to 4111011 Prepared Foods/i);
-  await expect(page.getByTestId("transfer-total")).toHaveText("$2.50");
-  const allocationRows = allocationDetails.getByTestId("gl-allocation-row");
-  await expect(allocationRows).toHaveCount(2);
-  await expect(allocationRows.nth(0).locator("select")).toHaveValue("4111012");
-  await expect(allocationRows.nth(1)).toHaveClass(/bg-emerald-50/);
-  const fallbackGl = page.getByLabel("G/L for Huli Huli Chicken row 2").last();
-  await expect(fallbackGl).toHaveValue("4111011");
-  await fallbackGl.selectOption("4111004");
+for (const cost of [1, 10]) test("Transfer Tool reconciles verified ingredients to top-level cost " + cost, async ({ page }) => {
+  const writes = await mockTransferStorage(page, { huliCost: cost });
+  await selectHuli(page, "Independent costs " + cost);
+  await expect(page.getByTestId("transfer-total")).toHaveText("$" + cost.toFixed(2));
   await page.getByRole("button", { name: "Save Draft" }).click();
-  const savedAllocations = writes[0].records[0].items[0].ingredientAllocations;
-  expect(savedAllocations).toEqual(expect.arrayContaining([expect.objectContaining({ isSubstitutePrice: true, glCode: "4111012", allocationPerPortion: 2.2 }), expect.objectContaining({ isPreparedFoodsFallback: true, isResidualCostFallback: true, glCode: "4111004", allocationPerPortion: 0.3 })]));
-  expect(Number(savedAllocations.reduce((sum, allocation) => sum + allocation.allocationPerPortion, 0).toFixed(4))).toBe(2.5);
+  const result = writes[0].records[0].items[0];
+  expect(result.ingredientAllocations.slice(0, -1).map(row => row.referenceCostPerPortion)).toEqual([1.5, 1]);
+  expect(result.ingredientAllocations[0].allocationPerPortion).toBeCloseTo(cost * 0.96 * 0.6, 10);
+  expect(result.ingredientAllocations[1].allocationPerPortion).toBeCloseTo(cost * 0.96 * 0.4, 10);
+  expect(result.ingredientAllocations[2].allocationPerPortion).toBeCloseTo(cost * 0.04, 10);
 });
 
-test("Transfer Tool assigns one unresolved recipe component the authoritative item-cost remainder", async ({ page }) => {
-  const pricedComponents = [{ ingredientMrn: "bread", ingredientName: "Demi baguette", quantity: 1, unit: "each", recipeYield: 1, unitPrice: 1.07, glCode: "4111010", allocationPerPortion: 1.07 }];
-  const unresolvedProtein = [{ ingredientMrn: "36857", ingredientName: "Beef, Brisket, BBQ, Sliced", quantity: 6, unit: "pound", recipeYield: 24, glCode: "4111003", residualAttributionEligible: true, allocationPerPortion: null }];
-  const writes = await mockTransferStorage(page, { huliComponents: pricedComponents, huliUnpricedComponents: unresolvedProtein, huliCost: 5.111 });
-  await openTool(page, /open transfer$/i, /^Transfer Tool$/);
-  await page.getByLabel("Globally unique title").fill("QA residual attribution");
-  await page.getByLabel("Departing unit").selectOption("Dawson");
-  await page.getByLabel("Receiving unit").selectOption("Nessie");
-  await page.getByLabel("Menu 1", { exact: true }).selectOption("AMZ: Ohana");
-  await page.getByLabel("Item 1", { exact: true }).selectOption({ label: "Huli Huli Chicken · 33065.1 · 1 piece" });
-  await expect(page.getByLabel("Chef-reviewed G/L for Huli Huli Chicken")).toHaveCount(0);
-  const allocationDetails = page.locator("details").filter({ hasText: "Automatic ingredient G/L allocation" }).last();
-  await allocationDetails.locator("summary").click();
-  await expect(allocationDetails.getByText(/Item \+ Waste residual/i)).toBeVisible();
-  await expect(allocationDetails.getByText(/\$4\.04/).first()).toBeVisible();
+test("Transfer Tool keeps unresolved ingredient occurrences at zero with review labels", async ({ page }) => {
+  const missing = { ingredientMrn: "missing", ingredientName: "Cucumber", quantity: 8, unit: "ounce", recipeYield: 1, allocationPerPortion: 0, glCode: "4111011", requiresVerification: true, verificationReasons: ["No reference price"] };
+  const writes = await mockTransferStorage(page, { huliComponents: [allocations[0], missing, { ...missing, occurrenceId: "second" }] });
+  await selectHuli(page);
   await page.getByRole("button", { name: "Save Draft" }).click();
-  const attributed = writes[0].records[0].items[0].ingredientAllocations.find((component) => component.ingredientMrn === "36857");
-  expect(attributed).toMatchObject({ glCode: "4111003", allocationPerPortion: 4.041, isItemCostResidualAttribution: true });
+  expect(writes[0].records[0].items[0].ingredientAllocations).toHaveLength(4);
+  page.on("dialog", dialog => dialog.accept());
+  const download = page.waitForEvent("download");
+  await page.getByRole("button", { name: "Export S4 Excel" }).click();
+  const workbook = XLSX.readFile(await (await download).path());
+  const rows = XLSX.utils.sheet_to_json(workbook.Sheets.Template, { header: 1 }).slice(1);
+  expect(rows.map(row => row[4])).toEqual([1.5, 0, 0, 0.1]);
+  expect(rows[1][3]).toMatch(/^NEEDS REVIEW.*COMM$/);
+  expect(rows[2][3]).toMatch(/^NEEDS REVIEW.*COMM$/);
 });
 
-test("Transfer Tool proportionally caps every mapped G/L at Item + Waste Cost", async ({ page }) => {
-  const overMappedComponents = [
-    { ingredientMrn: "protein", ingredientName: "Sandwich protein", quantity: 1, unit: "portion", recipeYield: 1, unitPrice: 2, glCode: "4111003", allocationPerPortion: 2 },
-    { ingredientMrn: "produce", ingredientName: "Sandwich produce", quantity: 1, unit: "portion", recipeYield: 1, unitPrice: 1, glCode: "4111012", allocationPerPortion: 1 },
-  ];
-  const writes = await mockTransferStorage(page, { huliComponents: overMappedComponents, huliCost: 2.45 });
+test("Transfer Tool blocks mapping-service failures without whole-item fallback", async ({ page }) => {
+  const writes = await mockTransferStorage(page, { missingMappingStatus: 500 });
   await openTool(page, /open transfer$/i, /^Transfer Tool$/);
-  await page.getByLabel("Globally unique title").fill("QA item cost ceiling");
-  await page.getByLabel("Departing unit").selectOption("Dawson");
-  await page.getByLabel("Receiving unit").selectOption("Nessie");
-  await page.getByLabel("Menu 1", { exact: true }).selectOption("AMZ: Ohana");
-  await page.getByLabel("Item 1", { exact: true }).selectOption({ label: "Huli Huli Chicken · 33065.1 · 1 piece" });
-  const allocationDetails = page.locator("details").filter({ hasText: "Automatic ingredient G/L allocation" }).last();
-  await expect(allocationDetails.locator("summary")).toContainText("Scaled to Item + Waste Cost");
-  await allocationDetails.locator("summary").click();
-  await expect(allocationDetails).toContainText("Mapped ingredient cost was $3.00");
-  await expect(allocationDetails).toContainText("source $2.00 → mapped $1.63");
-  await page.getByRole("button", { name: "Save Draft" }).click();
-  const savedLine = writes[0].records[0].items[0];
-  expect(savedLine.allocationWasScaled).toBe(true);
-  expect(savedLine.sourceMappedAllocationPerPortion).toBe(3);
-  expect(Number(savedLine.ingredientAllocations.reduce((sum, allocation) => sum + allocation.allocationPerPortion, 0).toFixed(4))).toBe(2.45);
-  expect(savedLine.ingredientAllocations.every((allocation, index) => allocation.allocationPerPortion < overMappedComponents[index].allocationPerPortion)).toBe(true);
-});
-
-test("Transfer Tool exports an unmapped item through the approved Prepared Foods fallback", async ({ page }) => {
-  const writes = await mockTransferStorage(page); await openTool(page, /open transfer$/i, /^Transfer Tool$/);
   await page.getByLabel("Menu 1", { exact: true }).selectOption("AMZ: Lotus");
   await page.getByLabel("Item 1", { exact: true }).selectOption({ label: "Blistered Green Beans · 176734 · 4 ounce" });
-  await expect(page.getByText("Prepared Foods G/L fallback").last()).toBeVisible();
-  const fallbackDetails = page.locator("details").filter({ hasText: "Prepared Foods G/L fallback" }).last();
-  await expect(fallbackDetails.locator("summary")).toContainText("Approved fallback");
-  await fallbackDetails.locator("summary").click();
-  await expect(fallbackDetails).toContainText("4111011");
-  await expect(fallbackDetails.getByTestId("gl-allocation-row")).toHaveClass(/bg-emerald-50/);
-  const fallbackGl = page.getByLabel("G/L for Blistered Green Beans row 1").last();
-  await expect(fallbackGl).toHaveValue("4111011");
-  await fallbackGl.selectOption("4111005");
-  await page.getByLabel("Globally unique title").fill("Prepared Foods fallback"); await page.getByLabel("Departing unit").selectOption("Dawson"); await page.getByLabel("Receiving unit").selectOption("Nessie");
+  await expect(page.getByText(/Retry before exporting; no whole-item fallback/i).last()).toBeVisible();
+  await page.getByLabel("Globally unique title").fill("Service failure");
+  await page.getByLabel("Departing unit").selectOption("Dawson");
+  await page.getByLabel("Receiving unit").selectOption("Nessie");
   await page.getByRole("button", { name: "Save Draft" }).click();
-  expect(writes[0].records[0].items[0].ingredientAllocations).toEqual([expect.objectContaining({ glCode: "4111005", allocationPerPortion: 0.752, isPreparedFoodsFallback: true })]);
-  const downloadPromise = page.waitForEvent("download");
-  await page.getByRole("button", { name: "Export S4 Excel" }).click();
-  const workbook = XLSX.readFile(await (await downloadPromise).path());
-  const rows = XLSX.utils.sheet_to_json(workbook.Sheets.Template, { header: 1 });
-  expect(rows[1]).toEqual(["4111005", "30159", "4111005", "Blistered Green Beans Pr - Prepared Foods fallback", 0.75, ""]);
-});
-
-test("Transfer Tool does not use the Prepared Foods fallback during a mapping-service failure", async ({ page }) => {
-  const writes = await mockTransferStorage(page, { missingMappingStatus: 500 }); await openTool(page, /open transfer$/i, /^Transfer Tool$/);
-  await page.getByLabel("Menu 1", { exact: true }).selectOption("AMZ: Lotus");
-  await page.getByLabel("Item 1", { exact: true }).selectOption({ label: "Blistered Green Beans · 176734 · 4 ounce" });
-  await expect(page.getByText(/mapping service is temporarily unavailable.*fallback is not used/i).last()).toBeVisible();
-  await expect(page.getByText("Prepared Foods G/L fallback")).toHaveCount(0);
-  await page.getByLabel("Globally unique title").fill("Service failure stays blocked"); await page.getByLabel("Departing unit").selectOption("Dawson"); await page.getByLabel("Receiving unit").selectOption("Nessie");
-  await page.getByRole("button", { name: "Save Draft" }).click();
-  await expect(page.getByText(/needs a priced ingredient allocation/i)).toBeVisible();
   expect(writes).toHaveLength(0);
 });
 
-test("Transfer Tool maps every soup to Prepared Foods while allowing a chef override", async ({ page }) => {
-  const writes = await mockTransferStorage(page); await openTool(page, /open transfer$/i, /^Transfer Tool$/);
+test("Transfer Tool expands soups through the same ingredient contract", async ({ page }) => {
+  const writes = await mockTransferStorage(page);
+  await page.route("**/api/transfer-breakdown?mrn=3505*", route => route.fulfill({ json: { ok: true, components: allocations, unpricedComponents: [] } }));
+  await openTool(page, /open transfer$/i, /^Transfer Tool$/);
+  await page.getByLabel("Globally unique title").fill("Soup ingredients");
+  await page.getByLabel("Departing unit").selectOption("Dawson");
+  await page.getByLabel("Receiving unit").selectOption("Nessie");
   await page.getByLabel("Menu 1", { exact: true }).selectOption("AMZ: Cafe Express Soup");
   await page.getByLabel("Item 1", { exact: true }).selectOption({ label: "Baked Stuffed Potato Soup · 3505 · 12 floz" });
-  const soupDetails = page.locator("details").filter({ hasText: "Prepared Foods soup allocation" }).last();
-  await expect(soupDetails.locator("summary")).toContainText("Prepared Foods default");
-  await soupDetails.locator("summary").click();
-  const soupGl = page.getByLabel("G/L for Baked Stuffed Potato Soup row 1").last();
-  await expect(soupGl).toHaveValue("4111011");
-  await soupGl.selectOption("4111005");
-  await page.getByLabel("Globally unique title").fill("Soup G/L override"); await page.getByLabel("Departing unit").selectOption("Dawson"); await page.getByLabel("Receiving unit").selectOption("Nessie");
+  await expect(page.getByText("Automatic ingredient G/L allocation").last()).toBeVisible();
   await page.getByRole("button", { name: "Save Draft" }).click();
-  expect(writes[0].records[0].items[0].ingredientAllocations).toEqual([expect.objectContaining({ isSoupPreparedFoodsDefault: true, automaticGlCode: "4111011", glCode: "4111005", chefReviewedGlOverride: true, allocationPerPortion: 2.065 })]);
+  expect(writes[0].records[0].items[0].ingredientAllocations).toHaveLength(3);
+  expect(writes[0].records[0].items[0].ingredientAllocations[2]).toMatchObject({ isWasteAllocation: true, glCode: "4111011" });
+  expect(writes[0].records[0].items[0].ingredientAllocations[2].allocationPerPortion).toBeCloseTo(0.0826, 10);
 });
 
 test("Transfer Tool retains the current cafe profit-center mappings", async ({ page }) => {
@@ -218,4 +144,18 @@ test("Transfer Tool deletes one saved draft after one confirmation", async ({ pa
   const existingCard = page.locator("article").filter({ hasText: "Existing Transfer" });
   page.on("dialog", (dialog) => dialog.accept()); await existingCard.getByRole("button", { name: "Delete Existing Transfer" }).click();
   await expect(existingCard).toHaveCount(0); expect(writes.at(-1)).toMatchObject({ action: "deleteTransfer", recordId: "transfer|existing%20transfer" });
+});
+
+test("Transfer Tool discovers both recipe quantity sources and requests the shared lookup", async ({page}) => {
+  const writes=await mockTransferStorage(page);
+  await page.route("**/api/transfer-breakdown?quantityResources=1", route=>route.fulfill({json:{ok:true,resources:[{id:"global",name:"Global Recipe Pack.pdf",distinctRecipeMrns:499,pages:525,scope:"13 Global menus"},{id:"core",name:"Core Recipe Pack.pdf",distinctRecipeMrns:780,pages:789,scope:"7 Core menus"},{id:"periphery",name:"Periphery Recipe Pack.pdf",distinctRecipeMrns:246,pages:254,scope:"Fish Market and Carvery"},{id:"target",name:"Target Batch.pdf",distinctRecipeMrns:262,pages:263,scope:"Salad Bar and targeted menus"}]}}));
+  const req=page.waitForRequest(x=>x.url().includes("quantitySource=shared-recipe-packs"));
+  await selectHuli(page);
+  expect(new URL((await req).url()).searchParams.get("quantity")).toBe("1");
+  await page.getByText("Recipe quantity sources",{exact:true}).click();
+  await expect(page.getByText("Global Recipe Pack.pdf",{exact:true})).toBeVisible();
+  await expect(page.getByText("Core Recipe Pack.pdf",{exact:true})).toBeVisible();
+  await expect(page.getByText("Periphery Recipe Pack.pdf",{exact:true})).toBeVisible();
+  await expect(page.getByText("Target Batch.pdf",{exact:true})).toBeVisible();
+  expect(writes).toHaveLength(0);
 });

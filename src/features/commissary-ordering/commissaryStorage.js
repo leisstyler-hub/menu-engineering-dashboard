@@ -56,17 +56,18 @@ export function buildCommissaryOrderPatch(baseline, record) {
   return patch;
 }
 
-export async function saveCommissaryOrder(record, baseline = null, options = {}) {
-  const patch = buildCommissaryOrderPatch(baseline, record);
-  const response = await fetch("/api/storage/records", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ action: "patchCommissaryOrder", recordId: record["Record ID"], patch, context: { tool: "commissaryOrders" } }),
-    keepalive: Boolean(options.keepalive),
+export async function saveCommissaryOrder(record, baseline = null) {
+  const patch=buildCommissaryOrderPatch(baseline,record);
+  const response=await fetch("/api/storage/records",{
+    method:"POST",headers:{"Content-Type":"application/json"},
+    body:JSON.stringify({action:"patchCommissaryOrder",recordId:record["Record ID"],patch,includeReceipt:true,
+      expectedUpdatedAt:baseline?.updatedAt||null,context:{tool:"commissaryOrders"}}),
   });
-  const payload = await readJson(response);
-  if (!response.ok || payload.ok === false) throw new Error(payload.message || "Unable to save the commissary order.");
-  return { ...record, updatedAt: payload.updatedAt || record.updatedAt, globalWeekOptOut: payload.globalWeekOptOut ?? baseline?.globalWeekOptOut ?? false };
+  const payload=await readJson(response);
+  if(!response.ok||payload.ok===false)throw new Error(payload.message||"Unable to save the commissary order.");
+  const saved=payload.savedRecord;
+  if(saved?.["Record ID"]!==record["Record ID"]||saved.cafe!==record.cafe||saved.weekStart!==record.weekStart||!Number.isFinite(Date.parse(saved.updatedAt)))throw new Error("The server did not return a confirmed receipt. Check the saved quantities before retrying.");
+  return saved;
 }
 
 export async function saveCommissaryGlobalWeekOptOut(cafe, weekStart, optedOut) {
@@ -99,4 +100,11 @@ export async function saveCommissaryPackoutPacket(record) {
   const payload = await readJson(response);
   if (!response.ok || payload.ok === false) throw new Error(payload.message || "Unable to save the Packout Packet in Supabase.");
   return payload;
+}
+
+export async function saveCommissaryDraftObservation(payload) {
+  const response = await fetch("/api/commissary/draft-observation", {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload),
+  });
+  if (!response.ok) throw new Error("Draft observation unavailable");
 }

@@ -1,3 +1,13 @@
+## COMMISSARY-2026-12-21: Deployed order and transfer decisions (recovered record)
+
+Save Order is manual-only and issues its PDF after the selected cafe/week has been persisted. Cutoff does not submit unsaved changes. The existing recap distinguishes saved orders, zero stations and observed unsaved drafts.
+
+Ingredient transfers expand each finished portion and nested recipe, reconcile the full ordered components and waste, then apply existing receiving-unit responsibilities. Cricket excludes unit-supplied protein, rice and naan while preserving sauces and marinades; LEO and Everest preserve full-plate rules. Missing evidence remains reviewable, not guessed. Saved order records and prior files are not rewritten.
+
+Balti Pilot replaces the Balti slot for Cricket-routed Global Cafes on their normal rotation, with existing legacy orders grandfathered. Other menus, hubs and Neighborhood Rotation availability do not change.
+
+See the [source recovery record](docs/governance/PRODUCTION_SOURCE_RECOVERY_2026_12_21.md). This entry documents already deployed behavior; it does not authorize a release or operational write.
+
 ## COMMISSARY-2026-12-14: Finished-item Prepared Foods transfers
 
 Beginning with service week `2026-12-14`, generated Commissary transfers for Global, Daily Global, Grill and Deli use one ordered finished-item row at `quantity × Item + Waste Cost`, defaulted to `4111011 — Prepared Foods`, for every cafe including LEO. Fresh Five sandwiches follow Deli; Fresh Five salads and all other Salad Bar output retain their prior transfer rules. Prep/Assembly/Pack Out responsibility and recipe identities remain unchanged. This effective-dated export rule supersedes earlier component-cost transfer language for effective weeks only; historical weeks keep their prior contract and saved/locked orders are not rewritten.

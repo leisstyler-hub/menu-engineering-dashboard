@@ -183,8 +183,19 @@ if (
   fail("The Nessie reference selections must save and recall with menu, station, MRN, and portion isolation.");
 }
 
-if (!/isFoodCostReferenceMenu/.test(source) || !/foodCostReferenceStations/.test(source) || !/const pilotMenuOptions = referencePilotScope \? foodCostReferenceMenus\(\) : menuOptions/.test(source)) {
+const pilotOptionsExpression = source.match(/const pilotMenuOptions = ([\s\S]*?);/)?.[1];
+if (!/isFoodCostReferenceMenu/.test(source) || !/foodCostReferenceStations/.test(source) || !pilotOptionsExpression) {
   fail("All menu options must remain available while reference stations and analytics activate only for classified reference menus.");
+} else {
+  // Exercise the actual picker expression, including the recovered Balti Pilot exception.
+  const optionsFor = new Function("referencePilotScope", "foodCostReferenceMenus", "menuOptions", `return (${pilotOptionsExpression});`);
+  const menus = ["Other menu", "AMZ: Balti Pilot", "Reference menu"];
+  const referenceMenus = () => ["Reference menu"];
+  if (JSON.stringify(optionsFor(false, referenceMenus, menus)) !== JSON.stringify(menus)
+    || JSON.stringify(optionsFor(true, referenceMenus, menus)) !== JSON.stringify(["AMZ: Balti Pilot", "Reference menu"])
+    || JSON.stringify(optionsFor(true, referenceMenus, ["Other menu"])) !== JSON.stringify(["Reference menu"])) {
+    fail("Reference picker must retain its reference menus, include Balti Pilot only when available, and preserve all ordinary menu options.");
+  }
 }
 
 if (

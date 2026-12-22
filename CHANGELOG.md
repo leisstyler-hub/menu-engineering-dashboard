@@ -1,5 +1,9 @@
 ## 2026-12-21
 
+- [Dec 21, 5:29 PM] Integrate the Winter export candidate with recovered live source and verify the private handoff; update stale release checks. Production release remains pending.
+- [Dec 21, 3:18 PM] Record the recovered Culinary Tools source on a non-deploying branch and document the private files needed for a release.
+- [Dec 21, 3:18 PM] Record the deployed Balti Pilot ordering scope, order receipt, manual save, and weekly recap changes for the next integration.
+- [Dec 21, 3:18 PM] Record the deployed ingredient transfer, Gemini plate, Grill pickled onion, and Cricket coleslaw changes for the next integration.
 - [Dec 21, 2:49 PM] Export SSMT collections with repeated modifier names while preserving each item's choices, prices and recipe numbers.
 
 ## 2026-12-18

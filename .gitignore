@@ -17,3 +17,28 @@ test-results/
 .tmp-gh-publish/
 .tmp-gh-publish-repair/
 .tmp/
+
+# Private transfer source workbooks; only the server-side projection is shipped.
+/public/resources/Ingredient Mapping Master.xlsx
+/public/resources/Transfer Master Resource 12.18.xlsx
+
+# Private live-source overlay. Do not add these to the public repository.
+/api/data/baltiPilotQuantityPack.json
+/api/data/coreRecipeQuantityPack.json
+/api/data/eastSideRecipeQuantityPack.json
+/api/data/globalRecipeQuantityPack.json
+/api/data/ingredientMappingMaster.json
+/api/data/peripheryRecipeQuantityPack.json
+/api/data/targetRecipeQuantityPack.json
+/api/data/targetSaladBarIngredientLinks.json
+/api/_lib/baltiPilotCostEvidence.js
+/api/_lib/cypressTransferSpec.js
+/api/_lib/reviewedTransferRecipeEvidence.js
+/lib/commissaryWeeklyDigest.js
+/src/features/commissary-ordering/baltiPilotCatalog.js
+/tests/balti-pilot-cost-evidence.test.mjs
+/tests/commissary-weekly-digest.test.mjs
+/tests/global-recipe-quantity-pack.test.mjs
+/tests/ingredient-transfer-reference.test.mjs
+/tests/shared-recipe-quantity-packs.test.mjs
+/tests/transfer-recipe-drilldown.test.mjs

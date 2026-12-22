@@ -1,9 +1,13 @@
+import { cutoffDateForWeek, pacificParts } from "./commissaryModel.js";
+import { usesIngredientTransfers } from "./commissaryIngredientTransfer.js";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, CheckCircle2, Cloud, Download, FileDown, FileSpreadsheet, LoaderCircle, LockKeyhole, PackageCheck, Save, Truck } from "lucide-react";
 
 import { money } from "../../shared/formatting.js";
+import { geminiPlateMembers, resolveGeminiPlate } from "./geminiPrescribedPlate.js";
 import { loadCommissaryOperationalMetadata } from "../../shared/operationalMetadataStorage.js";
 import { loadRecordsFromBackbone } from "../../integrations/storage/backboneClient.js";
+import TransferQuantitySources from "../transfer-tool/TransferQuantitySources.jsx";
 import { refreshTransferCatalogCosts } from "../transfer-tool/transferStorage.js";
 import PlatformSettings from "../../shared/ui/PlatformSettings.jsx";
 import VersionStamp from "../../shared/ui/VersionStamp.jsx";
@@ -77,8 +81,10 @@ import {
   GLOBAL_UNIT_PREPARATION_NOTES,
   DELIVERY_KEYS,
 } from "./commissaryModel.js";
-import { loadCommissaryRecords, loadCommissaryRevision, saveCommissaryGlobalWeekOptOut, mergePendingPrepProgress, prepProgressKey, saveCommissaryOrder, saveCommissaryPackoutPacket, saveCommissaryPrepProgress } from "./commissaryStorage.js";
+import { loadCommissaryRecords, loadCommissaryRevision, saveCommissaryGlobalWeekOptOut, mergePendingPrepProgress, prepProgressKey, saveCommissaryOrder, saveCommissaryDraftObservation, saveCommissaryPackoutPacket, saveCommissaryPrepProgress } from "./commissaryStorage.js";
 import { COMMISSARY_HUBS, COMMISSARY_STATIONS, isCafeStationEnabled, isCommissaryHub } from "./commissaryRouting.js";
+import { changedDraftQuantities } from "./commissaryDraftObservation.js";
+import { downloadOrderReceipt } from "./commissaryOrderReceipt.js";
 import { buildPackoutPacket, buildPackoutPdfBytes, buildReceivingPackoutPacket, downloadPackoutPdf } from "./commissaryPackout.js";
 import { BREAKFAST_ORDERING_PROGRAM } from "./breakfastCatalog.js";
 import { GRILL_LTO_PROGRAM } from "./grillLtoCatalog.js";
@@ -90,7 +96,6 @@ import { everestComposedSaladCycleForWeek } from "./everestComposedSaladCatalog.
 import { COMMISSARY_TEST_WEEK_DELIVERIES, COMMISSARY_TEST_WEEK_TITLE, isCommissaryTestWeek } from "./commissaryTestWeek.js";
 
 const recordKey = (cafe, weekStart) => `${cafe}|${weekStart}`;
-const ORDER_AUTOSAVE_DEBOUNCE_MS = 800;
 const PREP_AUTOSAVE_DEBOUNCE_MS = 350;
 const PREP_REVISION_POLL_MS = 15000;
 
@@ -154,7 +159,7 @@ function BreakfastItemOrder({ option, item, quantities, deliveries, disabled, on
   );
 }
 
-function GlobalSelectionGroup({ title, slots, options, items, quantities, deliveries, disabled, onSelect, onQuantity }) {
+function GlobalSelectionGroup({ title, slots, options, items, quantities, deliveries, disabled, lockSelection = false, onSelect, onQuantity }) {
   return (
     <section className="rounded-2xl border border-violet-200 bg-white p-3 shadow-sm">
       <div className="mb-3"><h4 className="text-base font-black">{title}</h4><p className="text-xs font-semibold text-slate-500">{slots.length} optional slots</p></div>
@@ -162,7 +167,7 @@ function GlobalSelectionGroup({ title, slots, options, items, quantities, delive
         const option = options.find(({ id }) => id === selectedId);
         const item = items[selectedId];
         return <div key={`${title}-${index}`} className="overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
-          <div className="grid gap-2 p-2 md:grid-cols-[minmax(0,1fr)_auto] md:items-center"><select aria-label={`${title} ${index + 1}`} value={selectedId} disabled={disabled} onChange={(event) => onSelect(index, event.target.value)} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-black disabled:bg-slate-100"><option value="">Select {title.slice(0, -1).toLowerCase()}</option>{options.map((choice) => <option key={choice.id} value={choice.id}>{choice.name}</option>)}</select>{option && <p className="text-xs font-black text-emerald-700">MRN {option.mrn} · {item ? money(item.itemWasteCost) : "Cost unavailable"}</p>}</div>
+          <div className="grid gap-2 p-2 md:grid-cols-[minmax(0,1fr)_auto] md:items-center"><select aria-label={`${title} ${index + 1}`} value={selectedId} disabled={disabled || lockSelection} onChange={(event) => onSelect(index, event.target.value)} className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-black disabled:bg-slate-100"><option value="">Select {title.slice(0, -1).toLowerCase()}</option>{options.map((choice) => <option key={choice.id} value={choice.id}>{choice.name}</option>)}</select>{option && <p className="text-xs font-black text-emerald-700">MRN {option.mrn} · {item ? money(item.itemWasteCost) : "Cost unavailable"}</p>}</div>
           {option && <div className="grid gap-2 border-t border-slate-200 p-2 sm:grid-cols-3">{deliveries.map((delivery) => <label key={delivery.key} className="rounded-lg bg-white p-2 text-xs font-black text-slate-700"><span className="block leading-tight">{delivery.title}</span><span className="block min-h-7 text-[11px] font-semibold leading-tight text-slate-500">{delivery.detail}</span><input aria-label={`${option.name} ${delivery.title} portion quantity`} type="number" min="0" step="1" disabled={disabled || !item} value={quantities?.[selectedId]?.[delivery.key] ?? 0} onChange={(event) => onQuantity(selectedId, delivery.key, event.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-center text-base font-black disabled:bg-slate-200" /></label>)}</div>}
         </div>;
       })}</div>
@@ -192,13 +197,38 @@ function TwoDayGlobalBuilderSection({ cafe, cycle, order, weekStart, disabled, o
 }
 
 function DailyGlobalOrderingSection({ cafe, cycle, order, weekStart, disabled, onQuantity, onComponent, onComponentQuantity, onProtein }) {
+  const [platePrices, setPlatePrices] = useState(null);
+  const platePricingKey = cafe === "Gemini" && cycle ? JSON.stringify([weekStart, cycle.days.flatMap(day =>
+    ["animal", "vegetarian"].map(type => [day.key + "|" + type, day.menu,
+      geminiPlateMembers(cafe, day, order.items?.[day.key + "|" + type] || day[type])])
+  )]) : "";
+  useEffect(() => {
+    if (!platePricingKey) return undefined;
+    const [, requests] = JSON.parse(platePricingKey);
+    let active = true;
+    const cache = new Map();
+    const recordPrice = (id, price) => {
+      if (active) setPlatePrices(previous => ({ key: platePricingKey, prices: {
+        ...(previous?.key === platePricingKey ? previous.prices : {}), [id]: price,
+      } }));
+    };
+    for (const [id, menu, members] of requests) {
+      if (members) resolveGeminiPlate(members, menu, { cache }).then(price => recordPrice(id, price), () => recordPrice(id, null));
+    }
+    return () => { active = false; };
+  }, [platePricingKey]);
   if (!cycle) return null;
   const selectable = isSelectableDailyGlobalCafe(cafe, weekStart);
   return <div className="border-b-4 border-fuchsia-500 bg-fuchsia-50/40 p-3 md:p-4" data-testid="commissary-daily-global-order">
     <div className="mb-3"><p className="text-[11px] font-black uppercase tracking-[0.16em] text-fuchsia-800">Daily Global · Cycle Week {cycle.week}</p><h3 className="text-xl font-black">{selectable ? "Choose Global proteins, sides and extensions" : "Enter lunch and dinner plate forecasts"}</h3><p className="mt-1 text-xs font-semibold text-slate-600">{selectable ? "Enter a separate forecast for each selected protein; checked sides and extensions accompany that service day." : "Each weekday has a prescribed plate. Prep and transfers consolidate both meals; Packout keeps Lunch and Dinner separate."}</p></div>
     <div className="grid gap-3 xl:grid-cols-2">{cycle.days.map((dayDefinition, dayIndex) => { const schedule = dailyGlobalDeliveryScheduleForServiceDay(weekStart, dayIndex, cafe); const menuDate = serviceDateLabel(weekStart, [dayIndex]).replace(/ service$/, ""); return <section key={dayDefinition.key} className="overflow-hidden rounded-xl border border-fuchsia-200 bg-white shadow-sm">
       <div className="border-b border-fuchsia-100 bg-fuchsia-50 px-3 py-2"><div className="flex flex-wrap items-start justify-between gap-2"><div>{selectable ? <><h4 className="font-black">Delivery {schedule.deliveryLabel}</h4><p className="text-[11px] font-bold text-fuchsia-900">{schedule.serviceLabel}</p></> : <h4 className="font-black">{menuDate}</h4>}</div><span className="rounded-full bg-white px-2 py-1 text-[10px] font-black text-fuchsia-800">{dayDefinition.menu.replace(/^AMZ:\s*/, "")}</span></div></div>
-      <div className="space-y-3 p-3">{selectable && <div className="rounded-lg border border-violet-200 bg-violet-50 p-2"><p className="text-[10px] font-black uppercase tracking-wide text-violet-800">{cafe === "Everest" ? "Prescribed hot-topping sides" : "Sides and extensions"}</p><div className={`mt-2 ${cafe === "Everest" ? "grid gap-2 sm:grid-cols-2" : "flex flex-wrap gap-2"}`}>{(dayDefinition.componentOptions || []).map((component) => { const snapshot = order.componentItems?.[`${dayDefinition.key}|${component.id}`]; return cafe === "Everest" ? <label key={component.id} className="grid grid-cols-[minmax(0,1fr)_5rem] items-center gap-2 rounded-lg border border-violet-200 bg-white px-2 py-1.5 text-xs font-bold"><span>{component.name}<span className="block font-semibold text-slate-500">MRN {component.mrn || "—"}{snapshot?.itemWasteCost > 0 ? ` · ${money(snapshot.itemWasteCost)}` : ""}</span></span><input aria-label={`${dayDefinition.label} ${component.name} side quantity`} type="number" min="0" step="1" disabled={disabled || !snapshot} value={order.componentQuantities?.[dayDefinition.key]?.[component.id] ?? 0} onChange={(event) => onComponentQuantity(dayDefinition.key, component.id, event.target.value)} className="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-center text-base font-black disabled:bg-slate-200" /></label> : <label key={component.id} className="flex items-center gap-2 rounded-lg border border-violet-200 bg-white px-2 py-1.5 text-xs font-bold"><input type="checkbox" disabled={disabled} checked={order.componentSelections?.[dayDefinition.key]?.includes(component.id) ?? false} onChange={(event) => onComponent(dayDefinition.key, component.id, event.target.checked)} /><span>{component.name}<span className="ml-1 font-semibold text-slate-500">MRN {component.mrn || "—"}{snapshot?.itemWasteCost > 0 ? ` · ${money(snapshot.itemWasteCost)}` : ""}</span></span></label>; })}</div></div>}{["animal", "vegetarian"].map((proteinType) => { const selectedId = order.proteinSelections?.[dayDefinition.key]?.[proteinType]; const option = selectable ? (dayDefinition.proteinOptions || []).find(({ id }) => id === selectedId) : dayDefinition[proteinType]; const item = order.items?.[`${dayDefinition.key}|${proteinType}`]; const selectedIds = new Set(order.componentSelections?.[dayDefinition.key] || []); const componentPool = selectable ? (dayDefinition.componentOptions || []) : [...dayDefinition.components, dayDefinition.garnish]; const plateContents = cafe === "Everest" ? [] : componentPool.filter(({ id }) => !selectable || selectedIds.has(id)).map(({ name }) => name); return <div key={proteinType} className="rounded-lg border border-slate-200 bg-slate-50 p-2 text-xs font-black"><span className="block text-[10px] uppercase tracking-wide text-slate-500">{selectable ? `Protein ${proteinType === "animal" ? "1" : "2"}` : proteinType === "animal" ? "Animal protein plate" : "Vegetarian protein plate"}</span>{selectable ? <select aria-label={`${dayDefinition.label} ${proteinType} protein`} value={selectedId || ""} disabled={disabled} onChange={(event) => onProtein(dayDefinition.key, proteinType, event.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm font-black disabled:bg-slate-200"><option value="">Select protein</option>{(dayDefinition.proteinOptions || []).filter(({ id }) => id === selectedId || id !== order.proteinSelections?.[dayDefinition.key]?.[proteinType === "animal" ? "vegetarian" : "animal"]).map((choice) => <option key={choice.id} value={choice.id}>{choice.name} · MRN {choice.mrn}</option>)}</select> : <span className="mt-1 block text-sm text-slate-950">{option?.name}</span>}<span className="block text-[11px] font-semibold text-slate-500">{option ? `MRN ${option.mrn} · ${item ? money(item.itemWasteCost) : "Cost unavailable"}` : "Choose a protein"}</span><span className="mt-2 block rounded-md border border-fuchsia-100 bg-white px-2 py-1.5 text-[11px] font-semibold leading-4 text-slate-700"><strong className="text-slate-950">Comes with:</strong> {plateContents.join(", ") || (usesEverestSameDayDelivery(cafe, weekStart) ? "Protein with recipe sauce; order prescribed sides separately above" : "Protein only; order prescribed sides separately above")}</span><div className={`mt-2 grid gap-2 ${selectable ? "grid-cols-1" : "grid-cols-2"}`}>{(selectable ? ["lunch"] : ["lunch", "dinner"]).map((meal) => <label key={meal} className={`rounded-lg border p-2 ${meal === "lunch" ? "border-amber-200 bg-amber-50" : "border-sky-200 bg-sky-50"}`}><span className="block text-[10px] uppercase tracking-wide">{selectable ? "Quantity" : meal}</span><input aria-label={`${dayDefinition.label} ${meal} ${proteinType} plate quantity`} type="number" min="0" step="1" disabled={disabled || !item} value={order.quantities?.[dayDefinition.key]?.[meal]?.[proteinType] ?? 0} onChange={(event) => onQuantity(dayDefinition.key, meal, proteinType, event.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-center text-lg font-black disabled:bg-slate-200" /></label>)}</div></div>; })}</div>
+      <div className="space-y-3 p-3">{selectable && <div className="rounded-lg border border-violet-200 bg-violet-50 p-2"><p className="text-[10px] font-black uppercase tracking-wide text-violet-800">{cafe === "Everest" ? "Prescribed hot-topping sides" : "Sides and extensions"}</p><div className={`mt-2 ${cafe === "Everest" ? "grid gap-2 sm:grid-cols-2" : "flex flex-wrap gap-2"}`}>{(dayDefinition.componentOptions || []).map((component) => { const snapshot = order.componentItems?.[`${dayDefinition.key}|${component.id}`]; return cafe === "Everest" ? <label key={component.id} className="grid grid-cols-[minmax(0,1fr)_5rem] items-center gap-2 rounded-lg border border-violet-200 bg-white px-2 py-1.5 text-xs font-bold"><span>{component.name}<span className="block font-semibold text-slate-500">MRN {component.mrn || "—"}{snapshot?.itemWasteCost > 0 ? ` · ${money(snapshot.itemWasteCost)}` : ""}</span></span><input aria-label={`${dayDefinition.label} ${component.name} side quantity`} type="number" min="0" step="1" disabled={disabled || !snapshot} value={order.componentQuantities?.[dayDefinition.key]?.[component.id] ?? 0} onChange={(event) => onComponentQuantity(dayDefinition.key, component.id, event.target.value)} className="w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-center text-base font-black disabled:bg-slate-200" /></label> : <label key={component.id} className="flex items-center gap-2 rounded-lg border border-violet-200 bg-white px-2 py-1.5 text-xs font-bold"><input type="checkbox" disabled={disabled} checked={order.componentSelections?.[dayDefinition.key]?.includes(component.id) ?? false} onChange={(event) => onComponent(dayDefinition.key, component.id, event.target.checked)} /><span>{component.name}<span className="ml-1 font-semibold text-slate-500">MRN {component.mrn || "—"}{snapshot?.itemWasteCost > 0 ? ` · ${money(snapshot.itemWasteCost)}` : ""}</span></span></label>; })}</div></div>}{["animal", "vegetarian"].map((proteinType) => { const selectedId = order.proteinSelections?.[dayDefinition.key]?.[proteinType]; const option = selectable ? (dayDefinition.proteinOptions || []).find(({ id }) => id === selectedId) : dayDefinition[proteinType]; const item = order.items?.[`${dayDefinition.key}|${proteinType}`]; const selectedIds = new Set(order.componentSelections?.[dayDefinition.key] || []); const componentPool = selectable ? (dayDefinition.componentOptions || []) : [...dayDefinition.components, dayDefinition.garnish]; const plateContents = cafe === "Everest" ? [] : componentPool.filter(({ id }) => !selectable || selectedIds.has(id)).map(({ name }) => name); return <div key={proteinType} className="rounded-lg border border-slate-200 bg-slate-50 p-2 text-xs font-black"><span className="block text-[10px] uppercase tracking-wide text-slate-500">{selectable ? `Protein ${proteinType === "animal" ? "1" : "2"}` : proteinType === "animal" ? "Animal protein plate" : "Vegetarian protein plate"}</span>{selectable ? <select aria-label={`${dayDefinition.label} ${proteinType} protein`} value={selectedId || ""} disabled={disabled} onChange={(event) => onProtein(dayDefinition.key, proteinType, event.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-sm font-black disabled:bg-slate-200"><option value="">Select protein</option>{(dayDefinition.proteinOptions || []).filter(({ id }) => id === selectedId || id !== order.proteinSelections?.[dayDefinition.key]?.[proteinType === "animal" ? "vegetarian" : "animal"]).map((choice) => <option key={choice.id} value={choice.id}>{choice.name} · MRN {choice.mrn}</option>)}</select> : <span className="mt-1 block text-sm text-slate-950">{option?.name}</span>}<span className="block text-[11px] font-semibold text-slate-500">{option ? `MRN ${option.mrn} · ${item ? money(item.itemWasteCost) : "Cost unavailable"}` : "Choose a protein"}</span>{cafe === "Gemini" && option && (() => {
+  const id = [dayDefinition.key, proteinType].join("|");
+  const resolved = platePrices?.key === platePricingKey && Object.hasOwn(platePrices.prices, id);
+  const plate = resolved && platePrices.prices[id];
+  return <span className="block text-[11px] text-fuchsia-900" data-testid={"gemini-plate-cost-" + dayDefinition.key + "-" + proteinType}>{plate ? (plate.review.length ? "Known plate Item + Waste: " : "Plate Item + Waste: ") + money(plate.itemWasteCost) + (plate.review.length ? " · Needs Review" : "") : resolved ? "Plate cost unavailable" : "Calculating plate Item + Waste…"}</span>;
+})()}<span className="mt-2 block rounded-md border border-fuchsia-100 bg-white px-2 py-1.5 text-[11px] font-semibold leading-4 text-slate-700"><strong className="text-slate-950">Comes with:</strong> {plateContents.join(", ") || (usesEverestSameDayDelivery(cafe, weekStart) ? "Protein with recipe sauce; order prescribed sides separately above" : "Protein only; order prescribed sides separately above")}</span><div className={`mt-2 grid gap-2 ${selectable ? "grid-cols-1" : "grid-cols-2"}`}>{(selectable ? ["lunch"] : ["lunch", "dinner"]).map((meal) => <label key={meal} className={`rounded-lg border p-2 ${meal === "lunch" ? "border-amber-200 bg-amber-50" : "border-sky-200 bg-sky-50"}`}><span className="block text-[10px] uppercase tracking-wide">{selectable ? "Quantity" : meal}</span><input aria-label={`${dayDefinition.label} ${meal} ${proteinType} plate quantity`} type="number" min="0" step="1" disabled={disabled || !item} value={order.quantities?.[dayDefinition.key]?.[meal]?.[proteinType] ?? 0} onChange={(event) => onQuantity(dayDefinition.key, meal, proteinType, event.target.value)} className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-2 py-2 text-center text-lg font-black disabled:bg-slate-200" /></label>)}</div></div>; })}</div>
     </section>; })}</div>
   </div>;
 }
@@ -277,17 +307,14 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [savingGlobalSkip, setSavingGlobalSkip] = useState(false);
-  const [autosaveStatus, setAutosaveStatus] = useState({ state: "ready", message: "Autosave ready" });
+  const [lastManualReceipt, setLastManualReceipt] = useState(null);
+  const [saveStatus, setSaveStatus] = useState({ state: "ready", message: "No unsaved changes." });
   const [editRevision, setEditRevision] = useState(0);
   const [hydrationRevision, setHydrationRevision] = useState(0);
   const [prepSaving, setPrepSaving] = useState(false);
-  const autosaveTimerRef = useRef(null);
-  const pendingAutosaveRef = useRef(null);
-  const autosaveQueueRef = useRef(Promise.resolve());
-  const latestRevisionByOrderRef = useRef(new Map());
+  const draftEditorIdRef = useRef(null);
+  const manualSaveInFlightRef = useRef(false);
   const pendingOrderDraftsRef = useRef(new Map());
-  const queuedOrderJobsRef = useRef(new WeakSet());
-  const autosaveRetryTimersRef = useRef(new Map());
   const pendingPrepProgressRef = useRef(new Map());
   const prepAutosaveTimerRef = useRef(null);
   const pendingPrepAutosaveJobRef = useRef(null);
@@ -300,24 +327,49 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
   const activeEditorKeyRef = useRef("");
 
   const [now, setNow] = useState(() => new Date());
+  const [finalizedWeek, setFinalizedWeek] = useState("");
+  const localTime = pacificParts(now);
+  const cutoffToday = cutoffDateForWeek(weekStart) === localTime.date;
+  const finalizing = cutoffToday && localTime.hour === 17 && finalizedWeek !== weekStart;
   useEffect(() => {
-    if (isWeekLocked(weekStart, now)) return undefined;
-    const delay = Math.max(250, ((60 - now.getSeconds()) * 1000) - now.getMilliseconds() + 25);
+    if (!finalizing) return undefined;
+    let active = true;
+    const check = async () => {
+      try {
+        const r = await fetch("/api/commissary/close-status?weekStart=" + encodeURIComponent(weekStart), { cache:"no-store" });
+        const data = await r.json();
+        if (!active || !r.ok || !data.finalized) return;
+        const records=await loadCommissaryRecords();
+        if(active) {
+          setOrders(records.filter(record=>record["Record Type"]==="Commissary Order"));
+          setFinalizedWeek(weekStart);
+        }
+      } catch {}
+    };
+    check();
+    const interval=setInterval(check,4000);
+    return () => { active=false; clearInterval(interval); };
+  }, [finalizing, weekStart]);
+  useEffect(() => {
+    if (isWeekLocked(weekStart, now) && !finalizing) return undefined;
+    const delay = Math.max(250, (60 - now.getSeconds()) * 1000 - now.getMilliseconds() + 25);
     const timer = setTimeout(() => setNow(new Date()), delay);
     return () => clearTimeout(timer);
-  }, [now, weekStart]);
+  }, [now, weekStart, cutoffToday, finalizing, localTime.hour, localTime.minute]);
   useEffect(() => {
     mountedRef.current = true;
+    const warnUnsaved = event => {
+      if (!pendingOrderDraftsRef.current.size && !manualSaveInFlightRef.current) return;
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload",warnUnsaved);
     return () => {
+      window.removeEventListener("beforeunload",warnUnsaved);
       mountedRef.current = false;
-      if (autosaveTimerRef.current) clearTimeout(autosaveTimerRef.current);
       if (prepAutosaveTimerRef.current) clearTimeout(prepAutosaveTimerRef.current);
-      autosaveRetryTimersRef.current.forEach((timer) => clearTimeout(timer));
-      autosaveRetryTimersRef.current.clear();
       prepAutosaveRetryTimersRef.current.forEach((timer) => clearTimeout(timer));
       prepAutosaveRetryTimersRef.current.clear();
-      const pendingOrder = pendingAutosaveRef.current;
-      if (pendingOrder) saveCommissaryOrder(pendingOrder.record, pendingOrder.baseline, { keepalive: true }).catch(() => {});
       pendingPrepProgressRef.current.forEach((record) => saveCommissaryPrepProgress(record).catch(() => {}));
     };
   }, []);
@@ -326,7 +378,7 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
   const locked = isWeekLocked(weekStart, now);
   const prepBoardPilot = isTabbedPrepBoardForHub(weekStart, activeView === "prep" ? prepHub : cafe);
   const savedRecord = useMemo(() => orders.find((row) => recordKey(row.cafe, row.weekStart) === recordKey(cafe, weekStart)), [cafe, orders, weekStart]);
-  const currentRecord = pendingOrderDraftsRef.current.get(recordKey(cafe, weekStart))?.record || savedRecord;
+  const currentRecord = locked ? savedRecord : pendingOrderDraftsRef.current.get(recordKey(cafe, weekStart))?.record || savedRecord;
   activeEditorKeyRef.current = recordKey(cafe, weekStart);
   const weekRecords = useMemo(() => orders.filter((row) => row.weekStart === weekStart && metadata.receivingCafes.some(({ name }) => name === row.cafe)), [metadata.receivingCafes, orders, weekStart]);
   const prepProgressRecord = useMemo(() => prepProgressRecords.find((row) => row.weekStart === weekStart && row.hub === prepHub)
@@ -344,7 +396,7 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
   const saladBarItems = useMemo(() => [...commissaryItemMapForCafeWeek(cafe, weekStart, currentRecord?.quantities).values()]
     .sort((left, right) => SALAD_BAR_CATEGORY_ORDER.indexOf(left.category) - SALAD_BAR_CATEGORY_ORDER.indexOf(right.category) || Number(Boolean(left.retired)) - Number(Boolean(right.retired)) || left.name.localeCompare(right.name)), [cafe, currentRecord, weekStart]);
   const currentValue = orderValue(quantities, grill, deli, global, cafe, breakfast, weekStart, dailyGlobal, roxanneDawson, roxanneSoup, roxanneFlatbreads, freshFive, composedSalads, everestComposedSalads);
-  const currentHasOrder = hasCommissaryOrder({ cafe, weekStart, quantities, grill, deli, global, breakfast, dailyGlobal, freshFive, composedSalads, everestComposedSalads, roxanneDawson, roxanneSoup, roxanneFlatbreads });
+  const currentHasOrder = Boolean(savedRecord && hasCommissaryOrder(savedRecord));
   const period = transferPeriod(weekStart);
   const grillCycle = grillCycleForWeek(weekStart);
   const grillAvailable = Boolean(grillCycle && isGrillEligibleCafe(cafe));
@@ -354,7 +406,8 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
   const deliCycle = deliCycleForWeek(weekStart);
   const deliAvailable = Boolean(deliCycle && isDeliEligibleCafe(cafe));
   const deliCatalogByMrn = useMemo(() => new Map(deliCatalog.map((item) => [String(item.mrn), item])), [deliCatalog]);
-  const globalCycle = globalCycleForWeek(weekStart);
+  const globalCycle = useMemo(() => globalCycleForWeek(weekStart, cafe, { savedGlobal: currentRecord?.global }), [weekStart, cafe, currentRecord]);
+  const retiredBalti = globalCycle?.menus.some(menu => menu.retired && menu.menu === global.menu);
   const dailyGlobalCycle = dailyGlobalCycleForWeek(weekStart, cafe);
   const dailyGlobalAvailable = Boolean(dailyGlobalCycle && isDailyGlobalEligibleCafe(cafe, weekStart));
   const savedGlobalQuantity = Object.values(currentRecord?.global?.quantities || {}).some((values) => DELIVERY_KEYS.some((delivery) => Number(values?.[delivery] || 0) > 0));
@@ -527,7 +580,8 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
         const key = `${dayDefinition.key}|${proteinType}`;
         const live = globalCatalogByMenuMrn.get(`${dayDefinition.menu}|${option.mrn}`);
         const saved = normalizedDailyGlobal.items[key];
-        const source = live || saved;
+        // Gemini display and both download entry points use the same saved entree price.
+        const source = cafe === "Gemini" && Number(saved?.itemWasteCost) > 0 ? saved : live || saved;
         return source ? [[key, { id: key, menu: dayDefinition.menu, mrn: option.mrn, item: source.item || option.name, portion: option.portion, proteinType, itemWasteCost: Number(source.itemWasteCost) }]] : [];
       })));
       normalizedDailyGlobal.componentItems = Object.fromEntries(dailyGlobalCycle.days.flatMap((dayDefinition) => (dayDefinition.componentOptions || []).flatMap((option) => {
@@ -570,7 +624,7 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
   }, [activeView, hubSiteSelected]);
 
   const markOrderEdited = () => {
-    setAutosaveStatus({ state: "pending", message: "Changes pending…" });
+    setSaveStatus({ state: "pending", message: "Changes pending…" });
     setEditRevision((revision) => revision + 1);
   };
 
@@ -619,6 +673,7 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
   };
 
   const updateGlobalQuantity = (id, delivery, value) => {
+    if (retiredBalti && Number(value || 0) > Number(currentRecord?.global?.quantities?.[id]?.[delivery] || 0)) return;
     setGlobal((current) => ({
       ...current,
       quantities: { ...current.quantities, [id]: { ...current.quantities[id], [delivery]: value === "" ? "" : Math.max(0, Math.floor(Number(value))) } },
@@ -627,8 +682,9 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
   };
 
   const selectGlobalMenu = (menu) => {
+    if (retiredBalti || globalCycle?.menus.some(option => option.menu === menu && option.retired)) return;
     setGlobal((current) => ({
-      ...emptyGlobalOrder(weekStart),
+      ...emptyGlobalOrder(weekStart, cafe),
       items: current.items,
       menu,
     }));
@@ -810,123 +866,75 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
     markOrderEdited();
   };
 
-  const enqueueAutosave = (job) => {
-    if (queuedOrderJobsRef.current.has(job)) return;
-    queuedOrderJobsRef.current.add(job);
-    autosaveQueueRef.current = autosaveQueueRef.current.catch(() => {}).then(async () => {
-      if (latestRevisionByOrderRef.current.get(job.key) !== job.revision) return;
-      let record = job.record;
-      const reductions = job.baseline ? standingOrderReductions(job.baseline, record) : [];
-      const approval = record.standingOrderChangeApproval;
-      const alreadyApproved = reductions.length > 0
-        && approval?.baselineUpdatedAt === job.baseline?.updatedAt
-        && Number(approval?.reductionCount) === reductions.length;
-      if (reductions.length && !alreadyApproved) {
-        const approved = window.confirm(`This will reduce or remove ${reductions.length} saved standing-order quantit${reductions.length === 1 ? "y" : "ies"} for ${job.cafe}, week ${weekLabel(job.weekStart)}.\n\nOK: apply the changes.\nCancel: keep every standing order unchanged.`);
-        if (!approved) {
-          if (pendingOrderDraftsRef.current.get(job.key) === job) pendingOrderDraftsRef.current.delete(job.key);
-          if (mountedRef.current && activeEditorKeyRef.current === job.key) {
-            setHydrationRevision((revision) => revision + 1);
-            setAutosaveStatus({ state: "ready", manual: job.manual, message: "Standing order kept unchanged" });
-            setNotice("Standing orders were kept unchanged. The edited values were restored.");
-          }
-          return;
-        }
-        record = {
-          ...record,
-          standingOrderChangeApproval: {
-            baselineUpdatedAt: job.baseline.updatedAt,
-            reductionCount: reductions.length,
-            confirmedAt: new Date().toISOString(),
-          },
-        };
-        job.record = record;
-      }
-      const isActive = activeEditorKeyRef.current === job.key;
-      if (mountedRef.current && isActive) {
-        setSaving(true);
-        setError("");
-        setAutosaveStatus({ state: "saving", manual: job.manual, message: job.manual ? "Saving order..." : "Saving automatically…" });
-      }
-      try {
-        const saved = await saveCommissaryOrder(record, job.baseline);
-        if (latestRevisionByOrderRef.current.get(job.key) === job.revision && mountedRef.current) {
-          const pendingDraft = pendingOrderDraftsRef.current.get(job.key);
-          if (pendingDraft?.revision === job.revision) pendingOrderDraftsRef.current.delete(job.key);
-          clearTimeout(autosaveRetryTimersRef.current.get(job.key));
-          autosaveRetryTimersRef.current.delete(job.key);
-          skipLocalSaveHydrationRef.current = { key: job.key, updatedAt: saved.updatedAt };
-          setOrders((current) => [...current.filter((row) => recordKey(row.cafe, row.weekStart) !== job.key), saved]);
-          if (activeEditorKeyRef.current === job.key) setAutosaveStatus({ state: "saved", manual: job.manual, message: job.manual ? "Order saved." : "Saved automatically" });
-        }
-      } catch (saveError) {
-        const attempt = Number(job.attempt || 0) + 1;
-        const retryDelay = Math.min(1000 * (2 ** Math.min(attempt - 1, 4)), 15000);
-        clearTimeout(autosaveRetryTimersRef.current.get(job.key));
-        autosaveRetryTimersRef.current.set(job.key, setTimeout(() => {
-          autosaveRetryTimersRef.current.delete(job.key);
-          if (mountedRef.current && latestRevisionByOrderRef.current.get(job.key) === job.revision) {
-            job.attempt = attempt;
-            enqueueAutosave(job);
-          }
-        }, retryDelay));
-        if (mountedRef.current && activeEditorKeyRef.current === job.key && latestRevisionByOrderRef.current.get(job.key) === job.revision) {
-          setError(saveError.message);
-          setAutosaveStatus({ state: "error", manual: job.manual, message: job.manual ? "Save failed. Retry now or wait for autosave." : "Autosave retrying automatically…" });
-        }
-      } finally {
-        if (mountedRef.current && activeEditorKeyRef.current === job.key && latestRevisionByOrderRef.current.get(job.key) === job.revision) setSaving(false);
-      }
-    }).finally(() => queuedOrderJobsRef.current.delete(job));
+  const observeDraft = (job, clear = false) => {
+    // This reports drafts separately; it never commits an order.
+    if (!Number.isSafeInteger(job.revision) || !globalThis.crypto?.randomUUID) return;
+    try {
+      draftEditorIdRef.current ||= globalThis.crypto.randomUUID();
+      const changes = clear ? [] : changedDraftQuantities(job.baseline, job.record);
+      saveCommissaryDraftObservation({
+        cafe: job.cafe, weekStart: job.weekStart, editorId: draftEditorIdRef.current,
+        sequence: job.revision * 2 + (clear ? 1 : 0), changes,
+      }).catch(() => {});
+    } catch { /* Reporting must never interfere with saving. */ }
   };
 
   useEffect(() => {
     if (!editRevision || loading || !cafe || locked) return;
-    if (global.legacyReviewRequired) {
-      setAutosaveStatus({ state: "error", message: "Choose one Global menu to resume autosave" });
-      return;
-    }
-    const key = recordKey(cafe, weekStart);
-    const job = {
-      key,
-      cafe,
-      weekStart,
-      revision: editRevision,
-      baseline: savedRecord,
-      record: buildOrderRecord({ cafe, weekStart, quantities, grill, deli, global, breakfast, dailyGlobal, freshFive, composedSalads, everestComposedSalads, roxanneDawson, roxanneSoup, roxanneFlatbreads }),
-    };
-    latestRevisionByOrderRef.current.set(key, editRevision);
-    clearTimeout(autosaveRetryTimersRef.current.get(key));
-    autosaveRetryTimersRef.current.delete(key);
-    pendingOrderDraftsRef.current.set(key, job);
-    const previous = pendingAutosaveRef.current;
-    if (autosaveTimerRef.current) clearTimeout(autosaveTimerRef.current);
-    if (previous && previous.key !== key) enqueueAutosave(previous);
-    pendingAutosaveRef.current = job;
-    autosaveTimerRef.current = setTimeout(() => {
-      if (pendingAutosaveRef.current === job) pendingAutosaveRef.current = null;
-      enqueueAutosave(job);
-    }, ORDER_AUTOSAVE_DEBOUNCE_MS);
-  }, [editRevision]);
+    const key=recordKey(cafe,weekStart);
+    const previous=pendingOrderDraftsRef.current.get(key);
+    const job={key,cafe,weekStart,revision:editRevision,baseline:previous ? previous.baseline : savedRecord,
+      record:buildOrderRecord({ cafe, weekStart, quantities, grill, deli, global, breakfast, dailyGlobal, freshFive, composedSalads, everestComposedSalads, roxanneDawson, roxanneSoup, roxanneFlatbreads })};
+    pendingOrderDraftsRef.current.set(key,job);
+    observeDraft(job);
+  },[editRevision]);
 
-  const saveCurrentOrder = () => {
-    if (!cafe || loading || isWeekLocked(weekStart) || global.legacyReviewRequired) return;
-    const key = recordKey(cafe, weekStart);
-    const job = pendingOrderDraftsRef.current.get(key);
-    if (!job) {
-      setAutosaveStatus({ state: "saved", manual: true, message: "No unsaved changes." });
-      return;
+  const saveCurrentOrder=async()=>{
+    if(!cafe||loading||isWeekLocked(weekStart)||global.legacyReviewRequired||manualSaveInFlightRef.current)return;
+    const key=recordKey(cafe,weekStart);
+    const job=pendingOrderDraftsRef.current.get(key)||{key,cafe,weekStart,baseline:savedRecord,
+      record:savedRecord||buildOrderRecord({cafe,weekStart,quantities,grill,deli,global,breakfast,dailyGlobal,freshFive,composedSalads,everestComposedSalads,roxanneDawson,roxanneSoup,roxanneFlatbreads})};
+    let record=job.record;
+    const reductions=job.baseline?standingOrderReductions(job.baseline,record):[];
+    if(reductions.length){
+      if(!window.confirm(`Save this reduction or removal of ${reductions.length} standing-order quantities for ${cafe}, week ${weekLabel(weekStart)}?`)){
+        observeDraft(job,true);
+        if(pendingOrderDraftsRef.current.get(key)===job)pendingOrderDraftsRef.current.delete(key);
+        setHydrationRevision(revision=>revision+1);
+        setSaveStatus({state:"ready",message:"Standing orders kept unchanged."});
+        return;
+      }
+      record={...record,standingOrderChangeApproval:{baselineUpdatedAt:job.baseline.updatedAt,reductionCount:reductions.length,confirmedAt:new Date().toISOString()}};
     }
-    if (job.revision !== latestRevisionByOrderRef.current.get(key)) return;
-    job.manual = true;
-    setAutosaveStatus({ state: "saving", manual: true, message: "Saving order..." });
-    if (pendingAutosaveRef.current === job) {
-      clearTimeout(autosaveTimerRef.current);
-      pendingAutosaveRef.current = null;
+    manualSaveInFlightRef.current=true;
+    setSaving(true);
+    setError("");
+    setSaveStatus({state:"saving",message:"Saving order..."});
+    try{
+      const saved=await saveCommissaryOrder(record,job.baseline);
+      observeDraft(job,true);
+      if(!mountedRef.current)return;
+      const pending=pendingOrderDraftsRef.current.get(key);
+      if(pending===job)pendingOrderDraftsRef.current.delete(key);
+      else if(pending){pending.baseline=saved;observeDraft(pending);}
+      setOrders(current=>[...current.filter(row=>recordKey(row.cafe,row.weekStart)!==key),saved]);
+      setLastManualReceipt(saved);
+      if(activeEditorKeyRef.current===key){
+        setSaveStatus(pending&&pending!==job?{state:"pending",message:"New unsaved changes. Click Save Order again."}
+          :{state:"saved",message:"Order saved. PDF receipt ready."});
+      }
+      try{downloadOrderReceipt(saved);}catch{
+        if(activeEditorKeyRef.current===key)setNotice("Order saved. Use Download receipt to try the PDF again.");
+      }
+    }catch(saveError){
+      if(mountedRef.current&&activeEditorKeyRef.current===key){
+        setError(saveError.message);
+        setSaveStatus({state:"error",message:"Save not confirmed. Use Save Order to retry."});
+      }
+    }finally{
+      manualSaveInFlightRef.current=false;
+      if(mountedRef.current)setSaving(false);
     }
-    clearTimeout(autosaveRetryTimersRef.current.get(key));
-    autosaveRetryTimersRef.current.delete(key);
-    enqueueAutosave(job);
   };
 
   const runExport = async (work) => {
@@ -959,17 +967,20 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
 
   const generateCurrentTransfer = () => {
     if (!cafe) return setError("Select your cafe before generating a transfer.");
-    const record = buildOrderRecord({ cafe, weekStart, quantities, grill, deli, global, breakfast, dailyGlobal, freshFive, composedSalads, everestComposedSalads, roxanneDawson, roxanneSoup, roxanneFlatbreads });
+    if (finalizing) return setError("Wait for cutoff finalization before generating a transfer.");
+    if (!savedRecord) return setError("Use Save Order before generating a transfer.");
+    const record = savedRecord;
     return runExport(() => exportCommissaryTransfer(record, metadata));
   };
 
   const generateCurrentBom = () => {
     if (!hubSiteSelected) return setError("Prep Lists are available only at Cricket, Sonic, and Blueshift commissary hubs.");
-    const current = buildOrderRecord({ cafe, weekStart, quantities, grill, deli, global, breakfast, dailyGlobal, freshFive, composedSalads, everestComposedSalads, roxanneDawson, roxanneSoup, roxanneFlatbreads });
+    if (finalizing) return setError("Wait for cutoff finalization before generating a prep list.");
+    const current = savedRecord;
     const records = [
       ...weekRecords.filter((record) => record.cafe !== cafe),
       current,
-    ].filter(hasCommissaryOrder);
+    ].filter(record=>record&&hasCommissaryOrder(record));
     return runExport(() => exportCommissaryBom(records, weekStart, metadata, { hub: cafe }));
   };
 
@@ -1095,7 +1106,7 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
     <div className="min-h-screen bg-slate-50 pb-24 text-slate-950">
       <header className="border-b border-slate-200 bg-white">
         <div className="mx-auto flex max-w-[120rem] flex-wrap items-center justify-between gap-3 px-4 py-4 md:px-8">
-          <button type="button" onClick={onBackToPlatform} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm font-black hover:bg-slate-50"><ArrowLeft size={17} /> Home</button>
+          <button type="button" onClick={() => { if (manualSaveInFlightRef.current) return; if (pendingOrderDraftsRef.current.size && !window.confirm("You have unsaved order changes. Go Home without submitting them?")) return; onBackToPlatform?.(); }} className="inline-flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm font-black hover:bg-slate-50"><ArrowLeft size={17} /> Home</button>
           <div className="flex items-center gap-2"><PlatformSettings onOpenSmartsheetHealth={onOpenSmartsheetHealth} /><VersionStamp /></div>
         </div>
       </header>
@@ -1106,14 +1117,14 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
             <div>
               <div className="flex flex-wrap items-center gap-2"><p className="text-xs font-black uppercase tracking-[0.18em] text-sky-700">Commissary production</p><span className="rounded-full bg-amber-100 px-2.5 py-1 text-[10px] font-black uppercase tracking-[0.14em] text-amber-900">Draft</span></div>
               <h1 className="mt-2 text-3xl font-black md:text-5xl">Commissary Ordering Tool</h1>
-              <p className="mt-2 max-w-3xl text-sm font-semibold text-slate-600">Choose your cafe, then enter each delivery quantity. Every edit saves automatically. Orders lock at 5:00 PM Pacific on the Wednesday before service; future weeks remain open until their own cutoff.</p>
+              <p className="mt-2 max-w-3xl text-sm font-semibold text-slate-600">Choose your cafe, then enter each delivery quantity. Click Save Order to submit changes. Orders lock at 5:00 PM Pacific on the Wednesday before service; future weeks remain open until their own cutoff.</p>
             </div>
             <div className={`grid w-full grid-cols-1 gap-3 xl:w-auto ${activeView === "orders" ? "sm:grid-cols-2 xl:min-w-[30rem]" : "xl:min-w-[15rem]"}`}>
-              {activeView === "orders" && <label className="min-w-0 text-xs font-black uppercase tracking-[0.12em] text-slate-600">Your cafe<select aria-label="Your cafe" value={cafe} onChange={(event) => { setCafe(event.target.value); setNotice(""); setError(""); setAutosaveStatus({ state: "ready", message: "Autosave ready" }); }} className="mt-1 block w-full min-w-0 max-w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-black text-slate-950"><option value="">Select cafe</option>{metadata.receivingCafes.map((row) => <option key={row.name} value={row.name}>{row.displayName} {row.profitCenter}</option>)}</select></label>}
-              <label className="min-w-0 text-xs font-black uppercase tracking-[0.12em] text-slate-600">Service week<select aria-label="Service week" value={weekStart} onChange={(event) => { setWeekStart(event.target.value); setNotice(""); setError(""); setAutosaveStatus({ state: "ready", message: "Autosave ready" }); }} className="mt-1 block w-full min-w-0 max-w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-black text-slate-950">{weeks.map((week) => <option key={week} value={week}>{isCommissaryTestWeek(week) ? COMMISSARY_TEST_WEEK_TITLE : `Week ${weekLabel(week)}${isWeekLocked(week) ? " · locked" : ""}`}</option>)}</select></label>
+              {activeView === "orders" && <label className="min-w-0 text-xs font-black uppercase tracking-[0.12em] text-slate-600">Your cafe<select aria-label="Your cafe" value={cafe} onChange={(event) => { setCafe(event.target.value); setNotice(""); setError(""); setSaveStatus({ state: "ready", message: "No unsaved changes." }); }} className="mt-1 block w-full min-w-0 max-w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-black text-slate-950"><option value="">Select cafe</option>{metadata.receivingCafes.map((row) => <option key={row.name} value={row.name}>{row.displayName} {row.profitCenter}</option>)}</select></label>}
+              <label className="min-w-0 text-xs font-black uppercase tracking-[0.12em] text-slate-600">Service week<select aria-label="Service week" value={weekStart} onChange={(event) => { setWeekStart(event.target.value); setNotice(""); setError(""); setSaveStatus({ state: "ready", message: "No unsaved changes." }); }} className="mt-1 block w-full min-w-0 max-w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm font-black text-slate-950">{weeks.map((week) => <option key={week} value={week}>{isCommissaryTestWeek(week) ? COMMISSARY_TEST_WEEK_TITLE : `Week ${weekLabel(week)}${isWeekLocked(week) ? " · locked" : ""}`}</option>)}</select></label>
             </div>
           </div>
-          {activeView === "orders" && !loading && globalSkipRoute && <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-xl border border-violet-200 bg-violet-50 px-3 py-2 sm:gap-4" data-testid="global-week-opt-out"><div><p className="font-black text-violet-950">{globalSkipRoute.station} weekly status</p><p className="text-xs font-semibold text-slate-700 sm:text-sm">{globalSkipped ? "Week Opt Out is on the Pack Out list. No Global items to pack." : globalSkipHasQuantity ? "Review or remove the existing Global quantities before skipping." : "Mark this week as deliberately skipped for the commissary."}</p></div><button type="button" aria-pressed={globalSkipped} disabled={savingGlobalSkip || saving || ["pending", "saving", "error"].includes(autosaveStatus.state) || (!globalSkipped && globalSkipHasQuantity)} onClick={toggleGlobalSkip} className="min-h-11 rounded-lg border border-violet-300 bg-white px-3 py-2 text-sm font-black text-violet-950 disabled:opacity-50">{globalSkipped ? "Undo Intentional Skip" : "Intentional Skip"}</button></div>}
+          {activeView === "orders" && !loading && globalSkipRoute && <div className="mt-4 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 rounded-xl border border-violet-200 bg-violet-50 px-3 py-2 sm:gap-4" data-testid="global-week-opt-out"><div><p className="font-black text-violet-950">{globalSkipRoute.station} weekly status</p><p className="text-xs font-semibold text-slate-700 sm:text-sm">{globalSkipped ? "Week Opt Out is on the Pack Out list. No Global items to pack." : globalSkipHasQuantity ? "Review or remove the existing Global quantities before skipping." : "Mark this week as deliberately skipped for the commissary."}</p></div><button type="button" aria-pressed={globalSkipped} disabled={savingGlobalSkip || saving || ["pending", "saving", "error"].includes(saveStatus.state) || (!globalSkipped && globalSkipHasQuantity)} onClick={toggleGlobalSkip} className="min-h-11 rounded-lg border border-violet-300 bg-white px-3 py-2 text-sm font-black text-violet-950 disabled:opacity-50">{globalSkipped ? "Undo Intentional Skip" : "Intentional Skip"}</button></div>}
         </section>
 
         {activeView === "orders" && <section className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-violet-200 bg-white px-4 py-3" aria-label="Receiving Pack Out">
@@ -1145,11 +1156,11 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
           <section className="rounded-2xl border-2 border-dashed border-sky-200 bg-white p-10 text-center"><Truck className="mx-auto text-sky-600" size={34} /><h2 className="mt-3 text-2xl font-black">Select your cafe to begin</h2><p className="mt-1 text-sm font-semibold text-slate-600">The cafe-first step prevents an order from being entered on another unit’s line.</p></section>
         ) : (
           <section className={`min-w-0 max-w-full overflow-hidden rounded-2xl border border-sky-200 bg-white shadow-sm ${locked ? "opacity-75" : ""}`}>
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sky-200 px-4 py-3"><div><p className="text-xs font-black uppercase tracking-[0.14em] text-sky-700">{cafe} Cafe</p><h2 className="text-xl font-black">Week {weekLabel(weekStart)} order</h2>{!autosaveStatus.manual && <p role="status" className={`mt-1 inline-flex items-center gap-1.5 text-xs font-black ${autosaveStatus.state === "error" ? "text-rose-700" : autosaveStatus.state === "saved" ? "text-emerald-700" : "text-slate-500"}`}>{autosaveStatus.state === "saving" ? <LoaderCircle className="animate-spin" size={14} /> : autosaveStatus.state === "saved" ? <CheckCircle2 size={14} /> : <Cloud size={14} />}{autosaveStatus.message}</p>}</div><div className="text-right"><p className="text-xs font-black uppercase tracking-[0.12em] text-slate-500">Estimated transfer</p><p className="text-2xl font-black">{money(currentValue)}</p></div></div>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-sky-200 px-4 py-3"><div><p className="text-xs font-black uppercase tracking-[0.14em] text-sky-700">{cafe} Cafe</p><h2 className="text-xl font-black">Week {weekLabel(weekStart)} order</h2>{<p role="status" className={`mt-1 inline-flex items-center gap-1.5 text-xs font-black ${saveStatus.state === "error" ? "text-rose-700" : saveStatus.state === "saved" ? "text-emerald-700" : "text-slate-500"}`}>{saveStatus.state === "saving" ? <LoaderCircle className="animate-spin" size={14} /> : saveStatus.state === "saved" ? <CheckCircle2 size={14} /> : <Cloud size={14} />}{!locked && pendingOrderDraftsRef.current.has(recordKey(cafe,weekStart)) && saveStatus.state === "ready" ? "Unsaved changes. Click Save Order." : saveStatus.message}</p>}</div><div className="text-right"><p className="text-xs font-black uppercase tracking-[0.12em] text-slate-500">Estimated transfer</p><p className="text-2xl font-black">{money(currentValue)}</p></div></div>
             {!loading && dailyGlobalAvailable && (isTwoDayGlobalBuilderCafe(cafe, weekStart)
               ? <TwoDayGlobalBuilderSection cafe={cafe} cycle={dailyGlobalCycle} order={dailyGlobal} weekStart={weekStart} disabled={globalOrderingDisabled} onSelect={updateDailyGlobalBuildSelection} onQuantity={updateDailyGlobalBuildQuantity} />
               : <DailyGlobalOrderingSection cafe={cafe} cycle={dailyGlobalCycle} order={dailyGlobal} weekStart={weekStart} disabled={globalOrderingDisabled} onQuantity={updateDailyGlobalQuantity} onComponent={updateDailyGlobalComponent} onComponentQuantity={updateDailyGlobalComponentQuantity} onProtein={updateDailyGlobalProtein} />)}
-            {!loading && globalAvailable && <div className="border-b-4 border-violet-500 bg-violet-50/40 p-3 md:p-4" data-testid="commissary-global-order"><div className="mb-4 grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,32rem)] lg:items-end"><div><p className="text-[11px] font-black uppercase tracking-[0.16em] text-violet-800">Global · Cycle Week {globalCycle.week}</p><h3 className="text-xl font-black">Build the weekly Global order</h3><p className="mt-1 text-xs font-semibold text-slate-600">Choose one menu, then up to three entrees, four sides and two optional sauces. Reviewed recipe preparations flow to the Prep List and transfers automatically.</p></div><label className="text-xs font-black uppercase tracking-[0.12em] text-violet-800">Global menu<select aria-label="Global menu" value={global.menu || ""} disabled={globalOrderingDisabled} onChange={(event) => selectGlobalMenu(event.target.value)} className="mt-1 block w-full rounded-xl border-2 border-violet-200 bg-white px-3 py-3 text-sm font-black normal-case tracking-normal text-slate-950 disabled:bg-slate-100"><option value="">Select menu</option>{globalCycle.menus.map((menu) => <option key={menu.menu} value={menu.menu}>{menu.label}</option>)}</select></label></div>{dailyGlobalAvailable && savedGlobalQuantity && <p role="alert" className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-black text-amber-950">Preserved standing Global order: this week was entered before the rotating Global transition. It remains active and editable so no saved quantities are lost.</p>}{global.legacyReviewRequired && <p role="alert" className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-black text-amber-950">This legacy order exceeds the new one-menu slot rules. Its quantities remain intact in value, prep, transfers and packout output. {locked ? "This locked order remains read-only." : "Choose one menu to replace its Global quantities before saving."}</p>}{GLOBAL_UNIT_PREPARATION_NOTES[global.menu] && <p className="mb-4 rounded-xl border border-violet-200 bg-white px-3 py-2 text-xs font-bold text-violet-950">{GLOBAL_UNIT_PREPARATION_NOTES[global.menu]}</p>}{global.menu ? (() => { const selectedMenu = globalCycle.menus.find((menu) => menu.menu === global.menu); const entreeOptions = selectedMenu?.items.filter(({ category }) => category === "entree") || []; const sideOptions = selectedMenu?.items.filter(({ category }) => category === "side") || []; const sauceOptions = selectedMenu?.items.filter(({ category }) => category === "subRecipe") || []; return <div className="grid gap-4 xl:grid-cols-2"><GlobalSelectionGroup title="Entrees" slots={global.selections.entrees} options={entreeOptions} items={global.items} quantities={global.quantities} deliveries={stationDeliveries(COMMISSARY_STATIONS.GLOBAL)} disabled={globalOrderingDisabled} onSelect={(index, id) => selectGlobalItem("entrees", index, id)} onQuantity={updateGlobalQuantity} /><GlobalSelectionGroup title="Sides" slots={global.selections.sides} options={sideOptions} items={global.items} quantities={global.quantities} deliveries={stationDeliveries(COMMISSARY_STATIONS.GLOBAL)} disabled={globalOrderingDisabled} onSelect={(index, id) => selectGlobalItem("sides", index, id)} onQuantity={updateGlobalQuantity} />{sauceOptions.length > 0 && <GlobalSelectionGroup title="Optional sauces" slots={global.selections.sauces} options={sauceOptions} items={global.items} quantities={global.quantities} deliveries={stationDeliveries(COMMISSARY_STATIONS.GLOBAL)} disabled={globalOrderingDisabled} onSelect={(index, id) => selectGlobalItem("sauces", index, id)} onQuantity={updateGlobalQuantity} />}</div>; })() : <p className="rounded-xl border border-dashed border-violet-300 bg-white p-5 text-center text-sm font-bold text-slate-500">Select the Global menu to reveal its entree, side and optional sauce slots.</p>}</div>}
+            {!loading && globalAvailable && <div className="border-b-4 border-violet-500 bg-violet-50/40 p-3 md:p-4" data-testid="commissary-global-order"><div className="mb-4 grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,32rem)] lg:items-end"><div><p className="text-[11px] font-black uppercase tracking-[0.16em] text-violet-800">Global · Cycle Week {globalCycle.week}</p><h3 className="text-xl font-black">Build the weekly Global order</h3><p className="mt-1 text-xs font-semibold text-slate-600">Choose one menu, then up to three entrees, four sides and two optional sauces. Reviewed recipe preparations flow to the Prep List and transfers automatically.</p></div><label className="text-xs font-black uppercase tracking-[0.12em] text-violet-800">Global menu<select aria-label="Global menu" value={global.menu || ""} disabled={globalOrderingDisabled || retiredBalti} onChange={(event) => selectGlobalMenu(event.target.value)} className="mt-1 block w-full rounded-xl border-2 border-violet-200 bg-white px-3 py-3 text-sm font-black normal-case tracking-normal text-slate-950 disabled:bg-slate-100"><option value="">Select menu</option>{globalCycle.menus.map((menu) => <option key={menu.menu} value={menu.menu} disabled={menu.retired}>{menu.label}</option>)}</select></label></div>{dailyGlobalAvailable && savedGlobalQuantity && <p role="alert" className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-black text-amber-950">Preserved standing Global order: this week was entered before the rotating Global transition. It remains active and editable so no saved quantities are lost.</p>}{retiredBalti && <p role="status" className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-bold">This saved Balti order is preserved. You can reduce saved quantities here, but all new Balti orders use Balti Pilot.</p>}{global.legacyReviewRequired && <p role="alert" className="mb-4 rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm font-black text-amber-950">This legacy order exceeds the new one-menu slot rules. Its quantities remain intact in value, prep, transfers and packout output. {locked ? "This locked order remains read-only." : "Choose one menu to replace its Global quantities before saving."}</p>}{global.menu === "AMZ: Balti Pilot" && <p className="mb-4 rounded-xl border border-violet-200 bg-white px-3 py-2 text-xs font-bold text-violet-950">Your café supplies the protein, rice, and naan. Cricket prepares the sauces, marinades, and other ordered components.</p>}{GLOBAL_UNIT_PREPARATION_NOTES[global.menu] && <p className="mb-4 rounded-xl border border-violet-200 bg-white px-3 py-2 text-xs font-bold text-violet-950">{GLOBAL_UNIT_PREPARATION_NOTES[global.menu]}</p>}{global.menu ? (() => { const selectedMenu = globalCycle.menus.find((menu) => menu.menu === global.menu); const entreeOptions = selectedMenu?.items.filter(({ category }) => category === "entree") || []; const sideOptions = selectedMenu?.items.filter(({ category }) => category === "side") || []; const sauceOptions = selectedMenu?.items.filter(({ category }) => category === "subRecipe") || []; return <div className="grid gap-4 xl:grid-cols-2"><GlobalSelectionGroup title="Entrees" slots={global.selections.entrees} options={entreeOptions} items={global.items} quantities={global.quantities} deliveries={stationDeliveries(COMMISSARY_STATIONS.GLOBAL)} disabled={globalOrderingDisabled} lockSelection={retiredBalti} onSelect={(index, id) => selectGlobalItem("entrees", index, id)} onQuantity={updateGlobalQuantity} /><GlobalSelectionGroup title="Sides" slots={global.selections.sides} options={sideOptions} items={global.items} quantities={global.quantities} deliveries={stationDeliveries(COMMISSARY_STATIONS.GLOBAL)} disabled={globalOrderingDisabled} lockSelection={retiredBalti} onSelect={(index, id) => selectGlobalItem("sides", index, id)} onQuantity={updateGlobalQuantity} />{sauceOptions.length > 0 && <GlobalSelectionGroup title="Optional sauces" slots={global.selections.sauces} options={sauceOptions} items={global.items} quantities={global.quantities} deliveries={stationDeliveries(COMMISSARY_STATIONS.GLOBAL)} disabled={globalOrderingDisabled} lockSelection={retiredBalti} onSelect={(index, id) => selectGlobalItem("sauces", index, id)} onQuantity={updateGlobalQuantity} />}</div>; })() : <p className="rounded-xl border border-dashed border-violet-300 bg-white p-5 text-center text-sm font-bold text-slate-500">Select the Global menu to reveal its entree, side and optional sauce slots.</p>}</div>}
             {!loading && roxanneDawsonAvailable && <RoxanneDawsonOrderingSection projection={roxanneProjection} order={roxanneDawson} weekStart={weekStart} deliveries={datedDeliveries} disabled={locked} onQuantity={updateRoxanneDawsonQuantity} onResolveLegacyFriday={resolveRoxanneLegacyFriday} />}
             {!loading && roxanneCricketAvailable && <RoxanneSoupOrderingSection cafe={cafe} projection={roxanneSoupProjection} order={roxanneSoup} weekStart={weekStart} deliveries={stationDeliveries(COMMISSARY_STATIONS.SOUPS)} disabled={locked} onQuantity={updateRoxanneSoupQuantity} />}
             {!loading && roxanneCricketAvailable && <RoxanneFlatbreadOrderingSection cycle={roxanneFlatbreadCycle} order={roxanneFlatbreads} deliveries={stationDeliveries(COMMISSARY_STATIONS.FLATBREADS)} disabled={locked} onQuantity={updateRoxanneFlatbreadQuantity} />}
@@ -1159,7 +1170,7 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
             {!loading && breakfastAvailable && <div className="border-b-4 border-orange-500 bg-orange-50/40 p-3 md:p-4" data-testid="commissary-breakfast-order"><div className="mb-3 grid gap-3 lg:grid-cols-[minmax(0,1fr)_minmax(18rem,32rem)] lg:items-end"><div><p className="text-[11px] font-black uppercase tracking-[0.16em] text-orange-800">Breakfast · AMZ: Breakfast</p><h3 className="text-xl font-black">Order breakfast sandwiches, croissants, bagels and burritos</h3><p className="mt-1 text-xs font-semibold text-slate-600">Add only the items you need, enter whole finished-item quantities, and the Prep List will roll them into exact recipe components.</p></div><label className="text-xs font-black uppercase tracking-[0.12em] text-orange-800">Add breakfast item<select aria-label="Add breakfast item" value={breakfastAddId} disabled={locked} onChange={(event) => { setBreakfastAddId(event.target.value); addBreakfastItem(event.target.value); }} className="mt-1 block w-full rounded-xl border-2 border-orange-200 bg-white px-3 py-3 text-sm font-black normal-case tracking-normal text-slate-950 disabled:bg-slate-100"><option value="">Select an item</option>{BREAKFAST_ORDERING_PROGRAM.items.filter(({ id }) => !breakfast.selections.includes(id)).map((option) => <option key={option.id} value={option.id}>{option.name} · MRN {option.mrn}</option>)}</select></label></div>{breakfast.selections.length ? <div className="grid gap-3 xl:grid-cols-2">{breakfast.selections.map((id) => { const option = BREAKFAST_ORDERING_PROGRAM.items.find((row) => row.id === id); return option ? <BreakfastItemOrder key={id} option={option} item={breakfast.items[id]} quantities={breakfast.quantities[id]} deliveries={stationDeliveries(COMMISSARY_STATIONS.BREAKFAST)} disabled={locked} onQuantity={updateBreakfastQuantity} onRemove={() => removeBreakfastItem(id)} /> : null; })}</div> : <p className="rounded-xl border border-dashed border-orange-300 bg-white p-4 text-center text-sm font-bold text-slate-500">Add a sandwich, croissant, bagel or burrito to begin. Plates, sides and cereals are excluded.</p>}</div>}
             {loading ? <p className="p-8 text-center font-bold text-slate-600">Loading shared order…</p> : <><div className={`${saladBarAvailable ? "" : "hidden"} border-b border-slate-200 px-4 py-3`}><p className="text-xs font-black uppercase tracking-[0.14em] text-sky-700">Salad bar</p><p className="text-sm font-semibold text-slate-600">Grouped as leafy greens, vegetables, proteins, cheeses, crunchy toppers and dressings. Whole-package items must be ordered as complete bags or containers.</p></div><div className={`${saladBarAvailable ? "" : "hidden"} w-full min-w-0 max-w-full overflow-x-auto overscroll-x-contain`}><table className="min-w-max border-collapse text-sm"><thead><tr><th className="sticky left-0 z-20 w-52 border-b border-r border-slate-200 bg-slate-950 px-4 py-3 text-left text-white">Delivery</th>{saladBarItems.map((row) => <th key={row.id} className="w-44 max-w-44 border-b border-r border-slate-700 bg-slate-950 px-3 py-3 align-top text-left text-white"><span className="block text-[10px] font-black uppercase tracking-[0.1em] text-sky-300">{row.category}</span><span className="mt-1 block leading-5">{row.name}</span><span className="mt-1 block text-[11px] font-semibold text-slate-300">MRN {row.mrn} · {row.orderUnit}</span><span className="block text-[11px] font-semibold text-emerald-300">{money(row.orderUnitCost)} / {row.orderUnit}</span>{row.retired && <span className="mt-1 block text-[10px] font-black uppercase tracking-wide text-amber-300">Saved standing unit</span>}</th>)}</tr></thead><tbody>{stationDeliveries(COMMISSARY_STATIONS.SALAD_BAR).map((delivery) => <tr key={delivery.key}><th className="sticky left-0 z-10 border-b border-r border-slate-200 bg-sky-50 px-4 py-4 text-left"><span className="block font-black">{delivery.title}</span><span className="block text-xs font-semibold text-slate-500">{delivery.detail}</span></th>{saladBarItems.map((row) => <td key={row.id} className="border-b border-r border-slate-200 p-2"><input aria-label={`${delivery.title} ${row.name} quantity`} type="number" min="0" step={row.quantityIncrement || 0.25} disabled={locked} value={quantities[row.id]?.[delivery.key] ?? 0} onChange={(event) => updateQuantity(row.id, delivery.key, event.target.value)} className="w-full rounded-lg border border-slate-300 px-2 py-2 text-center font-black disabled:cursor-not-allowed disabled:bg-slate-200" /></td>)}</tr>)}</tbody></table></div><GrillOrderingSection grillAvailable={grillAvailable} grillCoreAvailable={grillCoreAvailable} grillCycle={grillCycle} grill={grill} catalogByMrn={grillCatalogByMrn} deliveries={stationDeliveries(COMMISSARY_STATIONS.GRILL)} disabled={locked} density={metadata.grillInterface?.density} onSelectLto={selectGrillItem} onLtoQuantity={updateGrillQuantity} onCoreQuantity={updateGrillCoreQuantity} />{deliAvailable && <div className="border-t-4 border-sky-500 bg-sky-50/40 p-3 md:p-4" data-testid="commissary-deli-order"><div className="mb-3 grid gap-1 lg:grid-cols-[auto_minmax(0,1fr)] lg:items-end lg:gap-x-4"><div><p className="text-[11px] font-black uppercase tracking-[0.16em] text-sky-800">Deli Core · Cycle Week {deliCycle.week}</p><h3 className="text-xl font-black">Order weekly Deli sandwiches</h3></div><p className="text-xs font-semibold text-slate-600 lg:pb-0.5">Enter whole finished-sandwich quantities for each delivery. The Prep List converts them into direct recipe ingredients and immediate sub-recipes.</p></div><div className="grid gap-3 xl:grid-cols-2">{deliCycle.items.map((option) => <DeliItemOrder key={option.mrn} option={option} item={deli.items[option.mrn] || deliCatalogByMrn.get(option.mrn)} quantities={deli.quantities[option.mrn]} deliveries={stationDeliveries(COMMISSARY_STATIONS.DELI)} disabled={locked} onQuantity={updateDeliQuantity} />)}</div></div>}</>}
             {!loading && deliAvailable && Boolean(deli.standingOrderMrns?.length) && <div className="border-t border-amber-300 bg-amber-50/60 p-3 md:p-4" data-testid="commissary-deli-standing-orders"><p className="mb-3 text-xs font-black text-amber-950">Saved standing orders are preserved. Change a quantity only if you intend to revise this week.</p><div className="grid gap-3 xl:grid-cols-2">{deli.standingOrderMrns.map((mrn) => <DeliItemOrder key={mrn} option={{ mrn, name: deli.items[mrn]?.item || `MRN ${mrn}`, standing: true }} item={deli.items[mrn]} quantities={deli.quantities[mrn]} deliveries={stationDeliveries(COMMISSARY_STATIONS.DELI)} disabled={locked} onQuantity={updateDeliQuantity} />)}</div></div>}
-            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 p-4"><div><p className="text-xs font-semibold text-slate-600">Most gallon items may be ordered in 0.25-gallon increments. Dressings, vinaigrettes, leafy-green bags and cheese containers are whole units only. Saved standing orders retain their original units and are never changed without confirmation.</p><p className="mt-1 inline-flex items-center gap-1.5 text-xs font-black text-emerald-700"><Cloud size={14} /> Changes autosave. {locked ? "This week is locked." : "Use Save Order to save immediately."}</p>{autosaveStatus.manual && <p role="status" className="mt-1 text-xs font-black">{autosaveStatus.message}</p>}</div><div className={`grid w-full grid-cols-2 gap-2 xl:w-auto ${hubSiteSelected ? "xl:grid-cols-4" : "xl:grid-cols-2"}`}><button type="button" onClick={saveCurrentOrder} disabled={loading || locked || global.legacyReviewRequired || autosaveStatus.state === "saving"} className="inline-flex items-center justify-center gap-2 rounded-lg border border-emerald-400 bg-emerald-50 px-4 py-3 text-sm font-black text-emerald-950 disabled:cursor-not-allowed disabled:border-slate-300 disabled:bg-slate-200 disabled:text-slate-500"><Save size={17} /> Save Order</button><button type="button" onClick={generateCurrentTransfer} disabled={loading || !currentHasOrder} className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-3 text-sm font-black text-white disabled:cursor-not-allowed disabled:bg-slate-400"><Download size={17} /> Generate transfers</button>{hubSiteSelected && <><button type="button" onClick={generateCurrentBom} disabled={loading || !currentHasOrder} className="inline-flex items-center justify-center gap-2 rounded-lg border border-sky-300 bg-sky-50 px-4 py-3 text-sm font-black text-sky-950 disabled:cursor-not-allowed disabled:border-slate-300 disabled:bg-slate-200 disabled:text-slate-500"><FileSpreadsheet size={17} /> Prep List</button><button type="button" onClick={generatePackoutPacket} disabled={loading || !weekRecords.length} className="inline-flex items-center justify-center gap-2 rounded-lg border border-violet-300 bg-violet-50 px-4 py-3 text-sm font-black text-violet-950 disabled:cursor-not-allowed disabled:border-slate-300 disabled:bg-slate-200 disabled:text-slate-500"><FileDown size={17} /> Packout Packet</button></>}</div></div>
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 bg-slate-50 p-4"><div><p className="text-xs font-semibold text-slate-600">Most gallon items may be ordered in 0.25-gallon increments. Dressings, vinaigrettes, leafy-green bags and cheese containers are whole units only. Saved standing orders retain their original units and are never changed without confirmation.</p><p className="mt-1 inline-flex items-center gap-1.5 text-xs font-black text-emerald-700"><Cloud size={14} /> {finalizing ? "Ordering has closed. Checking confirmed saves." : locked ? "This week is locked." : "Manual saves only. Click Save Order to submit this week and download a PDF receipt."}</p>{lastManualReceipt?.cafe === cafe && lastManualReceipt.weekStart === weekStart && <button type="button" className="mt-1 text-xs font-bold text-emerald-900 underline" onClick={() => { try { downloadOrderReceipt(lastManualReceipt); } catch { setError("Could not download the order receipt. Your order is still saved."); } }}>Download receipt</button>}<TransferQuantitySources /></div><div className={`grid w-full grid-cols-2 gap-2 xl:w-auto ${hubSiteSelected ? "xl:grid-cols-4" : "xl:grid-cols-2"}`}><button type="button" onClick={saveCurrentOrder} disabled={loading || locked || global.legacyReviewRequired || saveStatus.state === "saving"} className="inline-flex items-center justify-center gap-2 rounded-lg border border-emerald-400 bg-emerald-50 px-4 py-3 text-sm font-black text-emerald-950 disabled:cursor-not-allowed disabled:border-slate-300 disabled:bg-slate-200 disabled:text-slate-500"><Save size={17} /> Save Order</button><button type="button" onClick={generateCurrentTransfer} disabled={loading || finalizing || !currentHasOrder} className="inline-flex items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 py-3 text-sm font-black text-white disabled:cursor-not-allowed disabled:bg-slate-400"><Download size={17} /> Generate transfers</button>{hubSiteSelected && <><button type="button" onClick={generateCurrentBom} disabled={loading || finalizing || !currentHasOrder} className="inline-flex items-center justify-center gap-2 rounded-lg border border-sky-300 bg-sky-50 px-4 py-3 text-sm font-black text-sky-950 disabled:cursor-not-allowed disabled:border-slate-300 disabled:bg-slate-200 disabled:text-slate-500"><FileSpreadsheet size={17} /> Prep List</button><button type="button" onClick={generatePackoutPacket} disabled={loading || !weekRecords.length} className="inline-flex items-center justify-center gap-2 rounded-lg border border-violet-300 bg-violet-50 px-4 py-3 text-sm font-black text-violet-950 disabled:cursor-not-allowed disabled:border-slate-300 disabled:bg-slate-200 disabled:text-slate-500"><FileDown size={17} /> Packout Packet</button></>}</div></div>
           </section>
         )}
 
@@ -1167,7 +1178,7 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
 
         {activeView === "orders" && locked && (
               <section className="rounded-2xl border border-slate-300 bg-white p-5 shadow-sm">
-            <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between"><div><p className="text-xs font-black uppercase tracking-[0.14em] text-slate-500">Locked production package</p><h2 className="mt-1 text-2xl font-black">{hubSiteSelected ? "Prep List and accounting exports" : "Accounting export"}</h2><p className="mt-1 text-sm font-semibold text-slate-600">{hubSiteSelected ? "The Prep List rolls up only sites routed to this commissary hub and preserves a delivery-level unit breakdown. " : ""}The S4 transfer consolidates scheduled deliveries into one line per item.</p></div><div className="flex flex-wrap gap-2">{hubSiteSelected && <button type="button" onClick={() => runExport(() => exportCommissaryBom(weekRecords, weekStart, metadata, { hub: cafe }))} disabled={!weekRecords.length} className="inline-flex items-center gap-2 rounded-lg border border-sky-300 bg-sky-50 px-4 py-3 text-sm font-black text-sky-950 disabled:opacity-40"><FileSpreadsheet size={18} /> Download combined Prep List</button>}<button type="button" onClick={() => runExport(() => exportCommissaryTransfer(currentRecord, metadata))} disabled={!currentRecord || !hasCommissaryOrder(currentRecord)} className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-3 text-sm font-black text-white disabled:opacity-40"><Download size={18} /> Download {cafe || "cafe"} S4 transfer</button></div></div>
+            <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between"><div><p className="text-xs font-black uppercase tracking-[0.14em] text-slate-500">Locked production package</p><h2 className="mt-1 text-2xl font-black">{hubSiteSelected ? "Prep List and accounting exports" : "Accounting export"}</h2><p className="mt-1 text-sm font-semibold text-slate-600">{hubSiteSelected ? "The Prep List rolls up only sites routed to this commissary hub and preserves a delivery-level unit breakdown. " : ""}{usesIngredientTransfers({ weekStart }) ? "The S4 transfer lists recipe ingredients and the 4% waste line separately." : "The S4 transfer consolidates scheduled deliveries into one line per item."}</p></div><div className="flex flex-wrap gap-2">{hubSiteSelected && <button type="button" onClick={() => runExport(() => exportCommissaryBom(weekRecords, weekStart, metadata, { hub: cafe }))} disabled={!weekRecords.length} className="inline-flex items-center gap-2 rounded-lg border border-sky-300 bg-sky-50 px-4 py-3 text-sm font-black text-sky-950 disabled:opacity-40"><FileSpreadsheet size={18} /> Download combined Prep List</button>}<button type="button" onClick={() => runExport(() => exportCommissaryTransfer(currentRecord, metadata))} disabled={!currentRecord || !hasCommissaryOrder(currentRecord)} className="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-4 py-3 text-sm font-black text-white disabled:opacity-40"><Download size={18} /> Download {cafe || "cafe"} S4 transfer</button></div></div>
           </section>
         )}
       </main>

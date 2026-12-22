@@ -5,13 +5,19 @@ import { money } from "../../shared/formatting.js";
 import { DEFAULT_OPERATIONAL_METADATA } from "../../shared/operationalMetadata.js";
 import { loadOperationalMetadata } from "../../shared/operationalMetadataStorage.js";
 import { saladBarTransferCatalogItems } from "../commissary-ordering/commissaryCatalog.js";
+import TransferQuantitySources from "./TransferQuantitySources.jsx";
 import CompassOneLogo from "../../shared/ui/CompassOneLogo.jsx";
 import PlatformSettings from "../../shared/ui/PlatformSettings.jsx";
 import VersionStamp from "../../shared/ui/VersionStamp.jsx";
 import { cafeProfitCenter } from "./cafeProfitCenters.js";
 import { exportTransferWorkbook, exportTransferZip } from "./transferExport.js";
-import { applyPreparedFoodsFallback, applySoupPreparedFoodsAllocation, balanceIngredientAllocations, isSoupTransferItem, normalizeTransferItemAllocations, normalizeTransferTitle, prepareTransferForExport, refreshCopiedItems, S4_EXPORT_VERSION, transferRecordId, transferTotal, validateS4Transfer, validateS4TransferWithOptions, validateTransfer } from "./transferModel.js";
+import { normalizeTransferItemAllocations, normalizeTransferTitle, prepareTransferForExport, refreshCopiedItems, S4_EXPORT_VERSION, transferRecordId, transferTotal, validateS4Transfer, validateS4TransferWithOptions, validateTransfer } from "./transferModel.js";
 import { deleteTransfer, loadIngredientAllocations, loadTransfers, refreshTransferCatalogCosts, saveTransfer } from "./transferStorage.js";
+import { INGREDIENT_TRANSFER_CONTRACT, ingredientTransferAllocations, isIngredientTransfer } from "./ingredientTransferContract.js";
+
+const loadSharedRecipePrice = (item) => loadIngredientAllocations(item.mrn, {contract:INGREDIENT_TRANSFER_CONTRACT, portion:item.portion, quantity:1, recipeSource:"menu-library-drilldown", quantitySource:"shared-recipe-packs", menu:item.menu || ""});
+const billableTransferIngredients = allocation => allocation.components.filter(row=>!row.nonbillableRecipeWater);
+const quantitySourceLabel = allocation => allocation.quantityPack ? " Quantity source: "+allocation.quantityPack.name+", page "+allocation.quantityPack.page+"." : "";
 
 const today = () => {
   const date = new Date();
@@ -158,88 +164,53 @@ export default function TransferTool({ onBackToPlatform, onOpenSmartsheetHealth 
       allocationExceedsItemCost: false,
       ingredientAllocations: [],
       unpricedComponents: [],
+      transferContract: INGREDIENT_TRANSFER_CONTRACT,
       allocationStatus: "loading",
       allocationMessage: "Loading ingredient allocation…",
     } : { ...blankLine(), lineId: line.lineId, menu: line.menu });
     setErrors((current) => ({ ...current, items: undefined }));
     if (!selected) return;
-    if (selected.sharedCostSource === "operational-metadata") {
-      const fallback = applyPreparedFoodsFallback(selected.itemWasteCost, "Shared Commissary Salad Bar costing", selected.defaultGlCode);
-      updateLine(line.lineId, fallback ? {
-        ...fallback,
-        allocationStatus: "ready",
-        allocationMessage: `Shared Salad Bar gallon costing applied from operational metadata. The full Item + Waste Cost maps to ${selected.defaultGlCode} ${selected.defaultGlCategory}.`,
-      } : {
-        allocationPerPortion: null,
-        ingredientAllocations: [],
-        unpricedComponents: [],
-        allocationStatus: "error",
-        allocationMessage: "The shared Salad Bar item is missing a positive Item + Waste Cost.",
-      });
-      return;
-    }
-    if (isSoupTransferItem(selected)) {
-      const soupAllocation = applySoupPreparedFoodsAllocation(selected, selected.itemWasteCost);
-      updateLine(line.lineId, soupAllocation ? {
-        ...soupAllocation,
-        allocationStatus: "ready",
-        allocationMessage: "Soup items automatically map their full Item + Waste Cost to 4111011 Prepared Foods. Expand the allocation to review or override that G/L.",
-      } : {
-        allocationPerPortion: null,
-        ingredientAllocations: [],
-        unpricedComponents: [],
-        allocationStatus: "error",
-        allocationMessage: "A positive Item + Waste Cost is required before the soup Prepared Foods allocation can be used.",
-      });
-      return;
-    }
     try {
-      const allocation = await loadIngredientAllocations(selected.mrn);
-      const balanced = balanceIngredientAllocations({
-        components: allocation.components,
-        unpricedComponents: allocation.unpricedComponents,
-        itemWasteCost: selected.itemWasteCost,
-      });
-      const resolved = balanced;
-      const substituteCount = balanced.ingredientAllocations.filter((component) => component.isSubstitutePrice).length;
-      const fallbackTotal = resolved.ingredientAllocations.filter((component) => component.isPreparedFoodsFallback).reduce((sum, component) => sum + Number(component.allocationPerPortion || 0), 0);
-      const pricingComplete = resolved.pricingComplete;
-      const allocationMessage = [
-        fallbackTotal > 0 ? `${money(fallbackTotal)} without an automatic approved G/L defaulted to 4111011 Prepared Foods. You may override that G/L below.` : "",
-        substituteCount ? `${substituteCount} substitute Ingredient Snapshot price${substituteCount === 1 ? " was" : "s were"} used; review the flagged component${substituteCount === 1 ? "" : "s"} below.` : "",
-        balanced.itemCostResidualAttribution > 0 ? `${money(balanced.itemCostResidualAttribution)} was assigned to the recipe's only unresolved priced component using the authoritative Item + Waste Cost remainder.` : "",
-        balanced.allocationWasScaled ? `Mapped ingredient cost was ${money(balanced.sourceMappedAllocationPerPortion)}. Every mapped G/L was reduced by ${((1 - balanced.allocationScaleFactor) * 100).toFixed(1)}% so the allocation equals the Item + Waste Cost of ${money(balanced.targetCost)}.` : "",
-      ].filter(Boolean).join(" ");
-      updateLine(line.lineId, {
-        ...resolved,
-        allocationPerPortion: pricingComplete ? resolved.allocationPerPortion : null,
-        residualGlCode: "",
-        allocationStatus: pricingComplete ? "ready" : "error",
-        allocationMessage,
-      });
+      const allocation = await loadSharedRecipePrice(selected);
+      setDraft(current => ({ ...current, items: current.items.map(item => item.lineId === line.lineId && item.catalogId === selected.id && Number(item.quantity) === Number(line.quantity) ? { ...item,
+        ...ingredientTransferAllocations(billableTransferIngredients(allocation), selected.itemWasteCost, selected.item, line.quantity),
+        allocationMessage: "Verified ingredients reconcile to 96% of Item + Waste, with 4% Waste in Prepared Foods. Missing evidence remains NEEDS REVIEW." + quantitySourceLabel(allocation),
+      } : item) }));
     } catch (error) {
-      const approvedFallback = error?.code === "TRANSFER_MAPPING_NOT_FOUND"
-        ? applyPreparedFoodsFallback(selected.itemWasteCost, error.message || "No ingredient mapping is available for this menu item.")
-        : null;
-      updateLine(line.lineId, approvedFallback ? {
-        ...approvedFallback,
-        allocationStatus: "ready",
-        allocationMessage: "Approved Prepared Foods fallback applied. No complete ingredient mapping is available, so the full Item + Waste Cost is assigned to 4111011 Prepared Foods.",
-      } : { allocationPerPortion: null, ingredientAllocations: [], unpricedComponents: [], allocationStatus: "error", allocationMessage: error?.code === "TRANSFER_MAPPING_NOT_FOUND" ? `${error.message} A positive Item + Waste Cost is required before the Prepared Foods fallback can be used.` : `${error.message || "Ingredient mapping could not be verified."} Try again; fallback is not used during a mapping-service error.` });
+      updateLine(line.lineId, { transferContract: INGREDIENT_TRANSFER_CONTRACT, allocationStatus: "error", ingredientAllocations: [], allocationMessage: `${error.message} Retry before exporting; no whole-item fallback is used.` });
+    }
+    return;
+  };
+
+  const updateQuantity = async (line, value) => {
+    const quantity = Number(value);
+    if (!isIngredientTransfer(line)) { updateLine(line.lineId, { quantity: value }); return; }
+    updateLine(line.lineId, { quantity: value, allocationStatus: "loading", ingredientAllocations: [], allocationPerPortion: null });
+    const apply = (patch) => setDraft(current => ({ ...current, items: current.items.map(item => item.lineId === line.lineId && item.catalogId === line.catalogId && Number(item.quantity) === quantity ? { ...item, ...patch } : item) }));
+    if (!Number.isInteger(quantity) || quantity <= 0) { apply({ allocationStatus: "error", allocationMessage: "Enter a positive whole item count." }); return; }
+    try {
+      const result = await loadSharedRecipePrice(line);
+      apply({...ingredientTransferAllocations(billableTransferIngredients(result), line.itemWasteCost, line.item, quantity), allocationMessage:"Ingredient review uses the verified one-serving recipe." + quantitySourceLabel(result)});
+    } catch (error) {
+      apply({ allocationStatus: "error", allocationMessage: `Quantity pricing could not be verified: ${error.message}` });
     }
   };
 
-  const copyTransfer = (source) => {
+  const copyTransfer = async (source) => {
     if (!costsReady) {
       setCostStatus((current) => ({ ...current, message: "Live Item + Waste Costs must be available before copying a transfer." }));
       return;
     }
-    const refreshedItems = refreshCopiedItems(source.items || [], catalogItems).map((item) => ({
-      ...item,
-      lineId: lineId(),
-      allocationStatus: Array.isArray(item.ingredientAllocations) && item.ingredientAllocations.length ? "ready" : "missing",
-      allocationMessage: Array.isArray(item.ingredientAllocations) && item.ingredientAllocations.length ? "" : "Reselect this menu item to load its current ingredient allocation.",
-    }));
+    const refreshedItems = [];
+    try {
+      for (const item of refreshCopiedItems(source.items || [], catalogItems)) {
+        const allocation = await loadSharedRecipePrice(item);
+        refreshedItems.push({ ...item, ...ingredientTransferAllocations(billableTransferIngredients(allocation), item.itemWasteCost, item.item, item.quantity), lineId: lineId(), allocationMessage: "Copied using current ingredient reference costs and 4% waste." + quantitySourceLabel(allocation) });
+      }
+    } catch (error) {
+      setStatus({ tone: "error", message: `Copy could not verify ingredient mapping: ${error.message}` });
+      return;
+    }
     setDraft({
       recordId: "",
       title: "",
@@ -263,7 +234,7 @@ export default function TransferTool({ onBackToPlatform, onOpenSmartsheetHealth 
       setCostStatus((current) => ({ ...current, message: "Live Item + Waste Costs must be verified before saving." }));
       return;
     }
-    const validation = validateTransfer(draft, transfers);
+    const validation = validateTransfer(draft, transfers, { allowReviewRows: draft.items.some(isIngredientTransfer) });
     setErrors(validation);
     if (Object.keys(validation).length) return;
     setSaving(true);
@@ -341,6 +312,7 @@ export default function TransferTool({ onBackToPlatform, onOpenSmartsheetHealth 
   };
 
   const chooseAllocationGl = (line, allocationIndex, glCode) => {
+    if (line.ingredientAllocations?.[allocationIndex]?.isWasteAllocation) return;
     if (!glAccounts.some((account) => account.code === glCode)) return;
     updateLine(line.lineId, {
       ingredientAllocations: (line.ingredientAllocations || []).map((allocation, index) => (
@@ -416,8 +388,10 @@ export default function TransferTool({ onBackToPlatform, onOpenSmartsheetHealth 
               </div>
               <h1 className="mt-2 text-3xl font-black md:text-5xl">Transfer Tool</h1>
               <p className="mt-3 max-w-4xl text-sm font-semibold leading-6 text-slate-600">
-                Build and save a reference transfer, then export it to Excel for separate entry in S4. Ingredient Costing 9.19.26 automatically assigns the per-portion G/L allocation.
+                Build and save a reference transfer, then export it to Excel for separate entry in S4. Transfer Master Resource 12.18 prices each ingredient occurrence. Verified recipes reconcile to Item + Waste, including 4% Prepared Foods waste.
+                {" "}<a className="underline" href="/resources/Transfer%20Master%20Resource%2012.18.xlsx" download>Download ingredient reference</a>
               </p>
+              <TransferQuantitySources />
             </div>
             <div className="flex flex-wrap items-center gap-2">
               <PlatformSettings onOpenSmartsheetHealth={onOpenSmartsheetHealth} />
@@ -478,13 +452,13 @@ export default function TransferTool({ onBackToPlatform, onOpenSmartsheetHealth 
               <div className="space-y-3 p-4 md:hidden">
                 {draft.items.map((line, index) => {
                   const choices = catalogByMenu.get(line.menu) || [];
-                  const lineValue = Number.isFinite(Number(line.itemWasteCost)) ? Number(line.quantity) * Number(line.itemWasteCost) : null;
+                  const lineValue = isIngredientTransfer(line) ? transferTotal([line]) : Number.isFinite(Number(line.itemWasteCost)) ? Number(line.quantity) * Number(line.itemWasteCost) : null;
                   return (
                     <article key={line.lineId} className="space-y-3 rounded-lg border border-slate-200 bg-slate-50 p-4">
                       <div className="flex items-center justify-between gap-2"><h3 className="font-black">Item {index + 1}</h3><button type="button" aria-label={`Remove mobile item ${index + 1}`} onClick={() => setDraft((current) => ({ ...current, items: current.items.length === 1 ? [blankLine()] : current.items.filter((item) => item.lineId !== line.lineId) }))} className="rounded-lg border border-rose-200 bg-rose-50 p-2 text-rose-700"><Trash2 size={16} /></button></div>
                       <Field label="Menu"><select aria-label={`Mobile menu ${index + 1}`} value={line.menu} onChange={(event) => chooseMenu(line, event.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2 font-semibold"><option value="">Select menu</option>{catalogMenus.map((menu) => <option key={menu} value={menu}>{menu}</option>)}</select></Field>
                       <Field label="Item"><select aria-label={`Mobile item ${index + 1}`} value={line.catalogId} disabled={!line.menu || !costsReady} onChange={(event) => chooseItem(line, event.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2 font-semibold disabled:bg-slate-100"><option value="">{costsReady ? "Select item" : "Waiting for live costs"}</option>{choices.map((item) => <option key={item.id} value={item.id}>{item.item}{item.mrn ? ` · ${item.mrn}` : ""}{item.portion ? ` · ${item.portion}` : ""}</option>)}</select></Field>
-                      <div className="grid grid-cols-2 gap-3"><ChefReviewCost line={line} /><Field label="Item count"><input aria-label={`Mobile item count ${index + 1}`} type="number" min="1" step="1" value={line.quantity} onChange={(event) => updateLine(line.lineId, { quantity: event.target.value })} className="w-full rounded-lg border border-slate-300 px-3 py-2 font-semibold" /></Field></div>
+                      <div className="grid grid-cols-2 gap-3"><ChefReviewCost line={line} /><Field label="Item count"><input aria-label={`Mobile item count ${index + 1}`} type="number" min="1" step="1" value={line.quantity} onChange={(event) => updateQuantity(line, event.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2 font-semibold" /></Field></div>
                       {line.catalogId && <IngredientAllocationList line={line} glAccounts={glAccounts} onChooseAllocationGl={chooseAllocationGl} />}
                       <p className="text-sm font-black text-emerald-700">Line value {Number.isFinite(lineValue) ? money(lineValue) : "—"}</p>
                     </article>
@@ -499,14 +473,14 @@ export default function TransferTool({ onBackToPlatform, onOpenSmartsheetHealth 
                   <tbody>
                     {draft.items.map((line, index) => {
                       const choices = catalogByMenu.get(line.menu) || [];
-                  const lineValue = Number.isFinite(Number(line.itemWasteCost)) ? Number(line.quantity) * Number(line.itemWasteCost) : null;
+                  const lineValue = isIngredientTransfer(line) ? transferTotal([line]) : Number.isFinite(Number(line.itemWasteCost)) ? Number(line.quantity) * Number(line.itemWasteCost) : null;
                       return (
                         <React.Fragment key={line.lineId}>
                         <tr className="align-top">
                           <td className="w-[220px] p-3"><select aria-label={`Menu ${index + 1}`} value={line.menu} onChange={(event) => chooseMenu(line, event.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2 font-semibold"><option value="">Select menu</option>{catalogMenus.map((menu) => <option key={menu} value={menu}>{menu}</option>)}</select></td>
                           <td className="w-[290px] p-3"><select aria-label={`Item ${index + 1}`} value={line.catalogId} disabled={!line.menu || !costsReady} onChange={(event) => chooseItem(line, event.target.value)} className="w-full rounded-lg border border-slate-300 px-3 py-2 font-semibold disabled:bg-slate-100"><option value="">{costsReady ? "Select item" : "Waiting for live costs"}</option>{choices.map((item) => <option key={item.id} value={item.id}>{item.item}{item.mrn ? ` · ${item.mrn}` : ""}{item.portion ? ` · ${item.portion}` : ""}</option>)}</select>{line.catalogId && <p className="mt-2 text-xs font-semibold text-slate-500">MRN {line.mrn || "unavailable"} · {line.portion || "portion unavailable"}</p>}</td>
                           <td className="w-[250px] p-3"><ChefReviewCost line={line} /></td>
-                          <td className="w-[150px] p-3"><input aria-label={`Item count ${index + 1}`} type="number" min="1" step="1" value={line.quantity} onChange={(event) => updateLine(line.lineId, { quantity: event.target.value })} className="w-24 rounded-lg border border-slate-300 px-3 py-2 font-semibold" /><p className="mt-2 text-xs font-black text-emerald-700">Line value {Number.isFinite(lineValue) ? money(lineValue) : "—"}</p></td>
+                          <td className="w-[150px] p-3"><input aria-label={`Item count ${index + 1}`} type="number" min="1" step="1" value={line.quantity} onChange={(event) => updateQuantity(line, event.target.value)} className="w-24 rounded-lg border border-slate-300 px-3 py-2 font-semibold" /><p className="mt-2 text-xs font-black text-emerald-700">Line value {Number.isFinite(lineValue) ? money(lineValue) : "—"}</p></td>
                           <td className="p-3"><button type="button" aria-label={`Remove item ${index + 1}`} onClick={() => setDraft((current) => ({ ...current, items: current.items.length === 1 ? [blankLine()] : current.items.filter((item) => item.lineId !== line.lineId) }))} className="rounded-lg border border-rose-200 bg-rose-50 p-2 text-rose-700 hover:bg-rose-100"><Trash2 size={16} /></button></td>
                         </tr>
                         {line.catalogId && <tr className="border-b border-slate-200 bg-slate-50 last:border-b-0"><td colSpan={5} className="px-3 pb-4"><IngredientAllocationList line={line} glAccounts={glAccounts} onChooseAllocationGl={chooseAllocationGl} /></td></tr>}
@@ -584,7 +558,7 @@ function ChefReviewCost({ line }) {
 }
 
 function IngredientAllocationList({ line, glAccounts: S4_GL_ACCOUNTS, onChooseAllocationGl }) {
-  if (line.allocationStatus === "loading") return <p className="pt-3 text-xs font-bold text-amber-800">Loading Ingredient Costing 9.19.26 allocation…</p>;
+  if (line.allocationStatus === "loading") return <p className="pt-3 text-xs font-bold text-amber-800">Loading ingredient reference allocation…</p>;
   if (!line.ingredientAllocations?.length) return <p role="alert" className="pt-3 text-xs font-bold text-rose-800">{line.allocationMessage || "No ingredient mapping is available for this menu item."}</p>;
   const requiresReview = line.allocationStatus !== "ready";
   const usesPreparedFoodsFallback = line.ingredientAllocations.some((allocation) => allocation.isPreparedFoodsFallback);
@@ -594,12 +568,13 @@ function IngredientAllocationList({ line, glAccounts: S4_GL_ACCOUNTS, onChooseAl
   return <details className="mt-2 overflow-hidden rounded-md border border-slate-200 bg-white">
     <summary className="flex cursor-pointer list-none items-center justify-between gap-3 bg-slate-100 px-3 py-2 text-xs [&::-webkit-details-marker]:hidden">
       <span className="min-w-0 font-black uppercase tracking-[0.1em] text-slate-700">{usesSoupDefault ? "Prepared Foods soup allocation" : usesWholeItemFallback ? "Prepared Foods G/L fallback" : "Automatic ingredient G/L allocation"} <span className="font-semibold normal-case tracking-normal text-slate-500">· {line.ingredientAllocations.length} mapped row{line.ingredientAllocations.length === 1 ? "" : "s"}{line.unpricedComponents?.length ? ` · ${line.unpricedComponents.length} source price${line.unpricedComponents.length === 1 ? "" : "s"} unresolved` : ""}</span></span>
-      <span className={`shrink-0 font-black ${summaryTone}`}>{requiresReview ? "Mapping unavailable" : usesSoupDefault ? "Prepared Foods default" : usesWholeItemFallback ? "Approved fallback" : usesPreparedFoodsFallback ? "Prepared Foods fallback included" : line.allocationWasScaled ? "Scaled to Item + Waste Cost" : `${money(line.allocationPerPortion)} reconciled`}</span>
+      <span className={`shrink-0 font-black ${summaryTone}`}>{requiresReview ? "NEEDS REVIEW" : usesSoupDefault ? "Prepared Foods default" : usesWholeItemFallback ? "Approved fallback" : usesPreparedFoodsFallback ? "Prepared Foods fallback included" : line.allocationWasScaled ? "Scaled to Item + Waste Cost" : `${money(line.allocationPerPortion)} ${isIngredientTransfer(line) ? "per ordered portion" : "reconciled"}`}</span>
     </summary>
     {line.allocationMessage && <p role="alert" className="border-t border-amber-200 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-900">{line.allocationMessage}</p>}
-    <div className="divide-y divide-slate-100">{line.ingredientAllocations.map((allocation, index) => <div data-testid="gl-allocation-row" data-approved={allocation.isPreparedFoodsFallback || allocation.isSoupPreparedFoodsDefault || allocation.chefReviewedGlOverride ? "true" : "false"} key={`${allocation.ingredientMrn}-${allocation.unit}-${index}`} className={`grid grid-cols-[minmax(0,1fr)_auto] gap-3 px-3 py-1.5 text-xs ${allocation.isPreparedFoodsFallback || allocation.isSoupPreparedFoodsDefault || allocation.chefReviewedGlOverride ? "bg-emerald-50" : "bg-white"}`}><div><p className="font-black">{allocation.ingredientName}</p><p className="text-slate-500">MRN {allocation.ingredientMrn} · {allocation.quantity} {allocation.unit} / {allocation.recipeYield} yield · {allocation.glCode}{allocation.priceSourceMrn && allocation.priceSourceMrn !== allocation.ingredientMrn ? ` · price source MRN ${allocation.priceSourceMrn}` : ""}</p>{allocation.isProportionallyAdjusted && <p className="mt-0.5 font-bold text-sky-800">Item-cost cap applied · source {money(allocation.sourceAllocationPerPortion)} → mapped {money(allocation.allocationPerPortion)}</p>}{allocation.isSubstitutePrice && <p className="mt-0.5 font-bold text-amber-800">Substitute price used — {allocation.priceSourceNote}</p>}{allocation.isItemCostResidualAttribution && <p className="mt-0.5 font-bold text-sky-800">Item + Waste residual — {allocation.priceSourceNote}</p>}{allocation.isPreparedFoodsFallback && <p className="mt-0.5 font-bold text-emerald-800">Prepared Foods fallback — {allocation.priceSourceNote}</p>}{allocation.isSoupPreparedFoodsDefault && <p className="mt-0.5 font-bold text-emerald-800">Soup default — full Item + Waste Cost maps to Prepared Foods.</p>}{allocation.chefReviewedGlOverride && <p className="mt-0.5 font-bold text-emerald-800">Chef override — changed from {allocation.automaticGlCode} to {allocation.glCode}.</p>}</div><div className="flex items-center gap-2">{onChooseAllocationGl ? <select aria-label={`G/L for ${line.item} row ${index + 1}`} value={allocation.glCode} onChange={(event) => onChooseAllocationGl(line, index, event.target.value)} className="max-w-[190px] rounded border border-emerald-300 bg-white px-1.5 py-1 text-[11px] font-black text-slate-900">{S4_GL_ACCOUNTS.map((account) => <option key={account.code} value={account.code}>{account.code} · {account.category}</option>)}</select> : <span className="font-black text-slate-600">{allocation.glCode}</span>}<p className="font-black text-slate-800">{Number.isFinite(Number(allocation.allocationPerPortion)) ? money(allocation.allocationPerPortion) : "Price source needed"}</p></div></div>)}
+    <div className="divide-y divide-slate-100">{line.ingredientAllocations.map((allocation, index) => <div data-testid="gl-allocation-row" data-approved={allocation.isPreparedFoodsFallback || allocation.isSoupPreparedFoodsDefault || allocation.chefReviewedGlOverride ? "true" : "false"} key={`${allocation.ingredientMrn}-${allocation.unit}-${index}`} className={`grid grid-cols-[minmax(0,1fr)_auto] gap-3 px-3 py-1.5 text-xs ${allocation.isPreparedFoodsFallback || allocation.isSoupPreparedFoodsDefault || allocation.chefReviewedGlOverride ? "bg-emerald-50" : "bg-white"}`}><div><p className="font-black">{allocation.ingredientName}</p>{isIngredientTransfer(line) && <p className={allocation.requiresVerification ? "font-bold text-amber-800" : "text-slate-500"}>{allocation.requiresVerification ? `NEEDS REVIEW: ${(allocation.verificationReasons || []).join("; ")}` : allocation.priceSourceNote}{allocation.subrecipeName ? ` · ${allocation.subrecipeName}` : ""}{allocation.priceSourceRow ? ` · Reference row ${allocation.priceSourceRow}: ${allocation.priceSourceQuantity} ${allocation.priceSourceUnit}, ${allocation.priceSourceCost}` : ""}{allocation.priceSourceConversion ? ` · ${allocation.priceSourceConversion}` : ""}</p>}{isIngredientTransfer(line) && allocation.priceSourceHash && <p className="break-all text-[10px] text-slate-400">Source SHA-256 {allocation.priceSourceHash} · Occurrence {allocation.occurrenceId}</p>}<p className="text-slate-500">MRN {allocation.ingredientMrn} · {allocation.quantity} {allocation.unit} / {allocation.recipeYield} yield · {allocation.glCode}{allocation.priceSourceMrn && allocation.priceSourceMrn !== allocation.ingredientMrn ? ` · price source MRN ${allocation.priceSourceMrn}` : ""}</p>{allocation.isProportionallyAdjusted && <p className="mt-0.5 font-bold text-sky-800">Item-cost cap applied · source {money(allocation.sourceAllocationPerPortion)} → mapped {money(allocation.allocationPerPortion)}</p>}{allocation.isSubstitutePrice && <p className="mt-0.5 font-bold text-amber-800">Substitute price used — {allocation.priceSourceNote}</p>}{allocation.isItemCostResidualAttribution && <p className="mt-0.5 font-bold text-sky-800">Item + Waste residual — {allocation.priceSourceNote}</p>}{allocation.isPreparedFoodsFallback && <p className="mt-0.5 font-bold text-emerald-800">Prepared Foods fallback — {allocation.priceSourceNote}</p>}{allocation.isSoupPreparedFoodsDefault && <p className="mt-0.5 font-bold text-emerald-800">Soup default — full Item + Waste Cost maps to Prepared Foods.</p>}{allocation.chefReviewedGlOverride && <p className="mt-0.5 font-bold text-emerald-800">Chef override — changed from {allocation.automaticGlCode} to {allocation.glCode}.</p>}</div><div className="flex items-center gap-2">{onChooseAllocationGl ? <select aria-label={`G/L for ${line.item} row ${index + 1}`} value={allocation.glCode} disabled={Boolean(allocation.isWasteAllocation)} onChange={(event) => onChooseAllocationGl(line, index, event.target.value)} className="max-w-[190px] rounded border border-emerald-300 bg-white px-1.5 py-1 text-[11px] font-black text-slate-900">{S4_GL_ACCOUNTS.map((account) => <option key={account.code} value={account.code}>{account.code} · {account.category}</option>)}</select> : <span className="font-black text-slate-600">{allocation.glCode}</span>}<p className="font-black text-slate-800">{Number.isFinite(Number(allocation.allocationPerPortion)) ? money(allocation.allocationPerPortion) : "Price source needed"}</p></div></div>)}
     {(line.unpricedComponents || []).map((component, index) => <div key={`unpriced-${component.ingredientMrn}-${component.unit}-${index}`} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 bg-amber-50 px-3 py-2 text-xs"><div><p className="font-black">{component.ingredientName}</p><p className="text-slate-500">MRN {component.ingredientMrn} · {component.quantity} {component.unit} / {component.recipeYield} yield · source price unresolved</p><p className="mt-1 font-bold text-amber-800">{usesPreparedFoodsFallback ? "No direct price was found; the exact remaining Item + Waste Cost is covered by the fallback row above." : "No separate cost remains after the automatic allocations reconcile to Item + Waste Cost."}</p></div><p className="font-black text-amber-900">Source note</p></div>)}</div>
-    {!line.residualGlCode && <div className={`border-t px-3 py-2 ${line.residualCost > 0 ? "border-amber-200 bg-amber-50" : "border-slate-200 bg-slate-50"}`}>
+    {isIngredientTransfer(line) && <div className="border-t bg-slate-50 px-3 py-2 text-xs">Transfer per portion: {money(line.allocationPerPortion)} · {line.reconciliationComplete ? `verified ingredient costs adjusted by ${Number(line.allocationScaleFactor).toFixed(6)} to 96% of Item + Waste, plus 4% Waste` : "NEEDS REVIEW — full recipe reconciliation is incomplete; displayed costs are not a reconciled total"}.</div>}
+    {!isIngredientTransfer(line) && !line.residualGlCode && <div className={`border-t px-3 py-2 ${line.residualCost > 0 ? "border-amber-200 bg-amber-50" : "border-slate-200 bg-slate-50"}`}>
       <p className="text-xs font-black uppercase tracking-[0.12em] text-slate-600">G/L allocation reconciliation</p>
       <p className="mt-1 text-xs font-semibold text-slate-600">Item + Waste Cost {money(line.itemWasteCost)} · mapped allocation {money(line.mappedAllocationPerPortion || 0)} · remaining {money(line.residualCost || 0)}{line.allocationWasScaled ? ` · original mapped cost ${money(line.sourceMappedAllocationPerPortion)}` : ""}{line.residualCost > 0 ? ". Chef review is in the item-cost column." : "."}</p>
     </div>}
