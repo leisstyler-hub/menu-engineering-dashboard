@@ -1,6 +1,6 @@
 import {test,expect} from '@playwright/test';
 
-async function setup(page,{role='Experience',failures=1,status=503,rows=[]}={}) {
+async function setup(page,{role='Experience',isAdmin=false,failures=1,status=503,rows=[]}={}) {
   let loads=0,writes=0,sessionId='isolated-load';
   await page.route('**/api/**',async route=>{
     const req=route.request(),url=new URL(req.url());
@@ -12,7 +12,7 @@ async function setup(page,{role='Experience',failures=1,status=503,rows=[]}={}) 
       if(loads<=failures)return route.fulfill({status,json:{ok:false,message:'Temporary workspace outage'}});
       return route.fulfill({json:{ok:true,revision:'1',quietSave:true,workspace:{menus:[{id:'recovered',name:'Recovered shared menu',type:'Core',phase:'Experience review',items:[]}],priceBook:[],modifierGroups:[],deletedMenuKeys:[],seedMenuTypeCorrectionsApplied:true}}});
     }
-    return route.fulfill({json:({status:{ok:true,enabled:true},session:{ok:true,member:{id:sessionId,name:'Synthetic reviewer',role,isAdmin:false}},calendar:{ok:true,menus:[]}})[action]||{ok:true}});
+    return route.fulfill({json:({status:{ok:true,enabled:true},session:{ok:true,member:{id:sessionId,name:'Synthetic reviewer',role,isAdmin}},calendar:{ok:true,menus:[]}})[action]||{ok:true}});
   });
   await page.goto('/');
   if(rows.length)await page.evaluate(async rows=>{
@@ -110,6 +110,16 @@ test('non-JSON array properties are retained and never silently dropped from bac
  await page.getByRole('button',{name:'Review device drafts',exact:true}).click();await expect(page.getByRole('region',{name:'Device draft recovery'}).getByRole('alert')).toContainText('arrays need administrator-assisted recovery');
  await expect(page.getByRole('button',{name:'Download private device backup',exact:true})).toHaveCount(0);
  expect(await page.evaluate(async()=>{const req=indexedDB.open('ssmt-private-drafts-v1');await new Promise(resolve=>req.onsuccess=resolve);const db=req.result;const row=await new Promise(resolve=>{const r=db.transaction('drafts').objectStore('drafts').get('broken');r.onsuccess=()=>resolve(r.result);});db.close();return row.unusual.privateNote;})).toBe('EXTRA PRIVATE ARRAY PROPERTY');expect(backend.writes).toBe(0);
+});
+test('Chef administrator can set aside a blocked device draft without a shared write',async({page})=>{
+ const original={...badDraft(),identityKey:JSON.stringify(['isolated-load','Chef',true])};
+ const backend=await setup(page,{role:'Chef',isAdmin:true,failures:0,rows:[original]});
+ const {recovery,backup}=await backupAndConfirm(page);expect(backup.records).toEqual([original]);
+ await page.screenshot({path:'.scratch/ssmt-blocked-draft-review-desktop.png',fullPage:true});
+ await page.setViewportSize({width:390,height:900});await page.screenshot({path:'.scratch/ssmt-blocked-draft-review-phone.png',fullPage:true});
+ await recovery.getByRole('button',{name:'Set aside device drafts and open saved menus',exact:true}).click();await page.getByRole('button',{name:/open ssmt/i}).click();
+ await page.getByRole('button',{name:'Menu Selector / New Menu',exact:true}).click();await expect(page.locator('[data-menu-name="Recovered shared menu"]')).toBeVisible();
+ expect((await deviceRows(page)).find(row=>row.format==='ssmt-set-aside-drafts-v1').records).toEqual([original]);expect(backend.writes).toBe(0);
 });
 
 test('several failed reads recover automatically without writing an empty workspace',async({page})=>{
