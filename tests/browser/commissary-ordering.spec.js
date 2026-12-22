@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { readFile } from "node:fs/promises";
 import XLSX from "xlsx";
+import JSZip from "jszip";
 
 import { COMMISSARY_PREP_BOARD_PILOT_WEEK, buildOrderRecord, dailyGlobalCycleForWeek, emptyDailyGlobalOrder, deliCycleForWeek, emptyDeliOrder, emptyFreshFiveOrder, emptyGrillOrder, emptyQuantities, firstOpenWeek } from "../../src/features/commissary-ordering/commissaryModel.js";
 import { COMMISSARY_ORDER_ITEMS, COMMISSARY_PREVIOUS_ORDER_ITEMS } from "../../src/features/commissary-ordering/commissaryCatalog.js";
@@ -40,6 +41,10 @@ async function mockOrders(page, records = [], rotationRecords = [], options = {}
   const breakfastItems = BREAKFAST_ORDERING_PROGRAM.items.map((item, index) => ({ menu: BREAKFAST_ORDERING_PROGRAM.menu, item: item.name, mrn: item.mrn, portion: item.portion, trueCost: Number((2 + index / 10).toFixed(4)) }));
   const dailyGlobalItems = [...new Map(Object.values(DAILY_GLOBAL_PROGRAMS).flatMap((program) => program.cycleWeeks.flatMap(({ days }) => days.flatMap((day) => [day.animal, day.vegetarian].map((item) => ({ menu: day.menu, item: item.name, mrn: item.mrn, portion: item.portion, trueCost: 4.25 }))))).map((item) => [`${item.menu}|${item.mrn}`, item])).values()];
   await page.route("**/api/recipe-library?scope=all", (route) => route.fulfill({ status: 200, contentType: "application/json", body: JSON.stringify({ ok: true, source: "supabase-recipe-items", rows: [...grillItems, ...deliItems, ...globalItems, ...breakfastItems, ...dailyGlobalItems] }) }));
+  // Isolate the ingredient service; individual transfer-contract tests override this fixture.
+  await page.route("**/api/transfer-breakdown?**", (route) => route.fulfill({ json: {
+    ok: true, components: [{ ingredientMrn: "fixture-ingredient", ingredientName: "Fixture ingredient", quantity: 1, unit: "each", glCode: "4111005", allocationPerPortion: 1 }],
+  } }));
   await page.route("**/api/commissary/draft-observation", route => {
     options.draftEvents?.push(route.request().postDataJSON());
     return route.fulfill({ status: 200, json:{ok:true} });
@@ -253,7 +258,9 @@ test("Commissary Ordering Tool saves separate delivery quantities only on click"
   expect(transferFile.suggestedFilename()).toMatch(/Commissary Order Cricket.*Expense Transfer\.xlsx/);
   const transferWorkbook = XLSX.readFile(await transferFile.path());
   const transferRows = XLSX.utils.sheet_to_json(transferWorkbook.Sheets[transferWorkbook.SheetNames[0]], { header: 1, defval: "" });
-  expect(transferRows).toContainEqual(expect.arrayContaining(["4111009", "22472", "4111009", expect.stringContaining("Green Peas"), 11.82]));
+  // The fixture expands each ordered item into an ingredient row plus separate waste.
+  expect(transferRows).toContainEqual(expect.arrayContaining(["4111005", "22472", "4111005", "FIXTURE INGREDIENT, 1.25 EA, COMM", 11.35]));
+  expect(transferRows).toContainEqual(expect.arrayContaining(["4111011", "22472", "4111011", "WASTE, 1.25 PORTION, COMM", 0.47]));
   const bomDownload = page.waitForEvent("download");
   await page.getByRole("button", { name: /^prep list$/i }).click();
   const prepListFile = await bomDownload;
@@ -326,7 +333,7 @@ test("Historical Cricket Deli transfer includes every ingredient even if prepare
   expect(data.every((row) => row[1] === "22472" && row[0] === row[2])).toBe(true);
   expect(data.map(row=>row[0])).toEqual(["4111003","4111005","4111012","4111011"]);
   expect(queries).toContainEqual(expect.objectContaining({mrn,contract: "ingredient-reference-v1", quantity: "1", recipeSource: "menu-library-drilldown"}));
-  expect(data.reduce((sum, row) => sum + Math.round(row[4] * 100), 0)).toBe(Math.round(quantity * itemWasteCost * 100));
+  expect(data.reduce((sum, row) => sum + Math.round(row[4] * 100), 0)).toBe(Math.round(quantity * deli.items[mrn].itemWasteCost * 100));
   expect(writes).toHaveLength(0);
 });
 
@@ -410,7 +417,7 @@ test("Dawson keeps a manual draft when the operator changes cafes and returns", 
   expectNoUnexpectedPageErrors(pageErrors);
 });
 
-test("Roxanne receives submitted Dawson Pop-Up and Salad items and exports separate source sheets", async ({ page }) => {
+test("Roxanne receives submitted Dawson Pop-Up and Salad items and exports separate source workbooks", async ({ page }) => {
   test.setTimeout(75000);
   const pageErrors = collectUnexpectedPageErrors(page);
   await page.clock.install({ time: new Date("2026-11-24T20:00:00Z") });
@@ -444,6 +451,9 @@ test("Roxanne receives submitted Dawson Pop-Up and Salad items and exports separ
   await expect(page.getByLabel(/Piri Piri Chicken Friday .* Roxanne quantity/)).toHaveCount(0);
   await page.getByLabel(/Piri Piri Chicken Monday .* Roxanne quantity/).fill("4");
   await page.getByLabel(/Greek Salad Monday .* Roxanne quantity/).fill("2");
+  expect(writes).toHaveLength(0);
+  await page.getByRole("button", { name: "Save Order", exact: true }).click();
+  await expect(page.getByText("Order saved. PDF receipt ready.", { exact: true })).toBeVisible();
   await expect.poll(() => writes.filter((write) => write.records?.[0]?.["Record Type"] === "Commissary Order").length).toBe(1);
   const saved = writes.find((write) => write.records?.[0]?.["Record Type"] === "Commissary Order").records[0];
   expect(Object.values(saved.roxanneDawson.quantities).some(({ monday }) => monday === 4)).toBe(true);
@@ -452,8 +462,21 @@ test("Roxanne receives submitted Dawson Pop-Up and Salad items and exports separ
   const downloadPromise = page.waitForEvent("download");
   await page.getByRole("button", { name: /generate transfers/i }).click();
   const download = await downloadPromise;
-  const workbook = XLSX.read(await readFile(await download.path()), { type: "buffer", cellStyles: true });
-  expect(workbook.SheetNames).toEqual(["SEA20 Cricket", "SEA27 Dawson"]);
+  expect(download.suggestedFilename()).toMatch(/\.zip$/);
+  const archive = await JSZip.loadAsync(await readFile(await download.path()));
+  const files = Object.values(archive.files).filter((file) => !file.dir);
+  expect(files).toHaveLength(2);
+  expect(files.map(({ name }) => name)).toEqual(expect.arrayContaining([
+    expect.stringMatching(/^Commissary Order Roxanne Coffee.*\.xlsx$/),
+    expect.stringMatching(/^Dawson Pop-Up Order Roxanne Coffee.*\.xlsx$/),
+  ]));
+  for (const file of files) {
+    const workbook = XLSX.read(await file.async("nodebuffer"), { type: "buffer" });
+    expect(workbook.SheetNames).toEqual(["Template", "Guidelines"]);
+    const rows = XLSX.utils.sheet_to_json(workbook.Sheets.Template, { header: 1 });
+    expect(rows.length).toBeGreaterThan(1);
+    expect(rows.slice(1).every((row) => Number(row[4]) > 0)).toBe(true);
+  }
   rotationRecords.push({ "Record ID": parent + "-roxanne-items", excludedItemIds: ["roxanne-dawson|global|121026"] });
   const refresh = page.waitForResponse((response) => response.url().includes("tool=rotation") && response.url().includes("weekStart=2026-11-30") && response.ok());
   await page.evaluate(() => window.dispatchEvent(new Event("focus")));
@@ -490,6 +513,9 @@ test("Roxanne shows source-present soups, disables uncosted ordering, and keeps 
   await expect(flatbreads.getByText("Quattro Formaggi Flatbread", { exact: true })).toBeVisible();
   await page.getByLabel("Monday Soup 1 bain quantity").fill("8");
   await page.getByLabel(/Chicken Pesto Flatbread Monday .* quantity/).fill("5");
+  expect(writes).toHaveLength(0);
+  await page.getByRole("button", { name: "Save Order", exact: true }).click();
+  await expect(page.getByText("Order saved. PDF receipt ready.", { exact: true })).toBeVisible();
   await expect.poll(() => writes.length).toBeGreaterThan(0);
   const saved = writes.at(-1).records[0];
   expect(Object.values(saved.roxanneSoup.items).map(({ mrn }) => mrn).sort()).toEqual(["1001", "1002", "62071.1"]);
@@ -501,19 +527,27 @@ test("Roxanne shows source-present soups, disables uncosted ordering, and keeps 
   expectNoUnexpectedPageErrors(pageErrors);
 });
 
-test("an edited order keeps autosaving after the operator navigates to the live prep board", async ({ page }) => {
+test("an edited order stays a draft across prep-board navigation until Save Order", async ({ page }) => {
   const pageErrors = collectUnexpectedPageErrors(page);
+  await page.clock.install({ time: new Date("2026-11-10T20:00:00Z") });
   const writes = await mockOrders(page, [buildCommissaryMetadataRecord()]);
   await openTool(page, /open commissary ordering/i, /^Commissary Ordering Tool$/);
   await page.getByLabel("Your cafe").selectOption("Cricket");
   await page.getByLabel("Service week").selectOption(COMMISSARY_PREP_BOARD_PILOT_WEEK);
-  await page.getByLabel(/^(?:Delivery )?Friday \d+\/\d+ English Cucumbers, Fresh, Sliced, Half quantity$/).fill("3");
+  await page.getByLabel("Delivery Sunday 1/3 English Cucumbers, Fresh, Sliced, Half quantity").fill("3");
   await page.getByRole("button", { name: "Prep Board" }).click();
+  await page.clock.runFor(1500);
+  expect(writes).toHaveLength(0);
+  await page.getByRole("button", { name: "Cafe Orders", exact: true }).click();
+  await expect(page.getByLabel("Delivery Sunday 1/3 English Cucumbers, Fresh, Sliced, Half quantity")).toHaveValue("3");
+  await page.getByRole("button", { name: "Save Order", exact: true }).click();
+  await expect(page.getByText("Order saved. PDF receipt ready.", { exact: true })).toBeVisible();
   await expect.poll(() => writes.filter((write) => write.records?.[0]?.["Record Type"] === "Commissary Order").length).toBe(1);
   const orderWrite = writes.find((write) => write.records?.[0]?.["Record Type"] === "Commissary Order");
   const cucumber = COMMISSARY_ORDER_ITEMS.find((row) => row.name === "English Cucumbers, Fresh, Sliced, Half");
   expect(orderWrite.records[0].weekStart).toBe(COMMISSARY_PREP_BOARD_PILOT_WEEK);
   expect(orderWrite.records[0].quantities[cucumber.id].friday).toBe(3);
+  await page.getByRole("button", { name: "Prep Board" }).click();
   await expect(page.getByTestId("tabbed-prep-board").getByText("English Cucumbers, Fresh, Sliced, Half", { exact: true })).toBeVisible();
   await expectNoAppProtection(page);
   expectNoUnexpectedPageErrors(pageErrors);
@@ -615,7 +649,9 @@ test("Grill LTO starts Cycle Week 1 on November 16 with Set A and Set B whole-sa
   expect(prepRows).toContainEqual(expect.arrayContaining(["Turkey, Breast, Deli, Smoked, Butterball", 3, "pound"]));
   expect(prepRows[2]).toEqual(["Ingredient / item", "Total quantity", "Order unit", "Production section", "Finished dish"]);
   expect(prepRows.some((row) => row.includes("Production family"))).toBe(false);
-  expect(fridayPrepRows.some((row) => row[0] === "Piri Piri Marinade/Base" && row[4] === "Piri Piri Chicken")).toBe(true);
+  const marinade = fridayPrepRows.find((row) => row[0] === "Piri Piri Marinade/Base");
+  expect(marinade.slice(1, 3)).toEqual([0.5, "gallon"]);
+  expect(marinade[4].split("; ")).toEqual(["Piri Piri Chicken", "Piri Piri Dipping Sauce"]);
   const mondayRows = XLSX.utils.sheet_to_json(workbook.Sheets["Monday Delivery Map"], { header: 1, defval: "" });
   expect(mondayRows.some((row) => row[2] === "AMZ: Smashburger Patty")).toBe(false);
   const chowChowRows = mondayRows.filter((row) => row[0] === "Cricket" && row[1] === "Grill" && String(row[3]) === "168231");
@@ -635,7 +671,7 @@ test("Grill LTO starts Cycle Week 1 on November 16 with Set A and Set B whole-sa
 test("Global Taco prep displays approved cut produce as rounded volume", async ({ page }) => {
   const pageErrors = collectUnexpectedPageErrors(page);
   await page.clock.install({ time: new Date("2026-11-10T20:00:00Z") });
-  await mockOrders(page);
+  const writes = await mockOrders(page);
   await openTool(page, /open commissary ordering/i, /^Commissary Ordering Tool$/);
   await page.getByLabel("Your cafe").selectOption("Cricket");
   await page.getByLabel("Service week").selectOption("2026-11-16");
@@ -689,7 +725,7 @@ test("each cafe sees only its assigned commissary stations", async ({ page }) =>
   await expect(page.getByTestId("commissary-deli-order")).toBeVisible();
   await expect(page.getByTestId("commissary-global-order")).toHaveCount(0);
   await expect(page.getByTestId("commissary-grill-order")).toHaveCount(0);
-  await expect(page.getByText("Salad bar", { exact: true })).toBeHidden();
+  await expect(page.getByText("Salad bar", { exact: true })).toBeVisible();
 
   await page.getByLabel("Your cafe").selectOption("Doppler");
   await expect(page.getByTestId("commissary-breakfast-order")).toHaveCount(0);
@@ -723,15 +759,19 @@ test("each cafe sees only its assigned commissary stations", async ({ page }) =>
   await expect(freshFive).toContainText("Fresh Five Sandwiches · Cricket Deli");
   await expect(freshFive).toContainText("Fresh Five Salads · Cricket Salad Bar");
   await expect(freshFive).toContainText("Enter each service day separately");
-  await page.getByLabel("Blackened Chicken Caesar Wrap Monday service quantity").fill("8");
-  await page.getByLabel("Blackened Chicken Caesar Wrap Tuesday service quantity").fill("8");
-  await page.getByLabel("Blackened Chicken Caesar Wrap Wednesday service quantity").fill("8");
-  await page.getByLabel("Blackened Chicken Caesar Wrap Thursday service quantity").fill("8");
-  await page.getByLabel("Blackened Chicken Caesar Wrap Friday service quantity").fill("8");
+  await expect(freshFive.getByText("Blackened Chicken Caesar Wrap", { exact: true })).toHaveCount(0);
+  await page.getByLabel("White Bean Hummus Veggie Wrap Monday service quantity").fill("8");
+  await page.getByLabel("White Bean Hummus Veggie Wrap Tuesday service quantity").fill("8");
+  await page.getByLabel("White Bean Hummus Veggie Wrap Wednesday service quantity").fill("8");
+  await page.getByLabel("White Bean Hummus Veggie Wrap Thursday service quantity").fill("8");
+  await page.getByLabel("White Bean Hummus Veggie Wrap Friday service quantity").fill("8");
+  expect(writes).toHaveLength(0);
+  await page.getByRole("button", { name: "Save Order", exact: true }).click();
+  await expect(page.getByText("Order saved. PDF receipt ready.", { exact: true })).toBeVisible();
   await expect.poll(() => writes.length).toBeGreaterThan(0);
   const savedFreshFive = writes.at(-1).records[0].freshFive;
-  expect(savedFreshFive.serviceDayQuantities["fresh-five|9268.7"]).toEqual({ monday: 8, tuesday: 8, wednesday: 8, thursday: 8, friday: 8 });
-  expect(savedFreshFive.quantities["fresh-five|9268.7"]).toEqual({ friday: 8, monday: 16, wednesday: 16 });
+  expect(savedFreshFive.serviceDayQuantities["fresh-five|133954.1"]).toEqual({ monday: 8, tuesday: 8, wednesday: 8, thursday: 8, friday: 8 });
+  expect(savedFreshFive.quantities["fresh-five|133954.1"]).toEqual({ friday: 8, monday: 16, wednesday: 16 });
   await expectNoAppProtection(page);
   expectNoUnexpectedPageErrors(pageErrors);
 });
@@ -763,6 +803,9 @@ test("Gemini, Eclipse and Odyssey use fixed weekday plates while selectable site
   await expect(page.getByText("Roam BBQ", { exact: true }).first()).toBeVisible();
   await page.getByLabel("Monday lunch animal plate quantity").fill("12");
   await page.getByLabel("Monday dinner animal plate quantity").fill("7");
+  expect(writes).toHaveLength(0);
+  await page.getByRole("button", { name: "Save Order", exact: true }).click();
+  await expect(page.getByText("Order saved. PDF receipt ready.", { exact: true })).toBeVisible();
   await expect.poll(() => writes.length).toBeGreaterThan(0);
   const record = writes.at(-1).records[0];
   expect(record.dailyGlobal.cycleWeek).toBe(2);
@@ -794,6 +837,8 @@ test("Gemini, Eclipse and Odyssey use fixed weekday plates while selectable site
   await expect(firstBlock.getByText("Delivery Monday 12/7", { exact: true }).first()).toBeVisible();
   await expect(firstBlock.getByText("Tuesday 12/8 service", { exact: true }).first()).toBeVisible();
   await page.getByLabel(`pair-0 ${selectedEntreeName} Monday quantity`).fill("8");
+  await page.getByRole("button", { name: "Save Order", exact: true }).click();
+  await expect(page.getByText("Order saved. PDF receipt ready.", { exact: true })).toBeVisible();
   await expect.poll(() => writes.at(-1)?.records?.[0]?.dailyGlobal?.builds?.["pair-0"]?.quantities?.[selectedEntreeId]?.monday).toBe(8);
   await page.getByLabel("Service week").selectOption("2026-12-14");
   await expect(page.getByTestId("daily-global-block-pair-2").getByRole("heading", { name: "Cypress" })).toBeVisible();
@@ -801,6 +846,8 @@ test("Gemini, Eclipse and Odyssey use fixed weekday plates while selectable site
   const everestSide = page.getByLabel(/Seasonal Roasted Root Vegetables side quantity/).first();
   await expect(everestSide).toBeEnabled();
   await everestSide.fill("3");
+  await page.getByRole("button", { name: "Save Order", exact: true }).click();
+  await expect(page.getByText("Order saved. PDF receipt ready.", { exact: true })).toBeVisible();
   await expect.poll(() => Object.values(writes.at(-1)?.records?.[0]?.dailyGlobal?.componentQuantities || {}).some((day) => Object.values(day).includes(3))).toBe(true);
   await expectNoAppProtection(page);
   expectNoUnexpectedPageErrors(pageErrors);
