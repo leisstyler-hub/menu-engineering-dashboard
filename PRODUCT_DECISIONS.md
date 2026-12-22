@@ -1,3 +1,7 @@
+## GOV-2026-12-21: Shared contributor workflow without standing AI teams
+
+Tyler authorizes role-based collaboration for Tyler, Alex and any AI they authorize, independent of model/provider/name. Remove superseded standing-team rosters and mandatory named-agent handoffs from active instructions; preserve history in Git. One owner delivers routine work; existing risk-based independent review, human authority, source/privacy/data protections and release evidence remain required. Shared repository records carry current scope/source/ownership so humans need not relay routine updates. No actual agent identities or admin permissions are changed. Deployment requested in event `1a3bef3cdb43311566196d960900bbee955b89a199b1ec1f0ebadc450f4cb020`; obsolete-team removal requested in `dd08e27c74507a1b6176b54eede60454ea2a771ae0e77da58e53fe3a59e5eb39`. Implementation/release state: see AI_HANDOFF.md and its shared record.
+
 ## COMMISSARY-2026-12-21: Deployed order and transfer decisions (recovered record)
 
 Save Order is manual-only and issues its PDF after the selected cafe/week has been persisted. Cutoff does not submit unsaved changes. The existing recap distinguishes saved orders, zero stations and observed unsaved drafts.

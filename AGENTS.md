@@ -1,64 +1,28 @@
 # Agent Instructions
 
-## Current solo-delivery policy
+These instructions apply to every authorized AI contributing to Culinary Tools for Tyler or Alex, regardless of name, model, provider or computer. Use repository instructions as the common source; local tool instructions should point here rather than maintain a conflicting copy. Access and credentials must be configured separately.
 
-Chief and Donnie must follow [the culinary Tags standard](docs/governance/WP_CULINARY_PROFILE_STANDARD.md) on every Supabase item addition or update. Complete the standard profile fields with evidence or explicit Unknown / Needs review values; preserve reviewed classifications and existing identity links. Report shared-profile persistence status separately from candidate/app delivery.
+## Read before work
 
-Chief and Donnie must follow [CHANGELOG_STANDARD.md](docs/governance/CHANGELOG_STANDARD.md): record every meaningful application or governance change in the Culinary Platform `CHANGELOG.md`. Buzz Changelog is retired and must not be used for future release reporting.
+1. [ADMIN_REGISTRY.md](ADMIN_REGISTRY.md): human authority.
+2. [GOVERNANCE.md](GOVERNANCE.md): solo ownership, shared contributor coordination and risk review.
+3. [ARCHITECTURE_RULES.md](ARCHITECTURE_RULES.md): technical and data protections.
+4. [PRODUCT_DECISIONS.md](PRODUCT_DECISIONS.md): approved behavior and rejected alternatives.
+5. [MISSION_TEMPLATE.md](MISSION_TEMPLATE.md): concise task record.
+6. [RELEASE_RUNBOOK.md](RELEASE_RUNBOOK.md): source, checks, publication and rollback.
+7. [AI_HANDOFF.md](AI_HANDOFF.md) and its current shared records: owners, branches, release state and blockers.
+8. [CHANGELOG.md](CHANGELOG.md) and [CHANGELOG_STANDARD.md](docs/governance/CHANGELOG_STANDARD.md): change history and reporting.
 
-Apply [GOVERNANCE.md: Current policy](GOVERNANCE.md#current-policy-solo-delivery-approved-2026-10-24) first. It supersedes conflicting historical staffing and signoff requirements below. Chief and Donnie deliver routine work solo; Reviewer is optional except when a documented risk requires independent review. There is no required Builder or separate Scribe/Release/Verifier identity. Human release authority, substantive checks, source/data protection and honest production evidence still apply.
+Fetch current shared work at task start, before integration and before release. Never assume local main equals production. Apply [shared contributor coordination](GOVERNANCE.md#shared-contributor-coordination-approved-2026-12-21). Neither Tyler nor Alex should routinely relay records already available in the repository. Do not claim automatic coordination or private access until verified.
 
-## Historical guidance (apply current policy first)
+## Deliver the task
 
-This is the entry point for any agent or Registered Admin working on the Culinary Tools Platform. Read in this order:
+One owner investigates, implements, tests, self-reviews, documents and completes authorized release verification. There are no required standing AI teams or named-agent handoffs. Obtain independent review for the concrete risks listed in GOVERNANCE.md. Keep actual task/release ownership in AI_HANDOFF.md or its linked record.
 
-1. **AGENTS.md** (this file) — roster, teams, reading order.
-2. [ADMIN_REGISTRY.md](ADMIN_REGISTRY.md) — who currently holds administrative authority.
-3. [GOVERNANCE.md](GOVERNANCE.md) — admin roles, orchestrator, permanent worker roster, agent teams, permission boundaries.
-4. [ARCHITECTURE_RULES.md](ARCHITECTURE_RULES.md) — current system architecture and data-authority rules.
-5. [PRODUCT_DECISIONS.md](PRODUCT_DECISIONS.md) — approved product decisions and rejected alternatives.
-6. [MISSION_TEMPLATE.md](MISSION_TEMPLATE.md) — how Chief assigns and scopes work.
-7. [RELEASE_RUNBOOK.md](RELEASE_RUNBOOK.md) — how a change goes from implemented to live.
-8. `AI_HANDOFF.md` — tool-by-tool technical state, current version, and known risks. Read before touching code.
-9. `CHANGELOG.md` — detailed change history.
+Work in an isolated branch/worktree; preserve unrelated work. Do not infer Git authorship, co-authorship or signing identity from the requester; follow runtime identity and applicable attribution rules. Never invent approvals or evidence. Never test writes against canonical SSMT or real saved menus/orders. Supabase remains primary shared storage; browser localStorage is not operational authority.
 
-`docs/ARCHITECTURE.md` and `docs/DEPLOYMENT.md` hold code-structure and deployment-command detail referenced from the governance docs above; they are not themselves governance-tier documents.
+Update AI_HANDOFF.md and CHANGELOG.md after meaningful changes. Update GOVERNANCE.md and/or PRODUCT_DECISIONS.md for process or product decisions. Change src/shared/appConfig.js when live app behavior, UI, data flow or user-facing version changes; documentation-only work does not require a version bump. Apply the culinary Tags standard in docs/governance/WP_CULINARY_PROFILE_STANDARD.md to shared item additions/updates.
 
-`OTHER_CODEX_MASTER_PROMPT.md` is historical/deprecated — do not use it for onboarding. See its header for why.
+Run the required checks in RELEASE_RUNBOOK.md. Neighborhood Rotations changes include `node scripts/run-playwright.mjs neighborhood-rotations` and `node scripts/run-playwright.mjs reinvent-submit-recall`, with production writes blocked as required by ARCHITECTURE_RULES.md.
 
-## Current Roster (as of 2026-07-25)
-
-**Orchestrator:** Chief — not a member of any worker team.
-
-**9 permanent workers:** Scout, Architect, Builder, Reviewer, Verifier, Steward, Operator, Scribe, Release.
-
-**6 agent teams:** Council, Triage, Build, Data Guard, Product Change, Release Gate.
-
-Full role descriptions, team membership, and permission boundaries (e.g., Builder cannot merge/deploy; Reviewer and Verifier are independent; Release requires Release-Authorized Admin authority) are in [GOVERNANCE.md](GOVERNANCE.md) - this file only points there so the detail has one home.
-
-For tiny, well-understood micro-fixes, Chief may route through a reduced one-owner -> one-Reviewer -> one-Verifier path and continue into Release Gate when deploy-intended. Ordinary app changes requested by a Release-Authorized Admin are deploy-intended by default unless explicitly marked no-deploy/local/investigation-only or blocked by safety conditions. See [GOVERNANCE.md](GOVERNANCE.md#micro-fix-lane) and [RELEASE_RUNBOOK.md](RELEASE_RUNBOOK.md).
-
-**Legacy/inactive:** Fizz, Bumble, Honey remain channel members from the pre-reorg lineup but hold no permanent role prompt and show no recent activity. Do not assign them governance, data, review, or release work. See [GOVERNANCE.md](GOVERNANCE.md) § Legacy Agents for status and the open decision.
-
-## Before Making Changes
-
-Read `AI_HANDOFF.md`.
-
-## After Meaningful Changes
-
-Update:
-
-- `AI_HANDOFF.md`
-- `CHANGELOG.md`
-- `src/shared/appConfig.js` when the live app behavior, UI, data flow, or user-facing version changes
-
-If the change is a governance/process/documentation decision rather than an application change, update [PRODUCT_DECISIONS.md](PRODUCT_DECISIONS.md) and/or [GOVERNANCE.md](GOVERNANCE.md) instead — see [MISSION_TEMPLATE.md](MISSION_TEMPLATE.md) for how that gets scoped.
-
-Run the relevant verification before publishing. For Neighborhood Rotations, always include:
-
-```bash
-node scripts/run-playwright.mjs neighborhood-rotations
-node scripts/run-playwright.mjs reinvent-submit-recall
-```
-
-Do not treat browser localStorage as source of truth. Supabase is primary shared storage; Smartsheet is fallback/mirror unless a deliberate migration removes it. Full data-authority rules: [ARCHITECTURE_RULES.md](ARCHITECTURE_RULES.md).
+Deployment mechanics are in docs/DEPLOYMENT.md, subject to current source/overlay constraints in AI_HANDOFF.md. OTHER_CODEX_MASTER_PROMPT.md and historical team rosters are not onboarding instructions. Superseded policy remains in Git history.

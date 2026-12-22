@@ -10,7 +10,7 @@ Technical/data protections in this document remain binding. Apply current GOVERN
 
 Authoritative current-state architecture and data-authority rules for the Culinary Tools Platform. This consolidates rules already established in `AGENTS.md` and `AI_HANDOFF.md` into one governance-tier location; it does not reinterpret or change them. For code-structure detail (file layout, module boundaries) see `docs/ARCHITECTURE.md`. For deployment mechanics see `docs/DEPLOYMENT.md` and [RELEASE_RUNBOOK.md](RELEASE_RUNBOOK.md).
 
-Maintained by Scribe. Do not duplicate these rules into new documents — link here instead.
+Maintained by the responsible task owner. Do not duplicate these rules into new documents — link here instead.
 
 ## Data Source Authority (carried forward unchanged from `AGENTS.md` / `AI_HANDOFF.md`)
 

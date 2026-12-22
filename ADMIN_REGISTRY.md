@@ -1,6 +1,6 @@
 # Administrator Registry
 
-Single source of truth for which authenticated Buzz identity currently holds which administrative role for the Culinary Tools Platform. Maintained by Scribe, on explicit instruction from any Registered Admin (per GOVERNANCE.md's role-based authority — not restricted to one person).
+Single source of truth for which authenticated Buzz identity currently holds which administrative role for the Culinary Tools Platform. Maintained by the task owner, on explicit instruction from any Registered Admin (per GOVERNANCE.md's role-based authority — not restricted to one person).
 
 GOVERNANCE.md defines what each role is authorized to do. This file defines who currently holds it. If this file conflicts with a stale conversation, an agent's memory, or Buzz's native owner/member/bot channel role, this file wins.
 
@@ -18,4 +18,4 @@ Buzz's channel role (owner/member/bot, from `buzz channels members`) is a channe
 - Adding a row grants nothing by itself — only the Registered Admin / Release-Authorized columns marked Yes confer authority. Blank or "No" = not authorized.
 - Setting Active = No revokes future authority immediately. Do not delete historical rows on removal — mark inactive instead, so past Admin-of-Record attribution in CHANGELOG.md / mission records stays intact.
 - Copy identities directly from `buzz channels members` / `buzz users get` output rather than hand-retyping pubkeys — a transcription error here silently grants or denies real authority.
-- This file lives in the app repo, which auto-deploys on merge to main (per RELEASE_RUNBOOK.md) — a registry edit goes through the same Release Gate / Release-Authorized Admin approval as any other merge, even though its content is personnel, not app behavior.
+- This file lives in the app repo, which auto-deploys on merge to main (per RELEASE_RUNBOOK.md) — a registry edit follows the same governed release process / Release-Authorized Admin approval as any other merge, even though its content is personnel, not app behavior.
