@@ -1,3 +1,11 @@
+## W&P workbench refinement - December 21, 2026
+
+Chief owns `chief/weigh-pay`, base `d0ed03d43504b267218ace07bb67e7e7743d836d`, for Tyler request `9cc9024d3fea5429fb3c665d67aeca652b553bd33b9b64f824427b98abacd406`. Ordinary scoped release intent follows ADMIN_REGISTRY/GOVERNANCE. [Task and acceptance record](docs/WP_WORKBENCH_2026_12_21.md). Recheck shared source and actual production before publication.
+
+Candidate version `2026.12.21.002-wp-workbench`: compact bottom capacity strip with upward editing, smaller wheel, dietary priority retained without season preference; single dominant shade preserves selected color family; validated pan drag and whole-bay reorder with locked default and button alternatives; formatted staff workbook; compatible one-item LTO backup remains off display but quantity-validated. Session-only scenarios; no shared profile, recipe, schema, SSMT or order writes. The historical missing export chunk is blocked in direct browser acceptance; workbook download still succeeds. Refreshing an old app tab remains necessary to load new app code, and clears session-only builds: export them first.
+
+Solo implementation and fresh self-review. Focused logic checks: 44/44. Initial full repository verify/build passed; first browser gate: 15 passed, one actual-catalog test skipped. Final exact-commit gates and deployment evidence are pending. Private overlay verified/restored 19/19 from the current prior release candidate manifest; it remains ignored. Use the complete private build and inspected prebuilt output. Rollback deployment `dpl_3fyzxv6cQrUoTYDrCtCVR26ChEkJ` must be rechecked before publication. This entry does not claim LIVE.
+
 ## Current release and contributor procedure - December 21, 2026
 
 LIVE application/source commit: `503debe290b7c376feed26bba6afef769cd61dfc` plus the verified 19-file private overlay. Deployment `dpl_3fyzxv6cQrUoTYDrCtCVR26ChEkJ` is READY and promoted to https://project-d8v25.vercel.app/. All 49 staged and 49 canonical browser checks passed using isolated API fixtures. Read-only reconciliation retained one operational-settings record, 123 Commissary records and three transfers exactly. Canonical index, SSMT, Commissary and shared model asset hashes match the prebuilt output. Six quantity packs load successfully. Rollback: `dpl_7gYRtcG51v4xguF92P6y74fG5Tqw`.

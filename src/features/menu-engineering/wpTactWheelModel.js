@@ -8,7 +8,7 @@ export function foodColor(row,profile=row.food?weightedTact(row.food,row):null){
  if(!hue&&!/spinach|\bpeas?\b/i.test(name))return null;
  const tag=hue?.tag||'Green';
  let fill=FOOD_COLORS[tag],label=tag;
- if(/spinach/i.test(name)){fill='#285238';label='Dark green';}
+ if(/\bspinach\b/i.test(name)&&tag==='Green'){fill='#285238';label='Dark green';}
  else if(/\bpeas?\b/i.test(name)&&tag==='Green'){fill='#99c85b';label='Light green';}
  else if(tags.some(t=>t.tag==='Muted')&&hue){fill={Yellow:'#c5ac58',Green:'#778661',Red:'#b47b70',Orange:'#c19b68',Brown:'#9a8064',Purple:'#938197','White/Cream':'#d9d0b6'}[tag]||fill;label='Muted '+tag.toLowerCase();}
  else if(tags.some(t=>t.tag==='Bright')&&hue){label='Bright '+tag.toLowerCase();}

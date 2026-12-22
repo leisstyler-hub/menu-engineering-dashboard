@@ -81,12 +81,13 @@ export function spreadProgress(entries,foods,capacity) {
  const replacements=new Set(entries.filter(e=>e.lightning).map(e=>e.replacementKey).filter(Boolean));
  const used={Hot:0,Cold:0,Ambient:0,individual:0},issues=[],quantityIssues=[];
  for(const e of entries){
-  if(replacements.has(e.key))continue;
+  const isReplacement=replacements.has(e.key);
   const f=foods.find(f=>f.key===e.key),p=planningProfileFor(f||{});
   if(!f)issues.push(`${e.name||e.key}: source record is unavailable.`);
   if(p.conflicts?.length)issues.push(...p.conflicts);
   if(['portions','cups'].includes(e.quantityMode)){const q=Number(e.quantityMode==='cups'?e.expectedCups:e.expectedPortions);if(!Number.isFinite(q)||q<=0||(e.quantityMode==='portions'&&!Number.isInteger(q)))quantityIssues.push(`${e.name||e.key}: enter the expected quantity.`);}
   else if(e.totalPans!==undefined&&(!Number.isInteger(Number(e.totalPans))||Number(e.totalPans)<=0))quantityIssues.push(`${e.name||e.key}: enter positive whole total pans.`);
+  if(isReplacement)continue;
   if(e.quantityMode==='portions'||e.quantityMode==='cups'){used.individual++;if(p.placements.length!==1||p.conflicts?.length)issues.push(`${e.name||e.key}: individual service placement needs review.`);continue;}
   const placement=p.placements.length===1?p.placements[0]:'';
   if(!placement){issues.push(`${e.name||e.key}: service placement needs review.`);continue;}

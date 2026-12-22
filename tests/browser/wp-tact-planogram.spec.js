@@ -57,7 +57,7 @@ for(const width of [1440,390])test(`TACT weights, daily sales and fixed-size pla
  await page.evaluate(()=>window.scrollTo(0,document.documentElement.scrollHeight));
  const dock=view.locator('.wp-bar-docked');
  await expect(dock).toBeVisible();
- expect((await dock.boundingBox()).height).toBeGreaterThanOrEqual(170);
+ expect((await dock.boundingBox()).height).toBeLessThan(150);
  await expect(dock.getByLabel('Hot slots').locator('span').first()).toBeVisible();
  await expect(dock.getByLabel('Cold slots').locator('span').first()).toBeVisible();
  await expect(dock.getByText(/filled/).first()).toBeVisible();

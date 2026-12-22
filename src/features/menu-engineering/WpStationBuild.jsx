@@ -20,6 +20,7 @@ export default function WpStationBuild({entries, onChange, catalog, rate, truste
   useEffect(()=>{if(detailKey&&dialog.current&&!dialog.current.open)dialog.current.showModal();},[detailKey]);
   const [exporting,setExporting] = useState(false), [exportError,setExportError] = useState('');
   const projection = useMemo(() => projectStation(entries, catalog, rate, sellThrough, trusted), [entries, catalog, rate, sellThrough, trusted]);
+  const plannedEntries=entries.map(e=>({...e,placement:e.placement||profileFor(catalog.find(f=>f.key===e.key)||{}).placements?.[0]}));
   const exportStation = async () => {
     setExporting(true);setExportError('');
     try {downloadStationWorkbook(projection,{rate,sellThrough,trusted});}
@@ -51,7 +52,7 @@ export default function WpStationBuild({entries, onChange, catalog, rate, truste
       <p className="mt-1 break-words text-xs text-slate-500">{row.food?.menus?.join(' · ')||'Source no longer available'} | MRN {row.food?.mrn||'Unresolved'}</p>
       <p className="mt-2 text-sm font-bold text-teal-900">Serving size | MRN {row.mrn}: {row.food?.portion}</p>
       {row.food?.planningOnly&&<p className="mt-1 text-xs text-amber-900">Fixed-price service planning. Weight-based station sales remain incomplete for this mixed build.</p>}
-      <WpDailyPlan entries={entries} entry={entries.find(entry=>entry.key===row.key)} onChange={next=>onChange(entries.map(entry=>entry.key===row.key?next:entry))}/>
+      <WpDailyPlan entries={plannedEntries} entry={plannedEntries.find(entry=>entry.key===row.key)} onChange={next=>onChange(entries.map(entry=>entry.key===row.key?next:entry))}/>
       {row.estimate?.demoAverage&&<details className="mt-2 text-xs"><summary className="cursor-pointer">Adjust pan estimate</summary><div className="mt-2 grid grid-cols-2 gap-2">{[['demoLbPerPan','lb per pan',row.estimate.lbPerPan],['demoCostPerLb','Cost per lb',row.estimate.costPerLb]].map(([key,label,value])=><label key={key}>{label}<input aria-label={`${label} for ${row.name}`} type="number" min="0.01" step="any" className={field} value={row[key]??Number(value.toFixed(3))} onChange={e=>onChange(entries.map(entry=>entry.key===row.key?{...entry,[key]:e.target.value}:entry))}/></label>)}</div><p className="mt-2">{row.estimate.basis}</p></details>}
       <WpPanFields food={row.food} entry={entries.find(entry=>entry.key===row.key)} onChange={next=>onChange(entries.map(entry=>entry.key===row.key?next:entry))}/>
       {row.estimate?.servings!=null&&<p className="mt-2 text-xs text-slate-600">Estimated {row.servings.toFixed(1)} source servings / {row.pounds==null?'weight unavailable':`${row.pounds.toFixed(2)} lb total`}.</p>}

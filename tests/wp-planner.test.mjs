@@ -173,3 +173,24 @@ test('Andes cooked quinoa gets a proposed hot bay without changing its exact MRN
  assert.equal(layout[0].mrn,'73825.2');
  assert.deepEqual(planogramWarnings(layout),[]);
 });
+
+
+test('drag moves reject temperature mismatch and out-of-bounds pans without changing entries',async()=>{
+ const {movePlanogramPan}=await import('../src/features/menu-engineering/wpPlanningModel.js');
+ const entries=[{key:'a',name:'Rice',placement:'Hot',panSize:'full',bay:1,panPosition:1},{key:'b',name:'Salad',placement:'Cold',panSize:'full',bay:2,panPosition:1}];
+ const before=JSON.stringify(entries);
+ assert.match(movePlanogramPan(entries,'a',2,1,['Hot','Cold']).error,/Hot/);
+ assert.match(movePlanogramPan(entries,'a',1,2,['Hot','Cold']).error,/fit/);
+ assert.equal(JSON.stringify(entries),before);
+ const halves=[{key:'a',name:'A',placement:'Hot',panSize:'half',bay:1,panPosition:1},{key:'b',name:'B',placement:'Hot',panSize:'half',bay:1,panPosition:7}];
+ const moved=movePlanogramPan(halves,'a',1,7,['Hot'],'b');
+ assert.equal(moved.error,'');assert.deepEqual(moved.entries.map(e=>e.panPosition),[7,1]);
+});
+test('LTO backup must be compatible, unique and remain quantity-validated off display',async()=>{
+ const {lightningIssues}=await import('../src/features/menu-engineering/wpPlanningModel.js');
+ const entries=[{key:'lto',name:'LTO',lightning:true,launchHour:'11',replacementKey:'backup',placement:'Hot'},{key:'backup',name:'Backup',placement:'Cold'}];
+ assert.match(lightningIssues(entries[0],entries).join(' '),/Hot/);
+ const f=food('backup','Roasted carrots');
+ const progress=spreadProgress([{...entries[0],key:'lto',totalPans:'1',panSize:'full'}, {...entries[1],totalPans:'',panSize:'full'}],[food('lto','Roasted broccoli'),f],{hot:1,cold:0,ambient:0});
+ assert.ok(progress.quantityIssues.some(x=>x.includes('Backup')));
+});

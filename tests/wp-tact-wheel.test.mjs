@@ -41,3 +41,9 @@ test('single food shade distinguishes spinach, peas and muted yellow',()=>{
 test('explicit spinach and pea shades work without generic color tags',()=>{const wheel=buildTactWheel([row('Cooked spinach',[]),row('Peas',[])]);assert.equal(wheel.colors.length,2);assert.equal(wheel.missingColors,0);});
 
 test('explicit spinach and pea shades work without generic color tags',()=>{const wheel=buildTactWheel([row('Cooked spinach',[]),row('Peas',[])]);assert.equal(wheel.colors.length,2);assert.equal(wheel.missingColors,0);});
+
+
+test('dish names never replace a selected non-green color with spinach green',()=>{
+ const wheel=buildTactWheel([row('Spinach tomato curry',['Red']),row('Cooked spinach',['Green','Muted'])]);
+ assert.equal(wheel.colors[0].fill,'#cd524b');assert.equal(wheel.colors[1].fill,'#285238');
+});

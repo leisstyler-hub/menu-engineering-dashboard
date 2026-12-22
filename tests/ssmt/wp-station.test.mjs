@@ -34,3 +34,12 @@ test('workbook preserves exact MRNs as strings and unknown costs as incomplete',
  const incomplete=buildStationWorkbook(projectStation([{key:food.key,pounds:'2'}],[{...row,costPerLb:null}],10,'100',true),{rate:10,sellThrough:'100',trusted:true});
  assert.equal(incomplete.Sheets['Station selections'].G2.v,'Incomplete');
 });
+
+
+test('staff plan is formatted for printing and retains exact source fields',()=>{
+ const f={...food,mrn:'0001.200',name:'Roasted carrots',portion:'1/2 cup',menus:['AMZ: Andes']};
+ const p=projectStation([{key:f.key,name:f.name,quantityMode:'pan',panSize:'half',totalPans:'3'}],[f],10,'100',true);
+ const sheet=buildStationWorkbook(p,{rate:10,sellThrough:'100',trusted:true}).Sheets['Staff plan'];
+ assert.equal(sheet.D2.t,'s');assert.equal(sheet.D2.v,'0001.200');assert.equal(sheet.E2.v,'1/2 cup');
+ assert.equal(sheet.C2.v,'3');assert.ok(sheet.A1.s.font.bold);assert.equal(sheet.A1.s.fill.fgColor.rgb,'294B3B');
+});

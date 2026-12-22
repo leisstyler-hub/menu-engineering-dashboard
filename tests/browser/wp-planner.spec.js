@@ -8,12 +8,12 @@ for(const width of [390,1440])test(`planner fills slots without replacing choice
  const view=page.getByRole('region',{name:'W&P qualifying portfolio'}),station=page.getByRole('complementary',{name:'Station build'});
  await expect(page.getByRole('checkbox',{name:'AMZ+RA: Oregano',exact:true})).toHaveCount(0);
  await view.getByRole('button',{name:'Select Roasted carrots',exact:true}).click();
- await expect(view.getByLabel('Planning season')).toHaveCount(0);await expect(view.getByLabel('Spread capacity')).toContainText('full 11.36 qt');expect(await station.getByTestId('station-food').first().evaluate(el=>getComputedStyle(el).borderLeftWidth)).toBe('7px');
+ await expect(view.getByLabel('Planning season')).toHaveCount(0);await expect(view.getByLabel('Spread capacity')).toContainText('full 11.36 qt');expect(await station.getByTestId('station-food').first().evaluate(el=>getComputedStyle(el).borderLeftWidth)).toBe('4px');
  await view.getByText('Edit capacity',{exact:true}).click();
  await view.getByLabel('Hot full-pan spaces').fill('1');await view.getByLabel('Cold full-pan spaces').fill('0');await view.getByLabel('Ambient display positions').fill('0');await expect(view.getByLabel('Individual item choices')).toHaveCount(0);
  await view.getByRole('button',{name:'Suggest items',exact:true}).click();await view.getByRole('button',{name:'Add suggested items',exact:true}).click();
  await expect(station.getByTestId('station-food')).toHaveCount(2);await expect(view.getByLabel('Spread capacity')).toContainText('Spread complete');
- await view.getByRole('button',{name:'Select Chicken salad',exact:true}).click();await expect(station.getByLabel('Expected salads for Chicken salad')).toBeVisible();await station.getByLabel('Expected salads for Chicken salad').fill('20');await expect(view.getByLabel('Spread capacity')).toContainText('Spread complete');
+ await view.getByRole('button',{name:'Select Chicken salad',exact:true}).click();await station.getByLabel('Serve Chicken salad in pans').uncheck();await expect(station.getByLabel('Expected salads for Chicken salad')).toBeVisible();await station.getByLabel('Expected salads for Chicken salad').fill('20');await expect(view.getByLabel('Spread capacity')).toContainText('Spread complete');
  await expect(station.getByLabel('Serve Chicken salad in pans')).not.toBeChecked();
  const browse=view.getByLabel('Portfolio food list');expect(await browse.evaluate(el=>getComputedStyle(el).overflowY)).toBe('auto');
  await page.getByRole('checkbox',{name:'Include RA menus',exact:true}).check();await expect(page.getByRole('checkbox',{name:'AMZ+RA: Oregano',exact:true})).toBeVisible();
