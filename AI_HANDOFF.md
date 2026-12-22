@@ -2,6 +2,12 @@
 
 Owner: Dot. Requesting admin: Alex Neuse, December 22 at 12:10 p.m. Pacific. Branch: dot/tuscan-cucumber-transfer-20261222. Base: current Balti gallon release plus source-sync follow-up 7d51e5b3165921f8c858c73227377f267ec90cdd (PR #11). Target: 2026.12.22.002-tuscan-cucumber-transfer. Baseline and rollback: dpl_Cb3tER4Pw6sMn3UDL8TeV9xn4GDV.
 
+**LIVE:** App source `7aec0dc04e62dd06d356a33fd5fe4c888ef4d40c`, version `2026.12.22.002-tuscan-cucumber-transfer`, [deployment](https://vercel.com/tylerl-s-projects/project-d8v25/6DZm3Twh2nfaPMLBRpo7yBMd9oQQ) `dpl_6DZm3Twh2nfaPMLBRpo7yBMd9oQQ` READY at the [canonical app](https://project-d8v25.vercel.app/). Rollback: `dpl_Cb3tER4Pw6sMn3UDL8TeV9xn4GDV`. PR #12 is stacked on PR #11 to retain the existing live Balti change. No main push or merge. This follow-up records release evidence only.
+
+The exact clean pushed source used the hash-verified 19-file private overlay from the Balti release and the frozen lockfile. Full repository verify/build, both new focused tests, 46 affected Chromium checks, and all four isolated private artifact checks passed. Staged and canonical HTML and four affected JavaScript bundles matched the prebuilt bytes. Both Transfer Tool catalog variants and the Commissary ingredient endpoint selected the exact same-MRN ounce price, retained the 75-slice export for the 15-unit check, and reconciled the full sandwich and waste totals. No canonical writes or S/4 posting. Approved settings (1), Commissary records (125), and saved transfers (4) matched before and after promotion. Self-reviewed routine scoped conversion; no change to price authority or stored data.
+
+Pacific timing: requested/picked up 12:10 p.m.; committed and pushed about 12:13 p.m.; staged 12:16 p.m.; promoted and canonically verified about 12:17 p.m. (about seven minutes).
+
 Scope: exact Tuscan Vegetable Sandwich MRN 108987 and direct scored cucumber ingredient MRN 2105 only. Five slices equal 1.5 oz for choosing the existing same-MRN weight rate. Preserve recipe and export slice counts, G/L, ordinary cent reconciliation, 4% waste, routing, and saved records. Both tools use the same ingredient API. No adjustments to the source data or saved transfers. Missing exact weight evidence must be flagged rather than falling back to a count price. Isolated branch, automatic Git deployment disabled; use verified private overlay and staged release under RELEASE_RUNBOOK.md. Candidate and validation state to be recorded in the PR before promotion.
 
 ## Balti Pilot prep gallon parity — December 22, 2026
