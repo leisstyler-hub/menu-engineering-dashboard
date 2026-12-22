@@ -9,8 +9,8 @@ Design: retain the existing session planner, dietary priority and source authori
 - [x] Refine WpCapacity and CSS; remove season preference state and keep dietary priority.
 - [x] Refine shade selection, planogram move validation, bay controls and LTO replacement eligibility.
 - [x] Format staff workbook and exercise download with the historical missing export chunk blocked.
-- [ ] Run full repository verify/build and affected W&P browser suite; fresh solo review.
-- [ ] Update changelog/version/handoff, recheck upstream and release ownership, verify private overlay and prebuilt packaging, stage/verify/promote only with complete evidence.
+- [x] Run full repository verify/build and affected W&P browser suite; fresh solo review.
+- [x] Update changelog/version/handoff, recheck upstream and release ownership, verify private overlay and prebuilt packaging, stage/verify/promote only with complete evidence.
 
 Rollback: preserve current READY deployment dpl_3fyzxv6cQrUoTYDrCtCVR26ChEkJ; revalidate before promotion. No saved record migration.
 
@@ -21,3 +21,7 @@ Rollback: preserve current READY deployment dpl_3fyzxv6cQrUoTYDrCtCVR26ChEkJ; re
 Fresh solo review traced callers, quantity validation, source/profile boundaries and export layout. Reviewed color families are preserved; rejected pan moves keep the current arrangement. No added dependencies. Existing manual pan position controls retain collision warnings; dragging rejects collisions. Touch users retain position selectors and bay reorder buttons. No independent clearance claimed. Final exact-commit gate, private prebuilt audit and deployment acceptance are still required.
 
 Maximum-capacity acceptance: 40 Ambient slots remain on one horizontal scroll row; compact dock bounds pass at 390px and 1440px. Branch automatic Git builds are excluded because the private overlay is required.
+
+## Released result
+
+2026-12-22T05:25:16.743463+00:00: LIVE application/source `468da00aaf2560942de8ac187b9cef0161b69c23`, version `2026.12.21.002-wp-workbench`, READY deployment `dpl_4TbU5B2FdRoaTvDz2AWcg3WXKqUz`, canonical https://project-d8v25.vercel.app/. Exact full verify/build exit 0; stage and canonical each 96 passed / five optional skipped. Fresh actual-catalog station export passed with exact MRN and source portion on desktop/phone. Settings/order/transfer hashes unchanged (1/123/3). Six quantity packs available; index/main asset hashes match private prebuilt audit. Complete private source archive SHA-256 `bb4e4fdfa51bcfe9741338049eb8ab420b2dd75b60c8fd1a6100e7d7c3a1151a`, 19-file verified overlay. Runtime packaging verified 13 private files with no raw public private files or sensitive placeholders; no standalone station-export chunk. No operational writes. Solo delivery and fresh self-review; no independent clearance claimed. Rollback `dpl_3fyzxv6cQrUoTYDrCtCVR26ChEkJ`. This release record update is documentation only; live application SHA remains 468da00.
