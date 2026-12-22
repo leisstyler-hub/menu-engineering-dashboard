@@ -3,10 +3,11 @@ import { readFile } from "node:fs/promises";
 import XLSX from "xlsx";
 import JSZip from "jszip";
 
-import { COMMISSARY_PREP_BOARD_PILOT_WEEK, buildOrderRecord, dailyGlobalCycleForWeek, emptyDailyGlobalOrder, deliCycleForWeek, emptyDeliOrder, emptyFreshFiveOrder, emptyGrillOrder, emptyQuantities, firstOpenWeek } from "../../src/features/commissary-ordering/commissaryModel.js";
+import { COMMISSARY_PREP_BOARD_PILOT_WEEK, buildOrderRecord, emptyGlobalOrder, dailyGlobalCycleForWeek, emptyDailyGlobalOrder, deliCycleForWeek, emptyDeliOrder, emptyFreshFiveOrder, emptyGrillOrder, emptyQuantities, firstOpenWeek } from "../../src/features/commissary-ordering/commissaryModel.js";
 import { COMMISSARY_ORDER_ITEMS, COMMISSARY_PREVIOUS_ORDER_ITEMS } from "../../src/features/commissary-ordering/commissaryCatalog.js";
 import { buildCommissaryMetadataRecord } from "../../src/features/commissary-ordering/commissaryMetadata.js";
 import { GRILL_LTO_PROGRAM } from "../../src/features/commissary-ordering/grillLtoCatalog.js";
+import { BALTI_PILOT_MENU } from "../../src/features/commissary-ordering/baltiPilotCatalog.js";
 import { DELI_ORDERING_PROGRAM } from "../../src/features/commissary-ordering/deliCycleCatalog.js";
 import { GLOBAL_ORDERING_PROGRAM } from "../../src/features/commissary-ordering/globalCycleCatalog.js";
 import { BREAKFAST_ORDERING_PROGRAM } from "../../src/features/commissary-ordering/breakfastCatalog.js";
@@ -1495,5 +1496,33 @@ test("Dawson Dec. 21 order is closed and its saved quantity remains visible", as
   await expect(saved).toHaveValue("0.75");
   await week.selectOption("2026-12-28");
   await expect(page.getByRole("button",{name:"Save Order",exact:true})).toBeEnabled();
+  expect(writes).toHaveLength(0);
+});
+
+
+test("Balti Pilot shows the same gallons in all Cricket prep phases without writing orders", async ({ page }) => {
+  const now = new Date("2027-01-12T20:00:00Z");
+  await page.clock.install({ time: now });
+  const weekStart = "2027-01-18";
+  const cafe = "Nessie";
+  const item = BALTI_PILOT_MENU.items.find(x => x.mrn === "212486.23");
+  const global = emptyGlobalOrder(weekStart, cafe);
+  global.menu = "AMZ: Balti Pilot";
+  global.selections.entrees[0] = item.id;
+  global.items[item.id] = { ...item, item: item.name };
+  global.quantities[item.id] = { friday: 2, monday: 0, wednesday: 0 };
+  const order = buildOrderRecord({ cafe, weekStart, global, now });
+  const writes = await mockOrders(page, [order]);
+  await openTool(page, /open commissary ordering/i, /^Commissary Ordering Tool$/);
+  await page.getByLabel("Service week").selectOption(weekStart);
+  await page.getByLabel("Your cafe").selectOption("Cricket");
+  await page.getByRole("button", { name: "Prep Board", exact: true }).click();
+  const board = page.getByTestId("tabbed-prep-board");
+  const phases = board.getByRole("navigation", { name: "Prep board phases" });
+  for (const label of ["Production", "Assembly", "Pack Out"]) {
+    await phases.getByRole("button", { name: new RegExp("^" + label) }).click();
+    const row = board.locator('[data-testid^="prep-board-row-"]').filter({ hasText: /Makhni Sauce/i });
+    await expect(row).toContainText(/0\.25 gal/i);
+  }
   expect(writes).toHaveLength(0);
 });

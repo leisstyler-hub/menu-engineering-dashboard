@@ -2,6 +2,16 @@
 
 Chief owns `chief/ssmt-blocked-draft-recovery`, base `3e590fa587c5fd8e0f82cac31b2c8ec35e4568e1`, for Tyler request `50a756f62cdc1b0de6a167c22a19b6ad82c3a56bf066a3eff54fa27e1e4835e8`. [Design, plan and release record](docs/ssmt/BLOCKED_DRAFT_RECOVERY_2026_12_22.md). Ordinary application release intended; no remote draft discard or production-data mutation. Adds account-scoped raw backup and explicit atomic archive/set-aside after journal validation blocks startup, retaining originals and strict validation. Independent local-data safety review and exact private-build/staged/canonical acceptance required before publication. Current state: implementation, not deployed. Prior live release remains below.
 
+## Balti Pilot prep gallon parity — December 22, 2026
+
+Owner: Dot. Requesting admin: Alex Neuse, December 22 at 4:46 a.m. Pacific. Branch: `dot/balti-pilot-gallons-20261222`, based on `3e590fa587c5fd8e0f82cac31b2c8ec35e4568e1`. Checkout and build are isolated. Current baseline deployment and rollback candidate: `dpl_GWpVEsvYWJq4kNDPptvbqAA3SeXu`. Release state: candidate, not deployed.
+
+Scope: Cricket-routed Balti Pilot operational quantities in Production, Assembly, hub Pack Out, and the Pack Out PDFs. Use the shared quarter-gallon ceiling once after summing each cafe and delivery's source quantities. Use exact, recipe-pack-backed serving volumes for portion rows, the existing conversion rules for eligible weight and volume rows, and keep count-only items in their original units. Preserve saved quantities, existing row IDs, routing, exclusions and transfer units/costs. Reconnect Pilot assembly to its matching production dependency. No operational or recipe writes.
+
+Verified locally: six focused Pilot tests (including all 22 transfer selections), full repository verification/build, and all 46 Commissary Ordering and Transfer Chromium checks passed. No canonical-data tests or writes.
+
+Private build input: start with the verified nineteen-file overlay for the current release, including the corrected six-pack test. Run `node scripts/prepare-balti-pilot-prep-volumes.mjs` to regenerate the serving-volume projection in the ignored private catalog from the exact recipe MRNs. Do not commit the catalog, recipe pack, verification manifest or environment files. The work branch is excluded from automatic deployment. Follow RELEASE_RUNBOOK.md for staging, verification and promotion.
+
 ## Menu Intelligence focused navigation - December 21, 2026
 
 Chief completed `chief/menu-intelligence-focus`, base `f678b47455e47d585636c0a78ae6c6e1baf288d7`, for Tyler approval `1199bfe2cd8046fdcd3d8516d9abb565136cdb953c00685d94a6e1903e3634bd`. [Design and complete release record](docs/MENU_INTELLIGENCE_FOCUS_2026_12_21.md).

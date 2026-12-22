@@ -30,6 +30,7 @@ import {
   everestComposedSaladPrepLinesForCafe,
   orderLinesForCafe,
   prepDisplayQuantity,
+  baltiPilotPrepDisplayQuantity,
   weekLabel,
 } from "./commissaryModel.js";
 import { DEFAULT_COMMISSARY_METADATA } from "./commissaryMetadata.js";
@@ -132,7 +133,8 @@ function rollupPackoutLines(lines = [], delivery, { receiving = false } = {}) {
     const identity = mrn ? `mrn:${mrn}` : `name:${String(line.name || "").trim().toLowerCase()}`;
     const mealIdentity = (line.station === "Daily Global" || receiving) ? `${line.serviceDay || ""}|${line.meal || ""}` : "";
     const baseKey = `${line.station}|${identity}|${String(line.orderUnit || "").trim().toLowerCase()}|${mealIdentity}`;
-    const key = receiving ? `${baseKey}|${line.sourceCafe || ""}|${line.kind || ""}` : baseKey;
+    const scopedKey = line.pilotNativeQuantity ? `${baseKey}|balti-pilot-native` : baseKey;
+    const key = receiving ? `${scopedKey}|${line.sourceCafe || ""}|${line.kind || ""}` : scopedKey;
     const current = map.get(key) || {
       id: line.id,
       station: line.station,
@@ -140,6 +142,7 @@ function rollupPackoutLines(lines = [], delivery, { receiving = false } = {}) {
       mrn: line.mrn || "",
       orderUnit: line.orderUnit,
       ...(line.cricketFinishedSlaw ? { productionVolumeRounded: true } : {}),
+      ...(line.pilotNativeQuantity ? { pilotNativeQuantity: true, category: line.category } : {}),
       finishedDishes: new Set(),
       quantity: 0,
       sourceCafe: line.sourceCafe,
@@ -153,7 +156,8 @@ function rollupPackoutLines(lines = [], delivery, { receiving = false } = {}) {
     map.set(key, current);
   });
   return [...map.values()].map((line) => {
-    const display = prepDisplayQuantity({
+    const displayQuantity = line.pilotNativeQuantity ? baltiPilotPrepDisplayQuantity : prepDisplayQuantity;
+    const display = displayQuantity({
       ...line,
       finishedDish: [...line.finishedDishes].sort().join("; "),
       total: line.quantity,

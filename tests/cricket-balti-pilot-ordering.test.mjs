@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import {readFileSync} from 'node:fs';
 import {commissaryWriteValidation} from '../api/storage/records.js';
 import {resolveIngredientRecipe} from '../api/_lib/ingredientMappingMaster.js';
 import {BALTI_PILOT_MENU} from '../src/features/commissary-ordering/baltiPilotCatalog.js';
-import {buildOrderRecord,buildTabbedPrepBoard,emptyGlobalOrder,globalCycleForWeek,globalOrderLinesForCafe,increasesRetiredCricketBalti,standingOrderReductions} from '../src/features/commissary-ordering/commissaryModel.js';
+import {buildOrderRecord,buildTabbedPrepBoard,emptyGlobalOrder,globalCycleForWeek,globalOrderLinesForCafe,globalPrepLinesForCafe,prepVolumeCupsPerUnit,increasesRetiredCricketBalti,standingOrderReductions} from '../src/features/commissary-ordering/commissaryModel.js';
 import {commissaryIngredientRequests,hydrateCommissaryIngredientTransfer} from '../src/features/commissary-ordering/commissaryIngredientTransfer.js';
-import {buildReceivingPackoutPacket} from '../src/features/commissary-ordering/commissaryPackout.js';
+import {buildPackoutPacket,buildReceivingPackoutPacket} from '../src/features/commissary-ordering/commissaryPackout.js';
 import {isGlobalUnitProteinIngredient,isGlobalUnitRiceOrNaanIngredient} from '../src/features/commissary-ordering/ingredientResponsibility.js';
 const weekStart='2027-01-18',now=new Date('2027-01-10T22:00:00Z');
 const pilot='AMZ: Balti Pilot',legacy='AMZ: Balti';
@@ -72,4 +73,57 @@ test('Cricket receives Pilot prep outputs, not a duplicate finished plate or in-
  const packed=JSON.stringify(packet);
  assert(packed.includes('Makhni Sauce'));
  assert(!packed.includes('Butter Chicken Plate')||packed.includes('165741.108'));
+});
+
+
+test('Pilot gallons round once per cafe and delivery; board, receiving and hub packets agree', () => {
+ const item=BALTI_PILOT_MENU.items.find(x=>x.mrn==='212486.23');
+ const records=[setOrder('Nessie',item,pilot,2),setOrder('Dawson',item,pilot,3)];
+ const before=JSON.stringify(records);
+ const board=buildTabbedPrepBoard(records,{hub:'Cricket'});
+ const specific=records.flatMap(globalPrepLinesForCafe).filter(x=>x.mrn==='165741.108');
+ assert.equal(specific.length,2);
+ const totals=new Map(specific.map(x=>[x.cafe,Math.ceil(x.quantity*prepVolumeCupsPerUnit(x,{displayOnly:true,forceProductionVolume:true})/4-1e-9)/4]));
+ const expected=[...totals.values()].reduce((a,b)=>a+b);
+ const production=board.production.find(x=>x.mrn==='165741.108');
+ const assembly=board.assembly.find(x=>x.mrn==='165741.108');
+ for(const row of [production,assembly]){
+  assert.equal(row.orderUnit,'gallon');
+  assert.equal(row.friday,expected);
+  assert.equal(row.monday,0);
+ }
+ assert(assembly.dependencyIds.includes(production.id));
+ const hub=buildPackoutPacket(records,weekStart,undefined,{selectedCafe:'Cricket'});
+ for(const record of records){
+  const cafe=record.cafe;
+  const packed=board.packout.find(x=>x.mrn==='165741.108'&&x.cafe===cafe);
+  assert.equal(packed.orderUnit,'gallon');
+  assert.equal(packed.friday,totals.get(cafe));
+  assert(packed.dependencyIds.includes(assembly.id));
+  for(const packet of [hub,buildReceivingPackoutPacket(record,weekStart,cafe)]){
+   const page=packet.pages.find(x=>(x.cafe??cafe)===cafe&&x.deliveryKey==='friday');
+   const line=page.stations.flatMap(x=>x.lines).find(x=>x.mrn==='165741.108');
+   assert.equal(line.orderUnit,'gallon');
+   assert.equal(line.quantity,totals.get(cafe));
+  }
+ }
+ assert.equal(JSON.stringify(records),before);
+});
+
+test('Pilot uses exact serving volumes when available and keeps count-only items in eaches', () => {
+ const side=BALTI_PILOT_MENU.items.find(x=>x.mrn==='165741.123');
+ const record=setOrder('Nessie',side,pilot,7);
+ const recipes=JSON.parse(readFileSync(new URL('../api/data/baltiPilotQuantityPack.json',import.meta.url),'utf8')).recipes;
+ const source=recipes.find(x=>x.mrn===side.mrn).portion;
+ const expected=Math.ceil(7*source.split(' ')[0].split('/').map(Number).reduce((a,b)=>a/b)/4)/4;
+ const piece=BALTI_PILOT_MENU.items.find(x=>x.name==='Vegetarian Samosa');
+ const pieceOrder=setOrder('Nessie',piece,pilot,7);
+ const piecePrep=globalPrepLinesForCafe(pieceOrder).find(x=>x.orderUnit==='each');
+ assert(piecePrep);
+ const pieceBoard=buildTabbedPrepBoard([pieceOrder],{hub:'Cricket'});
+ const sideBoard=buildTabbedPrepBoard([record],{hub:'Cricket'});
+ for(const phase of ['production','assembly','packout']){
+  assert(sideBoard[phase].some(x=>x.mrn===side.mrn&&x.orderUnit==='gallon'&&x.friday===expected));
+  assert(pieceBoard[phase].some(x=>x.mrn===piecePrep.mrn&&x.orderUnit==='each'&&x.friday===piecePrep.quantity));
+ }
 });

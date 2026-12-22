@@ -1,6 +1,7 @@
 ## 2026-12-22
 
 - [Dec 22, 11:39 AM] Add private device-draft backup and confirmed set-aside so an unreadable SSMT draft does not permanently block saved menus.
+- [Dec 22, 4:50 AM] Show Balti Pilot prep and packing quantities in gallons using the same rounding as other concepts. Transfers keep their original units.
 
 ## 2026-12-21
 
