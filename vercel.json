@@ -41,7 +41,8 @@
   "git": {
     "deploymentEnabled": {
       "dot/recover-culinary-production-20261221": false,
-      "chief/ssmt-winter-export": false
+      "chief/ssmt-winter-export": false,
+      "dot/chief-handoff-doc-test-20261221": false
     }
   }
 }
