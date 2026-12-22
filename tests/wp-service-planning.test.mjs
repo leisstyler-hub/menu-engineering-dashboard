@@ -36,5 +36,5 @@ test('staff export carries exact identity, planning temperature and its basis',(
  const f=food('Farro'),projection=projectStation([{key:f.key,name:f.name,quantityMode:'pan',panSize:'half',totalPans:1}],[f],11.2,100,true);
  const book=buildStationWorkbook(projection,{rate:11.2,sellThrough:100,trusted:true});
  const row=XLSX.utils.sheet_to_json(book.Sheets['Staff plan'])[0];
- assert.equal(row.MRN,'0001.20');assert.equal(row['Hot / Cold / Ambient'],'Hot');assert.match(row['Placement basis'],/Grains default Hot/);
+ assert.equal(row.MRN,'0001.20');assert.equal(row['Hot / Cold / Ambient'],'Hot');assert.match(XLSX.utils.sheet_to_json(book.Sheets['Station selections'])[0]['Placement basis'],/Grains default Hot/);
 });
