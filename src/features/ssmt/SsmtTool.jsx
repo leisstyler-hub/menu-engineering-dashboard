@@ -3,6 +3,7 @@ import { categoryPriceOptions, categoryPriceLabel } from "./ssmtPriceCategories.
 import { GUIDE_COLUMNS, isWorkbookPrice, isStarredPrice, guideColumnLabel } from "./ssmtPriceGuide.js";
 import { FREE_MODIFIER_PRICE_ID, selectModifierType, resizeModifierGroup, modifierIsForced } from "./ssmtModifierDefaults.js";
 import SsmtDraftRecovery from "./SsmtDraftRecovery.jsx";
+import SsmtBlockedDraftRecovery from "./SsmtBlockedDraftRecovery.jsx";
 import SsmtSaveErrorActions from './SsmtSaveErrorActions.jsx';
 import { menuIsAutoHibernated } from "./ssmtMenuVisibility.js";
 import './ssmtRevamp.css';
@@ -1004,6 +1005,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
   const [showSaveConflict,setShowSaveConflict]=useState(false);
   const [loadError,setLoadError]=useState("");
   const [loadRecovery,setLoadRecovery]=useState("");
+  const [deviceDraftBlocked,setDeviceDraftBlocked]=useState(false);
   const retryStateRef=useRef({attempt:0,timer:null});
   useEffect(()=>()=>{clearTimeout(retryStateRef.current.timer);void quietSessionRef.current?.close();},[]);
   useEffect(() => { mountedRef.current = true; return () => { mountedRef.current = false; }; }, []);
@@ -1278,7 +1280,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
         } catch (error) {
           if (cancelled) return;
           if (accountMode){
-            if(quietSessionRef.current||[401,403].includes(error.status))throw error;
+            if(error.deviceDraftBlocked||quietSessionRef.current||[401,403].includes(error.status))throw error;
             const expectedIdentity={id:accountMember.id,role:accountMember.role,isAdmin:accountMember.isAdmin};
             const journal=await openDraftJournal(expectedIdentity);
             if(cancelled){await journal.close();return;}
@@ -1348,6 +1350,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
           // Do not restart recovered sessions or bypass access denial.
           retryable = error.workspaceReadFailure === true && !quietSessionRef.current && (!error.status || error.status === 408 || error.status === 429 || error.status >= 500);
           setLoadError(error.message || "Shared workspace could not be loaded.");
+          setDeviceDraftBlocked(error.deviceDraftBlocked===true&&!quietSessionRef.current);
           setLoadRecovery(retryable ? "retrying" : [401,403].includes(error.status) ? "access" : "blocked");
           setDataStatus("error");
           if(retryable)retryTimer=window.setTimeout(resumeLoad,Math.min(30000,2000*2**Math.min(attempt++,4)));
@@ -2588,7 +2591,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
     <p className="font-bold">{loadRecovery === "retrying" ? "Reconnecting to your shared workspace" : loadRecovery === "access" ? "Workspace access needs attention" : loadRecovery === "blocked" ? "Your workspace could not open safely" : "Loading shared SSMT workspace..."}</p>
     {loadRecovery === "retrying" && <p>We are retrying automatically. Your menus will appear when the connection returns. You can leave this screen open.</p>}
     {loadRecovery === "access" && <p>Your session or workspace permission needs attention. Follow the sign-in prompt if shown; otherwise contact your SSMT administrator.</p>}
-    {loadRecovery === "blocked" && <p>{loadError} Keep this tab open and contact your SSMT administrator.</p>}
+    {loadRecovery === "blocked" && <><p>{loadError} Keep this tab open until you have reviewed recovery options.</p>{accountMode&&deviceDraftBlocked&&<SsmtBlockedDraftRecovery identity={accountMember} blocked/>}</>}
   </section>;
   const quietNotices = <>
         {accountMode&&workspaceSync.state==='fallback'&&!showSaveConflict&&<SsmtSaveErrorActions onDownload={dataStatus==='ready'?()=>recoveryBridgeRef.current.download():undefined}/>}
@@ -2599,7 +2602,7 @@ function SsmtEditor({ onBackToPlatform, onOpenSmartsheetHealth, accountMember, o
           <button onClick={()=>requestLeaveCurrentMenu(()=>{setCleanReview(false);setActiveView("home");})}>Back to SSMT</button>
         </>}
         <button type="button" className="rounded border border-slate-300 bg-white px-3 py-1.5 text-sm font-bold text-slate-800" onClick={()=>setShowDraftRecovery(true)}>Drafts &amp; recovery</button></nav>
-        {showDraftRecovery&&<SsmtDraftRecovery session={quietSessionRef.current} onClose={()=>setShowDraftRecovery(false)} onDownload={()=>recoveryBridgeRef.current?.download()}/>}
+        {showDraftRecovery&&<SsmtDraftRecovery session={quietSessionRef.current} identity={accountMode?accountMember:null} loaded={dataStatus==='ready'} onClose={()=>setShowDraftRecovery(false)} onDownload={()=>recoveryBridgeRef.current?.download()}/>}
 {quietSessionRef.current?.conflict&&<button type="button" className="rounded border p-3 font-bold" onClick={()=>setShowSaveConflict(true)}>Review competing changes</button>}
         {quietSessionRef.current?.recoveryConflicts.length>0&&<p role="alert">A recovered draft overlaps newer menu or linked data. Both versions remain protected. Contact your administrator to reconcile them.</p>}
         {showSaveConflict&&quietSessionRef.current?.conflict&&<SsmtSaveConflict onDownload={()=>recoveryBridgeRef.current.download()} session={quietSessionRef.current} onClose={()=>setShowSaveConflict(false)} onResolved={async workspace=>{applyQuietWorkspace(workspace);setShowSaveConflict(false);setWorkspaceSync({state:"local",source:"unsaved",message:"Your choices are protected and waiting to save."});setTimeout(()=>void periodicSaveRef.current?.(),0);}}/>}

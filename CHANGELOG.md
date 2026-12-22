@@ -1,3 +1,7 @@
+## 2026-12-22
+
+- [Dec 22, 11:39 AM] Add private device-draft backup and confirmed set-aside so an unreadable SSMT draft does not permanently block saved menus.
+
 ## 2026-12-21
 
 - [Dec 21, 10:26 PM] Focus Menu Intelligence on Pairwise and ingredient evidence, with one Market Trends destination for full history.

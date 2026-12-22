@@ -3,7 +3,7 @@ import {validateWorkspaceShape} from './ssmtAudit.js';
 // Private device recovery store. No recipe/workspace content goes to telemetry.
 const DB='ssmt-private-drafts-v1',STORE='drafts';
 const CHECKPOINT='ssmt-checkpoint-v2',DELTA='ssmt-edits-v2',GENERATION='ssmt-generation-v2';
-const retained=()=>new Error('A protected draft needs support to recover. It has been retained.');
+const retained=()=>Object.assign(new Error('A protected draft needs support to recover. It has been retained.'),{deviceDraftBlocked:true});
 const keyOf=identity=>JSON.stringify([identity.id,identity.role,identity.isAdmin]);
 function validRecord(record,identityKey){
  if(!record?.base||validateWorkspaceShape(record.base)||validateWorkspaceShape(record.draft))throw retained();
@@ -71,7 +71,8 @@ export async function openDraftJournal(identity,{indexedDB=globalThis.indexedDB,
    const rows=await readAll(),parent=rows.find(r=>r.id===parentId),marker=rows.find(r=>r.id===`${parentId}/checkpoint`),companions=rows.filter(r=>(r.parentId===parentId||r.id===`${parentId}/edits`)&&r!==marker);
    if(!parent||companions.length>1)throw retained();
    if(parent.format===CHECKPOINT&&(!marker||marker.format!==GENERATION||marker.parentId!==parentId||marker.identityKey!==identityKey||marker.generation!==parent.generation))throw retained();
-   const row=recover(parent,companions[0],identityKey);
+   let row;
+   try{row=recover(parent,companions[0],identityKey);}catch{throw retained();}
    if(typeof parent.updatedAt!=='string'||!Number.isFinite(Date.parse(parent.updatedAt))||companions.some(r=>typeof r.updatedAt!=='string'||!Number.isFinite(Date.parse(r.updatedAt))))throw retained();
    recovered.push({...row,updatedAt:companions[0]?.updatedAt||parent.updatedAt});
   }
