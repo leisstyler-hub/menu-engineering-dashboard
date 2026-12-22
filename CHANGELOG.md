@@ -1,5 +1,6 @@
 ## 2026-12-21
 
+- [Dec 21, 6:51 PM] Record the verified Winter release and protect shared source updates from incomplete automatic builds.
 - [Dec 21, 6:31 PM] Replace obsolete AI teams with shared source and release rules for all authorized contributors. Documentation candidate; not deployed.
 - [Dec 21, 5:51 PM] Align release checks with manual order saving, Sunday deliveries and separate ingredient-transfer workbooks. Release remains pending.
 - [Dec 21, 5:29 PM] Integrate the Winter export candidate with recovered live source and verify the private handoff; update stale release checks. Production release remains pending.

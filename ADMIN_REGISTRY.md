@@ -18,4 +18,4 @@ Buzz's channel role (owner/member/bot, from `buzz channels members`) is a channe
 - Adding a row grants nothing by itself — only the Registered Admin / Release-Authorized columns marked Yes confer authority. Blank or "No" = not authorized.
 - Setting Active = No revokes future authority immediately. Do not delete historical rows on removal — mark inactive instead, so past Admin-of-Record attribution in CHANGELOG.md / mission records stays intact.
 - Copy identities directly from `buzz channels members` / `buzz users get` output rather than hand-retyping pubkeys — a transcription error here silently grants or denies real authority.
-- This file lives in the app repo, which auto-deploys on merge to main (per RELEASE_RUNBOOK.md) — a registry edit follows the same governed release process / Release-Authorized Admin approval as any other merge, even though its content is personnel, not app behavior.
+- Registry edits require the same governed merge/release authority as other changes, even though their content is personnel. Follow RELEASE_RUNBOOK.md for the current private-build publication path; pushing main is not evidence of deployment.

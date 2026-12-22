@@ -1,5 +1,11 @@
 # Deployment Notes
 
+## Current private-build requirement - December 21, 2026
+
+The complete app requires a verified private source overlay excluded from public Git. Automatic Git deployments from main are disabled in vercel.json so source synchronization cannot replace the live app with an incomplete build. Follow RELEASE_RUNBOOK.md and AI_HANDOFF.md: publish shareable source, restore/verify private dependencies, build and inspect production output, stage with `vercel deploy --prebuilt --prod --skip-domain`, verify, then promote and check canonical production. Keep private files and environment credentials out of Git. The Git-only commands below are historical mechanics, not the current release path.
+
+On this Windows machine, Vercel CLI 65.16.0 native builder installation failed on symlink permissions; the same version's JavaScript entry point in `@vercel/cli-support/dist/vc.js` built successfully. Use an authenticated CLI able to write its normal credential store. Sensitive environment placeholders downloaded by `vercel pull` are not real values: do not bake them into client output. Verify public configuration and preserve hosted runtime secrets.
+
 This repo is deployed to Vercel through GitHub. The fastest reliable path in the
 current Windows/Codex workspace is to push to GitHub with the repo-local publish
 script and let the Vercel Git integration build production.

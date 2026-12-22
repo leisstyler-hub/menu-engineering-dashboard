@@ -1,25 +1,21 @@
 # Shared contributor handoff - December 21, 2026
 
-## Documentation task
+## Current result
 
-- Requesting/admin authority: Tyler, Buzz event `5e00888b96ee2075c64c2c44be3e83fb846018fd7565e0e7c9b90ab88eb14a39`; provider-independent scope clarified in `24e344a8523d6571d9fe409c7c101833b010ab2a5e14e6125bc7b7e969d64651`.
-- Owner: Chief. Branch: `chief/shared-ai-procedure`.
-- Base: `40fc84d17a574d2068aa523f85a346e70c567746` from `chief/ssmt-winter-export`. Candidate SHA: resolve the remote branch tip and record that exact SHA in the receiving verification receipt; this file cannot contain its own commit hash.
-- Scope: AGENTS.md entry point; GOVERNANCE.md role-based procedure; RELEASE_RUNBOOK.md shared-source checks; AI_HANDOFF.md current-state pointer; this record; CHANGELOG.md process entry; PRODUCT_DECISIONS.md approval record; MISSION_TEMPLATE.md role-based task record; maintenance wording in ADMIN_REGISTRY.md and ARCHITECTURE_RULES.md. Obsolete teams and staffing gates are removed from active instructions and retained in Git history. Admin registry rows are unchanged. The only configuration change disables automatic deployment for this exact documentation branch in vercel.json.
-- Publication scope: Tyler requested deployment in event `1a3bef3cdb43311566196d960900bbee955b89a199b1ec1f0ebadc450f4cb020`. Branch publication is the first step; merging/deployment remain pending authenticated private-build packaging and live acceptance. Do not push incomplete public source to main as a deployment shortcut. No application behavior, human permission, private source or operational data change. No private overlay is needed to review these docs.
-- Validation: see Chief's exact-commit delivery receipt for actual command results. Do not infer test passes from this planned record. Required narrow checks are changelog timestamp validation, release-workflow verification, diff whitespace and fresh content/link review.
-- Receiver action: fetch this branch, inspect its exact diff against the base and record receipt/adoption through a shared PR or committed handoff update. Merge and adoption remain separate states. Do not create a competing permanent procedure.
-- Rollback: abandon the unmerged branch; if later integrated, revert the exact documentation commit through the governed release process.
+Chief completed production release of `503debe290b7c376feed26bba6afef769cd61dfc` plus the verified private overlay at deployment `dpl_3fyzxv6cQrUoTYDrCtCVR26ChEkJ`. Canonical URL: https://project-d8v25.vercel.app/. READY and exact gitCommitSha metadata verified. Both staged and canonical four-spec browser suites passed 49/49 with isolated API fixtures. Settings (1), Commissary records (123), transfers (3) reconciled unchanged; six recipe packs loaded; canonical app asset hashes matched the inspected prebuilt output. No canonical write tests.
 
-## Separate Winter release
+Chief implemented and self-reviewed solo. Earlier independent source-preservation review remains in the Winter integration record. Full verification/build and browser evidence for the original combined source remains valid; this task added governance/docs and branch deployment controls, then rebuilt/staged/verified the private candidate. Changelog validation passed 973 entries; release-workflow validation passed, including two release-version tests. Follow-up records add a new changelog entry and disable main's automatic Git deployment to synchronize source without an incomplete rebuild. Report that follow-up SHA separately from deployed source.
 
-- Owner: Chief. Candidate: `40fc84d17a574d2068aa523f85a346e70c567746`, `chief/ssmt-winter-export`.
-- Previously recorded checks: full verification/build and 49 browser checks passed; 19 private overlay files verified. These checks were not rerun for this documentation task.
-- Last recorded blocker: private publishing CLI authentication, followed by package inspection, staged acceptance and canonical live verification. Recheck access and production before resuming; this record is not live-state evidence.
-- Recorded live rollback: `dpl_7gYRtcG51v4xguF92P6y74fG5Tqw`. Winter ownership remains unchanged; existing release authorization persists. This record is not evidence of a deployment.
+Rollback deployment: `dpl_7gYRtcG51v4xguF92P6y74fG5Tqw`. Private complete source archive SHA-256: `a577671abc45b7b185d23902e5c6e59102c711fb787f59444ea8e1ab4772e382`. Archive and detailed logs remain private. No private file was committed. Temporary Vercel automation access generated during staged verification was revoked afterward; normal deployment protection remains enabled.
 
-## Coordination evidence and remaining limits
+## Authority and shared source
 
-Chief fetched and verified `dot/chief-handoff-doc-test-20261221` at `7252b2d263740f3801e18a75248ed6183a8cbf47`: the requested changelog entry plus an exact test-branch deployment exclusion. Its merge base is the Winter candidate above. This proves repository source transfer, not automatic coordination.
+Tyler authorized documentation, provider-independent collaboration, deployment and obsolete-team removal in events `5e00888b96ee2075c64c2c44be3e83fb846018fd7565e0e7c9b90ab88eb14a39`, `1a3bef3cdb43311566196d960900bbee955b89a199b1ec1f0ebadc450f4cb020` and `dd08e27c74507a1b6176b54eede60454ea2a771ae0e77da58e53fe3a59e5eb39`. Existing admin permissions and protected-data requirements are unchanged. No actual agent identity was archived.
 
-Direct AI messaging, automatic notifications and shared private-file access are not verified. At minimum, contributors fetch/read the shared records at the required work boundaries. Private transfers may still require a human until an approved mutually accessible route exists. Do not publish private manifests, recipe content or credentials here. Neither Tyler nor Alex should routinely relay records already accessible through Git.
+The initial docs branch is `chief/shared-ai-procedure`; the combined release branch is `chief/ssmt-winter-export`. Shared main is being fast-forwarded to the complete shareable release history plus this record. Fetch origin/main before choosing a new task base; preserve unmerged work. Automatic Git deployment of main is disabled because public Git lacks required private files. Either authorized contributor can build and release complete source through RELEASE_RUNBOOK.md.
+
+Receiver action: read current AGENTS.md, inspect the shared commits and record receipt/adoption in a shared PR or committed handoff. Do not create competing instructions. Current task ownership belongs in AI_HANDOFF.md and task records. Source/build references, private-dependency status and actual checks must accompany new work.
+
+## Remaining limits
+
+Other-AI adoption, direct messaging, automatic notification and shared private-file access remain unverified. The earlier changelog test verified source transfer at `7252b2d263740f3801e18a75248ed6183a8cbf47`, not autonomous notifications. Contributors must fetch/read shared records at work boundaries. Human transfer may still be needed when no approved private route is mutually accessible. Actual Centric ingestion remains IT acceptance, not a browser-test claim.
