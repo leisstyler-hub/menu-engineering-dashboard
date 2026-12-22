@@ -1,5 +1,7 @@
 ## 2026-12-21
 
+- [Dec 21, 10:26 PM] Focus Menu Intelligence on Pairwise and ingredient evidence, with one Market Trends destination for full history.
+
 - [Dec 21, 9:49 PM] Repair missing Menu Intelligence collector packages and add isolated private-build checks for automatic market updates.
 
 - [Dec 21, 9:06 PM] Refine W&P bar planning with a compact dock, draggable pans, clearer food colors, Lightning LTO backups and a tidy staff export.

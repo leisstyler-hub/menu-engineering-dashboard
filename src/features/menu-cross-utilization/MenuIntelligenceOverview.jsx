@@ -1,11 +1,10 @@
 import React,{useMemo,useState} from 'react';
 import {ArrowUpRight,Layers3,Network,ScanLine,TrendingUp} from 'lucide-react';
 import {summarizeMenuIntelligence} from './menuIntelligenceSummary.js';
-import MarketMovementChart from './MarketMovementChart.jsx';
-import MarketHistoryPanel from './MarketHistoryPanel.jsx';
 
 export default function MenuIntelligenceOverview({data,market,onPair,onCommodities,onTrends}){
   const summary=useMemo(()=>summarizeMenuIntelligence(data,market.data),[data,market.data]);
+  const movements=summary.categories.filter(row=>row.change!==null&&row.observations.length).sort((a,b)=>Math.abs(b.change)-Math.abs(a.change)).slice(0,3);
   const [menuSearch,setMenuSearch]=useState('');
   const [menuPillar,setMenuPillar]=useState('');
   const [menuLimit,setMenuLimit]=useState(9);
@@ -43,11 +42,13 @@ export default function MenuIntelligenceOverview({data,market,onPair,onCommoditi
         {!summary.topPairs.length&&<p className="mt-6 text-sm text-slate-500">No shared-ingredient pairs in this scope. Check the menu directory for source coverage.</p>}
         {summary.recipeCoverage&&summary.sharedIngredientCount>0&&<div className="mt-5 border-t border-slate-200 pt-5"><h3 className="text-sm font-bold">Most connected ingredient names</h3><p className="mt-1 text-xs text-slate-500">Menu reach among {summary.usableMenuCount} usable records.</p><div className="mt-4 space-y-4">{summary.ingredients.filter(row=>row.menus.length>1).slice(0,4).map(row=><div key={row.key}><div className="flex justify-between gap-3 text-xs"><span className="font-semibold">{row.label}</span><span className="shrink-0 font-bold text-emerald-800">{row.menus.length} / {summary.usableMenuCount}</span></div><div role="img" aria-label={`${row.label} appears in ${row.menus.length} of ${summary.usableMenuCount} menus`} className="mt-2 h-1.5 rounded-full bg-slate-100"><div className="h-1.5 rounded-full bg-emerald-500" style={{width:`${row.menus.length/summary.usableMenuCount*100}%`}}/></div></div>)}</div></div>}
       </section>
-      <div className="min-w-0 space-y-3"><MarketHistoryPanel categories={summary.categories}/><details className="rounded-xl border bg-white p-4"><summary className="cursor-pointer text-xs font-bold text-slate-600">Compare latest category movement</summary><div className="mt-4"><MarketMovementChart categories={summary.categories}/></div></details><section className="rounded-xl border bg-white p-5">
-        {!market.data&&<p className="text-sm text-slate-500">{market.loading?'Loading published market data...':'Market observations unavailable. Menu statistics remain usable.'}</p>}
-        <button onClick={onTrends} className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-sky-800">View market history <ArrowUpRight size={16}/></button>
-        <p className="mt-4 text-xs leading-5 text-slate-500">{market.refresh?.status==='current'?'Daily check recorded.':'Daily refresh is not verified as active.'} {market.data?`Snapshot collected ${market.data.retrievedAt.slice(0,10)}.`:''}</p>
-      </section></div>
+      <section aria-label="Market snapshot" className="min-w-0 rounded-xl border bg-white p-4 sm:p-5">
+        <p className="text-xs font-bold uppercase tracking-widest text-sky-700">Market snapshot</p><h3 className="mt-2 text-lg font-bold">Latest category movement</h3><p className="mt-2 text-xs leading-5 text-slate-500">Largest available one-month changes. Broad category context, not supplier prices.</p>
+        <div className="mt-4 divide-y divide-slate-100">{movements.map(row=><button key={row.id} onClick={()=>onTrends(row.id)} className="flex min-h-14 w-full items-center justify-between gap-3 py-3 text-left text-sm hover:text-sky-800"><span><span className="font-semibold">{row.title}</span><span className="mt-1 block text-xs text-slate-500">{row.previousPeriod} to {row.period}</span></span><span className="shrink-0 font-bold tabular-nums">{row.change>0?'+':''}{row.change.toFixed(1)}% <ArrowUpRight size={14} className="inline"/></span></button>)}</div>
+        {!market.data&&<p className="mt-3 text-sm text-slate-500">{market.loading?'Loading published market data...':'Market observations unavailable. Menu statistics remain usable.'}</p>}
+        <button onClick={()=>onTrends()} className="mt-4 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-sky-800">Explore Market Trends <ArrowUpRight size={16}/></button>
+        {market.data&&<p className="mt-2 text-xs text-slate-500">BLS / Snapshot {market.data.retrievedAt.slice(0,10)}</p>}
+      </section>
     </div>
     {summary.recipeCoverage&&<div className="flex flex-col justify-between gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-5 sm:flex-row sm:items-center"><div><p className="text-sm font-bold">Available market signals</p><p className="mt-1 text-xs leading-5 text-slate-600">{summary.categories.filter(row=>row.observations.length).length} categories with published history / {summary.categories.filter(row=>row.observations.length).reduce((sum,row)=>sum+row.ingredientCount,0)} ingredient names with suggested context. Unreviewed benchmarks, not supplier prices.</p></div><button onClick={onCommodities} className="shrink-0 text-left text-sm font-bold text-emerald-900">Explore active signals <span aria-hidden="true">&rarr;</span></button></div>}
   </section>;

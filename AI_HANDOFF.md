@@ -1,3 +1,7 @@
+## Menu Intelligence focused navigation - December 21, 2026
+
+Chief owns `chief/menu-intelligence-focus`, base `f678b47455e47d585636c0a78ae6c6e1baf288d7`, for Tyler approval `1199bfe2cd8046fdcd3d8516d9abb565136cdb953c00685d94a6e1903e3634bd`. [Approved design and plan](docs/MENU_INTELLIGENCE_FOCUS_2026_12_21.md). Remove repeated full history from overview, Pairwise and commodity portfolio; retain compact context and ingredient distribution. Market Trends is the full-history destination, carrying selected category/pair and supporting return to comparison. Preserve observations, exact overlap, source distinctions, refresh behavior and all operational records. Version `2026.12.21.004-menu-intelligence-focus` is a local candidate, not released. Solo UI implementation and fresh review; no new integration/schema risk. Rollback live application `835d528a4ad5081f9c04fabfc4df3e29d41462a8` / `dpl_DbrF5U8meVfYjdFZJRzx1XRo8QZB`.
+
 ## Menu Intelligence automatic updates - December 21, 2026
 
 Chief owns `chief/menu-intelligence-auto-updates`, base `c9a42dd71d3739bf6ec37d133111ee3e3c20af73`, for Tyler request `a8b75dc0bc134a77a8a3ad4e796b3183e62a6de42fb39ae73ffab0121330be2a`. [Task record](docs/MENU_INTELLIGENCE_AUTOMATIC_UPDATES_2026_12_21.md). Initial investigation found missing deployed PDF/XLSX dependencies and an unactivated daily reference cache. The existing December 19 report success and operational records were retained while repairing packaging and verifying the prior specific activation approval.

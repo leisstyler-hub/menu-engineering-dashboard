@@ -20,8 +20,8 @@ test('renamed entry opens heat map and every shared ingredient has real category
  await expect(panel.getByRole('row',{name:/Coriander/})).toContainText('Unmapped');
  await expect(panel.getByRole('row',{name:/Carrots/})).toHaveCount(0);
  await page.getByRole('button',{name:'Close pair analytics',exact:true}).click();
- await page.getByRole('button',{name:'Market Exposure Trends',exact:true}).click();
- await expect(page.getByRole('heading',{name:'Market Exposure Trends',exact:true})).toBeVisible();
+ await page.getByRole('button',{name:'Market Trends',exact:true}).click();
+ await expect(page.getByRole('heading',{name:'Market Trends',exact:true})).toBeVisible();
  await expect(page.getByText('Monthly producer-price indexes, not supplier prices.')).toBeVisible();
  await expect(page.getByRole('img',{name:/historical index chart/i})).toBeVisible();
  await page.getByRole('combobox',{name:'Trend category'}).selectOption('WPU0222');
@@ -36,7 +36,7 @@ test('market trends remain usable when recipe service fails and malformed market
  await page.route('**/api/recipe-pairwise',r=>r.fulfill({status:503,json:{ok:false}}));
  await page.route('**/api/market-trends',r=>r.fulfill({json:{ok:true,data:{unexpected:'bad'}}}));
  await openTool(page,/open menu intelligence/i,/^Menu Intelligence$/);
- await page.getByRole('button',{name:'Market Exposure Trends',exact:true}).click();
+ await page.getByRole('button',{name:'Market Trends',exact:true}).click();
  await expect(page.getByText('Market sources are unavailable. No market change can be determined.')).toBeVisible();
  await expect(page.getByText('Demo')).toHaveCount(0);
 });

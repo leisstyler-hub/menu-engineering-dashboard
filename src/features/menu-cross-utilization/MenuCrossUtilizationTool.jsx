@@ -1,8 +1,6 @@
 import ReportedMarketSignals from './ReportedMarketSignals.jsx';
 import PairwiseViewport from './PairwiseViewport.jsx';
 import IntelligenceDialog from './IntelligenceDialog.jsx';
-import MarketHistoryPanel from './MarketHistoryPanel.jsx';
-import {summarizeMenuIntelligence} from './menuIntelligenceSummary.js';
 import ConceptAffinity from '../../shared/ui/ConceptAffinity.jsx';
 import MenuIntelligenceOverview from './MenuIntelligenceOverview.jsx';
 import CommodityPortfolio from './CommodityPortfolio.jsx';
@@ -105,6 +103,8 @@ export default function MenuCrossUtilizationTool({ onBackToPlatform, onOpenSmart
   const [search, setSearch] = useState("");
   const [pillarFilter, setPillarFilter] = useState("All pillars");
   const [selectedPair, setSelectedPair] = useState(null);
+  const [trendContext,setTrendContext]=useState(null);
+  const openTrends=(categoryId=null,pair=null)=>{setTrendContext({categoryId,pair:pair?findPair(DATA.pairs,pair.a,pair.b):null});setSelectedPair(null);setIsMatrixExpanded(false);setView('trends');};
   const [isMatrixExpanded, setIsMatrixExpanded] = useState(false);
   const backgroundChromeRef = useRef(null);
 
@@ -125,7 +125,7 @@ export default function MenuCrossUtilizationTool({ onBackToPlatform, onOpenSmart
     };
   }, [isMatrixExpanded]);
 
-  useEffect(()=>{setSelectedPair(null);},[includeRa,source,recipeData]);
+  useEffect(()=>{setSelectedPair(null);setTrendContext(null);},[includeRa,source,recipeData]);
   const menus = DATA.menus;
   const eligibleMenus = useMemo(() => menus.filter((menu) => menu.hasIngredientData).sort(menuSortByPillarThenName), [menus]);
   const maxOverlap = useMemo(() => DATA.pairs.reduce((max, pair) => Math.max(max, pair.overlapPercent), 0), [DATA]);
@@ -186,18 +186,18 @@ export default function MenuCrossUtilizationTool({ onBackToPlatform, onOpenSmart
               ['overview','Overview','Find menus and ingredient connections',LayoutList],
               ['matrix','Open Pairwise Matrix','Compare menus side by side',Grid3x3],
               ['intelligence','Commodity Intelligence','Explore ingredients and source reports',Search],
-              ['trends','Market Exposure Trends','Follow published market history',Info],
+              ['trends','Market Trends','Explore history and published outlooks',Info],
             ].map(([key,label,description,Icon])=><button key={key} type="button" aria-label={label} aria-current={view===key?'page':undefined}
-              onClick={()=>{setView(key);setIsMatrixExpanded(false);}}
+              onClick={()=>{if(key==='trends')openTrends();else{setView(key);setIsMatrixExpanded(false);}}}
               className={`min-h-[96px] min-w-0 rounded-xl border p-3 text-left transition sm:p-4 ${view===key?'border-emerald-800 bg-emerald-900 text-white shadow-sm':'border-slate-200 bg-white text-slate-800 hover:border-emerald-400 hover:bg-emerald-50'}`}>
               <Icon size={20} className="mb-2"/><span className="block text-sm font-bold sm:text-base">{label}</span><span className={`mt-1 hidden text-xs leading-5 sm:block ${view===key?'text-emerald-100':'text-slate-500'}`}>{description}</span>
             </button>)}
           </nav>
         </div>
 
-        {view==='trends'?<MarketExposureTrends market={market} recipeData={recipeData?scopePairwise(recipeData,includeRa):null}/>:!available ? <div role="status" className="rounded-lg border border-amber-200 bg-white p-5">{loadError || "Loading recipe ingredient records..."}</div> : view === "overview" ? (
+        {view==='trends'?<MarketExposureTrends key={`${source}:${includeRa}:${trendContext?.categoryId}:${trendContext?.pair?.a}:${trendContext?.pair?.b}`} market={market} recipeData={recipeData?scopePairwise(recipeData,includeRa):null} categoryId={trendContext?.categoryId} pair={trendContext?.pair} onBackToPair={()=>{setSelectedPair(trendContext.pair);setView('matrix');}}/>:!available ? <div role="status" className="rounded-lg border border-amber-200 bg-white p-5">{loadError || "Loading recipe ingredient records..."}</div> : view === "overview" ? (
           <>
-            <MenuIntelligenceOverview data={DATA} market={market} onPair={pair=>{setSelectedPair(pair);setView('matrix');setIsMatrixExpanded(false);}} onCommodities={()=>setView('intelligence')} onTrends={()=>setView('trends')}/>
+            <MenuIntelligenceOverview data={DATA} market={market} onPair={pair=>{setSelectedPair(pair);setView('matrix');setIsMatrixExpanded(false);}} onCommodities={()=>setView('intelligence')} onTrends={openTrends}/>
             <details className="rounded-xl border border-slate-200 bg-white p-5">
             <summary className="cursor-pointer text-sm font-bold text-slate-600">Browse pillars and all menus</summary>
             <div className="mt-5 space-y-3">
@@ -214,7 +214,7 @@ export default function MenuCrossUtilizationTool({ onBackToPlatform, onOpenSmart
             </div>
             </details>
           </>
-        ) : view==='intelligence' ? <div key={`${source}:${DATA.releaseVersion}:${includeRa}`} className="space-y-6"><CommodityPortfolio data={DATA} market={market}/><details className="rounded-xl border bg-white p-5" open={source!=='recipes'}><summary className="cursor-pointer text-sm font-bold text-slate-600">Compare two menus ingredient by ingredient</summary><div className="mt-5"><CommodityIntelligence data={DATA} market={market}/></div></details></div> : (
+        ) : view==='intelligence' ? <div key={`${source}:${DATA.releaseVersion}:${includeRa}`} className="space-y-6"><CommodityPortfolio data={DATA} market={market} onViewTrend={openTrends}/><details className="rounded-xl border bg-white p-5" open={source!=='recipes'}><summary className="cursor-pointer text-sm font-bold text-slate-600">Compare two menus ingredient by ingredient</summary><div className="mt-5"><CommodityIntelligence data={DATA} market={market} onViewTrend={openTrends}/></div></details></div> : (
           <PairwiseMatrix
             menus={eligibleMenus}
             pairs={DATA.pairs}
@@ -223,6 +223,7 @@ export default function MenuCrossUtilizationTool({ onBackToPlatform, onOpenSmart
             setSelectedPair={setSelectedPair}
             isExpanded={isMatrixExpanded}
             onToggleExpand={setIsMatrixExpanded}
+            onViewTrend={openTrends}
           />
         )}
       </div>
@@ -354,7 +355,7 @@ function overlapColor(value, max) {
   return `rgba(185, 28, 28, ${alpha.toFixed(3)})`;
 }
 
-function PairwiseMatrix({ menus, pairs, maxOverlap, selectedPair, setSelectedPair, isExpanded, onToggleExpand }) {
+function PairwiseMatrix({ menus, pairs, maxOverlap, selectedPair, setSelectedPair, isExpanded, onToggleExpand,onViewTrend }) {
   const DATA = useContext(PairwiseDataContext);
   const groupedMenus = useMemo(() => groupedMenusByPillar(menus), [menus]);
   const [cellTooltip,setCellTooltip]=useState(null);
@@ -538,7 +539,7 @@ function PairwiseMatrix({ menus, pairs, maxOverlap, selectedPair, setSelectedPai
           </table>
         </PairwiseViewport>
 
-        {selectedPair&&<IntelligenceDialog title="Pair commodity analytics" closeLabel="Close pair analytics" onClose={()=>setSelectedPair(null)}><PairDetail pair={selectedPair} menus={menus}/></IntelligenceDialog>}
+        {selectedPair&&<IntelligenceDialog title="Pair commodity analytics" closeLabel="Close pair analytics" onClose={()=>setSelectedPair(null)}><PairDetail pair={selectedPair} menus={menus} onViewTrend={onViewTrend}/></IntelligenceDialog>}
       </div>
       {cellTooltip&&<div role="tooltip" className="pointer-events-none fixed z-[60] max-w-[250px] rounded-md bg-slate-950 px-3 py-2 text-sm font-bold text-white shadow-lg" style={{left:Math.max(8,cellTooltip.x),top:cellTooltip.y}}>{cellTooltip.label}</div>}
       {!isExpanded&&<details className="mt-4"><summary className="cursor-pointer text-sm font-bold">Pillar cross-utilization %</summary><PillarCrossUseStrip pillars={DATA.pillars} menus={menus}/></details>}
@@ -571,7 +572,7 @@ function PillarCrossUseStrip({ pillars, menus }) {
   );
 }
 
-function PairDetail({ pair, menus }) {
+function PairDetail({ pair, menus,onViewTrend }) {
   const DATA = useContext(PairwiseDataContext);
   const market=useContext(PairwiseMarketContext);
   const isRecipe = DATA.source === 'recipe-ingredient-presence';
@@ -588,7 +589,6 @@ function PairDetail({ pair, menus }) {
   const menuB = menus.find((menu) => menu.name === pair.b);
   const shared = sharedIngredients(menus, pair.a, pair.b).map((key) => DATA.ingredientLabels[key]).sort();
   const pairData={...DATA,menus:DATA.menus.filter(menu=>menu.name===pair.a||menu.name===pair.b)};
-  const categories=summarizeMenuIntelligence(pairData,market?.data).categories.filter(row=>row.ingredientCount&&row.observations.length);
 
   return (
     <aside data-testid="pair-detail-panel" className="min-w-0 space-y-4 rounded-lg border border-slate-200 bg-white p-3 sm:p-5">
@@ -607,7 +607,7 @@ function PairDetail({ pair, menus }) {
       </div>
       <p className="mt-2 text-[11px] font-semibold text-slate-500">Small menus can show noisier percentages against large menus — check eligible {isRecipe ? 'ingredient' : 'SKU'} counts above before over-reading a big-looking percentage.</p>
 
-      {isRecipe&&<div className="grid min-w-0 gap-4 xl:grid-cols-2"><div className="min-w-0"><MarketHistoryPanel categories={categories}/></div><div className="min-w-0"><CommodityIntelligence key={`${pair.a}:${pair.b}`} data={DATA} market={market} pair={pair}/></div></div>}
+      {isRecipe&&<CommodityIntelligence key={`${pair.a}:${pair.b}`} data={DATA} market={market} pair={pair} onViewTrend={onViewTrend}/>}
       {isRecipe&&<ReportedMarketSignals labels={[...new Set(pairData.menus.flatMap(menu=>menu.matchKeys))].map(key=>DATA.ingredientLabels[key])}/>}
       <details className="mt-4">
         <summary className="cursor-pointer text-sm font-bold">Shared ingredients ({shared.length})</summary>

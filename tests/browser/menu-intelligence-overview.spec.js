@@ -31,7 +31,7 @@ for (const width of [1440,390]) test(`landing filters menus by pillar and clears
  await page.screenshot({path:`../../.scratch/MENU_LANDING_ENHANCED_${width}.png`,fullPage:true});
 });
 
-for(const width of [1440,390])test(`menu cards lead the overview and index help supports hover focus and tap at ${width}px`,async({page})=>{
+for(const width of [1440,390])test(`menu cards lead the overview and Market Trends index help supports hover focus and tap at ${width}px`,async({page})=>{
  await page.setViewportSize({width,height:1000});
  await openTool(page,/open menu intelligence/i,/^Menu Intelligence$/);
  const menus=page.getByRole('region',{name:'Your menus',exact:true});
@@ -53,6 +53,7 @@ for(const width of [1440,390])test(`menu cards lead the overview and index help 
  if(await page.getByRole('button',{name:'Restore',exact:true}).isVisible())await page.getByRole('button',{name:'Restore',exact:true}).click();
  await page.getByRole('button',{name:'Overview',exact:true}).click();
  await menus.screenshot({path:`../../.scratch/MENU_CARDS_DETAIL_${width}.png`});
+ await page.getByRole('button',{name:'Market Trends',exact:true}).click();
  const help=page.getByRole('button',{name:'What does index mean?',exact:true});
  const tooltip=page.getByRole('tooltip');
  await help.hover();await expect(tooltip).toContainText('100 to 110 means a 10% rise');
@@ -64,12 +65,12 @@ for(const width of [1440,390])test(`menu cards lead the overview and index help 
  await page.mouse.move(0,0);await expect(tooltip).toBeVisible();
  await help.press('Escape');await expect(tooltip).toBeHidden();
  await help.click();await expect(tooltip).toContainText('Each series has its own base period');
- await page.getByRole('region',{name:'Market history over time'}).screenshot({path:`../../.scratch/INDEX_HELP_DETAIL_${width}.png`});
+ await page.getByRole('img',{name:'Processed poultry historical index chart'}).screenshot({path:`../../.scratch/INDEX_HELP_DETAIL_${width}.png`});
  await page.screenshot({path:`../../.scratch/MENU_CARDS_INDEX_HELP_${width}.png`,fullPage:true});
  await help.press('Escape');
  expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
 });
-test('overview leads with actual statistics, interactive monthly history and actionable pair rankings',async({page})=>{
+test('overview leads with menu statistics, compact movements and actionable pair rankings',async({page})=>{
  await openTool(page,/open menu intelligence/i,/^Menu Intelligence$/);
  const overview=page.getByRole('region',{name:'Menu intelligence overview'});
  await expect(overview.getByText('Available market signals',{exact:true})).toBeVisible();
@@ -78,16 +79,8 @@ test('overview leads with actual statistics, interactive monthly history and act
  await expect(overview.getByRole('heading',{name:'Average ingredient overlap'}).locator('..').locator('..')).toContainText('33%');
  await expect(page.getByRole('heading',{name:'Cuisine pillar groupings'})).toBeHidden();
  await expect(page.getByRole('heading',{name:'Menu cross-utilization list'})).toBeHidden();
- const history=page.getByRole('region',{name:'Market history over time'});
- await expect(history).toHaveCSS('background-color','rgb(255, 255, 255)');
- await expect(history.getByRole('img',{name:'Processed poultry historical index chart'})).toBeVisible();
- await history.getByRole('combobox',{name:'History category'}).selectOption('WPU023');
- await expect(history.getByRole('img',{name:'Dairy products historical index chart'})).toBeVisible();
- await history.getByRole('combobox',{name:'History window'}).selectOption('12');
- await expect(history.getByRole('slider',{name:'Inspect monthly observation'})).toHaveAttribute('max','11');
- await history.getByRole('slider',{name:'Inspect monthly observation'}).focus();
- await history.getByRole('slider',{name:'Inspect monthly observation'}).press('Home');
- await expect(history.getByTestId('selected-observation')).toContainText('2025-11');
+ await expect(overview.getByRole('img',{name:/historical index chart/})).toHaveCount(0);
+ await expect(overview.getByRole('region',{name:'Market snapshot'})).toBeVisible();
  await expect(overview.getByRole('img',{name:'Chicken Thigh appears in 2 of 2 menus',exact:true})).toBeVisible();
  await overview.getByRole('button',{name:/Andes.*Balti.*1 shared ingredient/}).click();
  await expect(page.getByTestId('ingredient-evidence')).toContainText('Chicken Thigh');
@@ -100,7 +93,7 @@ test('commodity portfolio links category bars to scoped ingredient names and men
  const portfolio=page.getByRole('region',{name:'Commodity portfolio'});
  await expect(portfolio.getByRole('img',{name:'Processed poultry: 1 candidate ingredient names in 2 menus',exact:true})).toBeVisible();
  await portfolio.getByRole('button',{name:'Explore Processed poultry',exact:true}).click();
- await expect(portfolio.getByRole('combobox',{name:'History category'})).toHaveValue('WPU0222');
+ await expect(portfolio.getByRole('img',{name:/historical index chart/})).toHaveCount(0);
  await expect(portfolio.getByRole('row',{name:/Chicken Thigh/})).toContainText('Andes / Balti');
  await expect(portfolio.getByRole('row',{name:/Carrots/})).toHaveCount(0);
  await portfolio.getByText('Coverage details',{exact:true}).click();
@@ -144,7 +137,7 @@ for(const width of [1440,390])test(`pair selection opens commodity analytics in 
  const popup=page.getByRole('dialog',{name:'Pair commodity analytics'});
  await expect(popup).toBeVisible();
  await expect(popup.getByTestId('ingredient-evidence')).toContainText('Chicken Thigh');
- await expect(popup.getByRole('img',{name:'Processed poultry historical index chart'})).toBeVisible();
+ await expect(popup.getByRole('img',{name:/historical index chart/})).toHaveCount(0);
  const popupBox=await popup.boundingBox();expect(popupBox.width).toBeGreaterThan(width*0.85);
  await page.keyboard.press('Escape');await expect(popup).toHaveCount(0);await expect(cell).toBeFocused();
  await cell.click();await page.getByRole('button',{name:'Close pair analytics'}).click();

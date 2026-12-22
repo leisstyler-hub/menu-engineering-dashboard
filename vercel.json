@@ -45,7 +45,8 @@
       "chief/ssmt-winter-export": false,
       "chief/shared-ai-procedure": false,
       "chief/weigh-pay": false,
-      "chief/menu-intelligence-auto-updates": false
+      "chief/menu-intelligence-auto-updates": false,
+      "chief/menu-intelligence-focus": false
     }
   }
 }
