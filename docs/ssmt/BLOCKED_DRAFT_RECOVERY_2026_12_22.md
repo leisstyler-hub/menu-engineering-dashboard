@@ -2,6 +2,8 @@
 
 ## Release instruction after timing report
 
+Pre-publication recheck found newer READY Tuscan release `7aec0dc04e62dd06d356a33fd5fe4c888ef4d40c` / `dpl_6DZm3Twh2nfaPMLBRpo7yBMd9oQQ`. Preserve it by merging its source and records; final recovery version is `2026.12.22.003-ssmt-draft-recovery`. The reviewed SSMT implementation is unchanged. Rebuild/audit at the integrated source, which supersedes the earlier candidate SHA for publication. This latest deployment is the rollback baseline.
+
 Tyler explicitly instructed **push live** in authenticated event `e51f397622d58e5e5b377279a9d202ec3f29b53b92f698f24b0866d0d9723674`, after receiving the full timing-failure report. Proceed with this specific candidate, retaining the failed timing results as a scoped release exception. This supersedes the earlier timing-only hold below; it does not change test thresholds, claim full verification passed, waive data-safety review or authorize production workspace writes. Chief owns staged acceptance, promotion, canonical verification and rollback. Application source remains `fb85f266ae47b0b1b3a3969a84fcf757acdd93e6` with verified private inputs; later commits contain records and an additional role-path test only.
 
 Tyler request `50a756f62cdc1b0de6a167c22a19b6ad82c3a56bf066a3eff54fa27e1e4835e8` authorizes an ordinary app recovery path. Chief owns `chief/ssmt-blocked-draft-recovery`, base `3e590fa587c5fd8e0f82cac31b2c8ec35e4568e1`. Release intended under GOVERNANCE; no remote deletion or production data mutation is authorized.
