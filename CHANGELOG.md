@@ -1,5 +1,7 @@
 ## 2026-12-22
 
+- [Dec 22, 12:12 PM] Price scored cucumber slices by weight on the Tuscan Vegetable Sandwich in both transfer tools.
+
 - [Dec 22, 4:50 AM] Show Balti Pilot prep and packing quantities in gallons using the same rounding as other concepts. Transfers keep their original units.
 
 ## 2026-12-21

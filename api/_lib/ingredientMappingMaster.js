@@ -67,7 +67,7 @@ for (const row of prepared.rows) {
   if(row.parsed&&Number.isFinite(row.cost)){const ids=exactIngredientIds.get(name)||new Set();ids.add(row.mrn);exactIngredientIds.set(name,ids);}
 }
 const review = (ingredient, reason) => ({ ingredientMrn: ingredient.mrn || "", ingredientName: ingredient.name || "Unresolved ingredient", quantity: ingredient.quantity ?? null, unit: ingredient.unit || "", recipeYield: 1, glCode: "4111011", allocationPerPortion: 0, requiresVerification: true, verificationReasons: [reason], costStatus: "NEEDS REVIEW" });
-export function priceIngredient(ingredient, references = DATA.references, { exactOnly = false } = {}) {
+export function priceIngredient(ingredient, references = DATA.references, { exactOnly = false, approvedWeightBasis = null } = {}) {
   const alternateMrn = approvedAlternateMrn(ingredient);
   let scopedLink = approvedPriceLink(ingredient);
   const lookupMrn = scopedLink?.mrn || alternateMrn || String(ingredient.mrn);
@@ -86,7 +86,13 @@ export function priceIngredient(ingredient, references = DATA.references, { exac
     pool = references.filter(row => (!alternateMrn || row.mrn !== String(ingredient.mrn)) && identity(row.name) === identity(ingredient.name)).map(row => ({ ...row, parsed: parseReferenceQuantity(row.amount) }));
     substituted = pool.length > 0;
   }
-  const directFor = row => convertSameProduct(row.mrn, row.name, {quantity:ingredient.quantity,unit:ingredient.unit}, row.parsed.unit);
+  // This approval prices the occurrence by weight without changing its recipe or export quantity.
+  if (approvedWeightBasis) {
+    pool = pool.filter(row => String(row.mrn) === String(ingredient.mrn) && exactNameKey(row.name) === exactNameKey(ingredient.name) && row.parsed && convertReferenceQuantity(1, "ounce", row.parsed.unit) != null);
+  }
+  const directFor = row => approvedWeightBasis
+    ? convertReferenceQuantity(approvedWeightBasis.quantity, "ounce", row.parsed.unit)
+    : convertSameProduct(row.mrn, row.name, {quantity:ingredient.quantity,unit:ingredient.unit}, row.parsed.unit);
   const tofuCup = row => String(row.mrn)===String(ingredient.mrn) && ["7529","53210","145914"].includes(row.mrn) && exactNameKey(row.name)===exactNameKey(ingredient.name) ? [[{quantity:1,unit:"cup"},{quantity:252,unit:"g"}]] : [];
   const tofuConverted = row => convertGlobalRecipeOutput({quantity:ingredient.quantity,unit:ingredient.unit},row.parsed.unit,tofuCup(row));
   const standard = row => {
@@ -105,6 +111,7 @@ export function priceIngredient(ingredient, references = DATA.references, { exac
   const measured = row => String(row.mrn)===String(ingredient.mrn) ? convertGlobalRecipeOutput({quantity:ingredient.quantity,unit:ingredient.unit},row.parsed.unit,ingredient.packIngredientBridges) : null;
   const usable = rows => rows.filter(row => row.parsed && row.cost != null && Number.isFinite(row.cost) && row.cost >= 0).map(row => ({ ...row, converted: directFor(row) ?? measured(row) ?? tofuConverted(row) ?? standard(row)?.converted })).filter(row => row.converted != null);
   let candidates = usable(pool);
+  if (!candidates.length && approvedWeightBasis) return review(ingredient, "Approved cucumber conversion requires a compatible price by weight on the exact ingredient MRN");
   if (!candidates.length && !scopedLink && !substituted) {
     const fallback = approvedPriceLink(ingredient, true);
     if (fallback) {
@@ -162,7 +169,7 @@ export function priceIngredient(ingredient, references = DATA.references, { exac
   const validGl = glAccounts.has(code) && glAccounts.get(code) === label;
   if (!validGl && exactOnly) return review(ingredient, "Reference G/L code/category is not approved; no amount can be posted");
   const reasons = [...(!validGl ? ["Reference G/L code/category conflict; Prepared Foods fallback requires review"] : []), ...(substituted && row.mrn !== alternateMrn && !scopedLink ? ["Same-identity ingredient substitution requires review"] : []), ...(row.cost === 0 ? ["Reference cost is explicitly zero; verify before posting"] : [])];
-  return { ingredientMrn: row.mrn, recipeIngredientMrn: ingredient.mrn, ingredientName: ingredient.name, quantity: ingredient.quantity, unit: ingredient.unit, recipeYield: 1, allocationPerPortion: row.cost / row.parsed.quantity * row.converted, unitPrice: row.cost / row.parsed.quantity, glCode: validGl ? code : "4111011", originalGl: row.gl, isSubstitutePrice: substituted, substitutionApproved: Boolean(scopedLink || (alternateMrn && row.mrn === alternateMrn)), ...(scopedLink ? {substitutionReason:scopedLink.reason} : {}), ...(classified!==row.gl ? {glOverrideReason:row.mrn==="6173" ? "Alex-approved Fresh Produce classification for diced green bell pepper (Dec. 21)" : "Alex-approved ingredient classification (Dec. 19)"} : {}), requiresVerification: reasons.length > 0, verificationReasons: reasons, priceSourceMrn: row.mrn, priceSourceRow: row.sourceRow, priceSourceSheet: "Ingredients", priceSourceQuantity: row.parsed.quantity, priceSourceUnit: row.parsed.unit, priceSourceCost: row.cost, ...(directFor(row)==null && measured(row)==null && tofuConverted(row)==null && standard(row) ? {priceSourceDensity:standard(row)} : {}), ...(directFor(row)==null && tofuCup(row).length && tofuConverted(row)!=null ? {priceSourceMeasurement:"Estimated 252 g per US cup, USDA SR28 firm tofu"} : {}), ...(row.rateAverage ? {priceSourceOriginalCost:row.originalCost,priceSourceRateAverage:row.rateAverage} : {}), priceSourceHash: row.priceSourceHash || DATA.resource.sha256, priceSourceConversion: `${ingredient.quantity} ${ingredient.unit} = ${row.converted} ${row.parsed.unit}`, priceSourceNote: `${DATA.resource.title}, Ingredients row ${row.sourceRow}` };
+  return { ingredientMrn: row.mrn, recipeIngredientMrn: ingredient.mrn, ingredientName: ingredient.name, quantity: ingredient.quantity, unit: ingredient.unit, recipeYield: 1, allocationPerPortion: row.cost / row.parsed.quantity * row.converted, unitPrice: row.cost / row.parsed.quantity, glCode: validGl ? code : "4111011", originalGl: row.gl, isSubstitutePrice: substituted, substitutionApproved: Boolean(scopedLink || (alternateMrn && row.mrn === alternateMrn)), ...(scopedLink ? {substitutionReason:scopedLink.reason} : {}), ...(classified!==row.gl ? {glOverrideReason:row.mrn==="6173" ? "Alex-approved Fresh Produce classification for diced green bell pepper (Dec. 21)" : "Alex-approved ingredient classification (Dec. 19)"} : {}), requiresVerification: reasons.length > 0, verificationReasons: reasons, priceSourceMrn: row.mrn, priceSourceRow: row.sourceRow, priceSourceSheet: "Ingredients", priceSourceQuantity: row.parsed.quantity, priceSourceUnit: row.parsed.unit, priceSourceCost: row.cost, ...(directFor(row)==null && measured(row)==null && tofuConverted(row)==null && standard(row) ? {priceSourceDensity:standard(row)} : {}), ...(directFor(row)==null && tofuCup(row).length && tofuConverted(row)!=null ? {priceSourceMeasurement:"Estimated 252 g per US cup, USDA SR28 firm tofu"} : {}), ...(row.rateAverage ? {priceSourceOriginalCost:row.originalCost,priceSourceRateAverage:row.rateAverage} : {}), priceSourceHash: row.priceSourceHash || DATA.resource.sha256, ...(approvedWeightBasis ? {priceSourceMeasurement:approvedWeightBasis.source} : {}), priceSourceConversion: `${ingredient.quantity} ${ingredient.unit} = ${row.converted} ${row.parsed.unit}`, priceSourceNote: `${DATA.resource.title}, Ingredients row ${row.sourceRow}` };
 }
 
 const knownLinkRepairRoots=new Set("5294.29 133954.1 148838.3 129693.5 9282.7 79691.32 63329.3 78211.2 217792.1 64175.3 121025 163498 142259 226776 67067.12 171040 10908.2 63517.3 134036.4 217792 77046.4 62342 101666.8 193556 101666.11 77139.72 197399.1 76908.2 176857.1 176857 140479 135194.3 184229 62303.4 193354 89516 191153 87152".split(" "));
@@ -262,9 +269,13 @@ export function resolveIngredientRecipe(mrn, requestedPortion = "", { recipes = 
       // A prefixed recipe must never be valued as an ingredient reference.
       if (prefix.test(source.name)) { visit(source.mrn, null, `${path}/ingredient-${index}`, [...ancestors, id], source.name); continue; }
       const ingredient = { ...source, quantity, baltiPilot: pack?.source?.name==="Balti Pilot Recipe Pack 1.pdf" && /^AMZ:\s*Balti Pilot$/i.test(menu) };
+      const approvedWeightBasis = ancestors.length === 0 && String(id) === "108987" && String(source.mrn) === "2105"
+        && exactNameKey(source.name) === exactNameKey("Cucumbers, Fresh, Scored, Sliced, Thin, Each Slice")
+        && referenceUnit(source.unit) === "slice" && quantity > 0
+        ? {quantity:quantity / 5 * 1.5,source:"Alex-approved Tuscan Vegetable Sandwich conversion, December 22, 2026: 5 slices = 1.5 oz by weight"} : null;
       const result = source.mappingReview ? review(ingredient, source.mappingReview)
         : quantity == null ? review(ingredient, "Recipe quantity/yield or parent UoM cannot be verified")
-        : priceIngredient(ingredient, references, {exactOnly:useWorkbook});
+        : priceIngredient(ingredient, references, {exactOnly:useWorkbook, approvedWeightBasis});
       occurrences.push({ ...result, occurrenceId: `${path}/ingredient-${index}`, recipePath: [...ancestors, id], recipePathNames: [...ancestors.map(key => recipes[key]?.name || key), recipe.name || id], recipeInstanceId: sourceId || null, nonbillableRecipeWater: !!reviewed && /^(?:water(?:,\s*(?:tap|cold|hot|warm|potable|boiling|ice cold))?|ice,\s*cubes)$/i.test(source.name) &&
         (indexed.get(String(source.mrn)) ?? []).some(row=>row.cost === 0) && !(indexed.get(String(source.mrn)) ?? []).some(row=>row.cost > 0), subrecipeName: context, recipeSourceSheet: source.sourceSheet, recipeSourceRow: source.sourceRow, workbookDrilldownRow: usesTargetLinks || !(source.workbookRow>0) ? null : source.workbookRow });
     }
