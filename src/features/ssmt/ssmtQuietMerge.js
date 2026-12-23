@@ -114,18 +114,22 @@ export function requiresGuardUpgrade(changes){return changes.some(change=>lockGu
 export function diffWorkspace(base,next,{localJournal=false}={}){
  const changes=[];
  function walk(a,b,path){
-  if(equalJson(a,b))return;
+  if(a===b||(!localJournal&&equalJson(a,b)))return;
   if(Array.isArray(a)&&Array.isArray(b)&&(keyed(a)||!a.length)&&(keyed(b)||!b.length)){
    const beforeById=new Map(a.map(row=>[row.id,row])),afterById=new Map(b.map(row=>[row.id,row]));
    for(const id of new Set([...beforeById.keys(),...afterById.keys()]))walk(beforeById.get(id),afterById.get(id),[...path,{id}]);
    if(!equalJson(a.map(r=>r.id),b.map(r=>r.id)))changes.push({path:[...path,'$order'],before:value(a.map(r=>r.id)),after:value(b.map(r=>r.id))});
   }else if(object(a)&&object(b)){
    for(const key of new Set([...Object.keys(a),...Object.keys(b)]))walk(a[key],b[key],[...path,key]);
-  }else changes.push({path,before:value(a),after:value(b)});
+  }else if(!equalJson(a,b))changes.push({path,before:value(a),after:value(b)});
  }
  for(const root of roots)walk(base?.[root]===undefined?defaults[root]:base[root],next?.[root]===undefined?defaults[root]:next[root],[root]);
  // Local replay is bound to an exact immutable checkpoint, never a shared merge.
  if(localJournal)return changes;
+ return guardWorkspaceChanges(base,changes);
+}
+// Keep cold local capture independent of shared-command guard setup.
+function guardWorkspaceChanges(base,changes){
  // Dependency guards are conservative. Never infer intent across a shared price,
  // modifier, workflow or approval change. All guards compare against pre-commit data.
  const guardCache=new Map();

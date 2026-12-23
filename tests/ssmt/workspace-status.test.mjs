@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {createImmutableWorkspaceComparator,sameWorkspaceContent} from '../../src/features/ssmt/ssmtQuietMerge.js';
+import {createImmutableWorkspaceComparator,sameWorkspaceContent,diffWorkspace} from '../../src/features/ssmt/ssmtQuietMerge.js';
 
 const fixture=()=>({menus:[{id:'first',items:[{id:'a',mrn:'000123',description:'A'}]},{id:'last',items:[{id:'z',mrn:'000456',description:'Z'}]}],modifierGroups:[],priceBook:[]});
 test('immutable display comparison tracks late edits, undo, reorder and a newer saved baseline',()=>{
@@ -23,4 +23,14 @@ test('display caching preserves JSON semantics and never caches mutable save com
  const base=fixture(),shown=structuredClone(base);
  assert.equal(same(base,shown),true);shown.menus[1].items[0].description='Mutable caller';
  assert.equal(sameWorkspaceContent(base,shown),false);
+});
+test('reference-first local deltas retain shared diff values and JSON equivalence',()=>{
+ const base=fixture(),variants=[structuredClone(base),{...base,menus:[...base.menus].reverse()},
+  {...base,priceBook:[{id:'p',price:'2.00'}]},
+  {...base,menus:[base.menus[0],{...base.menus[1],items:[{...base.menus[1].items[0],description:'Changed',optional:undefined}]}]}];
+ const values=changes=>changes.map(({path,before,after})=>({path,before,after}));
+ for(const next of variants)assert.deepEqual(values(diffWorkspace(base,next,{localJournal:true})),values(diffWorkspace(base,next)));
+ assert.deepEqual(diffWorkspace({menus:[],priceBookArchives:[{value:NaN}]},{menus:[],priceBookArchives:[{value:null,omitted:undefined}]},{localJournal:true}),[]);
+ const duplicate={...base,priceBookArchives:[{id:'duplicate',value:1},{id:'duplicate',value:2}]};
+ for(const localJournal of [false,true])assert.throws(()=>diffWorkspace(base,duplicate,{localJournal}),/Duplicate row IDs/);
 });
