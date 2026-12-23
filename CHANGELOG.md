@@ -1,3 +1,7 @@
+## 2026-12-23
+
+- [Dec 23, 11:42 AM] Remove Turkey Apple Brie Sandwich from new Deli orders routed to Sonic or Blueshift starting the Dec. 21 service week.
+
 ## 2026-12-22
 
 - [Dec 22, 4:57 PM] Reduce repeated SSMT snapshot and save-status comparisons; verify first and last menu typing on an isolated host. Candidate awaiting staged acceptance.

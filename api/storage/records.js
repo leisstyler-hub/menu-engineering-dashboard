@@ -8,7 +8,7 @@ import {
   normalizeBackboneRows,
 } from "../../src/integrations/storage/backboneRecords.js";
 import { isApprovedCommissaryMetadataRecord } from "../../src/features/commissary-ordering/commissaryMetadata.js";
-import { COMMISSARY_BREAKFAST_ORDER_VERSION, COMMISSARY_DELI_ORDER_VERSION, COMMISSARY_FINISHED_PREP_ITEM_IDS, COMMISSARY_GLOBAL_ORDER_VERSION, COMMISSARY_GRILL_ORDER_VERSION, COMMISSARY_ORDER_UNIT_VERSION, COMMISSARY_PACKOUT_PACKET_VERSION, COMMISSARY_STATION_ORDER, DELIVERY_KEYS, PREP_DELIVERY_KEYS, EVEREST_FRIDAY_SERVICE_DELIVERY, EVEREST_SAME_DAY_PACKET_DELIVERIES, usesEverestSameDayDelivery, buildOrderRecord, commissaryServiceWeeks, dailyGlobalCycleForWeek, deliCycleForWeek, physicalDeliveryForHub, freshFiveDeliveryQuantities, globalCycleForWeek, increasesRetiredCricketBalti, globalWeekOptOutLine, globalWeekOptOutRoute, hasGlobalWeekQuantities, grillCycleForWeek, invalidWholeUnitSaladQuantities, isBreakfastEligibleCafe, isDailyGlobalEligibleCafe, isDeliEligibleCafe, isGeneratedPrepCompletionId, isGlobalEligibleCafe, isGrillCoreAvailable, isGrillEligibleCafe, isPrepBoardCompletionId, isTabbedPrepBoardWeek, isTwoDayGlobalBuilderCafe, isWeekLocked, standingOrderReductions } from "../../src/features/commissary-ordering/commissaryModel.js";
+import { COMMISSARY_BREAKFAST_ORDER_VERSION, COMMISSARY_DELI_ORDER_VERSION, COMMISSARY_FINISHED_PREP_ITEM_IDS, COMMISSARY_GLOBAL_ORDER_VERSION, COMMISSARY_GRILL_ORDER_VERSION, COMMISSARY_ORDER_UNIT_VERSION, COMMISSARY_PACKOUT_PACKET_VERSION, COMMISSARY_STATION_ORDER, DELIVERY_KEYS, PREP_DELIVERY_KEYS, EVEREST_FRIDAY_SERVICE_DELIVERY, EVEREST_SAME_DAY_PACKET_DELIVERIES, usesEverestSameDayDelivery, buildOrderRecord, commissaryServiceWeeks, dailyGlobalCycleForWeek, deliCycleForWeek, physicalDeliveryForHub, freshFiveDeliveryQuantities, globalCycleForWeek, increasesRetiredCricketBalti, increasesRetiredEastsideDeli, globalWeekOptOutLine, globalWeekOptOutRoute, hasGlobalWeekQuantities, grillCycleForWeek, invalidWholeUnitSaladQuantities, isBreakfastEligibleCafe, isDailyGlobalEligibleCafe, isDeliEligibleCafe, isGeneratedPrepCompletionId, isGlobalEligibleCafe, isGrillCoreAvailable, isGrillEligibleCafe, isPrepBoardCompletionId, isTabbedPrepBoardWeek, isTwoDayGlobalBuilderCafe, isWeekLocked, standingOrderReductions } from "../../src/features/commissary-ordering/commissaryModel.js";
 import { GRILL_LTO_PREP_ITEM_IDS, GRILL_LTO_PROGRAM } from "../../src/features/commissary-ordering/grillLtoCatalog.js";
 import { DELI_ORDERING_PREP_ITEM_IDS, DELI_ORDERING_PROGRAM } from "../../src/features/commissary-ordering/deliCycleCatalog.js";
 import { GLOBAL_ORDERING_PREP_ITEM_IDS } from "../../src/features/commissary-ordering/globalCycleCatalog.js";
@@ -841,6 +841,7 @@ async function upsertRecords(req, res) {
     for (const record of records.filter((candidate) => candidate?.["Record Type"] === "Commissary Order")) {
       const existingRows = await supabaseFetch(`app_records?${queryString({ select: "record_payload", record_id: `eq.${record["Record ID"]}`, limit: "1" })}`);
       const existing = existingRows?.[0]?.record_payload;
+      if (increasesRetiredEastsideDeli(existing, record)) return res.status(409).json({ ok: false, message: "Turkey Apple Brie Sandwich is no longer available for Eastside orders. Reload before saving." });
       if (increasesRetiredCricketBalti(existing, record)) return res.status(409).json({ ok: false, message: "Cricket Balti orders now use Balti Pilot. Reload to see the new menu." });
       if (await increasesUnavailableDawsonItems(existing, record)) {
         return res.status(409).json({ ok: false, message: "Dawson removed an item from Roxanne ordering. Refresh before adding quantities." });
@@ -962,6 +963,7 @@ async function patchCommissaryOrder(req, res) {
   };
   const validationError = commissaryWriteValidation([merged], context);
   if (validationError) return res.status(400).json({ ok: false, message: validationError });
+  if (increasesRetiredEastsideDeli(existing, merged)) return res.status(409).json({ ok: false, message: "Turkey Apple Brie Sandwich is no longer available for Eastside orders. Reload before saving." });
   if (increasesRetiredCricketBalti(existing, merged)) return res.status(409).json({ ok: false, message: "Cricket Balti orders now use Balti Pilot. Reload to see the new menu." });
   if (await increasesUnavailableDawsonItems(existing, merged)) {
     return res.status(409).json({ ok: false, message: "Dawson removed an item from Roxanne ordering. Refresh before adding quantities." });

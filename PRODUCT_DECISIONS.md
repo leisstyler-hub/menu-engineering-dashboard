@@ -581,3 +581,7 @@ Tyler approval ab0020822a7bf67b02c252a46862f5d666940ecdb62a985ce1ce12b829371146 
 ## SSMT blocked device draft set-aside - December 22, 2026
 
 Tyler request `50a756f62cdc1b0de6a167c22a19b6ad82c3a56bf066a3eff54fa27e1e4835e8` approves a recovery/discard path for blocked device drafts. Implement this as explicit private backup plus confirmed set-aside: preserve original raw records in a device archive and load current shared saved menus without applying those edits. Do not silently discard, weaken journal validation, clear browser storage, alter other accounts, or archive a unit held by another tab. Ambiguous saves already being confirmed retain their existing recovery path. No production workspace write or remote clearing of Alex's/Tamara's browser is authorized. [Task record](docs/ssmt/BLOCKED_DRAFT_RECOVERY_2026_12_22.md).
+
+## Eastside Deli retirement — December 23, 2026
+
+Alex directs the withdrawal of Turkey Apple Brie Sandwich (exact MRN 37001.21) from Dec. 21 forward for all cafes whose Deli commissary hub is Sonic or Blueshift, including LEO sites. Cricket routing, other items, past weeks and the shared recipe library are unchanged. The selector and server reject new increases. Existing positive cells remain visible as retired standing orders until explicitly corrected; no order resets by code. Alex separately authorized cancellation of this item’s affected saved quantities only. Any locked order correction requires the production-data safeguards and independent review.

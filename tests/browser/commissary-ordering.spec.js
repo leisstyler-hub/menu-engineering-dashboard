@@ -1526,3 +1526,28 @@ test("Balti Pilot shows the same gallons in all Cricket prep phases without writ
   }
   expect(writes).toHaveLength(0);
 });
+
+test("Eastside Turkey Apple Brie is retired from all new Deli orders but saved rows remain traceable", async ({ page }) => {
+  const weekStart = "2026-12-21";
+  const mrn = "37001.21";
+  const deli = emptyDeliOrder(weekStart);
+  deli.items[mrn] = { mrn, item: "Turkey Apple Brie Sandwich", portion: "1 sandwich", itemWasteCost: 3 };
+  deli.quantities[mrn] = { friday: 4, monday: 5, wednesday: 6 };
+  const record = buildOrderRecord({ cafe: "Gemini", weekStart, quantities: emptyQuantities(weekStart), deli });
+  const writes = await mockOrders(page, [buildCommissaryMetadataRecord(), record]);
+  await page.clock.install({ time: new Date("2026-12-23T17:00:00Z") });
+  await openTool(page, /open commissary ordering/i, /^Commissary Ordering Tool$/);
+  await page.getByLabel("Service week").selectOption(weekStart);
+  for (const cafe of ["Sonic","Blueshift","Dynamo","Eclipse","Odyssey","Grace","Doppler","Day 1","Re:Invent","Arizona Coffee"]) {
+    await page.getByLabel("Your cafe").selectOption(cafe);
+    await expect(page.getByTestId("commissary-deli-order")).toBeVisible();
+    await expect(page.getByTestId("commissary-deli-order").getByText("Turkey Apple Brie Sandwich",{exact:true})).toHaveCount(0);
+  }
+  await page.getByLabel("Your cafe").selectOption("Gemini");
+  await expect(page.getByTestId("commissary-deli-order").getByText("Turkey Apple Brie Sandwich",{exact:true})).toHaveCount(0);
+  await expect(page.getByTestId("commissary-deli-standing-orders").getByText("Turkey Apple Brie Sandwich",{exact:true})).toBeVisible();
+  await expect(page.getByTestId("commissary-deli-standing-orders").getByLabel(/Wednesday.*sandwich quantity/)).toHaveValue("6");
+  await page.getByLabel("Your cafe").selectOption("Cricket");
+  await expect(page.getByTestId("commissary-deli-order").getByText("Turkey Apple Brie Sandwich",{exact:true})).toBeVisible();
+  expect(writes).toHaveLength(0);
+});
