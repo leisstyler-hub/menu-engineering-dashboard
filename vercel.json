@@ -42,6 +42,7 @@
     "deploymentEnabled": {
       "main": false,
       "chief/ssmt-lag-fix": false,
+      "dot/composed-assembly-20261223": false,
       "dot/recover-culinary-production-20261221": false,
       "chief/ssmt-winter-export": false,
       "chief/shared-ai-procedure": false,

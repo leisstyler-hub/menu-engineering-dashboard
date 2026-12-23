@@ -41,10 +41,11 @@ days.forEach((day, index)=>{
   const side = orderLines.find(line=>line.lineType==="component" && line.serviceDay===day.key);
   assert.equal(protein[key],10+index);
   assert.equal(side[key],20+index);
-  for (const phase of ["production","assembly","packout"]) {
+  for (const phase of ["production","packout"]) {
     assert.ok(board[phase].some(row=>row.mrn===protein.mrn && row[key]>0),phase+" protein "+day.key);
     assert.ok(board[phase].some(row=>row.mrn===side.mrn && row[key]>0),phase+" side "+day.key);
   }
+  assert.ok(board.assembly.some(row=>row.mrn===protein.mrn && row[key]>0 && row.dependencyIds.length>0), "Everest protein with recipe inputs remains in Assembly.");
   assert.ok(board.packout.some(row=>row.mrn===protein.mrn && row[key]===10+index && row.includesRecipeSauce));
   for (const packet of [hub,receiving]) {
     const page=packet.pages.find(x=>x.deliveryKey===key);
@@ -55,6 +56,8 @@ days.forEach((day, index)=>{
   }
   assert.ok(priced.some(({mrn,quantity})=>mrn===side.mrn && quantity===20+index));
 });
+const productionById = new Map(board.production.map(row=>[row.id,row]));
+assert.ok(board.assembly.every(row=>row.dependencyIds.length>1 || row.dependencyIds.some(id=>productionById.get(id)?.mrn!==row.mrn)), "Single self-dependent production rows must skip Assembly.");
 const sauce=prepLines.find(x=>/sauce|marinade|salsa|dressing/i.test(x.name) && x.sourceOrderLineId);
 assert.ok(sauce,"Expected a recipe-native sauce fixture");
 assert.ok(board.production.some(x=>x.mrn===sauce.mrn && x[sauce.delivery]>0));
