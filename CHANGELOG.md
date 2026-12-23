@@ -1,6 +1,6 @@
 ## 2026-12-22
 
-- [Dec 22, 1:58 PM] Prepare SSMT edit-work reductions; timing verification remains blocked on the saturated test host. Candidate only, not deployed.
+- [Dec 22, 4:57 PM] Reduce repeated SSMT snapshot and save-status comparisons; verify first and last menu typing on an isolated host. Candidate awaiting staged acceptance.
 
 - [Dec 22, 11:39 AM] Add private device-draft backup and confirmed set-aside so an unreadable SSMT draft does not permanently block saved menus.
 - [Dec 22, 12:12 PM] Price scored cucumber slices by weight on the Tuscan Vegetable Sandwich in both transfer tools.

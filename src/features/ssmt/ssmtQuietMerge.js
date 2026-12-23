@@ -5,6 +5,24 @@ const roots=new Set(['menus','deletedMenuKeys','priceBook','priceBookEffectiveFr
 export function sameWorkspaceContent(a,b){
  return [...roots].every(root=>equalJson(a?.[root]===undefined?defaults[root]:a[root],b?.[root]===undefined?defaults[root]:b[root]));
 }
+// UI-only comparison: React roots and retained save baselines are immutable.
+// Save/rebase validation continues to use the uncached comparison above.
+export function createImmutableWorkspaceComparator(){
+ const pairs=new WeakMap();
+ function matches(a,b){
+  if(a===b)return true;
+  if(!a||!b||typeof a!=='object'||typeof b!=='object')return equalJson(a,b);
+  if(pairs.get(a)?.has(b))return true;
+  let same;
+  if(Array.isArray(a)&&Array.isArray(b)&&a.length===b.length){
+   same=true;
+   for(let i=0;i<a.length;i++)if(!matches(a[i]===undefined?null:a[i],b[i]===undefined?null:b[i])){same=false;break;}
+  }else same=equalJson(a,b);
+  if(same){let targets=pairs.get(a);if(!targets){targets=new WeakSet();pairs.set(a,targets);}targets.add(b);}
+  return same;
+ }
+ return (a,b)=>[...roots].every(root=>matches(a?.[root]===undefined?defaults[root]:a[root],b?.[root]===undefined?defaults[root]:b[root]));
+}
 export function snapshotWorkspaceContent(current,next,previousSource){
  const snapshot={...current};
  for(const root of roots){
@@ -17,10 +35,17 @@ export function snapshotWorkspaceContent(current,next,previousSource){
 }
 function snapshotJson(before,after,previousSource){
  if(previousSource!==undefined&&previousSource===after)return before;
- if(equalJson(before,after))return before;
- if(Array.isArray(before)&&Array.isArray(after))return after.map((value,index)=>snapshotJson(before[index],value,previousSource?.[index]));
- if(object(before)&&object(after))return Object.fromEntries(Object.entries(after).map(([key,value])=>[key,snapshotJson(before[key],value,previousSource?.[key])]));
- return structuredClone(after);
+ if(previousSource===undefined&&equalJson(before,after))return before;
+ // Immutable editor references identify unchanged branches without a deep walk.
+ if(Array.isArray(before)&&Array.isArray(after)){
+  const snapshot=after.map((value,index)=>snapshotJson(before[index],value,previousSource?.[index]));
+  return previousSource!==undefined&&equalJson(before,snapshot)?before:snapshot;
+ }
+ if(object(before)&&object(after)){
+  const snapshot=Object.fromEntries(Object.entries(after).map(([key,value])=>[key,snapshotJson(before[key],value,previousSource?.[key])]));
+  return previousSource!==undefined&&equalJson(before,snapshot)?before:snapshot;
+ }
+ return equalJson(before,after)?before:structuredClone(after);
 }
 const forbidden=new Set(['__proto__','prototype','constructor']);
 const defaults={deletedMenuKeys:[],priceBook:[],priceBookEffectiveFrom:'',plannedPriceBook:null,priceBookArchives:[],modifierGroups:[],modifierClipboardSlots:[],seedMenuTypeCorrectionsApplied:false};
