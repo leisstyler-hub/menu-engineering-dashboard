@@ -2106,6 +2106,7 @@ export function buildTabbedPrepBoard(records = [], options = {}) {
     }, "production");
   });
   const productionIdByKey = new Map(production.map((row) => [row.productionKey, row.id]));
+  const productionRowById = new Map(production.map((row) => [row.id, row]));
   const dependencyIdsByDish = new Map();
   rolledUpPrepItems(records, { hub: options.hub, productionBoard: true }).forEach((row) => {
     const productionId = productionIdByKey.get(`${prepBoardIdentity(row)}|${String(row.orderUnit || "").toLowerCase()}${everestPrepPortionKey(row)}`);
@@ -2123,7 +2124,14 @@ export function buildTabbedPrepBoard(records = [], options = {}) {
     const identity = prepBoardIdentity(line);
     const assemblyKey = `${line.station}|${identity}|${String(line.orderUnit || "").toLowerCase()}${line.everestSameDay ? "|everest" : ""}`;
     const dependencyIds = [...(dependencyIdsByDish.get(`${line.station}|${line.name}`) || [])];
-    if (line.everestSameDay || line.freshFiveFinished || line.roxanneSameDayFinished || dependencyIds.length >= 2) {
+    // Finished composed orders need Assembly; an allocation of already-prepared
+    // food is only a Production/Pack Out task. Preserve explicit finished salad
+    // and Fresh Five programs, even where production is a single recipe summary.
+    const hasDistinctRecipeInput = dependencyIds.some((id) => prepBoardIdentity(productionRowById.get(id) || {}) !== identity);
+    const isComposed = dependencyIds.length >= 2
+      || line.freshFiveFinished || line.roxanneSameDayFinished
+      || (hasDistinctRecipeInput && (line.station === "Deli" || line.station === "Flatbreads" || (line.everestSameDay && line.proteinType)));
+    if (isComposed) {
       const assembly = assemblyMap.get(assemblyKey) || {
         id: prepBoardCompletionId("assembly", assemblyKey),
         phase: "assembly",
@@ -2178,17 +2186,6 @@ export function buildTabbedPrepBoard(records = [], options = {}) {
   rolledUpPrepItems(records, { hub: options.hub, productionBoard: true }).filter((row) => row.station === "Grill").forEach((row) => {
     const identity = prepBoardIdentity(row);
     const productionId = productionIdByKey.get(`${identity}|${String(row.orderUnit || "").toLowerCase()}`);
-    // Use the already-converted loose Grill allocation without creating a new shipment.
-    const assemblyKey = String(row.mrn || "") === "77960.2" && row.orderUnit === "gallon"
-      ? `Grill|phase-component|${identity}|gallon` : "";
-    if (assemblyKey) {
-      assemblyMap.set(assemblyKey, {
-        ...row,
-        id: prepBoardCompletionId("assembly", assemblyKey),
-        phase: "assembly",
-        dependencyIds: productionId ? [productionId] : [],
-      });
-    }
     Object.entries(row.cafes || {}).forEach(([cafe, values]) => {
       const packoutKey = `${cafe}|Grill|${identity}|${String(row.orderUnit || "").toLowerCase()}`;
       const packout = packoutMap.get(packoutKey) || {
@@ -2201,7 +2198,6 @@ export function buildTabbedPrepBoard(records = [], options = {}) {
         orderUnit: row.orderUnit,
         uses: String(row.finishedDish || "").split(";").map((value) => value.trim()).filter(Boolean),
         dependencyIds: productionId ? [productionId] : [],
-        ...(assemblyKey ? { assemblyKey } : {}),
         ...Object.fromEntries(PREP_DELIVERY_KEYS.map((delivery) => [delivery, 0])),
       };
       PREP_DELIVERY_KEYS.forEach((delivery) => { packout[delivery] = Number((packout[delivery] + Number(values?.[delivery] || 0)).toFixed(4)); });
@@ -2209,10 +2205,9 @@ export function buildTabbedPrepBoard(records = [], options = {}) {
     });
   });
 
-  // Reviewed Balti marinades and curries are operational deliverables, not a
-  // finished plate assembled by Commissary. Carry those exact volume tasks
-  // through Assembly and per-cafe Pack Out while the receiving unit supplies
-  // and cooks the protein.
+  // Carry-through means the production allocation can ship, not that it
+  // requires a second Assembly task. Keep packout grouping and completion
+  // identifiers unchanged, and link shipped mise directly to Production.
   const carryThroughRows = rolledUpPrepItems(records, { hub: options.hub, productionBoard: true }).filter((row) => row.carryThroughPhases);
   // Filter from each source before grouping so a different dish/cafe can still
   // ship the same ingredient, with volume rounded from its remaining allocation.
@@ -2226,27 +2221,7 @@ export function buildTabbedPrepBoard(records = [], options = {}) {
     const unit = String(row.orderUnit || "").toLowerCase();
     const productionId = productionIdByKey.get(`${identity}|${unit}${everestPrepPortionKey(row)}`);
     const assemblyKey = `${row.station}|phase-component|${identity}|${unit}${row.pilotNativeQuantity ? "|balti-pilot-native" : ""}`;
-    const assembly = assemblyMap.get(assemblyKey) || {
-      id: prepBoardCompletionId("assembly", assemblyKey),
-      phase: "assembly",
-      name: row.name,
-      mrn: row.mrn,
-      station: row.station,
-      orderUnit: row.orderUnit,
-      category: row.category,
-      productionPhase: row.productionPhase,
-      pilotNativeQuantity: row.pilotNativeQuantity,
-      packageCoverageOrders: row.packageCoverageOrders,
-      packageIncrement: row.packageIncrement,
-      packageDisplayUnit: row.packageDisplayUnit,
-      cafes: {},
-      dependencyIds: productionId ? [productionId] : [],
-      ...Object.fromEntries(PREP_DELIVERY_KEYS.map((delivery) => [delivery, 0])),
-    };
-    PREP_DELIVERY_KEYS.forEach((delivery) => { assembly[delivery] = Number((assembly[delivery] + Number(row[delivery] || 0)).toFixed(4)); });
     Object.entries(row.cafes || {}).forEach(([cafe, values]) => {
-      assembly.cafes[cafe] ||= Object.fromEntries(PREP_DELIVERY_KEYS.map((delivery) => [delivery, 0]));
-      PREP_DELIVERY_KEYS.forEach((delivery) => { assembly.cafes[cafe][delivery] = Number((assembly.cafes[cafe][delivery] + Number(values?.[delivery] || 0)).toFixed(4)); });
       const shipmentValues = row.station === "Global" ? globalShipmentRows.get(shipmentKey(row))?.cafes?.[cafe] : values;
       if (shipmentValues && !(row.station === "Deli" && row.packoutMode === "finished-item-only")) {
         const packoutKey = `${cafe}|phase-component|${assemblyKey}`;
@@ -2264,14 +2239,13 @@ export function buildTabbedPrepBoard(records = [], options = {}) {
           packageCoverageOrders: row.packageCoverageOrders,
           packageIncrement: row.packageIncrement,
           packageDisplayUnit: row.packageDisplayUnit,
-          assemblyKey,
+          directProductionDependencyIds: productionId ? [productionId] : [],
           ...Object.fromEntries(PREP_DELIVERY_KEYS.map((delivery) => [delivery, 0])),
         };
         PREP_DELIVERY_KEYS.forEach((delivery) => { packout[delivery] = Number((packout[delivery] + Number(shipmentValues?.[delivery] || 0)).toFixed(4)); });
         packoutMap.set(packoutKey, packout);
       }
     });
-    assemblyMap.set(assemblyKey, assembly);
   });
 
   const stationIndex = (station) => {

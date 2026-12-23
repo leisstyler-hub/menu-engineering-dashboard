@@ -1,3 +1,7 @@
+## 2026-12-23
+
+- [Dec 23, 10:11 AM] Show composed foods only in Commissary Assembly while loose prep stays in Production and actual shipments stay in Pack Out.
+
 ## 2026-12-22
 
 - [Dec 22, 4:57 PM] Reduce repeated SSMT snapshot and save-status comparisons; verify first and last menu typing on an isolated host. Candidate awaiting staged acceptance.
