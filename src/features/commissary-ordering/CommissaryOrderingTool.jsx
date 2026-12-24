@@ -57,7 +57,8 @@ import {
   grillCycleForWeek,
   isGrillEligibleCafe,
   isGrillCoreAvailable,
-  deliCycleForWeek,
+  deliCycleForCafeWeek,
+  isEastsideDeliRetired,
   isDeliEligibleCafe,
   globalCycleForWeek,
   isGlobalEligibleCafe,
@@ -403,7 +404,7 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
   const grillCoreAvailable = isGrillCoreAvailable(cafe, weekStart);
   const saladBarAvailable = isCafeStationEnabled(cafe, COMMISSARY_STATIONS.SALAD_BAR);
   const grillCatalogByMrn = useMemo(() => new Map(grillCatalog.map((item) => [String(item.mrn), item])), [grillCatalog]);
-  const deliCycle = deliCycleForWeek(weekStart);
+  const deliCycle = deliCycleForCafeWeek(weekStart, cafe);
   const deliAvailable = Boolean(deliCycle && isDeliEligibleCafe(cafe));
   const deliCatalogByMrn = useMemo(() => new Map(deliCatalog.map((item) => [String(item.mrn), item])), [deliCatalog]);
   const globalCycle = useMemo(() => globalCycleForWeek(weekStart, cafe, { savedGlobal: currentRecord?.global }), [weekStart, cafe, currentRecord]);
@@ -665,6 +666,7 @@ export default function CommissaryOrderingTool({ onBackToPlatform, onOpenSmartsh
   };
 
   const updateDeliQuantity = (mrn, delivery, value) => {
+    if (isEastsideDeliRetired(mrn, cafe, weekStart) && Number(value || 0) > Number(currentRecord?.deli?.quantities?.[mrn]?.[delivery] || 0)) return;
     setDeli((current) => ({
       ...current,
       quantities: { ...current.quantities, [mrn]: { ...current.quantities[mrn], [delivery]: value === "" ? "" : Math.max(0, Math.floor(Number(value))) } },

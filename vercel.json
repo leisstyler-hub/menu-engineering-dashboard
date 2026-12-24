@@ -41,6 +41,7 @@
   "git": {
     "deploymentEnabled": {
       "main": false,
+      "dot/eastside-deli-retire-20261223": false,
       "chief/ssmt-lag-fix": false,
       "dot/recover-culinary-production-20261221": false,
       "chief/ssmt-winter-export": false,
