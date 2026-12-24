@@ -1,3 +1,7 @@
+## COMMISSARY-2026-12-24: Finished Grill Core Grilled Vegetables shipment
+
+Alex Neuse (request Sentinel_bda445762c448191a51e577a7eb4d802) directs exact Grill Core MRN 5294.29 to ship as one finished side per receiving cafe and delivery run, not as loose mise. Production retains all recipe components; the composed Assembly task lists those dependencies. Use the source half-cup serving and existing quarter-gallon rounding per cafe/run. Both Pack Out PDFs agree with the board. Other Grill allocations, ingredient transfers, saved orders, routing, and LEO rules remain unchanged. This is a projection-only change, not a recipe, price, or saved-record rewrite.
+
 ## MI-2026-12-21: Pairwise-first information hierarchy
 
 Tyler approval `1199bfe2cd8046fdcd3d8516d9abb565136cdb953c00685d94a6e1903e3634bd` accepts a compact overview and ingredient-first Pairwise details, with full market history in one Market Trends destination. Overview shows concise movements rather than another full chart. Pairwise retains the heat map, exact overlap and shared/different ingredient evidence; category history opens on request with the pair/category retained and a return path. Essential source dates and qualifications remain visible; technical refresh diagnostics move into details. Commodity ingredient distribution remains distinct from market history. This changes presentation and navigation, not sources, financial authority, calculations or saved records. [Implementation plan](docs/MENU_INTELLIGENCE_FOCUS_2026_12_21.md).

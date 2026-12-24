@@ -1,3 +1,7 @@
+## 2026-12-24
+
+- [Dec 24, 8:50 AM] Pack finished Grill Core Grilled Vegetables once per cafe and delivery, with recipe mise kept in Production and Assembly.
+
 ## 2026-12-23
 
 - [Dec 23, 10:11 AM] Show composed foods only in Commissary Assembly while loose prep stays in Production and actual shipments stay in Pack Out.
