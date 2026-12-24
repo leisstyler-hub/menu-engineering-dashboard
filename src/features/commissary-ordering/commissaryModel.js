@@ -1130,8 +1130,13 @@ export function grillOrderLinesForCafe(record = {}) {
   return [...rotating, ...core];
 }
 
-export function grillPrepLinesForCafe(record = {}) {
+// Grill Core Grilled Vegetables ships as a finished half-cup side. Recipe
+// inputs remain in Production and linked to its finished Assembly task.
+const GRILL_FINISHED_VEGETABLES_MRN = "5294.29";
+const isGrillFinishedVegetables = (line) => Boolean(line.core) && String(line.mrn) === GRILL_FINISHED_VEGETABLES_MRN;
+export function grillPrepLinesForCafe(record = {}, { packoutOnly = false } = {}) {
   return grillOrderLinesForCafe(record).flatMap((line) => {
+    if (packoutOnly && isGrillFinishedVegetables(line)) return [];
     if (String(line.mrn) === "16811") {
       return DELIVERY_KEYS.map((delivery) => ({
         id: "grill-finished|16811",
@@ -1158,6 +1163,18 @@ export function grillPrepLinesForCafe(record = {}) {
     quantity: Number((component.quantity * line[delivery]).toFixed(4)),
     })).filter(({ quantity }) => quantity > 0));
   });
+}
+
+// Legacy and receiving PDFs use the same finished portion and rounding
+// as the tabbed board, not the sum of rounded ingredient containers.
+export function grillPackoutLinesForCafe(record = {}) {
+  const finished = grillOrderLinesForCafe(record).filter(isGrillFinishedVegetables).flatMap((line) => {
+    const display = standardizePrepBoardMeasurement({ ...line, station: "Grill" }, "packout");
+    return DELIVERY_KEYS.map((delivery) => ({ ...display, delivery,
+      cafe: record.cafe, finishedDish: line.name, quantity: Number(display[delivery] || 0),
+    })).filter(({ quantity }) => quantity > 0);
+  });
+  return [...grillPrepLinesForCafe(record, { packoutOnly: true }), ...finished];
 }
 
 export function deliOrderLinesForCafe(record = {}) {
@@ -1878,7 +1895,7 @@ export function rolledUpPrepItems(records = [], options = {}) {
   const salad = rolledUpItems(records, options);
   const grillMap = new Map();
   records.flatMap((record) => [
-    ...(options.hub && !cafeRoutesToHub(record.cafe, COMMISSARY_STATIONS.GRILL, options.hub, record.weekStart) ? [] : grillPrepLinesForCafe(record)),
+    ...(options.hub && !cafeRoutesToHub(record.cafe, COMMISSARY_STATIONS.GRILL, options.hub, record.weekStart) ? [] : grillPrepLinesForCafe(record, { packoutOnly: options.packoutOnly })),
     ...(options.hub && !cafeRoutesToHub(record.cafe, COMMISSARY_STATIONS.DELI, options.hub, record.weekStart) ? [] : deliPrepLinesForCafe(record)),
     ...(options.hub && !cafeRoutesToHub(record.cafe, COMMISSARY_STATIONS.GLOBAL, options.hub, record.weekStart) ? [] : globalPrepLinesForCafe(record).filter((line) => !options.packoutOnly || !line.packoutPrepOnly)),
     ...(options.hub && !cafeRoutesToHub(record.cafe, COMMISSARY_STATIONS.DAILY_GLOBAL, options.hub, record.weekStart) ? [] : dailyGlobalPrepLinesForCafe(record)),
@@ -2017,6 +2034,7 @@ function globalRecipeCupsPerPortion(row = {}) {
 }
 
 function prepBoardCupsPerUnit(row = {}) {
+  if (row.station === "Grill" && String(row.mrn) === GRILL_FINISHED_VEGETABLES_MRN && row.orderUnit === "portion") return 1 / 2;
   // The approved finished portion is 1/2 cup; ingredient volume is not yield.
   if (row.cricketFinishedSlaw) return parsePortionCups(row.portion);
   const unit = String(row.orderUnit || "").trim().toLowerCase();
@@ -2120,7 +2138,7 @@ export function buildTabbedPrepBoard(records = [], options = {}) {
 
   const assemblyMap = new Map();
   const packoutMap = new Map();
-  records.flatMap((record) => prepBoardOrderLinesForRecord(record, options.hub)).filter((line) => line.station !== "Grill").forEach((line) => {
+  records.flatMap((record) => prepBoardOrderLinesForRecord(record, options.hub)).filter((line) => line.station !== "Grill" || isGrillFinishedVegetables(line)).forEach((line) => {
     const identity = prepBoardIdentity(line);
     const assemblyKey = `${line.station}|${identity}|${String(line.orderUnit || "").toLowerCase()}${line.everestSameDay ? "|everest" : ""}`;
     const dependencyIds = [...(dependencyIdsByDish.get(`${line.station}|${line.name}`) || [])];
@@ -2128,7 +2146,7 @@ export function buildTabbedPrepBoard(records = [], options = {}) {
     // food is only a Production/Pack Out task. Preserve explicit finished salad
     // and Fresh Five programs, even where production is a single recipe summary.
     const hasDistinctRecipeInput = dependencyIds.some((id) => prepBoardIdentity(productionRowById.get(id) || {}) !== identity);
-    const isComposed = dependencyIds.length >= 2
+    const isComposed = (line.station === "Grill" && isGrillFinishedVegetables(line)) || dependencyIds.length >= 2
       || line.freshFiveFinished || line.roxanneSameDayFinished
       || (hasDistinctRecipeInput && (line.station === "Deli" || line.station === "Flatbreads" || (line.everestSameDay && line.proteinType)));
     if (isComposed) {
@@ -2183,7 +2201,7 @@ export function buildTabbedPrepBoard(records = [], options = {}) {
     packoutMap.set(packoutKey, packout);
   });
 
-  rolledUpPrepItems(records, { hub: options.hub, productionBoard: true }).filter((row) => row.station === "Grill").forEach((row) => {
+  rolledUpPrepItems(records, { hub: options.hub, productionBoard: true, packoutOnly: true }).filter((row) => row.station === "Grill").forEach((row) => {
     const identity = prepBoardIdentity(row);
     const productionId = productionIdByKey.get(`${identity}|${String(row.orderUnit || "").toLowerCase()}`);
     Object.entries(row.cafes || {}).forEach(([cafe, values]) => {
