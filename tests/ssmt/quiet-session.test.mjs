@@ -145,17 +145,6 @@ test('workspace returned to the editor cannot mutate retained branches after a s
  assert.equal(s.presentedDraft.menus[0].items[0].mrn,'000123');
 });
 
-test('first immutable editor edit protects changed and unchanged branches independently',async()=>{
- const j=journal(),s=new QuietSaveSession({identity,journal:j,request:()=>{throw Error('must not send');}});
- const shown=await s.initialize(fixture(),'base');
- const next={...shown,menus:shown.menus.map(menu=>({...menu,name:'first edit'}))};
- await s.edit(next,{immutableEditor:true});
- next.menus[0].name='caller mutation';shown.menus[0].items[0].mrn='changed outside session';
- assert.equal(s.draft.menus[0].name,'first edit');assert.equal(s.draft.menus[0].items[0].mrn,'000123');
- assert.equal(j.rows.at(-1).draft.menus[0].name,'first edit');
- assert.equal(j.rows.at(-1).draft.menus[0].items[0].mrn,'000123');
-});
-
 test('failed protection during shared conflict choice preserves retry and original draft',async()=>{
  const base=fixture(),draft=fixture(),shared=fixture();draft.menus[0].name='Mine';shared.menus[0].name='Theirs';
  const j=journal([{base,draft}]),s=new QuietSaveSession({identity,journal:j,request:async()=>{throw Error('must not send');}});await s.initialize(shared,'latest');

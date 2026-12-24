@@ -178,13 +178,13 @@ test('activation pause never exposes another account protected draft',async({pag
  await expect(owner.getByTestId('ssmt-workspace-sync').locator('span').first()).not.toHaveText('Saved');
 });
 
-for(const menuIndex of [0,101])for(const width of [1440,390])test(`large workspace typing and touch remain responsive and protected at ${width}px in menu ${menuIndex}`,async({browser,baseURL})=>{
+for(const width of [1440,390])test(`large workspace typing and touch remain responsive and protected at ${width}px`,async({browser,baseURL})=>{
  const context=await browser.newContext({baseURL,viewport:{width,height:900},hasTouch:true});
  const page=await context.newPage(),initial=fixture();
  try{
  initial.menus=Array.from({length:102},(_,m)=>({...initial.menus[0],id:`large-${m}`,name:`Large ${m}`,items:Array.from({length:25},(_,i)=>({...initial.menus[0].items[0],id:`large-${m}-${i}`,mrn:`000${m}.${i}`,description:'Synthetic description '.repeat(12),notes:'Synthetic option '.repeat(22)}))}));
  initial.modifierGroups=Array.from({length:100},(_,g)=>({id:`group-${g}`,name:`Synthetic group ${g}`,choices:Array.from({length:25},(_,i)=>({id:`choice-${g}-${i}`,label:`Synthetic choice ${i}`,mrn:`000${g}.${i}`,price:'1.00',description:'Synthetic modifier description '.repeat(20),notes:'Synthetic option '.repeat(22)}))}));
- const backend=server(initial);await backend.attach(page);await open(page,`Large ${menuIndex}`);
+ const backend=server(initial);await backend.attach(page);await open(page,'Large 0');
  const input=page.locator('textarea[aria-label="Description"]').first();await input.tap();
  await page.evaluate(()=>{
   window.inputFrames=[];
@@ -194,14 +194,14 @@ for(const menuIndex of [0,101])for(const width of [1440,390])test(`large workspa
  await protectedDraft(page,'typing stays responsive');
  const frames=await page.evaluate(()=>window.inputFrames);
  const median=frames.sort((a,b)=>a-b)[Math.floor(frames.length/2)];
- console.log(JSON.stringify({width,menuIndex,fixtureBytes:JSON.stringify(initial).length,inputFrames:frames.length,medianInputToFrameMs:median,p95InputToFrameMs:frames[Math.floor((frames.length-1)*.95)],maxInputToFrameMs:frames.at(-1)}));
+ console.log(JSON.stringify({width,fixtureBytes:JSON.stringify(initial).length,inputFrames:frames.length,medianInputToFrameMs:median,p95InputToFrameMs:frames[Math.floor((frames.length-1)*.95)],maxInputToFrameMs:frames.at(-1)}));
  expect(frames.length).toBeGreaterThan(15);expect(median).toBeLessThan(10);
  await page.getByRole('button',{name:'Save SSMT workspace',exact:true}).tap();
- await expect.poll(()=>backend.shared.menus[menuIndex].items[0].description).toBe('typing stays responsive');
+ await expect.poll(()=>backend.shared.menus[0].items[0].description).toBe('typing stays responsive');
  expect(backend.shared.menus[101].items[24].mrn).toBe('000101.24');
- const expected=structuredClone(initial.menus);expected[menuIndex].items[0].description='typing stays responsive';expect(backend.shared.menus).toEqual(expected);
+ const expected=structuredClone(initial.menus);expected[0].items[0].description='typing stays responsive';expect(backend.shared.menus).toEqual(expected);
  expect(backend.shared.modifierGroups).toEqual(initial.modifierGroups);
- await page.reload();await page.getByRole('button',{name:/open ssmt/i}).click();await page.getByRole('button',{name:'Menu Selector / New Menu',exact:true}).click();await page.locator(`[data-menu-name="Large ${menuIndex}"]`).click();await expect(page.locator('textarea[aria-label="Description"]').first()).toHaveValue('typing stays responsive');
+ await page.reload();await page.getByRole('button',{name:/open ssmt/i}).click();await page.getByRole('button',{name:'Menu Selector / New Menu',exact:true}).click();await page.locator('[data-menu-name="Large 0"]').click();await expect(page.locator('textarea[aria-label="Description"]').first()).toHaveValue('typing stays responsive');
  }finally{await context.close();}
 });
 

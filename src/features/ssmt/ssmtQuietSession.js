@@ -79,7 +79,7 @@ export class QuietSaveSession {
   }
  }
  // The editor gets its own copy; retained snapshot branches stay private.
- present(){this.editorSource=structuredClone(this.draft);this.presentedDraft=this.draft;return this.editorSource;}
+ present(){this.editorSource=null;this.presentedDraft=this.draft;return structuredClone(this.draft);}
  async edit(workspace,{immutableEditor=false}={}){
   if(this.closed)return;
   // The editor may still display the pre-acknowledgment snapshot while a

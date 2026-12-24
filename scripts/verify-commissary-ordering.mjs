@@ -490,8 +490,10 @@ assert.ok(tabbedBoard.packout.every(({ id, cafe }) => isPrepBoardCompletionId(id
 const deliComponentMrns = new Set(deliPrepLinesForCafe(deliRecord).map(({ mrn }) => String(mrn || "")).filter(Boolean));
 for (const mrn of deliComponentMrns) {
   assert.ok(tabbedBoard.production.some((row) => String(row.mrn) === mrn), `Deli component ${mrn} must appear in Production.`);
-  assert.ok(tabbedBoard.assembly.some((row) => String(row.mrn) === mrn), `Deli component ${mrn} must appear in Assembly.`);
+  assert.equal(tabbedBoard.assembly.some((row) => String(row.mrn) === mrn), false, `Deli component ${mrn} must skip Assembly.`);
   assert.ok(tabbedBoard.packout.some((row) => String(row.mrn) === mrn), `Deli component ${mrn} must appear in Pack Out.`);
+  const sourceRows = new Set(tabbedBoard.production.filter(row=>String(row.mrn)===mrn).map(row=>row.id));
+  assert.ok(tabbedBoard.packout.filter(row=>String(row.mrn)===mrn).every(row=>row.dependencyIds.length>0 && row.dependencyIds.every(id=>sourceRows.has(id))), "Loose shipped ingredients depend directly on their Production task.");
   assert.ok(deliTransfer.items.some((row) => String(row.mrn) === mrn), `Deli component ${mrn} must appear in transfer output.`);
 }
 assert.ok(tabbedBoard.production.some(({ name, orderUnit, friday }) => /cheese/i.test(name) && /sliced/i.test(name) && orderUnit === "pack" && friday === 0.5), "Sliced Deli cheese must round to half-pack increments for up to 30 orders.");
@@ -505,12 +507,14 @@ const effectiveDeliComponentMrns = new Set(deliPrepLinesForCafe(effectiveDeliRec
 const effectiveFinishedMrns = new Set(deliOrderLinesForCafe(effectiveDeliRecord).map(({ mrn }) => String(mrn)));
 for (const mrn of effectiveDeliComponentMrns) {
   assert.ok(effectiveDeliBoard.production.some((row) => String(row.mrn) === mrn), `Effective Deli component ${mrn} must remain in Production.`);
-  assert.ok(effectiveDeliBoard.assembly.some((row) => String(row.mrn) === mrn), `Effective Deli component ${mrn} must remain in Assembly.`);
+  if (!effectiveFinishedMrns.has(mrn)) assert.equal(effectiveDeliBoard.assembly.some((row) => String(row.mrn) === mrn), false, `Deli component ${mrn} must skip Assembly.`);
   if (!effectiveFinishedMrns.has(mrn)) assert.equal(effectiveDeliTransfer.items.some((row) => String(row.mrn) === mrn), false, `Effective Deli component ${mrn} must not replace the ordered item in transfer output.`);
   if (!effectiveFinishedMrns.has(mrn)) assert.equal(effectiveDeliBoard.packout.some((row) => row.station === "Deli" && String(row.mrn) === mrn), false, `Deli component ${mrn} must not replace finished-sandwich counts in Pack Out.`);
 }
 assert.deepEqual(new Set(effectiveDeliTransfer.items.filter(({ menu }) => menu === "AMZ: Deli Core").map(({ mrn }) => String(mrn))), effectiveFinishedMrns, "Effective Deli transfers must contain the ordered finished identities only.");
 assert.ok(effectiveDeliTransfer.items.filter(({ menu }) => menu === "AMZ: Deli Core").every(({ ingredientAllocations, quantity, itemWasteCost }) => ingredientAllocations.length === 1 && ingredientAllocations[0].glCode === "4111011" && quantity > 0 && itemWasteCost > 0), "Effective Deli transfers must default full Item + Waste valuation to Prepared Foods.");
+assert.deepEqual(new Set(effectiveDeliBoard.assembly.filter(({ station }) => station === "Deli").map(({ mrn }) => String(mrn))), effectiveFinishedMrns, "Only finished sandwiches belong in Deli Assembly.");
+assert.ok(effectiveDeliBoard.assembly.every(row => row.dependencyIds.length > 0));
 const effectiveDeliPackout = effectiveDeliBoard.packout.filter(({ station }) => station === "Deli");
 assert.deepEqual(new Set(effectiveDeliPackout.map(({ mrn }) => String(mrn))), effectiveFinishedMrns, "Effective Deli Pack Out must contain only ordered finished sandwich identities.");
 assert.ok(effectiveDeliPackout.every(({ orderUnit, cafe }) => orderUnit === "each" && cafe === "Nessie"), "Effective Deli Pack Out must show finished-sandwich each-counts by receiving cafe.");
@@ -649,7 +653,8 @@ const palakPrep = globalPrepLinesForCafe(palakRecord);
 assert.equal(palakPrep.find(({ name }) => name === "Palak Chicken Marinade")?.quantity, 40, "80 Chicken Palak plates require 5 cups / 40 fl oz of source-defined marinade before board rounding.");
 assert.equal(palakPrep.find(({ name }) => name === "Chicken Palak Sauce")?.quantity, 640, "80 Chicken Palak plates require 5 gallons / 640 fl oz of sauce.");
 const palakBoard = buildTabbedPrepBoard([palakRecord], { hub: "Cricket" });
-for (const phase of ["production", "assembly", "packout"]) {
+assert.ok(palakBoard.assembly.every(({ name }) => name !== "Palak Chicken Marinade" && name !== "Chicken Palak Sauce"), "Loose Balti prep outputs ship directly without duplicate assembly tasks.");
+for (const phase of ["production", "packout"]) {
   const rows = palakBoard[phase];
   assert.ok(rows.some(({ name, total, orderUnit }) => name === "Palak Chicken Marinade" && total === 0.5 && orderUnit === "gallon"), `${phase} must carry the quarter-gallon-rounded Palak marinade task.`);
   assert.ok(rows.some(({ name, total, orderUnit }) => name === "Chicken Palak Sauce" && total === 5 && orderUnit === "gallon"), `${phase} must carry the five-gallon Palak sauce task.`);
@@ -861,17 +866,14 @@ const onionTransfersBefore = onionRecords.map((record) => grillTransferLinesForC
 const onionBoard = buildTabbedPrepBoard(onionRecords, { hub: "Cricket" });
 const onionPhase = (phase) => onionBoard[phase].filter(({ mrn, station }) => mrn === "77960.2" && station === "Grill");
 assert.equal(onionPhase("production").length, 1);
-assert.equal(onionPhase("assembly").length, 1);
+assert.equal(onionPhase("assembly").length, 0);
 const [onionProduction] = onionPhase("production");
-const [onionAssembly] = onionPhase("assembly");
-assert.deepEqual(onionAssembly.dependencyIds, [onionProduction.id]);
-assert.equal(onionAssembly.orderUnit, "gallon");
-assert.equal(onionAssembly.total, 0.5, "Use existing 1/4 gallon per cafe, not pooled ounces.");
-assert.equal(onionAssembly.total, onionProduction.total);
+assert.equal(onionProduction.orderUnit, "gallon");
+assert.equal(onionProduction.total, 0.5, "Use existing 1/4 gallon per cafe, not pooled ounces.");
 const onionShipments = onionPhase("packout");
 assert.deepEqual(onionShipments.map(({ cafe, total, orderUnit }) => [cafe, total, orderUnit]), [["Cricket", 0.25, "gallon"], ["Nessie", 0.25, "gallon"]]);
-assert.ok(onionShipments.every(({ dependencyIds }) => dependencyIds.length === 1 && dependencyIds[0] === onionAssembly.id));
-assert.ok(onionBoard.assembly.every(({ station, mrn }) => station !== "Grill" || mrn === "77960.2"));
+assert.ok(onionShipments.every(({ dependencyIds }) => dependencyIds.length === 1 && dependencyIds[0] === onionProduction.id));
+assert.ok(onionBoard.assembly.every(({ station }) => station !== "Grill"));
 assert.deepEqual(onionRecords, onionOrderSnapshot);
 assert.deepEqual(onionRecords.map((record) => grillTransferLinesForCafe(record)), onionTransfersBefore);
 assert.equal(grillPickledRedOnions.total, 1.5, "Grill pickled red onion ounces must display as rounded gallons.");
@@ -1047,7 +1049,7 @@ for (const mrn of ["177813", "86904", "86907", "85525", "86906", "86471", "18261
   assert.ok(bibimbowlTransfer.some((row) => String(row.mrn) === mrn && Number(row.costPerPortion) > 0), `Bibimbowl transfer must include costed MRN ${mrn}.`);
 }
 assert.equal(bibimbowlPrep.some(({ name }) => /jasmine rice|chicken|pork|beef|shrimp|tofu/i.test(name)), false, "Bibimbowl prep must omit in-unit rice and proteins.");
-assert.ok(bibimbowlPrep.every(({ carryThroughPhases }) => carryThroughPhases), "Bibimbowl commissary outputs must carry through Production, Assembly and Pack Out.");
+assert.ok(bibimbowlPrep.every(({ carryThroughPhases }) => carryThroughPhases), "Bibimbowl commissary outputs must retain their production and shipment allocations.");
 
 const matarSourceId = "global|amz-balti|212486.12|1-serving-s";
 const matarPrep = prepareGlobalCommissaryComponents([], "2026-12-07", matarSourceId);

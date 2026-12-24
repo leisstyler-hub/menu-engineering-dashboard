@@ -5,47 +5,22 @@ const roots=new Set(['menus','deletedMenuKeys','priceBook','priceBookEffectiveFr
 export function sameWorkspaceContent(a,b){
  return [...roots].every(root=>equalJson(a?.[root]===undefined?defaults[root]:a[root],b?.[root]===undefined?defaults[root]:b[root]));
 }
-// UI-only comparison: React roots and retained save baselines are immutable.
-// Save/rebase validation continues to use the uncached comparison above.
-export function createImmutableWorkspaceComparator(){
- const pairs=new WeakMap();
- function matches(a,b){
-  if(a===b)return true;
-  if(!a||!b||typeof a!=='object'||typeof b!=='object')return equalJson(a,b);
-  if(pairs.get(a)?.has(b))return true;
-  let same;
-  if(Array.isArray(a)&&Array.isArray(b)&&a.length===b.length){
-   same=true;
-   for(let i=0;i<a.length;i++)if(!matches(a[i]===undefined?null:a[i],b[i]===undefined?null:b[i])){same=false;break;}
-  }else same=equalJson(a,b);
-  if(same){let targets=pairs.get(a);if(!targets){targets=new WeakSet();pairs.set(a,targets);}targets.add(b);}
-  return same;
- }
- return (a,b)=>[...roots].every(root=>matches(a?.[root]===undefined?defaults[root]:a[root],b?.[root]===undefined?defaults[root]:b[root]));
-}
 export function snapshotWorkspaceContent(current,next,previousSource){
  const snapshot={...current};
  for(const root of roots){
   const before=current?.[root]===undefined?defaults[root]:current[root],after=next?.[root]===undefined?defaults[root]:next[root];
   // React's protection effect tracks these immutable root references directly.
   if(previousSource&&previousSource[root]===next?.[root])continue;
-  snapshot[root]=snapshotJson(before,after,previousSource?.[root]);
+  if(!equalJson(before,after))snapshot[root]=snapshotJson(before,after,previousSource?.[root]);
  }
  return snapshot;
 }
 function snapshotJson(before,after,previousSource){
  if(previousSource!==undefined&&previousSource===after)return before;
- if(previousSource===undefined&&equalJson(before,after))return before;
- // Immutable editor references identify unchanged branches without a deep walk.
- if(Array.isArray(before)&&Array.isArray(after)){
-  const snapshot=after.map((value,index)=>snapshotJson(before[index],value,previousSource?.[index]));
-  return previousSource!==undefined&&equalJson(before,snapshot)?before:snapshot;
- }
- if(object(before)&&object(after)){
-  const snapshot=Object.fromEntries(Object.entries(after).map(([key,value])=>[key,snapshotJson(before[key],value,previousSource?.[key])]));
-  return previousSource!==undefined&&equalJson(before,snapshot)?before:snapshot;
- }
- return equalJson(before,after)?before:structuredClone(after);
+ if(equalJson(before,after))return before;
+ if(Array.isArray(before)&&Array.isArray(after))return after.map((value,index)=>snapshotJson(before[index],value,previousSource?.[index]));
+ if(object(before)&&object(after))return Object.fromEntries(Object.entries(after).map(([key,value])=>[key,snapshotJson(before[key],value,previousSource?.[key])]));
+ return structuredClone(after);
 }
 const forbidden=new Set(['__proto__','prototype','constructor']);
 const defaults={deletedMenuKeys:[],priceBook:[],priceBookEffectiveFrom:'',plannedPriceBook:null,priceBookArchives:[],modifierGroups:[],modifierClipboardSlots:[],seedMenuTypeCorrectionsApplied:false};
@@ -114,22 +89,17 @@ export function requiresGuardUpgrade(changes){return changes.some(change=>lockGu
 export function diffWorkspace(base,next,{localJournal=false}={}){
  const changes=[];
  function walk(a,b,path){
-  if(a===b||(!localJournal&&equalJson(a,b)))return;
+  if(equalJson(a,b))return;
   if(Array.isArray(a)&&Array.isArray(b)&&(keyed(a)||!a.length)&&(keyed(b)||!b.length)){
-   const beforeById=new Map(a.map(row=>[row.id,row])),afterById=new Map(b.map(row=>[row.id,row]));
-   for(const id of new Set([...beforeById.keys(),...afterById.keys()]))walk(beforeById.get(id),afterById.get(id),[...path,{id}]);
+   for(const id of new Set([...a.map(r=>r.id),...b.map(r=>r.id)]))walk(a.find(r=>r.id===id),b.find(r=>r.id===id),[...path,{id}]);
    if(!equalJson(a.map(r=>r.id),b.map(r=>r.id)))changes.push({path:[...path,'$order'],before:value(a.map(r=>r.id)),after:value(b.map(r=>r.id))});
   }else if(object(a)&&object(b)){
    for(const key of new Set([...Object.keys(a),...Object.keys(b)]))walk(a[key],b[key],[...path,key]);
-  }else if(!equalJson(a,b))changes.push({path,before:value(a),after:value(b)});
+  }else changes.push({path,before:value(a),after:value(b)});
  }
  for(const root of roots)walk(base?.[root]===undefined?defaults[root]:base[root],next?.[root]===undefined?defaults[root]:next[root],[root]);
  // Local replay is bound to an exact immutable checkpoint, never a shared merge.
  if(localJournal)return changes;
- return guardWorkspaceChanges(base,changes);
-}
-// Keep cold local capture independent of shared-command guard setup.
-function guardWorkspaceChanges(base,changes){
  // Dependency guards are conservative. Never infer intent across a shared price,
  // modifier, workflow or approval change. All guards compare against pre-commit data.
  const guardCache=new Map();

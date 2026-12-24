@@ -1080,6 +1080,7 @@ test("January 4 opens the live tabbed Production, Assembly, and Pack Out board w
 
   await phaseNav.getByRole("button", { name: /Assembly/ }).click();
   await expect(board.getByText(deliOption.name, { exact: true })).toBeVisible();
+  await expect(board.getByText("English Cucumbers, Fresh, Sliced, Half", { exact: true })).toHaveCount(0);
   await expect(board.getByText(/inputs ready|waiting on production|ready/i).first()).toBeVisible();
   await phaseNav.getByRole("button", { name: /Pack Out/ }).click();
   await expect(board.getByText("Nessie · Deli", { exact: true }).first()).toBeVisible();
@@ -1360,7 +1361,7 @@ test("Everest Friday Global is same-day in ordering and all three Blueshift phas
   for (const phase of ["Production","Assembly","Pack Out"]) {
     await board.getByRole("navigation",{name:"Prep board phases"}).getByRole("button",{name:new RegExp("^"+phase)}).click();
     await expect(board.getByRole("article").filter({hasText:protein.name}).first()).toBeVisible();
-    await expect(board.getByRole("article").filter({hasText:side.name}).first()).toBeVisible();
+    if (phase !== "Assembly") await expect(board.getByRole("article").filter({hasText:side.name}).first()).toBeVisible();
     if (phase!=="Production") await expect(board.getByText("Include sauce as specified by the recipe.").first()).toBeVisible();
   }
   const sideRow = board.getByRole("article").filter({ hasText: side.name }).first();
@@ -1500,7 +1501,7 @@ test("Dawson Dec. 21 order is closed and its saved quantity remains visible", as
 });
 
 
-test("Balti Pilot shows the same gallons in all Cricket prep phases without writing orders", async ({ page }) => {
+test("Balti Pilot shows the same gallons in Production and Pack Out and skips Assembly", async ({ page }) => {
   const now = new Date("2027-01-12T20:00:00Z");
   await page.clock.install({ time: now });
   const weekStart = "2027-01-18";
@@ -1522,7 +1523,42 @@ test("Balti Pilot shows the same gallons in all Cricket prep phases without writ
   for (const label of ["Production", "Assembly", "Pack Out"]) {
     await phases.getByRole("button", { name: new RegExp("^" + label) }).click();
     const row = board.locator('[data-testid^="prep-board-row-"]').filter({ hasText: /Makhni Sauce/i });
-    await expect(row).toContainText(/0\.25 gal/i);
+    if (label === "Assembly") await expect(row).toHaveCount(0);
+    else await expect(row).toContainText(/0\.25 gal/i);
   }
+  expect(writes).toHaveLength(0);
+});
+
+test("Grill Core vegetables ship once, with recipe mise still in Production and Assembly", async ({ page }) => {
+  const now = new Date("2026-12-24T18:00:00Z");
+  await page.clock.install({ time: now });
+  const weekStart = "2026-12-28";
+  const cafe = "Nessie";
+  const grill = emptyGrillOrder(weekStart);
+  grill.core.items["5294.29"] = { mrn:"5294.29", item:"Grilled Vegetables", portion:"1/2 cup", itemWasteCost:0.8 };
+  grill.core.quantities["5294.29"] = { friday:10,monday:0,wednesday:0 };
+  const writes = await mockOrders(page,[buildCommissaryMetadataRecord(),buildOrderRecord({cafe,weekStart,grill,now})]);
+  await openTool(page,/open commissary ordering/i,/^Commissary Ordering Tool$/);
+  await page.getByLabel("Service week").selectOption(weekStart);
+  await page.getByLabel("Your cafe").selectOption("Cricket");
+  await page.getByRole("button",{name:"Prep Board",exact:true}).click();
+  const board=page.getByTestId("tabbed-prep-board");
+  const phases=board.getByRole("navigation",{name:"Prep board phases"});
+  const rows=board.locator('[data-testid^="prep-board-row-"]');
+  await phases.getByRole("button",{name:/^Production/}).click();
+  await expect(rows.filter({hasText:/Mushrooms, Portobello/i})).toBeVisible();
+  await phases.getByRole("button",{name:/^Assembly/}).click();
+  await expect(rows.filter({hasText:/Grilled Vegetables/i})).toContainText(/0\.5 gal/i);
+  await phases.getByRole("button",{name:/^Pack Out/}).click();
+  await expect(rows.filter({hasText:/Grilled Vegetables/i})).toHaveCount(1);
+  await expect(rows.filter({hasText:/Grilled Vegetables/i})).toContainText(/0\.5 gal/i);
+  await expect(rows.filter({hasText:/Mushrooms, Portobello/i})).toHaveCount(0);
+  await page.getByRole("button",{name:"Cafe Orders",exact:true}).click();
+  await page.getByLabel("Your cafe").selectOption(cafe);
+  const downloading=page.waitForEvent("download");
+  await page.getByRole("button",{name:"Pack Out PDF",exact:true}).click();
+  const pdf=await readFile(await (await downloading).path(),"latin1");
+  expect(pdf).toContain("Grilled Vegetables");
+  expect(pdf).not.toContain("Mushrooms, Portobello");
   expect(writes).toHaveLength(0);
 });

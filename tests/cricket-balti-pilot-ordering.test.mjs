@@ -62,7 +62,8 @@ test('Cricket receives Pilot prep outputs, not a duplicate finished plate or in-
  const butter=BALTI_PILOT_MENU.items.find(x=>x.mrn==='212486.23');
  const record=setOrder('Nessie',butter,pilot);
  const board=buildTabbedPrepBoard([record],{hub:'Cricket'});
- for(const phase of ['production','assembly','packout']){
+ assert.equal(board.assembly.length,0,'Balti marinade and curry ship without assembly');
+ for(const phase of ['production','packout']){
   const rows=board[phase];
   assert(rows.some(x=>x.mrn==='165741.109'&&x.friday>0));
   assert(rows.some(x=>x.mrn==='165741.108'&&x.friday>0));
@@ -76,7 +77,7 @@ test('Cricket receives Pilot prep outputs, not a duplicate finished plate or in-
 });
 
 
-test('Pilot gallons round once per cafe and delivery; board, receiving and hub packets agree', () => {
+test('Pilot gallons round once per cafe and delivery; Production and Pack Out packets agree', () => {
  const item=BALTI_PILOT_MENU.items.find(x=>x.mrn==='212486.23');
  const records=[setOrder('Nessie',item,pilot,2),setOrder('Dawson',item,pilot,3)];
  const before=JSON.stringify(records);
@@ -86,20 +87,17 @@ test('Pilot gallons round once per cafe and delivery; board, receiving and hub p
  const totals=new Map(specific.map(x=>[x.cafe,Math.ceil(x.quantity*prepVolumeCupsPerUnit(x,{displayOnly:true,forceProductionVolume:true})/4-1e-9)/4]));
  const expected=[...totals.values()].reduce((a,b)=>a+b);
  const production=board.production.find(x=>x.mrn==='165741.108');
- const assembly=board.assembly.find(x=>x.mrn==='165741.108');
- for(const row of [production,assembly]){
-  assert.equal(row.orderUnit,'gallon');
-  assert.equal(row.friday,expected);
-  assert.equal(row.monday,0);
- }
- assert(assembly.dependencyIds.includes(production.id));
+ assert.equal(board.assembly.some(x=>x.mrn==='165741.108'),false);
+ assert.equal(production.orderUnit,'gallon');
+ assert.equal(production.friday,expected);
+ assert.equal(production.monday,0);
  const hub=buildPackoutPacket(records,weekStart,undefined,{selectedCafe:'Cricket'});
  for(const record of records){
   const cafe=record.cafe;
   const packed=board.packout.find(x=>x.mrn==='165741.108'&&x.cafe===cafe);
   assert.equal(packed.orderUnit,'gallon');
   assert.equal(packed.friday,totals.get(cafe));
-  assert(packed.dependencyIds.includes(assembly.id));
+  assert(packed.dependencyIds.includes(production.id));
   for(const packet of [hub,buildReceivingPackoutPacket(record,weekStart,cafe)]){
    const page=packet.pages.find(x=>(x.cafe??cafe)===cafe&&x.deliveryKey==='friday');
    const line=page.stations.flatMap(x=>x.lines).find(x=>x.mrn==='165741.108');
@@ -122,7 +120,9 @@ test('Pilot uses exact serving volumes when available and keeps count-only items
  assert(piecePrep);
  const pieceBoard=buildTabbedPrepBoard([pieceOrder],{hub:'Cricket'});
  const sideBoard=buildTabbedPrepBoard([record],{hub:'Cricket'});
- for(const phase of ['production','assembly','packout']){
+ assert.equal(sideBoard.assembly.length,0);
+ assert.equal(pieceBoard.assembly.length,0);
+ for(const phase of ['production','packout']){
   assert(sideBoard[phase].some(x=>x.mrn===side.mrn&&x.orderUnit==='gallon'&&x.friday===expected));
   assert(pieceBoard[phase].some(x=>x.mrn===piecePrep.mrn&&x.orderUnit==='each'&&x.friday===piecePrep.quantity));
  }
