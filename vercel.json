@@ -41,6 +41,8 @@
   "git": {
     "deploymentEnabled": {
       "main": false,
+      "dot/eastside-deli-retire-20261223": false,
+      "chief/eastside-deli-reconcile-20261225": false,
       "chief/ssmt-lag-fix": false,
       "dot/composed-assembly-20261223": false,
       "dot/grilled-vegetables-packout-20261224": false,

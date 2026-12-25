@@ -8,6 +8,7 @@
 
 ## 2026-12-23
 
+- [Dec 23, 11:42 AM] Remove Turkey Apple Brie Sandwich from new Deli orders routed to Sonic or Blueshift starting the Dec. 21 service week.
 - [Dec 23, 10:11 AM] Show composed foods only in Commissary Assembly while loose prep stays in Production and actual shipments stay in Pack Out.
 
 ## 2026-12-22

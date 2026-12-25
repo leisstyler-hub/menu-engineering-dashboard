@@ -357,6 +357,24 @@ export function deliCycleForWeek(weekStart) {
   return DELI_ORDERING_PROGRAM.cycleWeeks[cycleIndex] || null;
 }
 
+// Retirement is an availability policy, not a destructive order migration.
+export function isEastsideDeliRetired(mrn, cafe, weekStart) {
+  return String(mrn) === "37001.21" && ISO_DATE.test(String(weekStart || ""))
+    && weekStart >= "2026-12-21"
+    && ["Sonic", "Blueshift"].includes(commissaryHubFor(cafe, COMMISSARY_STATIONS.DELI, weekStart));
+}
+
+export function deliCycleForCafeWeek(weekStart, cafe) {
+  const cycle = deliCycleForWeek(weekStart);
+  return cycle && { ...cycle, items: cycle.items.filter(({ mrn }) => !isEastsideDeliRetired(mrn, cafe, weekStart)) };
+}
+
+export function increasesRetiredEastsideDeli(existing, next) {
+  const mrn = "37001.21";
+  return isEastsideDeliRetired(mrn, next?.cafe, next?.weekStart)
+    && DELIVERY_KEYS.some(day => Number(next?.deli?.quantities?.[mrn]?.[day] || 0) > Number(existing?.deli?.quantities?.[mrn]?.[day] || 0));
+}
+
 export function isDeliEligibleCafe(cafe) {
   return DELI_ORDERING_PROGRAM.eligibleCafes.includes(cafe) && isCafeStationEnabled(cafe, COMMISSARY_STATIONS.DELI);
 }
@@ -839,7 +857,7 @@ export function normalizeDeliOrder(deli = {}, weekStart, cafe = "") {
   const cycle = deliCycleForWeek(weekStart);
   if (!cycle || !isDeliEligibleCafe(cafe)) return empty;
   const currentMrns = cycle.items.map(({ mrn }) => mrn);
-  const standingMrns = (DELI_ORDERING_PROGRAM.standingOrderItemMrns || []).filter((mrn) => DELIVERY_KEYS.some((delivery) => wholeQuantity(deli?.quantities?.[mrn]?.[delivery]) > 0));
+  const standingMrns = [...new Set([...(DELI_ORDERING_PROGRAM.standingOrderItemMrns || []), ...currentMrns.filter(mrn => isEastsideDeliRetired(mrn, cafe, weekStart))])].filter((mrn) => DELIVERY_KEYS.some((delivery) => wholeQuantity(deli?.quantities?.[mrn]?.[delivery]) > 0));
   const retainedMrns = [...new Set([...currentMrns, ...standingMrns])];
   const quantities = Object.fromEntries(retainedMrns.map((mrn) => [mrn, Object.fromEntries(DELIVERY_KEYS.map((delivery) => [delivery, wholeQuantity(deli?.quantities?.[mrn]?.[delivery])]))]));
   const items = Object.fromEntries(retainedMrns.flatMap((mrn) => {

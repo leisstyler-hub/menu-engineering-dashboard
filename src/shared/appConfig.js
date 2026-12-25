@@ -1,2 +1,2 @@
-export const APP_VERSION_STAMP = "2026.12.24.001-grilled-vegetables-packout";
+export const APP_VERSION_STAMP = "2026.12.25.001-eastside-deli-retirement";
 export const SUPPORT_EMAIL = "tyler.leiss@compass-usa.com";
