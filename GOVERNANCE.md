@@ -24,6 +24,12 @@ Authority: Tyler's authenticated instructions `c4efa52920af21f33299b769b634c1327
 - **Access and escalation:** verify the shared record is readable by both sides. Do not claim direct messaging, background monitoring, automatic notifications or shared private access until demonstrated. Escalate only unavailable access, private transfers lacking an approved shared route, unresolved product decisions or actions outside existing approval. No AI inherits credentials or human authority from its display name or owner.
 - **Protection:** retain ARCHITECTURE_RULES.md, exact MRNs, historical records, recipe privacy and required independent risk review. Never test writes against canonical SSMT or real saved menus/orders. This procedure authorizes no operational data change.
 
+## Parallel delivery and task-specific review direction - December 25, 2026
+
+Tyler directed Chief to review the Eastside Deli withdrawal itself and fix coordination so agents can build together without losing data (Buzz events `d94e916452b89949d724af7d7895615de9cc233a1f69442085b831c4e108ba1f` and `80b6c5c7c618ac2eed5ebc03856972589f66a7e8663a927633ce6267da5addfd`). That is a task-specific direction; report the actual self-review and do not describe it as independent review. Preserve specific production-data authorization, fresh backups, guarded writes, tests and rollback.
+
+An unrelated isolated test build is not a general hold on another contributor's authorized release. Record each owner, source, scope, active hold and rollback in the shared handoff, and check current main and canonical deployment before treating a historical hold as current. Keep separately approved changes and production-data corrections separate. Contributors may continue non-conflicting work; reconcile overlapping release sources and private dependencies before publication. Do not ask a human to repeat existing scoped authorization or to relay information that contributors can retrieve from the shared record.
+
 ## Admin Roles
 
 Roles, not individuals. ADMIN_REGISTRY.md defines current human authority; no agent instruction may designate one person as the sole authority by assumption.

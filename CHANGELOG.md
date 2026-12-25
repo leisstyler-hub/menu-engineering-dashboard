@@ -1,3 +1,7 @@
+## 2026-12-25
+
+- [Dec 25, 12:35 PM] Clarify that separate test builds do not hold unrelated authorized releases and record task-specific review direction while retaining data safeguards.
+
 ## 2026-12-24
 
 - [Dec 24, 8:50 AM] Pack finished Grill Core Grilled Vegetables once per cafe and delivery, with recipe mise kept in Production and Assembly.
